@@ -22,7 +22,11 @@ public sealed class WindowsStorePublicationArchitectureTests
         Assert.AreEqual(runtimeId, (string?)task.Attribute("TaskId"));
         Assert.AreEqual("false", (string?)task.Attribute("Enabled"));
         Assert.AreEqual("--agent --background", (string?)task.Parent!.Attribute(uap10 + "Parameters"));
-        Assert.AreEqual("PasswordManagerLocal.exe", (string?)task.Parent.Attribute("Executable"));
+        var executableSource = File.ReadAllText(Path.Combine(
+            root, "Windows", "IPC", "Constants", "Launch", "WindowsExecutableNames.cs"));
+        var executable = Regex.Match(executableSource, "const string UiExecutableFileName = \"([^\"]+)\"").Groups[1].Value;
+        Assert.IsFalse(string.IsNullOrWhiteSpace(executable));
+        Assert.AreEqual(executable, (string?)task.Parent.Attribute("Executable"));
     }
 
     [TestMethod]

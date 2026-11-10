@@ -1,5 +1,5 @@
 {
-  "ProductKey": "PasswordManagerLocal",
-  "DisplayName": "Password Manager Local",
-  "Description": "Local password manager with encrypted device-to-device synchronization."
+  "ProductKey": "PasswordManagerLocalDemo",
+  "DisplayName": "Password Manager Local Demo",
+  "Description": "Demo edition of the local password manager with encrypted device-to-device synchronization."
 }

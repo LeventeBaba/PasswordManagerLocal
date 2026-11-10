@@ -31,7 +31,7 @@ All APK variants target Android 16 / API 36 and contain ARM64 (`arm64-v8a`) nati
 Final APK path:
 
 ```text
-artifacts\publish\PasswordManagerLocal.Android.Frontend\android-<minimum>-plus\PasswordManagerLocal-android-<minimum>-plus-arm64-v8a-signed.apk
+artifacts\publish\PasswordManagerLocalDemo.Android\android-<minimum>-plus\PasswordManagerLocalDemo-android-<minimum>-plus-arm64-v8a-signed.apk
 ```
 
 An in-place update requires the installed signing identity. Changing from debug signing to a different release identity requires uninstall, which removes that installation's local vault and protected keys.
@@ -50,7 +50,7 @@ The bundle uses the same keystore and password settings as the APK, targets API 
 Default output:
 
 ```text
-artifacts\publish\PasswordManagerLocal.Android.Frontend\google-play\android-10-plus\PasswordManagerLocal-google-play-signed.aab
+artifacts\publish\PasswordManagerLocalDemo.Android\google-play\android-10-plus\PasswordManagerLocalDemo-google-play-signed.aab
 ```
 
 `ApplicationVersion` in the [Android frontend project](../Android/Frontend/PasswordManagerLocal.Android.Frontend.csproj) is the Android version code. A Play release requires a higher version code than its predecessor. `ApplicationDisplayVersion` derives from the central product version. Build from the branch whose `ApplicationId` matches the Play Console listing. The Demo listing uses `com.leventebaba.passwordmanagerlocal.demo`.

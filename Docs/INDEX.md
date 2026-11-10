@@ -31,6 +31,7 @@ dotnet test .\PasswordManagerLocal.sln -c Debug --no-build --no-restore --filter
 
 | Document | Scope |
 | --- | --- |
+| [Demo edition](DEMO_EDITION.md) | Edition boundaries, quotas, and verification |
 | [Windows publishing and installer](WINDOWS_INSTALLER.md) | Managed/ReadyToRun/Native AOT output, SVG-derived branding, MSI integration, upgrades, uninstall, and diagnostics |
 | [Microsoft Store / MSIX](MICROSOFT_STORE.md) | `publish -M`, package identity and behavior, local test signing, and validation. |
 | [Release signing](RELEASE_SIGNING.md) | Android APK/App Bundle signing and optional Windows Authenticode |

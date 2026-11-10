@@ -8,6 +8,7 @@ param([Parameter(Mandatory = $true)][string]$PackagePath,
       [Parameter(Mandatory = $true)][ValidateSet('x64', 'arm64')][string]$ExpectedArchitecture)
 $ErrorActionPreference = 'Stop'
 $expectedMachine = @{ x64 = 0x8664; arm64 = 0xAA64 }[$ExpectedArchitecture]
+$executable = 'PasswordManagerLocalDemo.exe'
 . (Join-Path $PSScriptRoot 'WindowsStore.Common.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $stage = [IO.Path]::GetFullPath($StagingDirectory).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
@@ -31,7 +32,7 @@ try {
         if (-not $expected.ContainsKey($name) -and $name -notin $generated) { throw "Unexpected package entry: $name" }
         if ($name -match '\.(pdb|pfx|jks|key|ps1|bat|cmd|binlog|db|sqlite)$') { throw "Private/build/runtime-data file in MSIX: $name" }
     }
-    foreach ($required in @('PasswordManagerLocal.exe', 'av_libglesv2.dll', 'libHarfBuzzSharp.dll', 'libSkiaSharp.dll',
+    foreach ($required in @($executable, 'av_libglesv2.dll', 'libHarfBuzzSharp.dll', 'libSkiaSharp.dll',
                            'libsodium.dll', 'sqlite3mc.dll', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md',
                            'AppxManifest.xml', 'resources.pri', 'Assets/Square44x44Logo.png',
                            'Assets/Square150x150Logo.png', 'Assets/StoreLogo.png', 'AppxBlockMap.xml', '[Content_Types].xml')) {
@@ -67,7 +68,7 @@ try {
     $displayName = $manifest.SelectSingleNode('/p:Package/p:Properties/p:DisplayName', $ns).InnerText
     $application = $manifest.SelectSingleNode('/p:Package/p:Applications/p:Application', $ns)
     $uap10 = 'http://schemas.microsoft.com/appx/manifest/uap/windows10/10'
-    if ($application.GetAttribute('Executable') -cne 'PasswordManagerLocal.exe' -or
+    if ($application.GetAttribute('Executable') -cne $executable -or
         $application.GetAttribute('RuntimeBehavior', $uap10) -cne 'packagedClassicApp' -or
         $application.GetAttribute('TrustLevel', $uap10) -cne 'mediumIL') { throw 'MSIX desktop application configuration mismatch.' }
     $capabilities = @($manifest.SelectNodes('//rescap:Capability', $ns))
@@ -78,9 +79,12 @@ try {
         $visual.GetAttribute('DisplayName') -cne $ExpectedIdentity.DisplayName -or
         $startup.GetAttribute('DisplayName') -cne $ExpectedIdentity.DisplayName) { throw 'MSIX product display name mismatch.' }
     if ($startup.GetAttribute('TaskId') -cne 'PasswordManagerLocalBackgroundSync' -or $startup.GetAttribute('Enabled') -cne 'false' -or
+        $startup.ParentNode.GetAttribute('Executable') -cne $executable -or
         $startup.ParentNode.GetAttribute('Parameters', $uap10) -cne '--agent --background') { throw 'MSIX startup task configuration mismatch.' }
     $ports = Get-WindowsStorePorts -RepositoryRoot $RepositoryRoot
-    $rules = @($manifest.SelectNodes('//desktop2:Rule', $ns))
+    $firewall = $manifest.SelectSingleNode('//desktop2:FirewallRules', $ns)
+    if ($firewall.GetAttribute('Executable') -cne $executable) { throw 'MSIX firewall executable mismatch.' }
+    $rules = @($firewall.SelectNodes('desktop2:Rule', $ns))
     if ($rules.Count -ne 4) { throw 'Expected four application-specific firewall rules.' }
     foreach ($rule in $rules) {
         $port = if ($rule.GetAttribute('IPProtocol') -eq 'TCP') { $ports.TcpPort } else { $ports.DiscoveryUdpPort }
