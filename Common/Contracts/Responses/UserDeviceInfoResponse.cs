@@ -19,6 +19,7 @@ public sealed class UserDeviceInfoResponse
     public int InvalidSyncAttemptCount { get; set; }
     public bool IsSyncOn { get; set; }
     public bool IsOnline { get; set; }
+    public DeviceSyncCompatibility SyncCompatibility { get; set; }
     public bool IsDeleted { get; set; }
     public DateTimeOffset LinkedAt { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }

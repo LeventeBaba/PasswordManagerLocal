@@ -1766,6 +1766,10 @@ public sealed class ProfileViewModel : ViewModelBase
             NotTrustedLabel = NotTrustedLabel,
             SyncEnabledLabel = SyncEnabledLabel,
             SyncDisabledLabel = SyncDisabledLabel,
+            RemoteUpdateRequiredLabel = GetTranslation("Profile_Device_SyncRemoteUpdateRequired"),
+            LocalUpdateRequiredLabel = GetTranslation("Profile_Device_SyncLocalUpdateRequired"),
+            SyncVersionsDifferLabel = GetTranslation("Profile_Device_SyncVersionsDiffer"),
+            SyncResumesAfterUpdateLabel = GetTranslation("Profile_Device_SyncResumesAfterUpdate"),
             OnlineLabel = OnlineLabel,
             OfflineLabel = OfflineLabel,
             SyncToggleOnLabel = SyncToggleOnLabel,
@@ -1867,6 +1871,7 @@ public sealed class ProfileViewModel : ViewModelBase
         set
         {
             this.RaiseAndSetIfChanged(ref _historyRecoveryPassword, value);
+            IsHistoryRecoveryAcknowledged = false;
             this.RaisePropertyChanged(nameof(CanConfirmHistoryRecovery));
         }
     }
@@ -1919,6 +1924,7 @@ public sealed class ProfileViewModel : ViewModelBase
         var passwordHash = SecretTransform.HashPassword(HistoryRecoveryPassword);
         ClearStatusMessage();
         HistoryRecoveryPassword = string.Empty;
+        IsHistoryRecoveryAcknowledged = false;
         IsHistoryRecoveryPasswordVisible = false;
         IsRunningSelfDiagnostics = true;
         try
@@ -1931,6 +1937,22 @@ public sealed class ProfileViewModel : ViewModelBase
             await LoadDevicesAsync();
             // SetSelfDiagnosticsResult clears acknowledgement; changed plans still
             // require a new password and explicit approval.
+        }
+        catch (Exception ex) when (ex is IOperationOutcomeUnknown)
+        {
+            if (_token == token)
+            {
+                SetSelfDiagnosticsResult(null);
+                ShowLocalizedErrorMessage("Profile_Device_Recovery_OutcomeUnknown");
+            }
+        }
+        catch (Exception ex) when (ex is IPartiallyCommittedOperation)
+        {
+            if (_token == token)
+            {
+                SetSelfDiagnosticsResult(null);
+                ShowLocalizedErrorMessage("Profile_Device_Recovery_CommittedNeedsReview");
+            }
         }
         catch (Exception ex)
         {

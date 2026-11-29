@@ -8,6 +8,7 @@ namespace PasswordManagerLocal.Common.Tests.Fakes;
 public sealed class FakeSyncTransportClientService : ISyncTransportClientService
 {
     public bool SendResult { get; set; } = true;
+    public Exception? SendException { get; set; }
     private int _sendCalls;
     public int SendCalls => Volatile.Read(ref _sendCalls);
     public string? LastHost { get; private set; }
@@ -51,6 +52,9 @@ public sealed class FakeSyncTransportClientService : ISyncTransportClientService
 
         if (SendGate is not null)
             await SendGate.Task.WaitAsync(ct);
+
+        if (SendException is { } exception)
+            throw exception;
 
         return SendResults.TryDequeue(out var queuedResult) ? queuedResult : SendResult;
     }

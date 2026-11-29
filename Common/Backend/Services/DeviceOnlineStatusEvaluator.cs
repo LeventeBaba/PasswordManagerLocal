@@ -18,6 +18,11 @@ public sealed class DeviceOnlineStatusEvaluator
             ?? throw new ArgumentNullException(nameof(presenceRegistry));
     }
 
+    public DeviceSyncCompatibility GetSyncCompatibility(string tlsFingerprint) =>
+        _presenceRegistry.TryGetSnapshot(tlsFingerprint, out var snapshot) && snapshot is not null
+            ? snapshot.SyncCompatibility
+            : DeviceSyncCompatibility.None;
+
     public bool IsOnline(string tlsFingerprint)
     {
         var profile = _executionProfileProvider.Current;

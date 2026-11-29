@@ -1,10 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Configuration;
+using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Security;
+using PasswordManagerLocal.Common.Backend.Persistence.Migrations;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
@@ -14,17 +18,23 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
     private readonly IDeviceIdentityService _deviceIdentity;
     private readonly BackendStoragePaths _storagePaths;
     private readonly SqliteConnectionFactory _connections;
+    private readonly IKeyProtector _keyProtector;
+    private readonly ICriticalControlIngressStore? _criticalIngress;
 
     public BackendInitializationService(
         IServiceScopeFactory scopeFactory,
         IDeviceIdentityService deviceIdentity,
         BackendStoragePaths storagePaths,
-        SqliteConnectionFactory connections)
+        SqliteConnectionFactory connections,
+        IKeyProtector keyProtector,
+        ICriticalControlIngressStore? criticalIngress = null)
     {
         _scopeFactory = scopeFactory;
         _deviceIdentity = deviceIdentity;
         _storagePaths = storagePaths;
         _connections = connections;
+        _keyProtector = keyProtector;
+        _criticalIngress = criticalIngress;
     }
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
@@ -46,6 +56,8 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
     {
         BackendDebugLog.OperationStarted("Backend database and device identity initialization", "Initialization");
 
+        await DatabaseSchemaMigrator.MigrateIfRequiredAsync(_storagePaths, _keyProtector, cancellationToken);
+
         if (await DatabaseEncryptionMigrator.MigrateIfRequiredAsync(
                 _storagePaths,
                 _connections.GetDatabasePassword(),
@@ -61,7 +73,11 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
             await AppDatabaseInitializer.InitializeAsync(connection, cancellationToken);
         }
 
+        DbConfigManager.TryCleanupTemporaryConfigurationsForVerifiedDatabase(_storagePaths);
+
         await _deviceIdentity.InitializeAsync(cancellationToken);
+
+        _criticalIngress?.Initialize();
 
         bool shouldEnableSync;
         using (var scope = _scopeFactory.CreateScope())

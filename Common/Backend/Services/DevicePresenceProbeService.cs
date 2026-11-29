@@ -121,10 +121,11 @@ public sealed class DevicePresenceProbeService : IDevicePresenceProbeService, ID
 
             if (result.IsSuccess)
             {
-                _presenceRegistry.RefreshAuthenticated(
+                _presenceRegistry.RefreshSyncCompatibility(
                     fingerprint,
                     endpoint,
-                    DevicePresenceObservationSource.DirectProbe);
+                    DevicePresenceObservationSource.DirectProbe,
+                    result.SyncCompatibility);
                 BackendDebugLog.Debug(
                     $"Authenticated presence probe succeeded. TargetDeviceId={device.Id:N}, FingerprintPrefix={Prefix(fingerprint)}, Endpoint={endpoint.Host}:{endpoint.Port}.",
                     "Presence");

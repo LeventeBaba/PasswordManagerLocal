@@ -37,7 +37,7 @@ public static class DeletedUserBarrierUtil
         AccountDeletionPayload payload)
     {
         UserControlOperationEnvelopeUtil.ValidateStructureAndHash(envelope);
-        UserControlOperationEnvelopeUtil.ValidateAccountDeletionPayload(payload);
+        UserControlOperationEnvelopeUtil.ValidateAccountDeletionPayload(payload, UserControlOperationEnvelopeUtil.IsLegacy(envelope));
         if (envelope.OperationType != UserControlOperationType.AccountDeletion ||
             payload.UserId != envelope.UserId ||
             payload.KeyEpoch != envelope.PreviousKeyEpoch ||

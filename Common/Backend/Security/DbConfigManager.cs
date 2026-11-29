@@ -17,47 +17,72 @@ internal static class DbConfigManager
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(protector);
 
+        using var fileLock = StorageFileLock.Acquire($"{paths.DatabaseConfigPath}.lock");
+
+        if (Path.Exists(paths.DatabaseResetPendingPath))
+            throw new DatabaseResetIncompleteException();
+
+        if (Path.Exists(paths.SchemaMigrationIntentPath))
+            throw new IOException("The database schema upgrade must complete before opening the vault.");
+
         if (!File.Exists(paths.DatabaseConfigPath))
             CreateDbConfig(paths, protector);
 
-        var protectedBlob = ReadAndValidateDbConfig(paths.DatabaseConfigPath);
+        var configuration = ReadConfiguration(paths.DatabaseConfigPath, out var version);
         try
         {
-            byte[] keyBytes;
-            try
-            {
-                keyBytes = protector.Unprotect(protectedBlob);
-            }
-            catch (KeyProtectorUnavailableException)
-            {
-                throw;
-            }
-            catch (Exception exception) when (exception is CryptographicException or InvalidDataException)
-            {
-                throw new DatabaseKeyUnavailableException(exception);
-            }
-
-            try
-            {
-                if (keyBytes.Length != CryptographyConstants.Aes256KeySizeInBytes)
-                    throw new DatabaseKeyUnavailableException();
-
-                return Convert.ToBase64String(keyBytes);
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(keyBytes);
-            }
+            if (version < OldestSupportedDbVersion || version > CurrentDbVersion)
+                throw new DatabaseVersionNotSupportedException(version, OldestSupportedDbVersion, CurrentDbVersion);
+            return UnprotectDatabasePassword(configuration, protector);
         }
         finally
         {
-            CryptographicOperations.ZeroMemory(protectedBlob);
+            CryptographicOperations.ZeroMemory(configuration);
         }
     }
 
+    internal static string UnprotectDatabasePassword(ReadOnlySpan<byte> configuration, IKeyProtector protector)
+    {
+        byte[] keyBytes;
+        try
+        {
+            keyBytes = protector.Unprotect(configuration[DbConfigHeaderLength..]);
+        }
+        catch (KeyProtectorUnavailableException)
+        {
+            throw;
+        }
+        catch (Exception exception) when (exception is CryptographicException or InvalidDataException)
+        {
+            throw new DatabaseKeyUnavailableException(exception);
+        }
+
+        try
+        {
+            if (keyBytes.Length != CryptographyConstants.Aes256KeySizeInBytes)
+                throw new DatabaseKeyUnavailableException();
+            return Convert.ToBase64String(keyBytes);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(keyBytes);
+        }
+    }
+
+    internal static void SetConfigurationVersion(Span<byte> configuration, int version) =>
+        BinaryPrimitives.WriteInt32LittleEndian(configuration.Slice(DbConfigVersionOffset, sizeof(int)), version);
+
     private static void CreateDbConfig(BackendStoragePaths paths, IKeyProtector protector)
     {
-        if (File.Exists(paths.DatabasePath))
+        if (Path.Exists(paths.SchemaMigrationIntentPath) ||
+            Path.Exists($"{paths.SchemaMigrationIntentPath}.tmp") ||
+            Path.Exists(paths.SchemaMigrationConfigStagePath) ||
+            Path.Exists(paths.SchemaMigrationConfigBackupPath) ||
+            Path.Exists($"{paths.SchemaMigrationConfigBackupPath}.tmp") ||
+            new[] { paths.DatabasePath, paths.DatabaseMigrationBackupPath, paths.DatabaseMigrationTempPath,
+                    paths.SchemaMigrationStagePath, paths.SchemaMigrationBackupPath }
+            .Any(path => File.Exists(path) || File.Exists($"{path}-wal") ||
+                         File.Exists($"{path}-shm") || File.Exists($"{path}-journal")))
             throw new DatabaseConfigurationInvalidException("The configuration file is missing for an existing database.");
 
         using var key = EncryptionKey.Create();
@@ -82,14 +107,16 @@ internal static class DbConfigManager
 
     private static void WriteDbConfig(string path, byte[] protectedBlob)
     {
-        if (protectedBlob.Length == 0)
-            throw new DatabaseConfigurationInvalidException("The protected database key is missing.");
+        if (protectedBlob.Length == 0 ||
+            protectedBlob.Length > StorageCapacityConstants.MaxDatabaseConfigurationBytes - DbConfigHeaderLength)
+            throw new DatabaseConfigurationInvalidException("The protected database key size is invalid.");
 
         var header = CreateHeader();
-        var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
+        var temporaryPath = $"{path}.tmp";
 
         try
         {
+            DeleteTemporaryConfigurations(path);
             using (var stream = new FileStream(
                        temporaryPath,
                        FileMode.CreateNew,
@@ -103,7 +130,8 @@ internal static class DbConfigManager
                 stream.Flush(true);
             }
 
-            File.Move(temporaryPath, path, true);
+            // Another initializer cannot overwrite a previously committed key.
+            File.Move(temporaryPath, path, overwrite: false);
         }
         finally
         {
@@ -113,12 +141,17 @@ internal static class DbConfigManager
         }
     }
 
-    private static byte[] ReadAndValidateDbConfig(string path)
+    internal static byte[] ReadConfiguration(string path, out int version)
     {
-        var fileBytes = File.ReadAllBytes(path);
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (stream.Length <= DbConfigHeaderLength ||
+            stream.Length > StorageCapacityConstants.MaxDatabaseConfigurationBytes)
+            throw new DatabaseConfigurationInvalidException("The database configuration size is invalid.");
+        var fileBytes = new byte[(int)stream.Length];
 
         try
         {
+            stream.ReadExactly(fileBytes);
             if (fileBytes.Length <= DbConfigHeaderLength)
                 throw new DatabaseConfigurationInvalidException("The configuration header or protected key is incomplete.");
 
@@ -126,20 +159,18 @@ internal static class DbConfigManager
             if (header[0] != DbConfigMagicFirstByte || header[1] != DbConfigMagicSecondByte)
                 throw new DatabaseConfigurationInvalidException("The configuration header is invalid.");
 
-            var version = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(DbConfigVersionOffset, sizeof(int)));
+            version = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(DbConfigVersionOffset, sizeof(int)));
             var headerLength = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(DbConfigHeaderLengthOffset, sizeof(int)));
 
             if (headerLength != DbConfigHeaderLength)
                 throw new DatabaseConfigurationInvalidException("The configuration header length is invalid.");
 
-            if (version < OldestSupportedDbVersion || version > CurrentDbVersion)
-                throw new DatabaseVersionNotSupportedException(version, OldestSupportedDbVersion, CurrentDbVersion);
-
-            return fileBytes.AsSpan(DbConfigHeaderLength).ToArray();
+            return fileBytes;
         }
-        finally
+        catch
         {
             CryptographicOperations.ZeroMemory(fileBytes);
+            throw;
         }
     }
 
@@ -151,6 +182,33 @@ internal static class DbConfigManager
         BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(DbConfigVersionOffset, sizeof(int)), CurrentDbVersion);
         BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(DbConfigHeaderLengthOffset, sizeof(int)), DbConfigHeaderLength);
         return header;
+    }
+
+    // Call only after the current configuration's key has opened the vault and passed quick_check.
+    // Unwrapping a key alone does not prove that an orphan is redundant for database recovery.
+    internal static void TryCleanupTemporaryConfigurationsForVerifiedDatabase(BackendStoragePaths paths)
+    {
+        try
+        {
+            using var fileLock = StorageFileLock.Acquire($"{paths.DatabaseConfigPath}.lock");
+            DeleteTemporaryConfigurations(paths.DatabaseConfigPath);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            // Keep a usable vault available; this path never allocates another staging file.
+        }
+    }
+
+    private static void DeleteTemporaryConfigurations(string path)
+    {
+        File.Delete($"{path}.tmp");
+        var name = Path.GetFileName(path);
+        foreach (var candidate in Directory.EnumerateFiles(Path.GetDirectoryName(path)!, $"{name}.*.tmp"))
+        {
+            var suffix = Path.GetFileName(candidate).AsSpan(name.Length + 1);
+            if (suffix.Length == 36 && Guid.TryParseExact(suffix[..32], "N", out _))
+                File.Delete(candidate);
+        }
     }
 
 }

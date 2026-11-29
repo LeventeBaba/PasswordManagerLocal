@@ -187,6 +187,31 @@ public sealed class DevicePresenceRegistryTests
         Assert.AreEqual(4L, hub.CurrentPosition.Sequence);
     }
 
+    [TestMethod]
+    public void VersionMismatchAndClear_NotifyEvenWhenTheDeviceStaysOnline()
+    {
+        using var hub = new BackendChangeEventHub(TimeProvider.System);
+        var registry = CreateRegistry(out _, hub);
+        var endpoint = Endpoint("10.0.0.2");
+        var source = DevicePresenceObservationSource.OutgoingSync;
+        registry.RefreshSyncCompatibility(Fingerprint, endpoint, source, DeviceSyncCompatibility.None);
+
+        registry.RefreshSyncCompatibility(Fingerprint, endpoint, source, DeviceSyncCompatibility.RemoteUpdateRequired);
+        Assert.IsTrue(registry.TryGetSnapshot(Fingerprint, out var paused));
+        Assert.IsTrue(paused!.IsOnline);
+        Assert.AreEqual(DeviceSyncCompatibility.RemoteUpdateRequired, paused.SyncCompatibility);
+        Assert.AreEqual(2L, hub.CurrentPosition.Sequence);
+
+        registry.RefreshSyncCompatibility(Fingerprint, endpoint, source, DeviceSyncCompatibility.RemoteUpdateRequired);
+        Assert.AreEqual(2L, hub.CurrentPosition.Sequence);
+
+        registry.RefreshSyncCompatibility(Fingerprint, endpoint, source, DeviceSyncCompatibility.None);
+        Assert.IsTrue(registry.TryGetSnapshot(Fingerprint, out var resumed));
+        Assert.IsTrue(resumed!.IsOnline);
+        Assert.AreEqual(DeviceSyncCompatibility.None, resumed.SyncCompatibility);
+        Assert.AreEqual(3L, hub.CurrentPosition.Sequence);
+    }
+
     private static DevicePresenceRegistry CreateRegistry(
         out MutableClock clock,
         IBackendChangePublisher? publisher = null)
