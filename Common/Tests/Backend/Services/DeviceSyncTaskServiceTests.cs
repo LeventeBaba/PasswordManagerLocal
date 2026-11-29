@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Tests.Fakes;
@@ -573,6 +574,35 @@ public sealed class DeviceSyncTaskServiceTests
         await setup.Service.WaitForIdleAsync(setup.Device.Id).WaitAsync(TimeSpan.FromSeconds(10));
         MSTestAssert.AreEqual(2, setup.Transport.InventoryCalls,
             "The successful follow-up must record the updated endpoint as reconciled.");
+    }
+
+    [TestMethod]
+    public async Task VersionMismatch_PreservesQueueAndDiscoveryResumesAfterPeerUpgrade()
+    {
+        var clock = new AdjustableTimeProvider();
+        using var setup = CreateSetup(clock: clock);
+        setup.Queue.Seed(CreateQueueItem(setup.Device.Id));
+        setup.Transport.SendException = new PeerSyncVersionMismatchException();
+
+        MSTestAssert.IsTrue(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device));
+        await setup.Service.WaitForIdleAsync(setup.Device.Id).WaitAsync(TimeSpan.FromSeconds(10));
+        MSTestAssert.AreEqual(1, setup.Transport.SendCalls);
+        MSTestAssert.AreEqual(1, setup.Queue.Items.Count(item => item.ProcessedAt is null));
+        MSTestAssert.IsTrue(setup.Identity.IsSyncOn);
+        MSTestAssert.IsTrue(setup.Device.IsTrusted);
+        MSTestAssert.IsFalse(setup.Device.IsBlocked);
+
+        MSTestAssert.IsFalse(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device));
+        MSTestAssert.AreEqual(1, setup.Transport.SendCalls);
+
+        // A compatible peer now answers at the same address. No user toggle or
+        // explicit activation is needed for the next regular discovery.
+        clock.Advance(TimeSpan.FromSeconds(31));
+        setup.Transport.SendException = null;
+        MSTestAssert.IsTrue(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device));
+        await setup.Service.WaitForIdleAsync(setup.Device.Id).WaitAsync(TimeSpan.FromSeconds(10));
+        MSTestAssert.AreEqual(2, setup.Transport.SendCalls);
+        MSTestAssert.AreEqual(0, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
 
     private sealed class AdjustableTimeProvider : TimeProvider

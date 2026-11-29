@@ -296,8 +296,8 @@
       "passwordmanagerlocal.android.runtime": {
         "type": "Project",
         "dependencies": {
-          "PasswordManagerLocal.Common.Backend": "[1.0.0, )",
-          "PasswordManagerLocal.Common.Contracts": "[1.0.0, )"
+          "PasswordManagerLocal.Common.Backend": "[1.1.0, )",
+          "PasswordManagerLocal.Common.Contracts": "[1.1.0, )"
         }
       },
       "passwordmanagerlocal.common.backend": {
@@ -308,7 +308,7 @@
           "Microsoft.Extensions.Caching.Memory": "[10.0.13, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.13, )",
           "NSec.Cryptography": "[26.4.0, )",
-          "PasswordManagerLocal.Common.Contracts": "[1.0.0, )",
+          "PasswordManagerLocal.Common.Contracts": "[1.1.0, )",
           "SQLite3MC.PCLRaw.bundle": "[2.6.1, )"
         }
       },
@@ -321,8 +321,8 @@
           "Avalonia": "[12.1.4, )",
           "Avalonia.Controls.ColorPicker": "[12.1.4, )",
           "Avalonia.Fonts.Inter": "[12.1.4, )",
-          "PasswordManagerLocal.Common.Contracts": "[1.0.0, )",
-          "PasswordManagerLocal.Common.Preferences": "[1.0.0, )",
+          "PasswordManagerLocal.Common.Contracts": "[1.1.0, )",
+          "PasswordManagerLocal.Common.Preferences": "[1.1.0, )",
           "ReactiveUI.Avalonia": "[12.1.6, )",
           "SkiaSharp": "[4.153.1, )",
           "ZXing.Net": "[0.16.11, )",
@@ -332,7 +332,7 @@
       "passwordmanagerlocal.common.preferences": {
         "type": "Project",
         "dependencies": {
-          "PasswordManagerLocal.Common.Contracts": "[1.0.0, )"
+          "PasswordManagerLocal.Common.Contracts": "[1.1.0, )"
         }
       },
       "Avalonia": {

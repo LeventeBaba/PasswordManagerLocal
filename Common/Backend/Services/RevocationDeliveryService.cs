@@ -120,9 +120,21 @@ public sealed class RevocationDeliveryService(IRevocationReceiptRepository evide
             }
         }
         foreach (var operation in live)
-            if (!contexts.ContainsKey(operation.OperationId) && !result.ContainsKey(operation.OperationId))
+        {
+            if (contexts.ContainsKey(operation.OperationId) || result.ContainsKey(operation.OperationId))
+                continue;
+
+            if (operation.Status == UserControlOperationStatus.Applied && IsLegacyRevocation(operation))
+            {
                 result[operation.OperationId] = Blocked(operation.OperationId, operation.UserId,
-                    "The revocation is pending application or lacks authenticated recipient evidence.");
+                    "The historical revocation remains relayable. Delivery cannot be proven by current receipts.",
+                    RevocationDeliveryWorkKind.LegacyDeliveryUnverified);
+                continue;
+            }
+
+            result[operation.OperationId] = Blocked(operation.OperationId, operation.UserId,
+                "The revocation is pending application or lacks authenticated recipient evidence.");
+        }
 
         // All retirement dependencies advance membership, or end in account deletion. Evaluate
         // successors first, avoiding recursive completion or arrival-order dependence.
@@ -155,6 +167,21 @@ public sealed class RevocationDeliveryService(IRevocationReceiptRepository evide
                     ? RevocationDeliveryWorkKind.PendingEvidenceCustody : RevocationDeliveryWorkKind.AwaitingRecipientEvidence);
         }
         return result.Values.OrderBy(s => s.UserId).ThenBy(s => s.OperationId).ToArray();
+    }
+
+    private static bool IsLegacyRevocation(UserControlOperation row)
+    {
+        try
+        {
+            var envelope = UserControlOperationEnvelopeUtil.Deserialize(row.EnvelopePayload);
+            return UserControlOperationEnvelopeUtil.IsLegacy(envelope) &&
+                envelope.OperationId == row.OperationId && envelope.UserId == row.UserId &&
+                envelope.OperationType == row.OperationType && Hashing.Verify(envelope.OperationHash, row.OperationHash);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or JsonException or ArgumentException or OverflowException)
+        {
+            return false;
+        }
     }
 
     private static bool SafelyRetires(Context successor, Context original, UserMembershipAuthorization member)

@@ -436,6 +436,7 @@ public sealed class EndpointRpcContractValidator
         value is not null && ValidGuid(value.DeviceId) &&
         DataValidation.IsValidUserDeviceName(value.Name) && Enum.IsDefined(value.DeviceType) &&
         ValidString(value.TlsCertFingerprint, 1, EndpointRpcLimits.MaximumFingerprintLength) &&
+        Enum.IsDefined(value.SyncCompatibility) &&
         ValidUtc(value.LastSync) && ValidUtc(value.LastSeen) && ValidUtc(value.LastLoginDate) &&
         ValidUtc(value.PreviousLoginDate) && (!value.BlockedAt.HasValue || value.BlockedAt.Value.Offset == TimeSpan.Zero) &&
         value.InvalidSyncAttemptCount >= 0 && value.LinkedAt.Offset == TimeSpan.Zero &&

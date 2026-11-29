@@ -17,6 +17,11 @@ public sealed class DeviceItemViewModel : ReactiveObject
     private string _notTrustedLabel = string.Empty;
     private string _syncEnabledLabel = string.Empty;
     private string _syncDisabledLabel = string.Empty;
+    private readonly DeviceSyncCompatibility _syncCompatibility;
+    private string _remoteUpdateRequiredLabel = string.Empty;
+    private string _localUpdateRequiredLabel = string.Empty;
+    private string _syncVersionsDifferLabel = string.Empty;
+    private string _syncResumesAfterUpdateLabel = string.Empty;
     private string _onlineLabel = string.Empty;
     private string _offlineLabel = string.Empty;
     private string _syncToggleOnLabel = string.Empty;
@@ -54,6 +59,7 @@ public sealed class DeviceItemViewModel : ReactiveObject
         BlockedReason = device.BlockedReason;
         BlockedAt = device.BlockedAt;
         InvalidSyncAttemptCount = device.InvalidSyncAttemptCount;
+        _syncCompatibility = device.SyncCompatibility;
         IsSyncOn = device.IsSyncOn;
         IsOnline = device.IsOnline;
         LinkedAt = device.LinkedAt;
@@ -98,6 +104,8 @@ public sealed class DeviceItemViewModel : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref _isSyncOn, value);
             this.RaisePropertyChanged(nameof(SyncStateText));
+            this.RaisePropertyChanged(nameof(ShowSyncCompatibility));
+            this.RaisePropertyChanged(nameof(SyncCompatibilityMessage));
             this.RaisePropertyChanged(nameof(ShowSyncHelp));
         }
     }
@@ -196,7 +204,30 @@ public sealed class DeviceItemViewModel : ReactiveObject
 
     public string TrustStateText => IsTrusted ? TrustedLabel : NotTrustedLabel;
 
-    public string SyncStateText => IsSyncOn ? SyncEnabledLabel : SyncDisabledLabel;
+    public bool ShowSyncCompatibility =>
+        IsSyncOn && !IsCurrentDevice && IsTrusted && !IsBlocked && _syncCompatibility != DeviceSyncCompatibility.None;
+
+    public string SyncStateText
+    {
+        get
+        {
+            if (!IsSyncOn)
+                return SyncDisabledLabel;
+            if (!ShowSyncCompatibility)
+                return SyncEnabledLabel;
+
+            return _syncCompatibility switch
+            {
+                DeviceSyncCompatibility.RemoteUpdateRequired => _remoteUpdateRequiredLabel,
+                DeviceSyncCompatibility.LocalUpdateRequired => _localUpdateRequiredLabel,
+                _ => _syncVersionsDifferLabel
+            };
+        }
+    }
+
+    public string SyncCompatibilityMessage => ShowSyncCompatibility
+        ? $"{SyncStateText}. {_syncResumesAfterUpdateLabel}"
+        : string.Empty;
 
     public string OnlineStateText => IsOnline ? OnlineLabel : OfflineLabel;
 
@@ -240,6 +271,10 @@ public sealed class DeviceItemViewModel : ReactiveObject
         _notTrustedLabel = localization.NotTrustedLabel;
         _syncEnabledLabel = localization.SyncEnabledLabel;
         _syncDisabledLabel = localization.SyncDisabledLabel;
+        _remoteUpdateRequiredLabel = localization.RemoteUpdateRequiredLabel;
+        _localUpdateRequiredLabel = localization.LocalUpdateRequiredLabel;
+        _syncVersionsDifferLabel = localization.SyncVersionsDifferLabel;
+        _syncResumesAfterUpdateLabel = localization.SyncResumesAfterUpdateLabel;
         _onlineLabel = localization.OnlineLabel;
         _offlineLabel = localization.OfflineLabel;
         _syncToggleOnLabel = localization.SyncToggleOnLabel;
@@ -288,6 +323,7 @@ public sealed class DeviceItemViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(DeviceInvalidAttemptsLabel));
         this.RaisePropertyChanged(nameof(TrustStateText));
         this.RaisePropertyChanged(nameof(SyncStateText));
+        this.RaisePropertyChanged(nameof(SyncCompatibilityMessage));
         this.RaisePropertyChanged(nameof(OnlineStateText));
     }
 

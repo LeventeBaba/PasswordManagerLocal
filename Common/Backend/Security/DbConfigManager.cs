@@ -22,47 +22,65 @@ internal static class DbConfigManager
         if (Path.Exists(paths.DatabaseResetPendingPath))
             throw new DatabaseResetIncompleteException();
 
+        if (Path.Exists(paths.SchemaMigrationIntentPath))
+            throw new IOException("The database schema upgrade must complete before opening the vault.");
+
         if (!File.Exists(paths.DatabaseConfigPath))
             CreateDbConfig(paths, protector);
 
-        var protectedBlob = ReadAndValidateDbConfig(paths.DatabaseConfigPath);
+        var configuration = ReadConfiguration(paths.DatabaseConfigPath, out var version);
         try
         {
-            byte[] keyBytes;
-            try
-            {
-                keyBytes = protector.Unprotect(protectedBlob);
-            }
-            catch (KeyProtectorUnavailableException)
-            {
-                throw;
-            }
-            catch (Exception exception) when (exception is CryptographicException or InvalidDataException)
-            {
-                throw new DatabaseKeyUnavailableException(exception);
-            }
-
-            try
-            {
-                if (keyBytes.Length != CryptographyConstants.Aes256KeySizeInBytes)
-                    throw new DatabaseKeyUnavailableException();
-
-                return Convert.ToBase64String(keyBytes);
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(keyBytes);
-            }
+            if (version < OldestSupportedDbVersion || version > CurrentDbVersion)
+                throw new DatabaseVersionNotSupportedException(version, OldestSupportedDbVersion, CurrentDbVersion);
+            return UnprotectDatabasePassword(configuration, protector);
         }
         finally
         {
-            CryptographicOperations.ZeroMemory(protectedBlob);
+            CryptographicOperations.ZeroMemory(configuration);
         }
     }
 
+    internal static string UnprotectDatabasePassword(ReadOnlySpan<byte> configuration, IKeyProtector protector)
+    {
+        byte[] keyBytes;
+        try
+        {
+            keyBytes = protector.Unprotect(configuration[DbConfigHeaderLength..]);
+        }
+        catch (KeyProtectorUnavailableException)
+        {
+            throw;
+        }
+        catch (Exception exception) when (exception is CryptographicException or InvalidDataException)
+        {
+            throw new DatabaseKeyUnavailableException(exception);
+        }
+
+        try
+        {
+            if (keyBytes.Length != CryptographyConstants.Aes256KeySizeInBytes)
+                throw new DatabaseKeyUnavailableException();
+            return Convert.ToBase64String(keyBytes);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(keyBytes);
+        }
+    }
+
+    internal static void SetConfigurationVersion(Span<byte> configuration, int version) =>
+        BinaryPrimitives.WriteInt32LittleEndian(configuration.Slice(DbConfigVersionOffset, sizeof(int)), version);
+
     private static void CreateDbConfig(BackendStoragePaths paths, IKeyProtector protector)
     {
-        if (new[] { paths.DatabasePath, paths.DatabaseMigrationBackupPath, paths.DatabaseMigrationTempPath }
+        if (Path.Exists(paths.SchemaMigrationIntentPath) ||
+            Path.Exists($"{paths.SchemaMigrationIntentPath}.tmp") ||
+            Path.Exists(paths.SchemaMigrationConfigStagePath) ||
+            Path.Exists(paths.SchemaMigrationConfigBackupPath) ||
+            Path.Exists($"{paths.SchemaMigrationConfigBackupPath}.tmp") ||
+            new[] { paths.DatabasePath, paths.DatabaseMigrationBackupPath, paths.DatabaseMigrationTempPath,
+                    paths.SchemaMigrationStagePath, paths.SchemaMigrationBackupPath }
             .Any(path => File.Exists(path) || File.Exists($"{path}-wal") ||
                          File.Exists($"{path}-shm") || File.Exists($"{path}-journal")))
             throw new DatabaseConfigurationInvalidException("The configuration file is missing for an existing database.");
@@ -123,7 +141,7 @@ internal static class DbConfigManager
         }
     }
 
-    private static byte[] ReadAndValidateDbConfig(string path)
+    internal static byte[] ReadConfiguration(string path, out int version)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (stream.Length <= DbConfigHeaderLength ||
@@ -141,20 +159,18 @@ internal static class DbConfigManager
             if (header[0] != DbConfigMagicFirstByte || header[1] != DbConfigMagicSecondByte)
                 throw new DatabaseConfigurationInvalidException("The configuration header is invalid.");
 
-            var version = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(DbConfigVersionOffset, sizeof(int)));
+            version = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(DbConfigVersionOffset, sizeof(int)));
             var headerLength = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(DbConfigHeaderLengthOffset, sizeof(int)));
 
             if (headerLength != DbConfigHeaderLength)
                 throw new DatabaseConfigurationInvalidException("The configuration header length is invalid.");
 
-            if (version < OldestSupportedDbVersion || version > CurrentDbVersion)
-                throw new DatabaseVersionNotSupportedException(version, OldestSupportedDbVersion, CurrentDbVersion);
-
-            return fileBytes.AsSpan(DbConfigHeaderLength).ToArray();
+            return fileBytes;
         }
-        finally
+        catch
         {
             CryptographicOperations.ZeroMemory(fileBytes);
+            throw;
         }
     }
 

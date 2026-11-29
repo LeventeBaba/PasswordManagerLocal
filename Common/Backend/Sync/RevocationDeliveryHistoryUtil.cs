@@ -36,7 +36,7 @@ internal static class RevocationDeliveryHistoryUtil
             throw new InvalidDataException("The original revocation author is outside its historical authorization.");
         if (operation.OperationType == UserControlOperationType.AccountDeletion)
         {
-            var deletion = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation.OperationPayload);
+            var deletion = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation);
             if (deletion.KnownMembers.Count != members.Length || deletion.KnownMembers.Any(m =>
                     !operation.RevocationMembers.Any(d => SameDeclaredIdentity(d, m))))
                 throw new InvalidDataException("The deletion's signed membership declarations disagree.");

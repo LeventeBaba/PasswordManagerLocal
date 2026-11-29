@@ -63,7 +63,7 @@
           "Microsoft.Extensions.Caching.Memory": "[10.0.13, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.13, )",
           "NSec.Cryptography": "[26.4.0, )",
-          "PasswordManagerLocal.Common.Contracts": "[1.0.0, )",
+          "PasswordManagerLocal.Common.Contracts": "[1.1.0, )",
           "SQLite3MC.PCLRaw.bundle": "[2.6.1, )"
         }
       },

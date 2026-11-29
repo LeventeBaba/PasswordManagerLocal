@@ -1001,7 +1001,7 @@ public sealed class BackendRuntimeTests
         using var directory = new TemporaryDirectory();
         Exception failure = failureCase switch
         {
-            0 => new DatabaseVersionNotSupportedException(99, 18, 18),
+            0 => new DatabaseVersionNotSupportedException(99, 13, 13),
             1 => new DatabaseConfigurationInvalidException(),
             2 => new DatabaseKeyUnavailableException(),
             3 => new KeyProtectorUnavailableException(KeyProtectorUnavailableReason.PlatformKeyStoreUnavailable),

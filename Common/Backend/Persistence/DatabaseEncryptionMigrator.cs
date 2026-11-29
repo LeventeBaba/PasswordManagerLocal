@@ -334,7 +334,7 @@ internal static class DatabaseEncryptionMigrator
         }
     }
 
-    private static async Task CheckpointWalAsync(
+    internal static async Task CheckpointWalAsync(
         SqliteConnection connection,
         CancellationToken cancellationToken)
     {
@@ -360,6 +360,10 @@ internal static class DatabaseEncryptionMigrator
         command.CommandText = sql;
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
+
+    internal static SqliteConnection CreateSchemaMigrationConnection(
+        string path, string password, DatabaseMigrationStoragePolicy storage) =>
+        CreateConnection(path, password, $"cipher={TargetCipher}", storage);
 
     private static SqliteConnection CreateConnection(
         string databasePath,

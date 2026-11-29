@@ -45,7 +45,7 @@ internal static class RevocationEvidenceCompactionPolicy
                     return (StorageRetentionReason.InsufficientProof, null);
             }
 
-            // Auxiliary lists are outside the signed core in protocol 16. CopyCoreProof
+            // Auxiliary lists are outside the signed core in protocol 15. CopyCoreProof
             // preserves the exact payload, hash, signature and signed recipient declarations.
             var compact = UserControlOperationEnvelopeUtil.Serialize(UserControlOperationEnvelopeUtil.CopyCoreProof(operation));
             return compact.Length < evidence.EnvelopePayload.Length

@@ -25,6 +25,8 @@ public sealed class RevocationReceiptService(
         if (operation.OperationType is not (UserControlOperationType.DeviceRemoval or UserControlOperationType.AccountDeletion))
             return;
         UserControlOperationEnvelopeUtil.ValidateStructureAndHash(operation);
+        if (UserControlOperationEnvelopeUtil.IsLegacy(operation))
+            return; // The original author did not sign a receipt-recipient declaration.
         var evidence = await receipts.GetEvidenceAsync(operation.OperationId, ct);
         UserMembershipAuthorization[] members;
         if (evidence is null)
@@ -90,7 +92,7 @@ public sealed class RevocationReceiptService(
             return; // Applying deletion must not fabricate authority for an unrelated local installation.
         if (operation.OperationType == UserControlOperationType.AccountDeletion)
         {
-            var deletion = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation.OperationPayload);
+            var deletion = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation);
             if (!deletion.KnownMembers.Any(m => m.AuthorizationId == local.AuthorizationId && m.DeviceId == local.DeviceId &&
                     m.OriginInstanceId == local.OriginInstanceId && Hashing.Verify(m.SignPublicKeyHash, local.SignPublicKeyHash) &&
                     m.StartedMembershipEpoch == local.StartedMembershipEpoch && m.MinimumKeyEpoch == local.MinimumKeyEpoch &&

@@ -8,6 +8,10 @@ public sealed class DeviceItemLocalization
     public required string NotTrustedLabel { get; init; }
     public required string SyncEnabledLabel { get; init; }
     public required string SyncDisabledLabel { get; init; }
+    public string RemoteUpdateRequiredLabel { get; init; } = string.Empty;
+    public string LocalUpdateRequiredLabel { get; init; } = string.Empty;
+    public string SyncVersionsDifferLabel { get; init; } = string.Empty;
+    public string SyncResumesAfterUpdateLabel { get; init; } = string.Empty;
     public required string OnlineLabel { get; init; }
     public required string OfflineLabel { get; init; }
     public required string SyncToggleOnLabel { get; init; }

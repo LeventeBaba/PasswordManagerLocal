@@ -32,6 +32,11 @@ public sealed class BackendStoragePaths
     public string DatabaseJournalPath { get; }
     public string DatabaseConfigPath { get; }
     public string DatabaseResetPendingPath { get; }
+    internal string SchemaMigrationStagePath => $"{DatabasePath}.schema-stage";
+    internal string SchemaMigrationBackupPath => $"{DatabasePath}.schema-backup";
+    internal string SchemaMigrationIntentPath => $"{DatabasePath}.schema-intent";
+    internal string SchemaMigrationConfigBackupPath => $"{DatabaseConfigPath}.schema-backup";
+    internal string SchemaMigrationConfigStagePath => $"{DatabaseConfigPath}.schema-stage";
     public string LogsDirectory { get; }
 
     public string GetTemporaryDatabaseConfigSearchPattern() =>

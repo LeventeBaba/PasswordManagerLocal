@@ -217,7 +217,7 @@
       "passwordmanagerlocal.common.preferences": {
         "type": "Project",
         "dependencies": {
-          "PasswordManagerLocal.Common.Contracts": "[1.0.0, )"
+          "PasswordManagerLocal.Common.Contracts": "[1.1.0, )"
         }
       },
       "SkiaSharp.NativeAssets.Win32": {

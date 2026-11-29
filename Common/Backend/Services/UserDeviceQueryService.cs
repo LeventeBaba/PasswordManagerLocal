@@ -94,7 +94,10 @@ public sealed class UserDeviceQueryService : IUserDeviceQueryService
                     link.Device!,
                     deviceData,
                     presentationNames[link.DeviceId],
-                    IsRemoteDeviceOnline(localCanSync, link, link.Device!)));
+                    IsRemoteDeviceOnline(localCanSync, link, link.Device!),
+                    localCanSync && IsEligibleRemoteDevice(link, link.Device)
+                        ? _onlineStatusEvaluator.GetSyncCompatibility(link.Device!.TlsCertFingerprint)
+                        : DeviceSyncCompatibility.None));
         }
 
         ct.ThrowIfCancellationRequested();
@@ -134,7 +137,8 @@ public sealed class UserDeviceQueryService : IUserDeviceQueryService
         Device device,
         UserDeviceData deviceData,
         string presentationName,
-        bool isOnline) => new()
+        bool isOnline,
+        DeviceSyncCompatibility syncCompatibility) => new()
     {
         DeviceId = link.DeviceId,
         Name = presentationName,
@@ -154,6 +158,7 @@ public sealed class UserDeviceQueryService : IUserDeviceQueryService
         IsDeleted = link.IsDeleted,
         LinkedAt = UtcDateTimeUtil.ToUtc(deviceData.LinkedAt),
         DeletedAt = UtcDateTimeUtil.ToUtc(link.DeletedAt),
+        SyncCompatibility = syncCompatibility,
         IsCurrentDevice = false
     };
 

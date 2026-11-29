@@ -8,5 +8,6 @@ public enum RevocationDeliveryWorkKind
     BlockedHistoryResetEvidence,
     AuthorityConflict,
     UnverifiedEvidence,
-    Completed
+    Completed,
+    LegacyDeliveryUnverified
 }

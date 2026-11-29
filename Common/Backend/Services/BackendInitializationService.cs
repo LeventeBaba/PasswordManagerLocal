@@ -7,6 +7,8 @@ using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Configuration;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Security;
+using PasswordManagerLocal.Common.Backend.Persistence.Migrations;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
@@ -16,18 +18,22 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
     private readonly IDeviceIdentityService _deviceIdentity;
     private readonly BackendStoragePaths _storagePaths;
     private readonly SqliteConnectionFactory _connections;
+    private readonly IKeyProtector _keyProtector;
     private readonly ICriticalControlIngressStore? _criticalIngress;
 
     public BackendInitializationService(
         IServiceScopeFactory scopeFactory,
         IDeviceIdentityService deviceIdentity,
         BackendStoragePaths storagePaths,
-        SqliteConnectionFactory connections, ICriticalControlIngressStore? criticalIngress = null)
+        SqliteConnectionFactory connections,
+        IKeyProtector keyProtector,
+        ICriticalControlIngressStore? criticalIngress = null)
     {
         _scopeFactory = scopeFactory;
         _deviceIdentity = deviceIdentity;
         _storagePaths = storagePaths;
         _connections = connections;
+        _keyProtector = keyProtector;
         _criticalIngress = criticalIngress;
     }
 
@@ -49,6 +55,8 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
     private async Task InitializeCoreAsync(CancellationToken cancellationToken)
     {
         BackendDebugLog.OperationStarted("Backend database and device identity initialization", "Initialization");
+
+        await DatabaseSchemaMigrator.MigrateIfRequiredAsync(_storagePaths, _keyProtector, cancellationToken);
 
         if (await DatabaseEncryptionMigrator.MigrateIfRequiredAsync(
                 _storagePaths,

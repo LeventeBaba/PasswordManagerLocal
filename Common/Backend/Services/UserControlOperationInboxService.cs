@@ -192,7 +192,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             await _membershipAuthorization.VerifyControlAuthorAsync(envelope, ct);
             if (isAccountDeletion)
             {
-                deletionPayload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope.OperationPayload);
+                deletionPayload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope);
                 DeletedUserBarrierUtil.ValidateEnvelopePayloadMatch(envelope, deletionPayload);
             }
         }
@@ -373,7 +373,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             _operations.Update(existing);
             if (envelope.OperationType == UserControlOperationType.AccountDeletion)
             {
-                var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope.OperationPayload);
+                var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope);
                 DeletedUserBarrierUtil.ValidateEnvelopePayloadMatch(envelope, payload);
                 await InstallVerifiedDeletionBarrierAsync(envelope, payload, ct);
             }
@@ -789,7 +789,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         if (_deletionBarriers is null || _deletionCleanup is null)
             throw new InvalidOperationException("Authoritative account-deletion services are not registered.");
 
-        var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope.OperationPayload);
+        var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope);
         DeletedUserBarrierUtil.ValidateEnvelopePayloadMatch(envelope, payload);
 
         var barrier = await _deletionBarriers.GetAsync(envelope.UserId, ct);

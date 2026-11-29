@@ -115,7 +115,7 @@ public sealed class UserDeletionService : IUserDeletionService
                         // Ordinary pending snapshots do not need to be merged before deletion. Their
                         // contents cannot affect deletion authority and are removed in this transaction.
                         var envelope = await _controlWriter.CreateAppliedAccountDeletionUnderLifecycleAsync(user, token);
-                        var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope.OperationPayload);
+                        var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope);
                         var barrier = DeletedUserBarrierUtil.Create(envelope, payload, DateTimeOffset.UtcNow);
                         await _barriers.AddAsync(barrier, token);
 

@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Sync.Compatibility;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Text.Json;
 
@@ -10,11 +11,13 @@ namespace PasswordManagerLocal.Common.Backend.Sync;
 
 public static class UserControlOperationEnvelopeUtil
 {
+    internal const int CurrentFormatVersion = 3;
     private const string ContentDomain = "PasswordManagerLocal.Common.Backend.UserControlOperation.Content.v3";
     private const string SignatureDomain = "PasswordManagerLocal.Common.Backend.UserControlOperation.Signature.v3";
 
     public static void FillOriginAuthentication(UserControlOperationEnvelope envelope, IDeviceIdentityService identity)
     {
+        envelope.FormatVersion = CurrentFormatVersion;
         ValidateUnsigned(envelope);
         if (envelope.OriginDeviceId != identity.LocalDeviceId ||
             envelope.OriginInstanceId != identity.OriginInstanceId)
@@ -38,6 +41,8 @@ public static class UserControlOperationEnvelopeUtil
         var operationHash = CalculateOperationHash(envelope);
         if (!Hashing.Verify(envelope.OperationHash, operationHash))
             throw new InvalidDataException("The control-operation hash is invalid.");
+        if (IsLegacy(envelope))
+            V1_0ControlHistoryFormat.ValidateEnvelope(envelope);
     }
 
     public static void VerifyWithSigningKey(UserControlOperationEnvelope envelope, ReadOnlySpan<byte> historicalSigningPublicKey)
@@ -49,7 +54,10 @@ public static class UserControlOperationEnvelopeUtil
             SignatureAlgorithm.Ed25519,
             historicalSigningPublicKey,
             KeyBlobFormat.RawPublicKey);
-        if (!SignatureAlgorithm.Ed25519.Verify(publicKey, BuildSignatureBytes(envelope), envelope.OriginSignature))
+        var signatureBytes = IsLegacy(envelope)
+            ? V1_0ControlHistoryFormat.BuildSignatureBytes(envelope)
+            : BuildSignatureBytes(envelope);
+        if (!SignatureAlgorithm.Ed25519.Verify(publicKey, signatureBytes, envelope.OriginSignature))
             throw new InvalidDataException("The control-operation signature is invalid.");
     }
 
@@ -228,13 +236,19 @@ public static class UserControlOperationEnvelopeUtil
         return bytes;
     }
 
-    public static AccountDeletionPayload DeserializeAccountDeletionPayload(ReadOnlySpan<byte> bytes)
+    public static AccountDeletionPayload DeserializeAccountDeletionPayload(ReadOnlySpan<byte> bytes) =>
+        DecodeAccountDeletionPayload(bytes, legacy: false);
+
+    public static AccountDeletionPayload DeserializeAccountDeletionPayload(UserControlOperationEnvelope envelope) =>
+        DecodeAccountDeletionPayload(envelope.OperationPayload, IsLegacy(envelope));
+
+    private static AccountDeletionPayload DecodeAccountDeletionPayload(ReadOnlySpan<byte> bytes, bool legacy)
     {
         if (bytes.Length == 0 || bytes.Length > SyncConstants.MaxUserControlOperationPayloadBytes)
             throw new InvalidDataException("The account-deletion payload size is invalid.");
         var payload = JsonSerializer.Deserialize(bytes, BackendJsonSerializerContext.Default.AccountDeletionPayload)
             ?? throw new InvalidDataException("The account-deletion payload is invalid.");
-        ValidateAccountDeletionPayload(payload);
+        ValidateAccountDeletionPayload(payload, legacy);
         return payload;
     }
 
@@ -283,7 +297,10 @@ public static class UserControlOperationEnvelopeUtil
         ValidateAccountDeletionPayload(payload);
     }
 
-    public static void ValidateAccountDeletionPayload(AccountDeletionPayload payload)
+    public static void ValidateAccountDeletionPayload(AccountDeletionPayload payload) =>
+        ValidateAccountDeletionPayload(payload, legacy: false);
+
+    internal static void ValidateAccountDeletionPayload(AccountDeletionPayload payload, bool legacy)
     {
         if (payload.UserId == Guid.Empty || payload.DeletionGeneration == Guid.Empty ||
             payload.KeyEpoch <= 0 || payload.MembershipEpoch <= 0 ||
@@ -315,8 +332,18 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The account-deletion membership evidence is invalid or duplicated.");
         }
 
-        if (!Hashing.Verify(payload.MembershipHistoryHash, CalculateAccountDeletionMembershipHistoryHash(payload.KnownMembers)) ||
-            !Hashing.Verify(payload.IntegrityHash, CalculateAccountDeletionPayloadIntegrityHash(payload)))
+        if (legacy && payload.KnownMembers.Any(member =>
+                member.SignPublicKey.Length != 0 || member.AdditionOperationHash is not null || member.RemovalOperationHash is not null))
+            throw new InvalidDataException("Legacy deletion payloads cannot carry unsigned extensions to the membership summary.");
+
+        var historyHash = legacy
+            ? V1_0ControlHistoryFormat.CalculateAccountDeletionMembershipHistoryHash(payload.KnownMembers)
+            : CalculateAccountDeletionMembershipHistoryHash(payload.KnownMembers);
+        var integrityHash = legacy
+            ? V1_0ControlHistoryFormat.CalculateAccountDeletionPayloadIntegrityHash(payload)
+            : CalculateAccountDeletionPayloadIntegrityHash(payload);
+        if (!Hashing.Verify(payload.MembershipHistoryHash, historyHash) ||
+            !Hashing.Verify(payload.IntegrityHash, integrityHash))
         {
             throw new InvalidDataException("The account-deletion payload integrity hash is invalid.");
         }
@@ -465,9 +492,13 @@ public static class UserControlOperationEnvelopeUtil
         return Hashing.SHA256Hash(stream.ToArray());
     }
 
+    internal static bool IsLegacy(UserControlOperationEnvelope envelope) => envelope.FormatVersion is null;
+
     public static byte[] CalculateOperationHash(UserControlOperationEnvelope envelope)
     {
         ValidateUnsigned(envelope);
+        if (IsLegacy(envelope))
+            return V1_0ControlHistoryFormat.CalculateOperationHash(envelope);
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         writer.Write(ContentDomain);
@@ -504,6 +535,7 @@ public static class UserControlOperationEnvelopeUtil
 
     public static UserControlOperationEnvelope CopyCoreProof(UserControlOperationEnvelope proof) => new()
     {
+        FormatVersion = proof.FormatVersion,
         OperationId = proof.OperationId, UserId = proof.UserId, OperationType = proof.OperationType,
         OriginDeviceId = proof.OriginDeviceId, OriginInstanceId = proof.OriginInstanceId, OriginSequence = proof.OriginSequence,
         PreviousKeyEpoch = proof.PreviousKeyEpoch, ResultingKeyEpoch = proof.ResultingKeyEpoch,
@@ -527,6 +559,8 @@ public static class UserControlOperationEnvelopeUtil
 
     private static void ValidateUnsigned(UserControlOperationEnvelope envelope)
     {
+        if (envelope.FormatVersion is not (null or CurrentFormatVersion))
+            throw new InvalidDataException("The signed control-operation format is unsupported.");
         if (envelope.RevocationHistoryProofs is null || envelope.RevocationHistoryProofs.Count > SyncConstants.MaxUserControlInventoryEntries ||
             envelope.RevocationHistoryProofs.Any(p => p is null || p.RevocationHistoryProofs is null || p.RevocationHistoryProofs.Count != 0))
             throw new InvalidDataException("Retirement evidence must contain bounded, non-nested signed proof envelopes.");
@@ -555,7 +589,7 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The control-operation type or origin sequence is invalid.");
         if (envelope.CreatedAtUtc == default)
             throw new InvalidDataException("The control-operation creation time is missing.");
-        if (envelope.OperationPayload.Length == 0 ||
+        if (envelope.OperationPayload is null || envelope.OperationPayload.Length == 0 ||
             envelope.OperationPayload.Length > SyncConstants.MaxUserControlOperationPayloadBytes)
         {
             throw new InvalidDataException("The control-operation payload size is invalid.");

@@ -3,8 +3,26 @@ syntax = "proto3";
 package sync;
 option csharp_namespace = "PasswordManagerLocal.Common.Backend.Sync";
 
-message HelloRequest  { string user_id = 1; string device_id = 2; bytes dataset_hash = 3; bytes sign_pub = 4; int32 database_version = 5; int32 protocol_version = 6; }
-message HelloReply    { bool ok = 1; int32 protocol_version = 2; string device_id = 3; bytes sign_pub = 4; bool sync_available = 5; }
+message HelloRequest {
+  string user_id = 1;
+  string device_id = 2;
+  bytes dataset_hash = 3;
+  bytes sign_pub = 4;
+  int32 database_version = 5;
+  int32 protocol_version = 6;
+  // Diagnostic-only requests do not establish a sync session on current peers.
+  bool version_probe = 7;
+}
+message HelloReply {
+  bool ok = 1;
+  int32 protocol_version = 2;
+  string device_id = 3;
+  bytes sign_pub = 4;
+  bool sync_available = 5;
+  // Populated only for an authenticated peer rejected on version grounds.
+  bool incompatible_version = 6;
+  int32 database_version = 7;
+}
 
 message NeedSyncRequest { int64 since_ts = 1; }
 message NeedSyncReply   { bool needed = 1; int64 latest_ts = 2; }

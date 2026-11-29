@@ -8,6 +8,8 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Sync.Compatibility;
+using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Security;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -63,6 +65,12 @@ public sealed class TcpSyncClientService : ISyncTransportClientService
         {
             await using var connection = await ConnectAsync(host, port, serverFingerprintHex, ct);
             var hello = await SendHelloAsync(connection.Stream, ct);
+            var compatibility = await IdentifyVersionMismatchAsync(
+                hello, host, port, connection.ServerFingerprintHex, expectedDeviceId, expectedSignPublicKey, ct);
+            if (compatibility != DeviceSyncCompatibility.None)
+                return new DevicePresenceProbeResult(true) { SyncCompatibility = compatibility };
+            if (!IsCompatibleHello(hello))
+                return DevicePresenceProbeResult.Failed(DevicePresenceFailureKind.ProtocolUnavailable);
             if (!IsExpectedPeerIdentity(hello, expectedDeviceId, expectedSignPublicKey))
             {
                 BackendDebugLog.Debug(
@@ -368,28 +376,21 @@ public sealed class TcpSyncClientService : ISyncTransportClientService
         return deltas;
     }
 
-    private async Task<HelloReply> SendHelloAsync(Stream stream, CancellationToken ct)
+    private async Task<HelloReply> SendHelloAsync(Stream stream, CancellationToken ct,
+        int databaseVersion = DatabaseConstants.CurrentDbVersion, int protocolVersion = SyncConstants.SyncProtocolVersion,
+        bool versionProbe = false)
     {
         await WriteFrameAsync(stream, SyncTcpMessageType.HelloRequest, new HelloRequest
         {
             DeviceId = _identity.DeviceIdHex,
             SignPub = ByteString.CopyFrom(_identity.SignPublicKey),
-            DatabaseVersion = DatabaseConstants.CurrentDbVersion,
-            ProtocolVersion = SyncConstants.SyncProtocolVersion
+            DatabaseVersion = databaseVersion,
+            ProtocolVersion = protocolVersion,
+            VersionProbe = versionProbe
         }, ct);
 
         var helloFrame = await ReadRequiredAsync(stream, SyncTcpMessageType.HelloReply, ct);
-        var hello = helloFrame.Parse(HelloReply.Parser);
-        if (!hello.Ok ||
-            hello.ProtocolVersion != SyncConstants.SyncProtocolVersion ||
-            !hello.SyncAvailable ||
-            string.IsNullOrWhiteSpace(hello.DeviceId) ||
-            hello.SignPub.Length == 0)
-        {
-            throw new InvalidDataException("The remote peer rejected the synchronization hello or did not expose the required synchronization protocol.");
-        }
-
-        return hello;
+        return helloFrame.Parse(HelloReply.Parser);
     }
 
     private async Task AuthenticateSyncPeerAsync(
@@ -410,34 +411,65 @@ public sealed class TcpSyncClientService : ISyncTransportClientService
         }
 
         if (device is null || !device.IsTrusted || device.IsBlocked || device.Id == _identity.LocalDeviceId ||
-            device.SignPublicKey.Length == 0 ||
-            !IsExpectedPeerIdentity(hello, Convert.ToHexString(Hashing.SHA256Hash(device.SignPublicKey)), device.SignPublicKey))
-        {
-            throw new InvalidDataException("The synchronization hello does not match the trusted identity for this TLS certificate.");
-        }
+            device.SignPublicKey.Length == 0)
+            throw new InvalidDataException("The synchronization connection does not match a trusted device.");
 
-        _presenceRegistry.RefreshAuthenticated(
-            serverFingerprintHex,
-            new DiscoveredDeviceEndpoint
-            {
-                Host = host,
-                Port = port,
-                TlsCertFingerprint = serverFingerprintHex
-            },
-            DevicePresenceObservationSource.OutgoingSync);
+        var expectedDeviceId = Convert.ToHexString(Hashing.SHA256Hash(device.SignPublicKey));
+        var compatibility = await IdentifyVersionMismatchAsync(
+            hello, host, port, serverFingerprintHex, expectedDeviceId, device.SignPublicKey, ct);
+        if (compatibility == DeviceSyncCompatibility.None &&
+            (!IsCompatibleHello(hello) || !IsExpectedPeerIdentity(hello, expectedDeviceId, device.SignPublicKey)))
+            throw new InvalidDataException("The remote peer rejected synchronization or returned an unexpected identity.");
+
+        var endpoint = new DiscoveredDeviceEndpoint
+        {
+            Host = host,
+            Port = port,
+            TlsCertFingerprint = serverFingerprintHex
+        };
+        _presenceRegistry.RefreshSyncCompatibility(serverFingerprintHex, endpoint,
+            DevicePresenceObservationSource.OutgoingSync, compatibility);
+        if (compatibility != DeviceSyncCompatibility.None)
+            throw new PeerSyncVersionMismatchException();
         BackendDebugLog.Debug(
             $"Authenticated device presence was refreshed through outgoing synchronization. TargetDeviceId={device.Id:N}, FingerprintPrefix={FingerprintPrefix(serverFingerprintHex)}.",
             "Presence");
     }
 
+    private async Task<DeviceSyncCompatibility> IdentifyVersionMismatchAsync(
+        HelloReply reply, string host, int port, string fingerprint,
+        string expectedDeviceId, byte[] expectedSignPublicKey, CancellationToken ct)
+    {
+        if (!reply.Ok && !reply.SyncAvailable && reply.IncompatibleVersion &&
+            reply.ProtocolVersion > 0 && reply.DatabaseVersion > 0 &&
+            IsExpectedPeerIdentity(reply, expectedDeviceId, expectedSignPublicKey))
+            return SyncHelloCompatibility.Classify(reply.DatabaseVersion, reply.ProtocolVersion);
+
+        if (!SyncHelloCompatibility.IsUnspecifiedRejection(reply))
+            return DeviceSyncCompatibility.None;
+
+        // Production v1.0 sends an empty rejection. Open a separate pinned connection
+        // to verify its version. Disposal ends this connection after the hello.
+        await using var diagnostic = await ConnectAsync(host, port, fingerprint, ct);
+        var legacy = await SendHelloAsync(diagnostic.Stream, ct,
+            SyncHelloCompatibility.V1_0DatabaseVersion, SyncHelloCompatibility.V1_0ProtocolVersion, versionProbe: true);
+        return legacy.Ok && legacy.SyncAvailable && !legacy.IncompatibleVersion &&
+            legacy.ProtocolVersion == SyncHelloCompatibility.V1_0ProtocolVersion &&
+            IsExpectedPeerIdentity(legacy, expectedDeviceId, expectedSignPublicKey)
+            ? DeviceSyncCompatibility.RemoteUpdateRequired
+            : DeviceSyncCompatibility.None;
+    }
+
+    private static bool IsCompatibleHello(HelloReply hello) =>
+        hello.Ok && hello.SyncAvailable && !hello.IncompatibleVersion &&
+        hello.ProtocolVersion == SyncConstants.SyncProtocolVersion;
+
     private static bool IsExpectedPeerIdentity(
         HelloReply hello,
         string expectedDeviceId,
         byte[] expectedSignPublicKey) =>
-        hello.SyncAvailable &&
-        hello.ProtocolVersion == SyncConstants.SyncProtocolVersion &&
         string.Equals(hello.DeviceId, expectedDeviceId, StringComparison.OrdinalIgnoreCase) &&
-        CryptographicOperations.FixedTimeEquals(hello.SignPub.ToByteArray(), expectedSignPublicKey);
+        CryptographicOperations.FixedTimeEquals(hello.SignPub.Span, expectedSignPublicKey);
 
     private static string FingerprintPrefix(string fingerprint)
     {

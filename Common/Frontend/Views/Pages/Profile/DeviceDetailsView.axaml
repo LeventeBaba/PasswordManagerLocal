@@ -138,6 +138,10 @@
               Command="{Binding ToggleDeviceSyncCommand}" CommandParameter="{Binding SelectedDevice}"
               OnContent="{Binding SelectedDevice.SyncToggleOnLabel}"
               OffContent="{Binding SelectedDevice.SyncToggleOffLabel}" />
+          <TextBlock Text="{Binding SelectedDevice.SyncCompatibilityMessage}"
+                     IsVisible="{Binding SelectedDevice.ShowSyncCompatibility}"
+                     TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
         <Border Classes="dangerZone" IsVisible="{Binding SelectedDevice.IsBlocked}">
           <StackPanel Spacing="8">

@@ -51,6 +51,18 @@ internal sealed class BackendStorageCleaner
         DeleteFileIfExists($"{_paths.DatabaseMigrationBackupPath}-wal");
         DeleteFileIfExists($"{_paths.DatabaseMigrationBackupPath}-shm");
         DeleteFileIfExists($"{_paths.DatabaseMigrationBackupPath}-journal");
+        foreach (var path in new[] { _paths.SchemaMigrationStagePath, _paths.SchemaMigrationBackupPath })
+        {
+            DeleteFileIfExists(path);
+            DeleteFileIfExists($"{path}-wal");
+            DeleteFileIfExists($"{path}-shm");
+            DeleteFileIfExists($"{path}-journal");
+        }
+        DeleteFileIfExists(_paths.SchemaMigrationIntentPath);
+        DeleteFileIfExists($"{_paths.SchemaMigrationIntentPath}.tmp");
+        DeleteFileIfExists(_paths.SchemaMigrationConfigStagePath);
+        DeleteFileIfExists(_paths.SchemaMigrationConfigBackupPath);
+        DeleteFileIfExists($"{_paths.SchemaMigrationConfigBackupPath}.tmp");
         DeleteFileIfExists(_paths.DatabaseConfigPath);
         DeleteFileIfExists($"{_paths.DatabaseConfigPath}.tmp");
 

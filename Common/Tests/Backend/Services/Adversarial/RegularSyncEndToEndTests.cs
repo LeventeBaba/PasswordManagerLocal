@@ -256,6 +256,51 @@ public sealed partial class RegularSyncEndToEndTests
         Assert.IsFalse(pair.Target.Presence.IsOnline(unknown.Identity.FingerprintHex, StepTimeout));
     }
 
+    [TestMethod]
+    [Timeout(TestTimeoutMilliseconds)]
+    [TestCategory("Integration")]
+    public async Task LegacyPeer_IsIdentifiedByPinnedHelloWithoutSendingVaultFrames()
+    {
+        await using var pair = await CreateEnrolledPairAsync();
+        await PauseAutomaticDeliveryAsync(pair);
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var deadline = new CancellationTokenSource(StepTimeout);
+        var ct = deadline.Token;
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var fingerprint = pair.Target.Identity.FingerprintHex;
+        var client = CreateTcpClient(pair.Source);
+        var serving = ServeLegacyHelloAsync();
+        var attempt = Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Backend.Exceptions.PeerSyncVersionMismatchException>(
+            () => client.ExchangeUserControlOperationInventoryAsync("127.0.0.1", port, fingerprint, new(), ct));
+        await Task.WhenAll(serving, attempt);
+        Assert.IsTrue(pair.Source.Presence.TryGetSnapshot(fingerprint, out var paused));
+        Assert.AreEqual(DeviceSyncCompatibility.RemoteUpdateRequired, paused!.SyncCompatibility);
+
+        async Task ServeLegacyHelloAsync()
+        {
+            await using (var first = await LoopbackSyncPeer.AcceptAsync(listener, pair.Target.Identity, pair.Source.Identity, ct))
+            {
+                var frame = await LoopbackSyncPeer.ReadFrameAsync(first.Stream, SyncTcpMessageType.HelloRequest, ct);
+                var hello = frame.Parse(HelloRequest.Parser);
+                Assert.AreEqual(SyncConstants.SyncProtocolVersion, hello.ProtocolVersion);
+                Assert.IsFalse(hello.VersionProbe);
+                await SyncTcpFrameIo.WriteAsync(first.Stream, SyncTcpMessageType.HelloReply, new HelloReply(), ct);
+            }
+            await using var second = await LoopbackSyncPeer.AcceptAsync(listener, pair.Target.Identity, pair.Source.Identity, ct);
+            var diagnostic = (await LoopbackSyncPeer.ReadFrameAsync(second.Stream, SyncTcpMessageType.HelloRequest, ct))
+                .Parse(HelloRequest.Parser);
+            Assert.AreEqual(12, diagnostic.DatabaseVersion);
+            Assert.AreEqual(14, diagnostic.ProtocolVersion);
+            Assert.IsTrue(diagnostic.VersionProbe);
+            var reply = CreateHelloReply(pair.Target.Identity);
+            reply.ProtocolVersion = 14;
+            await SyncTcpFrameIo.WriteAsync(second.Stream, SyncTcpMessageType.HelloReply, reply, ct);
+            Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(second.Stream, ct),
+                "The diagnostic connection must end before any control inventory or vault data.");
+        }
+    }
+
     private static TcpSyncClientService CreateTcpClient(ProductionSyncTestHost host) =>
         new(host.Identity, host.Services.GetRequiredService<ISyncDeviceIdentityService>(), host.Presence,
             host.Services.GetRequiredService<IServiceScopeFactory>());

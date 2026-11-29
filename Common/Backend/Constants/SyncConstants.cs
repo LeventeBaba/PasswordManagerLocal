@@ -7,7 +7,7 @@ public static class SyncConstants
     public const string PFXPassword = "";
 
     public const int SyncPort = SyncProtocolDefaults.TcpPort;
-    public const int SyncProtocolVersion = 17;
+    public const int SyncProtocolVersion = 15;
     public const int MaxPeerEndpointHints = 32;
     public const string LocalDiscoveryMulticastAddress = "239.255.67.67";
     public const int LocalDiscoveryPort = SyncProtocolDefaults.DiscoveryUdpPort;

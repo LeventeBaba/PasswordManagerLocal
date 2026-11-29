@@ -17,6 +17,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
+using PasswordManagerLocal.Common.Backend.Sync.Compatibility;
 
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
@@ -42,17 +43,36 @@ public sealed class SyncPeerProtocolHandler
     {
         using var scope = _root.CreateScope();
         Device? remoteDevice = null;
+        if (request.DatabaseVersion <= 0 || request.ProtocolVersion <= 0)
+            return new HelloReply { Ok = false };
 
+        var versionMismatch = !DatabaseVersionCompatibilityUtil.IsIncomingDatabaseVersionSupported(request.DatabaseVersion) ||
+            request.ProtocolVersion != SyncConstants.SyncProtocolVersion;
         try
         {
-            ValidateIncomingDatabaseVersionForSync(request.DatabaseVersion);
-            ValidateIncomingProtocolVersion(request.ProtocolVersion);
             remoteDevice = await ValidateRemoteDeviceAsync(scope.ServiceProvider, context, request.DeviceId, request.SignPub.ToByteArray(), ct);
             var identity = scope.ServiceProvider.GetRequiredService<IDeviceIdentityService>();
-            scope.ServiceProvider.GetService<IDevicePresenceRegistry>()?.RefreshAuthenticated(
-                remoteDevice.TlsCertFingerprint,
-                endpoint: null,
-                DevicePresenceObservationSource.IncomingSync);
+            var presence = scope.ServiceProvider.GetService<IDevicePresenceRegistry>();
+            if (versionMismatch || request.VersionProbe)
+            {
+                // A diagnostic request can intentionally advertise a legacy version.
+                if (!request.VersionProbe)
+                    presence?.RefreshSyncCompatibility(remoteDevice.TlsCertFingerprint, endpoint: null,
+                        DevicePresenceObservationSource.IncomingSync,
+                        SyncHelloCompatibility.Classify(request.DatabaseVersion, request.ProtocolVersion));
+
+                return new HelloReply
+                {
+                    IncompatibleVersion = true,
+                    DatabaseVersion = DatabaseConstants.CurrentDbVersion,
+                    ProtocolVersion = SyncConstants.SyncProtocolVersion,
+                    DeviceId = identity.DeviceIdHex,
+                    SignPub = ByteString.CopyFrom(identity.SignPublicKey)
+                };
+            }
+
+            presence?.RefreshSyncCompatibility(remoteDevice.TlsCertFingerprint, endpoint: null,
+                DevicePresenceObservationSource.IncomingSync, DeviceSyncCompatibility.None);
             BackendDebugLog.Debug(
                 $"Authenticated device presence was refreshed through incoming synchronization. RemoteDeviceId={remoteDevice.Id:N}.",
                 "Presence");
@@ -68,10 +88,12 @@ public sealed class SyncPeerProtocolHandler
         }
         catch (Exception ex)
         {
-            remoteDevice ??= await TryFindRemoteDeviceForInvalidAttemptAsync(scope.ServiceProvider, context, ct);
-
-            if (remoteDevice is not null && !remoteDevice.IsBlocked && ShouldRecordHelloFailure(ex))
-                await RecordInvalidAttemptAsync(remoteDevice, ex.Message, ct);
+            if (!versionMismatch && !request.VersionProbe)
+            {
+                remoteDevice ??= await TryFindRemoteDeviceForInvalidAttemptAsync(scope.ServiceProvider, context, ct);
+                if (remoteDevice is not null && !remoteDevice.IsBlocked && ShouldRecordHelloFailure(ex))
+                    await RecordInvalidAttemptAsync(remoteDevice, ex.Message, ct);
+            }
 
             return new HelloReply { Ok = false };
         }

@@ -49,7 +49,7 @@ public static class RevocationDeliveryReceiptUtil
         // Deletion's signed member summary is an additional binding, never a replacement for retained history.
         if (operation.OperationType == UserControlOperationType.AccountDeletion)
         {
-            var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation.OperationPayload);
+            var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation);
             var member = payload.KnownMembers.SingleOrDefault(m => m.AuthorizationId == recipient.AuthorizationId);
             if (member is null || member.DeviceId != recipient.DeviceId || member.OriginInstanceId != recipient.OriginInstanceId ||
                 !Hashing.Verify(member.SignPublicKeyHash, recipient.SignPublicKeyHash) ||

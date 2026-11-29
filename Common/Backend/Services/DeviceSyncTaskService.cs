@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Sync;
 using System.Collections.Concurrent;
@@ -32,7 +33,9 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
     // This is process-local: agent restarts and network-service restarts always recheck peers.
     private static readonly TimeSpan InteractiveReconciliationInterval = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan BackgroundReconciliationInterval = TimeSpan.FromMinutes(3);
+    private static readonly TimeSpan VersionMismatchRetryInterval = TimeSpan.FromSeconds(30);
     private readonly Dictionary<Guid, SuccessfulReconciliation> _lastSuccessfulReconciliations = new();
+    private readonly Dictionary<Guid, VersionMismatchRetry> _versionMismatchRetries = new();
     private readonly Dictionary<Guid, DiscoveredDeviceEndpoint> _runningEndpoints = new();
     private readonly ConcurrentDictionary<Guid, byte> _runningDeviceIds = new();
     private readonly ConcurrentDictionary<Guid, Task> _runningTasks = new();
@@ -99,6 +102,16 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
         {
             if (!_identity.IsSyncOn || _runtimeCancellation.IsCancellationRequested)
                 return false;
+
+            if (_versionMismatchRetries.TryGetValue(device.Id, out var retry))
+            {
+                var elapsed = _clock.GetUtcNow() - retry.ObservedAt;
+                if (elapsed >= TimeSpan.Zero && elapsed < VersionMismatchRetryInterval &&
+                    SameEndpoint(retry.Endpoint, endpoint))
+                    return false;
+
+                _versionMismatchRetries.Remove(device.Id);
+            }
 
             if (_runningDeviceIds.ContainsKey(device.Id))
             {
@@ -178,6 +191,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
                 _runningDeviceIds.Clear();
                 _runningEndpoints.Clear();
                 _lastSuccessfulReconciliations.Clear();
+                _versionMismatchRetries.Clear();
                 _runningTasks.Clear();
                 _pendingStarts.Clear();
                 idleSignals = _idleSignals.Values.ToArray();
@@ -199,6 +213,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
         {
             _runtimeCancellation.Cancel();
             _lastSuccessfulReconciliations.Clear();
+            _versionMismatchRetries.Clear();
             _runningEndpoints.Clear();
             _pendingStarts.Clear();
             idleSignals = _idleSignals.Values.ToArray();
@@ -217,6 +232,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
         var evidenceVersion = _deliveryActivity?.EvidenceVersion ?? 0;
         var completedFullReconciliation = false;
         var attemptedFullReconciliation = false;
+        var versionMismatch = false;
         BackendDebugLog.Info(
             $"Outgoing synchronization worker started. TargetDeviceId={targetDevice.Id:N}, Endpoint={endpoint.Host}:{endpoint.Port}.",
             "Synchronization");
@@ -286,6 +302,10 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
         }
+        catch (PeerSyncVersionMismatchException)
+        {
+            versionMismatch = true;
+        }
         catch (Exception ex)
         {
             BackendDebugLog.Error($"Outgoing synchronization worker for device {targetDevice.Id:N} failed: {ex.Message}", ex);
@@ -321,6 +341,17 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
                                   _runningDeviceIds.ContainsKey(targetDevice.Id);
                 if (ownsRunningSlot)
                 {
+                    if (versionMismatch && !ct.IsCancellationRequested)
+                    {
+                        var now = _clock.GetUtcNow();
+                        foreach (var expired in _versionMismatchRetries
+                            .Where(pair => now < pair.Value.ObservedAt ||
+                                now - pair.Value.ObservedAt >= VersionMismatchRetryInterval)
+                            .Select(pair => pair.Key).ToArray())
+                            _versionMismatchRetries.Remove(expired);
+                        _versionMismatchRetries[targetDevice.Id] = new VersionMismatchRetry(CloneEndpoint(endpoint), now);
+                    }
+
                     if (attemptedFullReconciliation)
                     {
                         if (completedFullReconciliation && pendingCheckSucceeded && !hasQueued &&
@@ -996,6 +1027,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
             FingerprintUtil.NormalizeOrEmpty(b.TlsCertFingerprint), StringComparison.OrdinalIgnoreCase);
 
     private sealed record SuccessfulReconciliation(DiscoveredDeviceEndpoint Endpoint, DateTimeOffset FinishedAt, long EvidenceVersion);
+    private sealed record VersionMismatchRetry(DiscoveredDeviceEndpoint Endpoint, DateTimeOffset ObservedAt);
 
     private bool IsLocalDevice(Device device)
     {
