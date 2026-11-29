@@ -522,13 +522,7 @@ public sealed partial class RegularSyncEndToEndTests
     {
         await using var setup = await CreateThreeDeviceSetupAsync();
 
-        await SynchronizeOneWayUntilAsync(
-            setup.Middle,
-            setup.Original,
-            "all three device memberships are present on the original device",
-            () => HasActiveMembershipForDeviceAsync(
-                setup.Original,
-                setup.NewDevice.Identity.LocalDeviceId));
+        await SynchronizeThirdMembershipAsync(setup);
 
         // All three existing sessions remain alive while the mesh converges.
 

@@ -228,7 +228,7 @@ public sealed class AuthoritativeAccountDeletionTests
     [TestCategory("Security")]
     public async Task RemoteDeletion_AppliesWithoutUserOrKey_RejectsOldSnapshot_AndRemainsRelayable()
     {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
+        await using var database = await SqliteRepositoryTestDatabase.CreateFileBackedAsync();
         using var sourceSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         using var localSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         using var relayPeerSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
