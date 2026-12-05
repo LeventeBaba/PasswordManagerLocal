@@ -71,5 +71,9 @@
   "Agent.Ipc.RegisteredUiRequired": "Ehhez a művelethez a jelenleg regisztrált Password Manager Local felület szükséges.",
   "Agent.Runtime.DatabaseConfigurationInvalid": "A helyi adatbázis konfigurációja hiányzik vagy sérült.",
   "Agent.Runtime.DatabaseKeyUnavailable": "A védett helyi adatbáziskulcs ebben a telepítésben vagy operációsrendszer-fiókban nem állítható helyre.",
-  "Agent.Runtime.DatabaseUnreadable": "A helyi adatbázis nem olvasható a hozzá beállított titkosítási kulccsal."
+  "Agent.Runtime.DatabaseUnreadable": "A helyi adatbázis nem olvasható a hozzá beállított titkosítási kulccsal.",
+  "Agent.Background.StartupDisabledByUser": "Az automatikus indítás a Windowsban le van tiltva. Engedélyezd a Password Manager Local alkalmazást a Windows Gépház > Alkalmazások > Indítópult oldalán, majd próbáld újra a háttérszinkronizálást.",
+  "Agent.Background.StartupControlledByPolicy": "Az automatikus indítást a Windows házirendje szabályozza. A módosításhoz fordulj a rendszergazdához.",
+  "Agent.Background.StartupNeedsUserAction": "Az automatikus indítás ki van kapcsolva. Engedélyezd újra a háttérszinkronizálást az alkalmazás beállításaiban.",
+  "Agent.StartupFailure.DistributionConflict": "A Password Manager Local egy másik Windows-telepítése már fut. Lépj ki teljesen annak értesítési területen található ikonján keresztül, majd indítsd újra ezt a változatot. Egyszerre egy Windows Agent használhatja a szinkronizálást."
 }

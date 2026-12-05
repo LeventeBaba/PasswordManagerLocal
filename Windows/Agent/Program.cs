@@ -109,6 +109,7 @@ internal sealed class Program
         }
 
         WindowsAgentHost? host = null;
+        WindowsAgentDistributionLease? distributionLease = null;
         WindowsNativeApplicationLoop? applicationLoop = null;
         AgentApplicationPreferencesReloadCoordinator? preferencesReloadCoordinator = null;
         WindowsAgentChangeNotificationAdapter? changeNotificationAdapter = null;
@@ -130,6 +131,7 @@ internal sealed class Program
 
         try
         {
+            distributionLease = WindowsAgentDistributionLease.Acquire();
             var stateStore = new WindowsAgentStateStore();
             var admissionGate = new WindowsAgentAdmissionGate();
             var uiCoordinator = new SingleUiConnectionCoordinator();
@@ -149,7 +151,8 @@ internal sealed class Program
                 activationClient,
                 localizer!);
 
-            var backendOwner = new WindowsAgentBackendRuntimeOwner();
+            var backendOwner = new WindowsAgentBackendRuntimeOwner(
+                applicationDataDirectory: applicationDataDirectory);
             changeNotificationAdapter = new WindowsAgentChangeNotificationAdapter(
                 backendOwner,
                 uiCoordinator,
@@ -169,8 +172,13 @@ internal sealed class Program
                 : Path.Combine(
                     AppContext.BaseDirectory,
                     agentExecutableFileName);
-            var startupRegistration = new WindowsRunStartupRegistration(
+#if PML_WINDOWS_STORE
+            IWindowsStartupRegistration startupRegistration = new WindowsPackagedStartupRegistration(
+                new WindowsManifestStartupTask());
+#else
+            IWindowsStartupRegistration startupRegistration = new WindowsRunStartupRegistration(
                 new WindowsAgentStartupCommand(agentExecutablePath, unifiedExecutable));
+#endif
             var backgroundSyncCoordinator = new WindowsBackgroundSyncCoordinator(
                 settingsStore,
                 startupRegistration,
@@ -344,7 +352,11 @@ internal sealed class Program
         catch (Exception exception)
         {
             Trace.TraceError($"The Agent composition root failed: {exception.GetType().Name}");
-            TryShowStartupFailure(localizer, bootstrapLanguage);
+            if (exception is WindowsAgentDistributionConflictException)
+                WindowsNativeMessageBox.ShowError(localizer!.GetString(AgentLocalizationKeys.StartupFailureTitle),
+                    localizer.GetString(AgentLocalizationKeys.StartupDistributionConflict));
+            else
+                TryShowStartupFailure(localizer, bootstrapLanguage);
             exitCode = WindowsAgentExitCode.ShellFailure;
         }
         finally
@@ -410,6 +422,7 @@ internal sealed class Program
                 Trace.TraceError($"The Agent native loop could not be disposed: {exception.GetType().Name}");
                 exitCode = WindowsAgentExitCode.ShellFailure;
             }
+            distributionLease?.Dispose();
         }
 
         return (int)exitCode;

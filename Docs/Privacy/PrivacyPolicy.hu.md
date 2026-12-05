@@ -1,6 +1,6 @@
 # Adatvédelmi tájékoztató — Password Manager Local
 
-Változat 1.1 · Hatályos ettől: 2026-11-07
+Változat 1.2 · Hatályos ettől: 2026-11-25
 
 > Adatvédelmi kérdéseidet és kérelmeidet a leventebaba.dev@gmail.com címen küldheted el.
 
@@ -52,7 +52,9 @@ Ha a háttérműködés be van kapcsolva és elérhető, a Windows-ügynök vagy
 
 Androidon az alkalmazás internet-, hálózati/Wi-Fi-állapot- és multicastengedélyeket kér a kapcsolatokhoz és felderítéshez; kameraengedélyt a QR-beolvasáshoz; továbbá csatlakoztatott eszközökhöz tartozó előtérszolgáltatási, értesítési és rendszerindítási engedélyeket a háttérszolgáltatás működéséhez és újraindításához. A szolgáltatás értesítése jelezheti a háttértevékenységet. A kamerához futásidejű engedély kell. A kamera elutasítása mellett a kézi kódbevitel vagy a képkiválasztás továbbra is használható. Az operációs rendszer korlátozhatja a háttérműködést.
 
-Windowson a szükséges tűzfalszabályok hiányában az alkalmazás felajánlhatja azok beállítását. A módosításhoz az alkalmazásban megadott jóváhagyásod és a Windows rendszergazdai engedélye is szükséges. A beállítás a Password Manager Local ügynök szabályait hozza létre vagy cseréli le. A bejövő TCP 26688-as port az eszközök csatlakoztatására és szinkronizálására, az UDP 26689-es port a felderítésre szolgál. A bejövő szabályok a Windows hálózati profiljaira érvényesek, és nem szűrnek távoli IP-cím szerint. Kimenő szabály csak olyan engedélyezett tűzfalprofilhoz készül, amely alapértelmezésben blokkolja a kimenő forgalmat. Az alkalmazás csak a saját szabályait módosítja, a tűzfal be- vagy kikapcsolt állapotát nem változtatja meg. Ha elutasítod a beállítást, előfordulhat, hogy nem jön létre kapcsolat a társeszközökkel. A helyi jelszótár továbbra is használható.
+A Windows MSI/ZIP-változatában a szükséges tűzfalszabályok hiányában az alkalmazás felajánlhatja azok beállítását. A módosításhoz az alkalmazásban megadott jóváhagyásod és a Windows rendszergazdai engedélye is szükséges. A beállítás a Password Manager Local ügynök szabályait hozza létre vagy cseréli le. A bejövő TCP 26688-as port az eszközök csatlakoztatására és szinkronizálására, az UDP 26689-es port a felderítésre szolgál. A bejövő szabályok a Windows hálózati profiljaira érvényesek, és nem szűrnek távoli IP-cím szerint. Kimenő szabály csak olyan engedélyezett tűzfalprofilhoz készül, amely alapértelmezésben blokkolja a kimenő forgalmat. Az alkalmazás csak a saját szabályait módosítja, a tűzfal be- vagy kikapcsolt állapotát nem változtatja meg. Ha elutasítod a beállítást, előfordulhat, hogy nem jön létre kapcsolat a társeszközökkel. A helyi jelszótár továbbra is használható.
+
+A Microsoft Store-ból származó MSIX-változatnál a Windows a csomag jegyzékéből regisztrálja az alkalmazáshoz és ezekhez a szinkronizálási és felderítési portokhoz kötött bejövő és kimenő tűzfalszabályokat. Ez a változat nem kér rendszergazdai jogosultságot a szabályok átírásához. A Windows házirendje és a kifejezett tiltó szabályok továbbra is megakadályozhatják a kapcsolatokat. A bejelentkezéskori indulást Windows-indítási feladat szabályozza; az alkalmazás nem írja felül a felhasználói vagy házirendi tiltást. Ilyen tiltás után a Windows Indítópult beállításaiban engedélyezd az indulást, majd próbáld újra az alkalmazás beállítását.
 
 ## 8. Kamera, QR-képek és kiválasztott fájlok
 
@@ -85,6 +87,8 @@ Ha hibát találsz, kérlek, jelezd a leventebaba.dev@gmail.com címen. Írd meg
 Az alkalmazás nem nyújt a fejlesztőnél tárolt felhőmentést vagy mesterjelszó-helyreállítási szolgáltatást. Az androidos változat letiltja az alkalmazásadatok automatikus felhőmentését, és kizárásokat állít be az automatikus eszközköltöztetéshez, mert adatbáziskulcsát az adott telepítéshez tartozó Android Keystore-kulcs védi. A szokásos teljes eltávolítás törli a privát helyi adatbázist és a Keystore-kulcsot; az újratelepítés új telepítést indít. Más platformokon az operációs rendszer vagy a mentőeszközök saját beállításaik szerint másolhatják az alkalmazás fájljait. A védett kulcsok másik telepítésben vagy rendszerfiókban használhatatlanok lehetnek.
 
 Az eltávolítás, az alkalmazásadatok törlése, az adatbázis alaphelyzetbe állítása vagy a kulcsok elvesztése végleg megszüntetheti a hozzáférést. Windowson az eltávolítás viselkedése a telepítőtől függ, és felhasználói adatok maradhatnak utána. Ezek a mentési kizárások nem törlik a korábban létrehozott mentéseket és a külön másolt fájlokat. A más eszközökön lévő másolatokat egy helyi eltávolítás nem törli automatikusan. Ezeket a másolatokat is tartsd ellenőrzés alatt, és ne tekints másik eszközt vagy mentést garantált helyreállítási lehetőségnek.
+
+A Microsoft Store MSIX-változata külön, a csomaghoz tartozó LocalCacheFolder könyvtárban tárolja a jelszótárat, a védett kulcs- és konfigurációs adatokat és a beállításokat. Ezt a Windows kizárja az alkalmazásadatok mentési és visszaállítási mechanizmusából. A változat nem importál automatikusan MSI/ZIP-jelszótárat és nem csatlakoztat automatikusan eszközt. A szokásos MSIX-eltávolítás és a Windows alkalmazásadat-alaphelyzetbe állítása törli ennek a telepítésnek a helyi jelszótárát, kulcsadatait és beállításait. A korábbi Windows-telepítés megtartása nem őrzi meg a külön Store-jelszótárat. Amíg hozzáférsz egy másik jogosult eszközhöz, tudatos eszközcsatlakoztatással viheted át a profilt; a jelenlegi alkalmazásban nincs általános fájlmentési funkció.
 
 ## 13. Külső hivatkozások, e-mail és nemzetközi adattovábbítás
 

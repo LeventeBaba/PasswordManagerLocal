@@ -76,6 +76,19 @@ public sealed partial class WindowsInstanceNameProviderTests
                 new FakeWindowsUserIdentityProvider("S-1-5-21-100")));
     }
 
+    [TestMethod]
+    public void DistributionScopesSeparateAllPipesEvenForTheSameWindowsUser()
+    {
+        var user = new FakeWindowsUserIdentityProvider("S-1-5-21-100");
+        var directory = CreateApplicationDataPath();
+        var legacy = new WindowsInstanceNameProvider("PasswordManagerLocal", directory, user, usePackageIdentity: false).GetNames();
+        var store = new WindowsInstanceNameProvider("PasswordManagerLocal:MSIX:Reserved.Package_family", directory, user, usePackageIdentity: false).GetNames();
+        Assert.AreNotEqual(legacy.ControlPipeName, store.ControlPipeName);
+        Assert.AreNotEqual(legacy.UiActivationPipeName, store.UiActivationPipeName);
+        Assert.AreNotEqual(legacy.EndpointPipeName, store.EndpointPipeName);
+        Assert.AreNotEqual(legacy.AgentLockFilePath, store.AgentLockFilePath);
+    }
+
     private static string CreateApplicationDataPath() =>
         Path.Combine(Path.GetTempPath(), "PasswordManagerLocal", Guid.NewGuid().ToString("N"));
 

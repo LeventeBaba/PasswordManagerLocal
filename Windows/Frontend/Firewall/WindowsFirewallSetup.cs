@@ -18,6 +18,8 @@ internal static class WindowsFirewallSetup
 
     internal static int Run()
     {
+        if (WindowsPackageContext.IsStoreBuild)
+            return 5; // The package manifest owns firewall policy for this build.
         if (!OperatingSystem.IsWindows())
             return 1;
         var agentPath = GetAgentPath();

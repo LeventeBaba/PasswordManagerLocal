@@ -192,6 +192,57 @@ public sealed class WindowsFirewallConfigurationTests
         Assert.AreEqual(2, policy.Rules.Count);
     }
 
+    [TestMethod]
+    public void PackageRulesUseEffectiveFiltersWithoutOwningNamesOrRewritingPolicy()
+    {
+        using var policy = new FakePolicy();
+        policy.Profiles[1] = policy.Profiles[1] with { DefaultOutboundAction = 0 };
+        var service = new WindowsFirewallConfigurationService(policy, Agent);
+        policy.Rules.AddRange(service.RequiredRules(policy.Read()).Select((rule, index) => rule with
+        {
+            Name = "Windows-generated-" + index,
+            Grouping = "Package family",
+            Profiles = 7
+        }));
+
+        var result = service.CheckPackageManaged();
+
+        Assert.IsTrue(result.IsConfigured);
+        Assert.IsFalse(result.CanRequestPermission);
+        Assert.AreEqual(0, policy.Writes);
+        Assert.AreEqual(0, policy.Removes);
+        policy.Rules.RemoveAt(0);
+        Assert.IsFalse(service.CheckPackageManaged().IsConfigured);
+        Assert.IsFalse(service.CheckPackageManaged().CanRequestPermission);
+    }
+
+    [TestMethod]
+    public void PackageRulesForAnOldExecutableDoNotAuthorizeTheCurrentVersion()
+    {
+        using var policy = new FakePolicy();
+        var service = new WindowsFirewallConfigurationService(policy, Agent);
+        policy.Rules.AddRange(service.RequiredRules(policy.Read()).Select(rule => rule with { Program = @"C:\OldVersion\PasswordManagerLocal.exe" }));
+        var result = service.CheckPackageManaged();
+        Assert.IsFalse(result.IsConfigured);
+        Assert.IsFalse(result.CanRequestPermission);
+        Assert.AreEqual(0, policy.Writes);
+    }
+
+    [TestMethod]
+    public void PackageRulesMayBeSplitIntoWindowsProfileSpecificEntries()
+    {
+        using var policy = new FakePolicy();
+        var service = new WindowsFirewallConfigurationService(policy, Agent);
+        foreach (var expected in service.RequiredRules(policy.Read()))
+            foreach (var profile in new[] { 1, 2, 4 })
+                policy.Rules.Add(expected with { Name = Guid.NewGuid().ToString(), Profiles = profile });
+
+        Assert.IsTrue(service.CheckPackageManaged().IsConfigured);
+        policy.Rules.RemoveAll(rule => rule.Profiles == 4);
+        Assert.IsFalse(service.CheckPackageManaged().IsConfigured);
+        Assert.AreEqual(0, policy.Writes);
+    }
+
     private static WindowsFirewallRule BlockRule(string name, string program) =>
         new(name, "", program, 6, 1, 0, true, 7, "26688", "*");
 

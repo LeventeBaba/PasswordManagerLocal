@@ -9,11 +9,13 @@ public sealed class WindowsInstanceNameProvider
     private readonly string _applicationIdentifier;
     private readonly string _applicationDataDirectory;
     private readonly IWindowsUserIdentityProvider _userIdentityProvider;
+    private readonly bool _usePackageIdentity;
 
     public WindowsInstanceNameProvider(
         string applicationIdentifier,
         string applicationDataDirectory,
-        IWindowsUserIdentityProvider userIdentityProvider)
+        IWindowsUserIdentityProvider userIdentityProvider,
+        bool usePackageIdentity = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationIdentifier);
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationDataDirectory);
@@ -28,6 +30,7 @@ public sealed class WindowsInstanceNameProvider
         _applicationDataDirectory = Path.GetFullPath(applicationDataDirectory);
         _userIdentityProvider = userIdentityProvider
             ?? throw new ArgumentNullException(nameof(userIdentityProvider));
+        _usePackageIdentity = usePackageIdentity;
     }
 
     public WindowsInstanceNames GetNames()
@@ -35,7 +38,10 @@ public sealed class WindowsInstanceNameProvider
         var userIdentifier = _userIdentityProvider.GetStableUserIdentifier();
         ArgumentException.ThrowIfNullOrWhiteSpace(userIdentifier);
 
-        var material = Encoding.UTF8.GetBytes($"{_applicationIdentifier}\n{userIdentifier}");
+        var applicationIdentifier = _usePackageIdentity
+            ? WindowsPackageContext.GetApplicationIdentifier(_applicationIdentifier)
+            : _applicationIdentifier;
+        var material = Encoding.UTF8.GetBytes($"{applicationIdentifier}\n{userIdentifier}");
         var suffix = Convert.ToHexString(SHA256.HashData(material))[..32].ToLowerInvariant();
         var lockDirectory = Path.Combine(
             _applicationDataDirectory,

@@ -18,10 +18,20 @@ param(
 
     [switch]$ReadyToRun,
 
-    [switch]$NativeAOT
+    [switch]$NativeAOT,
+
+    [switch]$MicrosoftStore,
+
+    [switch]$ProductOnly
 )
 
 $ErrorActionPreference = 'Stop'
+if ($MicrosoftStore -and (-not $NativeAOT -or -not $ProductOnly -or $Sign -or $RunSmokeTests)) {
+    throw 'Store product staging requires -NativeAOT -ProductOnly and cannot use Authenticode signing or unpackaged smoke tests.'
+}
+if ($MicrosoftStore -and [string]::IsNullOrWhiteSpace($OutputRoot)) {
+    throw 'Store product staging requires the product-specific output root supplied by PublishWindowsStore.ps1.'
+}
 if ($NativeAOT -and $ReadyToRun) {
     throw 'Choose one Windows compilation mode: -NativeAOT or -ReadyToRun.'
 }
@@ -451,6 +461,8 @@ function Publish-NativeAotWindowsProduct {
         "-bl:$binaryLog"
     )
 
+    if ($MicrosoftStore) { $publishArguments += '-p:PmlWindowsStore=true' }
+
     Write-Host "Publishing Windows Native AOT to '$stagingRoot'."
     Write-Host "Publish diagnostics: $binaryLog"
     Push-Location -LiteralPath $repositoryRoot
@@ -574,13 +586,14 @@ if ($Sign) {
 }
 else {
     $unsignedReport = [PSCustomObject]@{
-        SigningMode = 'UnsignedTesting'
+        SigningMode = $(if ($MicrosoftStore) { 'StoreProductStaging' } else { 'UnsignedTesting' })
         CertificateThumbprint = $null
         Files = @()
     }
     [IO.File]::WriteAllText((Join-Path $reportRoot 'windows-signing-report.json'),
         ($unsignedReport | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
-    Write-Host 'Windows signing skipped: unsigned testing publish.'
+    if ($MicrosoftStore) { Write-Host 'MSIX product staging is unsigned.' }
+    else { Write-Host 'Windows signing skipped: unsigned testing publish.' }
 }
 
 if ($NativeAOT) {
@@ -615,6 +628,12 @@ if ($RunSmokeTests) {
             $process.Dispose()
         }
     }
+}
+
+if ($ProductOnly) {
+    Write-Host "Verified product directory: $productRoot"
+    Write-Host "Publish reports: $reportRoot"
+    return
 }
 
 New-DeterministicProductArchive -SourceDirectory $productRoot -DestinationPath $zipPath

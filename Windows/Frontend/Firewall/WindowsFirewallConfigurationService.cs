@@ -57,6 +57,8 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
 
     internal FirewallPermissionCheckResult Check() => Check(policy.Read());
 
+    internal FirewallPermissionCheckResult CheckPackageManaged() => Check(policy.Read(), packageManaged: true);
+
     internal FirewallPermissionCheckResult Configure()
     {
         var snapshot = policy.Read();
@@ -90,7 +92,7 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
         return Check();
     }
 
-    private FirewallPermissionCheckResult Check(WindowsFirewallSnapshot snapshot)
+    private FirewallPermissionCheckResult Check(WindowsFirewallSnapshot snapshot, bool packageManaged = false)
     {
         var active = snapshot.Profiles
             .Where(profile => profile.Enabled && (snapshot.CurrentProfiles & profile.Type) != 0)
@@ -109,6 +111,17 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
                 "Review that rule in Windows Firewall, then try again. The app will not remove it automatically.");
 
         var required = RequiredRules(snapshot);
+        if (packageManaged)
+        {
+            // Windows chooses names/grouping and refreshes executable paths when
+            // registering package rules. Match effective filters, not MSI rule names.
+            var configured = required.All(expected =>
+                (snapshot.Rules.Where(actual => EquivalentPackageRule(actual, expected))
+                    .Aggregate(0, (profiles, rule) => profiles | rule.Profiles) & expected.Profiles) == expected.Profiles);
+            return Result(configured, false, configured ? null :
+                "The Windows-managed firewall rules could not be verified. Repair or reinstall the MSIX, " +
+                "or ask your administrator to review Windows Firewall policy. Local vault access remains available.");
+        }
         var complete = required.All(expected =>
                 snapshot.Rules.Count(existing => existing.Name.Equals(expected.Name, StringComparison.OrdinalIgnoreCase)) == 1 &&
                 snapshot.Rules.Any(existing => Equivalent(existing, expected))) &&
@@ -145,6 +158,13 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
         SameFilter(actual.RemoteAddresses, expected.RemoteAddresses) && IsAny(actual.LocalAddresses) &&
         IsAny(actual.ServiceName) && actual.InterfaceTypes.Equals("All", StringComparison.OrdinalIgnoreCase) &&
         !actual.EdgeTraversal;
+
+    private static bool EquivalentPackageRule(WindowsFirewallRule actual, WindowsFirewallRule expected) =>
+        SamePath(actual.Program, expected.Program) && actual.Protocol == expected.Protocol &&
+        actual.Direction == expected.Direction && actual.Action == Allow && actual.Enabled &&
+        SameFilter(actual.LocalPorts, expected.LocalPorts) && SameFilter(actual.RemotePorts, expected.RemotePorts) &&
+        IsAny(actual.LocalAddresses) && IsAny(actual.RemoteAddresses) && IsAny(actual.ServiceName) &&
+        actual.InterfaceTypes.Equals("All", StringComparison.OrdinalIgnoreCase) && !actual.EdgeTraversal;
 
     private static bool SameFilter(string actual, string expected) =>
         (IsAny(actual) && IsAny(expected)) || actual.Equals(expected, StringComparison.OrdinalIgnoreCase);

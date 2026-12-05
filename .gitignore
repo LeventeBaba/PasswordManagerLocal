@@ -362,3 +362,10 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /PublishKeys/
+
+# Microsoft Store identity is supplied by the developer after reserving the app.
+/Windows/MicrosoftStore/StoreIdentity.local.json
+/Windows/MicrosoftStore/StoreIdentity.*.local.json
+*.msix
+*.msixbundle
+*.msixupload

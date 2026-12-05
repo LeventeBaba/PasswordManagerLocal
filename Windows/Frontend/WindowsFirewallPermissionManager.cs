@@ -22,7 +22,8 @@ internal sealed class WindowsFirewallPermissionManager : IFirewallPermissionMana
             try
             {
                 using var policy = new WindowsFirewallPolicy();
-                var result = new WindowsFirewallConfigurationService(policy, agentPath).Check();
+                var service = new WindowsFirewallConfigurationService(policy, agentPath);
+                var result = WindowsPackageContext.IsStoreBuild ? service.CheckPackageManaged() : service.Check();
                 WindowsFrontendDebugLog.Info($"Windows Firewall API check: configured={result.IsConfigured}; {result.Details}");
                 return result;
             }
@@ -36,6 +37,10 @@ internal sealed class WindowsFirewallPermissionManager : IFirewallPermissionMana
 
     public async Task<FirewallPermissionCheckResult> RequestPermissionAsync(CancellationToken ct = default)
     {
+        // MSIX owns the firewall declaration. Never elevate or rewrite policy for
+        // this channel; a denied check needs repair/policy review, not a UAC loop.
+        if (WindowsPackageContext.IsStoreBuild)
+            return await CheckAsync(ct);
         var before = await CheckAsync(ct);
         if (before.IsConfigured || !before.CanRequestPermission)
             return before;

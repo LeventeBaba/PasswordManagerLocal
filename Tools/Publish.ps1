@@ -3,6 +3,13 @@ param(
     [Alias('w')]
     [switch]$Windows,
 
+    [Alias('m')]
+    [switch]$MicrosoftStore,
+
+    [switch]$StoreTest,
+
+    [string]$StoreIdentityPath,
+
     [Alias('a')]
     [switch]$Android,
 
@@ -46,6 +53,10 @@ function Write-Usage {
     Write-Host '  .\publish.cmd -W -ReadyToRun   Publish the Windows frontend and Agent with ReadyToRun'
     Write-Host '  .\publish.cmd -W -NativeAOT    Publish one native Windows executable for both roles'
     Write-Host '  .\publish.cmd -W -SignWindows  Publish Windows with verified Authenticode signatures'
+    Write-Host '  .\publish.cmd -M           Publish Windows Native AOT as a Microsoft Store MSIX'
+    Write-Host '                             Uses the current product and its local Store identity.'
+    Write-Host '                             Optional: -StoreIdentityPath <json>'
+    Write-Host '  .\publish.cmd -M -StoreTest  Build an MSIX with a local test identity'
     Write-Host '  .\publish.cmd -A           Publish an ARM64 APK supporting Android 10 and later'
     Write-Host '  .\publish.cmd -A 16        Publish an ARM64 APK requiring Android 16 or later'
     Write-Host '  .\publish.cmd -G [10-16]   Publish a signed ARM64 Android App Bundle for Google Play'
@@ -460,6 +471,7 @@ Set-Location $script:Root
 
 $selectedCount = 0
 if ($Windows.IsPresent) { $selectedCount++ }
+if ($MicrosoftStore.IsPresent) { $selectedCount++ }
 if ($Android.IsPresent) { $selectedCount++ }
 if ($GooglePlay.IsPresent) { $selectedCount++ }
 if ($Full.IsPresent) { $selectedCount++ }
@@ -470,7 +482,7 @@ if ($selectedCount -eq 0) {
 }
 
 if ($selectedCount -gt 1) {
-    Write-Host 'Choose exactly one publish mode: -W, -A, -G, or -F.' -ForegroundColor Red
+    Write-Host 'Choose exactly one publish mode: -W, -M, -A, -G, or -F.' -ForegroundColor Red
     Write-Usage
     exit 2
 }
@@ -493,8 +505,8 @@ if ($ReadyToRun.IsPresent -and -not $Windows.IsPresent) {
     exit 2
 }
 
-if ($NativeAOT.IsPresent -and -not $Windows.IsPresent) {
-    Write-Host '-NativeAOT can only be supplied with -W.' -ForegroundColor Red
+if ($NativeAOT.IsPresent -and -not ($Windows.IsPresent -or $MicrosoftStore.IsPresent)) {
+    Write-Host '-NativeAOT can only be supplied with -W or -M (-M already enables Native AOT).' -ForegroundColor Red
     Write-Usage
     exit 2
 }
@@ -502,6 +514,16 @@ if ($NativeAOT.IsPresent -and -not $Windows.IsPresent) {
 if ($NativeAOT -and $ReadyToRun) {
     Write-Host 'Choose one Windows compilation mode: -NativeAOT or -ReadyToRun.' -ForegroundColor Red
     Write-Usage
+    exit 2
+}
+
+if (-not [string]::IsNullOrWhiteSpace($StoreIdentityPath) -and -not $MicrosoftStore) {
+    Write-Host '-StoreIdentityPath can only be supplied with -M.' -ForegroundColor Red
+    exit 2
+}
+
+if ($StoreTest -and (-not $MicrosoftStore -or $PSBoundParameters.ContainsKey('StoreIdentityPath'))) {
+    Write-Host '-StoreTest requires -M and cannot be combined with -StoreIdentityPath.' -ForegroundColor Red
     exit 2
 }
 
@@ -531,6 +553,12 @@ try {
 
     if ($Windows.IsPresent) {
         Publish-WindowsApp
+    }
+
+    if ($MicrosoftStore.IsPresent) {
+        $storeArguments = @{ StoreTest = $StoreTest }
+        if (-not [string]::IsNullOrWhiteSpace($StoreIdentityPath)) { $storeArguments.IdentityPath = $StoreIdentityPath }
+        & (Join-Path $script:Root 'Tools\Windows\PublishWindowsStore.ps1') @storeArguments
     }
 
     if ($Android.IsPresent -or $GooglePlay.IsPresent) {

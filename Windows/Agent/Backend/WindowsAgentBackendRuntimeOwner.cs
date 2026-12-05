@@ -20,9 +20,12 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
     private WindowsAgentBackendOwnerSnapshot _snapshot;
 
     public WindowsAgentBackendRuntimeOwner(
-        Func<BackendRuntimeComposition>? compositionFactory = null)
+        Func<BackendRuntimeComposition>? compositionFactory = null,
+        string? applicationDataDirectory = null)
     {
-        _compositionFactory = compositionFactory ?? WindowsBackendRuntimeFactory.Create;
+        _compositionFactory = compositionFactory ?? (() => applicationDataDirectory is null
+            ? WindowsBackendRuntimeFactory.Create()
+            : WindowsBackendRuntimeFactory.Create(applicationDataDirectory));
         _snapshot = CreateInitialSnapshot();
     }
 

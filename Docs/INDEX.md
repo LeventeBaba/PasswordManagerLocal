@@ -13,6 +13,7 @@
 ## Publishing and maintenance
 
 - [Windows publishing and installer](WINDOWS_INSTALLER.md) covers build modes, output paths, icon generation, MSI behavior, and installation diagnostics.
+- [Microsoft Store / MSIX](MICROSOFT_STORE.md) covers `publish -M`, identity, package behavior, test signing and validation. See the [implementation handoff](MICROSOFT_STORE_IMPLEMENTATION.md) for verification status.
 - Edit [PasswordManagerLocal.svg](../PasswordManagerLocal.svg) to update the app icon. Windows renders the full SVG into an ICO. The [Android build transform](../Tools/Android/GenerateAdaptiveIcon.xslt) uses the SVG's vault group and case colors to generate the adaptive icon shared by the launcher and splash screen.
 - [Release signing](RELEASE_SIGNING.md) covers Android APK publishing and Windows Authenticode.
 - [Third-party notices](THIRD_PARTY_NOTICES.md) contains attribution shipped with the Windows installer.

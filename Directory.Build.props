@@ -2,6 +2,8 @@
   <PropertyGroup>
     <!-- Shared product version for the About page, Windows binaries, and Android package. -->
     <Version>1.0.0</Version>
+    <PmlWindowsTargetFramework>net10.0-windows</PmlWindowsTargetFramework>
+    <PmlWindowsTargetFramework Condition="'$(PmlWindowsStore)' == 'true'">net10.0-windows10.0.19041.0</PmlWindowsTargetFramework>
     <RepositoryRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)'))</RepositoryRoot>
     <ArtifactsRoot>$(RepositoryRoot)artifacts\</ArtifactsRoot>
     <PublishArtifactsRoot>$(ArtifactsRoot)publish\</PublishArtifactsRoot>

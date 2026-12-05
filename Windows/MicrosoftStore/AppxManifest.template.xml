@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap uap10 desktop desktop2 rescap">
+  <!-- The publisher writes every identity and version field from validated input. -->
+  <Identity Name="CONFIGURATION_REQUIRED" Publisher="CN=CONFIGURATION_REQUIRED"
+            Version="1.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>CONFIGURATION_REQUIRED</DisplayName>
+    <PublisherDisplayName>CONFIGURATION_REQUIRED</PublisherDisplayName>
+    <Description>CONFIGURATION_REQUIRED</Description>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="hu" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.19041.0" />
+  </Dependencies>
+  <Applications>
+    <Application Id="App" Executable="PasswordManagerLocal.exe"
+                 uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+      <uap:VisualElements DisplayName="CONFIGURATION_REQUIRED" Description="CONFIGURATION_REQUIRED"
+                          Square44x44Logo="Assets\Square44x44Logo.png"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          BackgroundColor="transparent" />
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="PasswordManagerLocal.exe"
+                           EntryPoint="Windows.FullTrustApplication"
+                           uap10:Parameters="--agent --background">
+          <desktop:StartupTask TaskId="PasswordManagerLocalBackgroundSync" Enabled="false"
+                               DisplayName="CONFIGURATION_REQUIRED" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Extensions>
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="PasswordManagerLocal.exe">
+        <!-- Port values are assigned from SyncProtocolDefaults.cs by the publisher. -->
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" LocalPortMin="26688" LocalPortMax="26688" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="all" LocalPortMin="26689" LocalPortMax="26689" />
+        <desktop2:Rule Direction="out" IPProtocol="TCP" Profile="all" RemotePortMin="26688" RemotePortMax="26688" />
+        <desktop2:Rule Direction="out" IPProtocol="UDP" Profile="all"
+                       LocalPortMin="26689" LocalPortMax="26689" RemotePortMin="26689" RemotePortMax="26689" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

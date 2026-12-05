@@ -11,6 +11,11 @@ public static class WindowsBackendRuntimeFactory
 {
     public static BackendRuntimeComposition Create()
     {
+#if PML_WINDOWS_STORE
+        // The Agent owns package identity and supplies the same resolved root as
+        // the UI/preferences/locks. Never fall back to the legacy vault location.
+        throw new InvalidOperationException("The Store backend requires an explicit package-local storage root.");
+#else
         var localApplicationData = Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData,
             Environment.SpecialFolderOption.Create);
@@ -18,8 +23,13 @@ public static class WindowsBackendRuntimeFactory
         if (string.IsNullOrWhiteSpace(localApplicationData))
             throw new InvalidOperationException("The Windows local application-data directory is unavailable.");
 
-        var storagePaths = new BackendStoragePaths(
-            Path.Combine(localApplicationData, ApplicationFileNames.AppFolderName));
+        return Create(Path.Combine(localApplicationData, ApplicationFileNames.AppFolderName));
+#endif
+    }
+
+    public static BackendRuntimeComposition Create(string applicationDataDirectory)
+    {
+        var storagePaths = new BackendStoragePaths(applicationDataDirectory);
         return BackendRuntimeFactory.Create(
             storagePaths,
             static () => new DpapiKeyProtector(),

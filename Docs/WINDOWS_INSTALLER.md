@@ -21,8 +21,10 @@ Run the publish command from the solution root.
 | `publish.cmd -W` | `PasswordManagerLocal.Windows` | Managed UI and Agent executables |
 | `publish.cmd -W -ReadyToRun` | `PasswordManagerLocal.Windows-ReadyToRun` | ReadyToRun UI and Agent executables |
 | `publish.cmd -W -NativeAOT` | `PasswordManagerLocal.Windows-NativeAot\win-x64` | One executable with separate UI and Agent process roles |
+| `publish.cmd -M` | `MicrosoftStore.PasswordManagerLocal\win-x64` | Unified Native AOT MSIX. See [Store configuration and behavior](MICROSOFT_STORE.md). |
+| `publish.cmd -M -StoreTest` | `MicrosoftStoreTest.PasswordManagerLocal\win-x64` | Unified Native AOT MSIX with a local test identity. |
 
-Each output root contains `product\PasswordManagerLocal`, `PasswordManagerLocal-win-x64.zip`, `PasswordManagerLocal.msi`, and `reports`. The ZIP contains the product files. The MSI uses the product folder as input and adds the license, attribution, and installer integration. MSI versioning comes from `Version` in [Directory.Build.props](../Directory.Build.props), using three numeric fields within Windows Installer's limits. Add `-SignWindows` for [Authenticode signing](RELEASE_SIGNING.md#windows-authenticode).
+Each ZIP/MSI output root contains `product\PasswordManagerLocal`, `PasswordManagerLocal-win-x64.zip`, `PasswordManagerLocal.msi`, and `reports`. The ZIP contains the product files. The MSI uses the product folder as input and adds the license, attribution, and installer integration. MSI versioning comes from `Version` in [Directory.Build.props](../Directory.Build.props), using three numeric fields within Windows Installer's limits. Add `-SignWindows` for [Authenticode signing](RELEASE_SIGNING.md#windows-authenticode).
 
 The Native AOT executable stays beside its native DLLs. It starts the UI with no arguments. The UI launches the Agent role with `--agent --ui-requested`, and background sync uses `--agent --background` for sign-in startup. See [Windows runtime ownership](Architecture/APPLICATION.md#windows-runtime).
 

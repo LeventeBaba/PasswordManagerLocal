@@ -8,6 +8,7 @@ public static class AgentLocalizationKeys
     public const string TrayErrorTitle = "Agent.Tray.ErrorTitle";
     public const string StartupFailureTitle = "Agent.StartupFailure.Title";
     public const string StartupFailureMessage = "Agent.StartupFailure.Message";
+    public const string StartupDistributionConflict = "Agent.StartupFailure.DistributionConflict";
     public const string ShutdownFailureTitle = "Agent.ShutdownFailure.Title";
     public const string ShutdownFailureMessage = "Agent.ShutdownFailure.Message";
     public const string RuntimeShellStartFailed = "Agent.Runtime.ShellStartFailed";
@@ -48,6 +49,9 @@ public static class AgentLocalizationKeys
     public const string BackgroundAgentUnavailable = "Agent.Background.AgentUnavailable";
     public const string BackgroundStartupAccessDenied = "Agent.Background.StartupAccessDenied";
     public const string BackgroundSettingInvalid = "Agent.Background.SettingInvalid";
+    public const string BackgroundStartupDisabledByUser = "Agent.Background.StartupDisabledByUser";
+    public const string BackgroundStartupControlledByPolicy = "Agent.Background.StartupControlledByPolicy";
+    public const string BackgroundStartupNeedsUserAction = "Agent.Background.StartupNeedsUserAction";
     public const string DatabaseResetInProgress = "Agent.Database.ResetInProgress";
     public const string DatabaseRestartRequired = "Agent.Database.RestartRequired";
     public const string DatabaseRecoveryRequired = "Agent.Database.RecoveryRequired";

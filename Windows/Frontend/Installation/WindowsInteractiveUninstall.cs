@@ -22,6 +22,11 @@ internal static class WindowsInteractiveUninstall
     {
         try
         {
+            if (WindowsPackageContext.IsStoreBuild)
+            {
+                using var settings = Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true });
+                return settings is null ? 1 : 0;
+            }
             var productCode = GetInstalledProductCode();
             var choice = MessageBox(
                 IntPtr.Zero,

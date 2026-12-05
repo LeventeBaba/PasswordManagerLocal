@@ -106,7 +106,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
 
         try
         {
-            await _startupRegistration.RegisterAsync(cancellationToken);
+            await _startupRegistration.RestoreAtStartupAsync(cancellationToken);
             var registration = await _startupRegistration.ReadAsync(cancellationToken);
             if (!registration.IsRegistered)
             {
@@ -467,7 +467,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
                 failureSnapshot);
         }
 
-        if (!settings.IsEnabled && !registration.EntryExists && !leaseActive)
+        if (!settings.IsEnabled && !registration.HasActiveRegistration && !leaseActive)
         {
             return new WindowsBackgroundSyncStateDto(
                 IsEnabled: false,
@@ -622,15 +622,15 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         BackgroundSyncSettings settings,
         WindowsStartupRegistrationSnapshot registration,
         bool leaseActive) =>
-        registration.EntryExists != registration.IsRegistered ||
-        (!settings.IsEnabled && (registration.EntryExists || leaseActive)) ||
+        registration.HasRegistrationMismatch ||
+        (!settings.IsEnabled && (registration.HasActiveRegistration || leaseActive)) ||
         (settings.IsEnabled && !registration.IsRegistered);
 
     private static WindowsBackgroundSyncFailureKind GetConsistencyFailureKind(
         BackgroundSyncSettings settings,
         WindowsStartupRegistrationSnapshot registration)
     {
-        if (registration.EntryExists != registration.IsRegistered ||
+        if (registration.HasRegistrationMismatch ||
             settings.IsEnabled != registration.IsRegistered)
         {
             return WindowsBackgroundSyncFailureKind.StartupRegistration;
@@ -645,7 +645,14 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         BackendRuntimeState.WaitingForDeviceUnlock;
 
     private string CreateSafeMessage(Exception exception, string fallback) =>
-        exception is UnauthorizedAccessException
+        exception is WindowsStartupTaskUnavailableException startup
+            ? _localizer.GetString(startup.State switch
+            {
+                WindowsStartupTaskState.DisabledByUser => AgentLocalizationKeys.BackgroundStartupDisabledByUser,
+                WindowsStartupTaskState.DisabledByPolicy or WindowsStartupTaskState.EnabledByPolicy => AgentLocalizationKeys.BackgroundStartupControlledByPolicy,
+                _ => AgentLocalizationKeys.BackgroundStartupNeedsUserAction
+            })
+            : exception is UnauthorizedAccessException
             ? _localizer.GetString(AgentLocalizationKeys.BackgroundStartupAccessDenied)
             : exception is InvalidDataException
                 ? _localizer.GetString(AgentLocalizationKeys.BackgroundSettingInvalid)

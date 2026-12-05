@@ -1,6 +1,6 @@
 # Privacy Policy — Password Manager Local
 
-Version 1.1 · Effective from: 2026-11-07
+Version 1.2 · Effective from: 2026-11-25
 
 > Privacy questions and requests can be sent to leventebaba.dev@gmail.com.
 
@@ -52,7 +52,9 @@ When background operation is enabled and available, the Windows agent or Android
 
 Android declares Internet, network/Wi-Fi state and multicast permissions for connectivity/discovery; camera permission for QR scanning; and foreground connected-device service, notification and boot-completed permissions for background service operation and restoration. A service notification can indicate background activity. The camera requires runtime permission. Denying camera access leaves manual code entry or image selection available. OS restrictions can limit background operation.
 
-On Windows, if the required firewall rules are missing, the app can offer to configure them. Changes require your approval in the app and administrator approval in Windows. Setup adds or replaces rules for the Password Manager Local Agent, allowing inbound TCP 26688 for enrollment and synchronization and UDP 26689 for discovery. These inbound rules cover Windows network profiles and do not filter by remote IP address. Outbound rules are added only for enabled profiles that block outbound traffic by default. The app changes only its own rules and does not change the firewall’s enabled state. Declining setup can prevent peer connections, while your local vault remains available.
+In the Windows MSI/ZIP edition, if the required firewall rules are missing, the app can offer to configure them. Changes require your approval in the app and administrator approval in Windows. Setup adds or replaces rules for the Password Manager Local Agent, allowing inbound TCP 26688 for enrollment and synchronization and UDP 26689 for discovery. These inbound rules cover Windows network profiles and do not filter by remote IP address. Outbound rules are added only for enabled profiles that block outbound traffic by default. The app changes only its own rules and does not change the firewall’s enabled state. Declining setup can prevent peer connections, while your local vault remains available.
+
+In the Microsoft Store MSIX edition, Windows registers application-specific inbound and outbound firewall rules for these synchronization and discovery ports from the package manifest. This edition does not request administrator elevation to rewrite those rules. Windows policy and explicit block rules can still prevent connections. Automatic sign-in startup is controlled by a Windows startup task; the app does not override a user or policy disable. Enable it in Windows Startup settings before retrying the in-app setting.
 
 ## 8. Camera, QR images and selected files
 
@@ -85,6 +87,8 @@ If you find a bug, please report it to leventebaba.dev@gmail.com. Include the ap
 The app does not provide a developer-hosted cloud backup or master-password recovery service. The Android build opts out of automatic app-data cloud backups and configures exclusions for automatic device-to-device transfers because its database key is protected by an installation-specific Android Keystore key. A normal full uninstall removes the private local database and the Keystore key; reinstalling starts a new installation. Operating-system or backup tools on other platforms may copy app files according to their own settings. Protected keys may not be usable in another installation or OS account.
 
 Uninstalling, clearing app data, resetting the database or losing keys may permanently remove access. On Windows, uninstall behavior depends on the installer and may leave user data behind. These backup exclusions do not erase previously created backups or independently copied files. Copies on other devices are not automatically erased by a local uninstall. Keep control of those copies and do not rely on another device or a backup as a guaranteed recovery method.
+
+The Microsoft Store MSIX edition stores its vault, protected key/config and preferences in a separate package-local LocalCacheFolder, which Windows excludes from its app-data backup and restore mechanism. It does not automatically import an MSI/ZIP vault or enroll devices. Normal MSIX uninstall or Windows app-data reset removes this installation's local vault, key material and settings. Keeping the legacy Windows installation does not preserve the separate Store vault. Use explicit enrollment from another authorized device while you still have access; there is no general file-backup feature in the current app.
 
 ## 13. External links, email and international transfers
 
