@@ -6,4 +6,7 @@ public sealed record DevicePresenceSnapshot(
     DateTimeOffset? LastAuthenticatedAt,
     DevicePresenceObservationSource? LastObservationSource,
     int ConsecutiveFailures,
-    string? EndpointKey);
+    string? EndpointKey)
+{
+    public DeviceSyncCompatibility SyncCompatibility { get; init; }
+}

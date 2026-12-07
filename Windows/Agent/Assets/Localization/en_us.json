@@ -72,6 +72,7 @@
   "Agent.Runtime.DatabaseConfigurationInvalid": "The local database configuration is missing or damaged.",
   "Agent.Runtime.DatabaseKeyUnavailable": "The protected local database key cannot be recovered in this installation or operating-system account.",
   "Agent.Runtime.DatabaseUnreadable": "The local database cannot be read with its configured encryption key.",
+  "Agent.Runtime.DatabaseResetIncomplete": "A confirmed local database reset did not finish. Surviving files are preserved and startup is blocked.",
   "Agent.Background.StartupDisabledByUser": "Automatic startup was disabled in Windows. Enable Password Manager Local in Windows Settings > Apps > Startup, then retry background synchronization.",
   "Agent.Background.StartupControlledByPolicy": "Windows policy controls automatic startup. Contact your administrator to change it.",
   "Agent.Background.StartupNeedsUserAction": "Automatic startup is disabled. Enable background synchronization again in the app settings.",

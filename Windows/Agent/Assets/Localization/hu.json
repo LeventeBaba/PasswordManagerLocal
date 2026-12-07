@@ -72,6 +72,7 @@
   "Agent.Runtime.DatabaseConfigurationInvalid": "A helyi adatbázis konfigurációja hiányzik vagy sérült.",
   "Agent.Runtime.DatabaseKeyUnavailable": "A védett helyi adatbáziskulcs ebben a telepítésben vagy operációsrendszer-fiókban nem állítható helyre.",
   "Agent.Runtime.DatabaseUnreadable": "A helyi adatbázis nem olvasható a hozzá beállított titkosítási kulccsal.",
+  "Agent.Runtime.DatabaseResetIncomplete": "A helyi adatbázis jóváhagyott alaphelyzetbe állítása nem fejeződött be. A megmaradt fájlok megmaradtak, az indítás blokkolt.",
   "Agent.Background.StartupDisabledByUser": "Az automatikus indítás a Windowsban le van tiltva. Engedélyezd a Password Manager Local alkalmazást a Windows Gépház > Alkalmazások > Indítópult oldalán, majd próbáld újra a háttérszinkronizálást.",
   "Agent.Background.StartupControlledByPolicy": "Az automatikus indítást a Windows házirendje szabályozza. A módosításhoz fordulj a rendszergazdához.",
   "Agent.Background.StartupNeedsUserAction": "Az automatikus indítás ki van kapcsolva. Engedélyezd újra a háttérszinkronizálást az alkalmazás beállításaiban.",

@@ -1,6 +1,6 @@
 <WixLocalization Culture="en-US" Codepage="1250" xmlns="http://wixtoolset.org/schemas/v4/wxl">
   <String Id="PmlProductLanguage" Value="1033" />
-  <String Id="PmlSetupTitle" Value="[ProductName] Setup" />
+  <String Id="PmlSetupTitle" Value="[ProductName] [ProductVersion] Setup" />
   <String Id="PmlWelcomeHeading" Value="Password Manager Local Setup" />
   <String Id="PmlWelcomeIntroduction" Value="Set up Password Manager Local on this computer. Choose Next to review the license and installation options." />
   <String Id="PmlFolderLabel" Value="&amp;Installation folder" />

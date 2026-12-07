@@ -10,6 +10,13 @@ public interface IDevicePresenceRegistry
         DiscoveredDeviceEndpoint? endpoint,
         DevicePresenceObservationSource source);
 
+    void RefreshSyncCompatibility(
+        string tlsCertificateFingerprint,
+        DiscoveredDeviceEndpoint? endpoint,
+        DevicePresenceObservationSource source,
+        DeviceSyncCompatibility compatibility) =>
+        RefreshAuthenticated(tlsCertificateFingerprint, endpoint, source);
+
     void RecordFailure(
         string tlsCertificateFingerprint,
         DiscoveredDeviceEndpoint? endpoint,

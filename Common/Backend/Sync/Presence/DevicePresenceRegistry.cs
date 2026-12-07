@@ -34,7 +34,21 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
     public void RefreshAuthenticated(
         string tlsCertificateFingerprint,
         DiscoveredDeviceEndpoint? endpoint,
-        DevicePresenceObservationSource source)
+        DevicePresenceObservationSource source) =>
+        RefreshAuthenticatedCore(tlsCertificateFingerprint, endpoint, source, compatibility: null);
+
+    public void RefreshSyncCompatibility(
+        string tlsCertificateFingerprint,
+        DiscoveredDeviceEndpoint? endpoint,
+        DevicePresenceObservationSource source,
+        DeviceSyncCompatibility compatibility) =>
+        RefreshAuthenticatedCore(tlsCertificateFingerprint, endpoint, source, compatibility);
+
+    private void RefreshAuthenticatedCore(
+        string tlsCertificateFingerprint,
+        DiscoveredDeviceEndpoint? endpoint,
+        DevicePresenceObservationSource source,
+        DeviceSyncCompatibility? compatibility)
     {
         var fingerprint = Normalize(tlsCertificateFingerprint);
         if (fingerprint.Length == 0)
@@ -43,6 +57,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         var now = _utcNow();
         var endpointKey = BuildEndpointKey(endpoint);
         bool changedOnline;
+        bool changedCompatibility;
 
         lock (_gate)
         {
@@ -53,6 +68,9 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
             }
 
             changedOnline = !entry.IsOnline;
+            changedCompatibility = compatibility is { } value && entry.SyncCompatibility != value;
+            if (compatibility is { } observed)
+                entry.SyncCompatibility = observed;
             entry.IsOnline = true;
             entry.LastAuthenticatedAt = now;
             entry.LastObservationSource = source;
@@ -69,8 +87,9 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
             BackendDebugLog.Debug(
                 $"Device presence changed to online. FingerprintPrefix={Prefix(fingerprint)}, Source={source}.",
                 "Presence");
-            _changePublisher?.Publish(FrontendChangeScope.DevicePresence);
         }
+        if (changedOnline || changedCompatibility)
+            _changePublisher?.Publish(FrontendChangeScope.DevicePresence);
     }
 
     public void RecordFailure(
@@ -289,7 +308,10 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
                 entry.LastAuthenticatedAt,
                 entry.LastObservationSource,
                 entry.ConsecutiveFailures,
-                entry.EndpointKey);
+                entry.EndpointKey)
+            {
+                SyncCompatibility = entry.SyncCompatibility
+            };
             return true;
         }
     }
@@ -329,5 +351,6 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         public DevicePresenceObservationSource? LastObservationSource { get; set; }
         public int ConsecutiveFailures { get; set; }
         public string? EndpointKey { get; set; }
+        public DeviceSyncCompatibility SyncCompatibility { get; set; }
     }
 }

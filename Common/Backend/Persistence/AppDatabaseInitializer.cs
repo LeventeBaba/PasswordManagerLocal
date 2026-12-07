@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Constants;
 using System.Data;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
@@ -32,7 +33,7 @@ internal static class AppDatabaseInitializer
 
         UPDATE "UserSyncSnapshots"
         SET "Status" = {(byte)UserSyncSnapshotStatus.SupersededBadEvidence}
-        WHERE "Status" <> {(byte)UserSyncSnapshotStatus.IsolatedFork}
+        WHERE "Status" NOT IN ({(byte)UserSyncSnapshotStatus.IsolatedFork}, {(byte)UserSyncSnapshotStatus.RetiredForkEvidence})
           AND CASE WHEN json_valid(CAST("EnvelopePayload" AS TEXT))
                    THEN json_array_length(CAST("EnvelopePayload" AS TEXT), '$.User.GroupIds') > 0
               END;
@@ -49,7 +50,10 @@ internal static class AppDatabaseInitializer
             // SQLite cannot switch to WAL inside a transaction. Existing vaults keep
             // their configured journal mode.
             if (!await HasTablesAsync(connection, transaction: null, ct))
+            {
+                SqliteStorageMaintenance.ConfigureNewDatabase(connection);
                 await ExecuteAsync(connection, transaction: null, "PRAGMA journal_mode = WAL;", ct);
+            }
 
             await using var transaction = connection.BeginTransaction(deferred: false);
             if (!await HasTablesAsync(connection, transaction, ct))
@@ -60,11 +64,29 @@ internal static class AppDatabaseInitializer
                 await ExecuteAsync(connection, transaction, await reader.ReadToEndAsync(ct), ct);
             }
 
+            int schemaVersion;
+            await using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = "PRAGMA user_version;";
+                schemaVersion = Convert.ToInt32(await command.ExecuteScalarAsync(ct));
+            }
+            if (schemaVersion != 0 && schemaVersion != DatabaseConstants.CurrentDbVersion)
+                throw new IOException("The vault's internal schema marker does not match this runtime.");
+
             await RunQuickCheckAsync(connection, transaction, ct);
             // Existing vaults receive this additive upgrade after passing quick_check.
-            await ExecuteAsync(connection, transaction, RecoveryJournalSchema, ct);
+            await EnsureRecoveryJournalAsync(connection, transaction, ct);
             await RemoveRetiredGroupSchemaAsync(connection, transaction, ct);
+            await SqliteStoragePolicy.InstallAsync(connection, transaction, ct);
+            if (schemaVersion == 0)
+                await ExecuteAsync(connection, transaction, $"PRAGMA user_version = {DatabaseConstants.CurrentDbVersion};", ct);
             await transaction.CommitAsync(ct);
+            await SqliteStorageMaintenance.TryReclaimFreePagesAsync(connection, ct);
+        }
+        catch (SqliteException exception) when (SqliteCapacityError.IsCapacityFailure(exception))
+        {
+            throw SqliteCapacityError.Wrap(exception);
         }
         finally
         {
@@ -103,7 +125,10 @@ internal static class AppDatabaseInitializer
         return (long)(await command.ExecuteScalarAsync(ct))! != 0;
     }
 
-    private static async Task ExecuteAsync(
+    internal static Task EnsureRecoveryJournalAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken ct) =>
+        ExecuteAsync(connection, transaction, RecoveryJournalSchema, ct);
+
+    internal static async Task ExecuteAsync(
         SqliteConnection connection,
         SqliteTransaction? transaction,
         string sql,
@@ -115,9 +140,9 @@ internal static class AppDatabaseInitializer
         await command.ExecuteNonQueryAsync(ct);
     }
 
-    private static async Task RunQuickCheckAsync(
+    internal static async Task RunQuickCheckAsync(
         SqliteConnection connection,
-        SqliteTransaction transaction,
+        SqliteTransaction? transaction,
         CancellationToken ct)
     {
         await using var command = connection.CreateCommand();
