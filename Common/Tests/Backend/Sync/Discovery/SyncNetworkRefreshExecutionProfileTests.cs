@@ -1,12 +1,7 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Services.Hosted;
-using PasswordManagerLocal.Common.Backend.State;
-using PasswordManagerLocal.Common.Backend.Sync.Discovery;
-using PasswordManagerLocal.Common.Backend.Sync.Tcp;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using System.Net;
+using PasswordManagerLocal.Common.Backend.Constants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 
@@ -18,12 +13,14 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
     {
         var profiles = CreateProfiles(TimeSpan.FromMilliseconds(20), isInteractive: false);
         var addresses = new FakeLocalNetworkAddressService();
-        using var service = CreateService(profiles, addresses, syncOn: false);
+        await using var fixture = new SyncNetworkRefreshFixture(profiles, addresses);
+        var service = fixture.Service;
         await service.StartPassiveAsync(CancellationToken.None);
         await service.StopAsync(CancellationToken.None);
         addresses.MulticastInterfaceAddresses = [IPAddress.Parse("192.168.1.42")];
-        await Task.Delay(100);
-        Assert.IsFalse(service.HasPendingRefresh, "An idle passive listener must not run the fallback poller.");
+        profiles.SetProfile(CreateProfile(TimeSpan.FromMilliseconds(20)), isInteractive: true);
+        await Task.Delay(TimeSpan.FromMilliseconds(100));
+        Assert.IsFalse(service.HasPendingRefresh, "Keeping passive ingress after stopping must not leave the fallback poller running.");
         service.NotifyNetworkChange();
         Assert.IsTrue(service.HasPendingRefresh);
         await service.StopPassiveAsync(CancellationToken.None);
@@ -36,7 +33,8 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
     {
         var profiles = CreateProfiles(TimeSpan.FromSeconds(30), isInteractive: false);
         var networkAddresses = new FakeLocalNetworkAddressService();
-        using var service = CreateService(profiles, networkAddresses);
+        await using var fixture = new SyncNetworkRefreshFixture(profiles, networkAddresses);
+        var service = fixture.Service;
         await service.StartAsync(CancellationToken.None);
         networkAddresses.MulticastInterfaceAddresses = [IPAddress.Parse("192.168.1.11")];
 
@@ -50,7 +48,8 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
     public async Task OperatingSystemNetworkEvent_SchedulesRefreshWithoutWaitingForPollingInterval()
     {
         var profiles = CreateProfiles(TimeSpan.FromSeconds(30), isInteractive: false);
-        using var service = CreateService(profiles, new FakeLocalNetworkAddressService());
+        await using var fixture = new SyncNetworkRefreshFixture(profiles, new FakeLocalNetworkAddressService());
+        var service = fixture.Service;
         await service.StartAsync(CancellationToken.None);
 
         service.NotifyNetworkChange();
@@ -65,7 +64,8 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
         var profiles = CreateProfiles(TimeSpan.FromSeconds(30), isInteractive: false);
         var networkAddresses = new FakeLocalNetworkAddressService();
         var syncTasks = new FakeDeviceSyncTaskService();
-        using var service = CreateService(profiles, networkAddresses, syncTasks);
+        await using var fixture = new SyncNetworkRefreshFixture(profiles, networkAddresses, syncTasks);
+        var service = fixture.Service;
         await service.StartAsync(CancellationToken.None);
 
         try
@@ -87,71 +87,50 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
     }
 
     [TestMethod]
-    public async Task ProfileChangeAndNetworkEventRace_LeavesOneSafePendingRefreshPath()
+    [DoNotParallelize]
+    public async Task ConcurrentProfileAndNetworkChanges_StopWorkersAndRestartDiscovery()
     {
         var profiles = CreateProfiles(TimeSpan.FromSeconds(30), isInteractive: false);
         var networkAddresses = new FakeLocalNetworkAddressService();
-        using var service = CreateService(profiles, networkAddresses);
+        var refreshStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var syncTasks = new FakeDeviceSyncTaskService();
+        var transport = new FakeLocalDiscoveryTransport();
+        await using var fixture = new SyncNetworkRefreshFixture(profiles, networkAddresses, syncTasks, transport);
+        var service = fixture.Service;
+        await fixture.StartDiscoveryAsync();
+        transport.OnStart = () => refreshStarted.TrySetResult();
         await service.StartAsync(CancellationToken.None);
         networkAddresses.MulticastInterfaceAddresses = [IPAddress.Parse("192.168.1.12")];
 
+        // Both notifications arrive within the debounce window. The long poll interval
+        // avoids repeated observations of the old signature while the refresh is pending.
         await Task.WhenAll(
-            Task.Run(() => profiles.SetProfile(CreateProfile(TimeSpan.FromMilliseconds(20)), isInteractive: true)),
+            Task.Run(() => profiles.SetProfile(CreateProfile(TimeSpan.FromSeconds(30)), isInteractive: true)),
             Task.Run(service.NotifyNetworkChange));
 
-        await WaitForAsync(() => service.HasPendingRefresh);
-        await service.StopAsync(CancellationToken.None);
+        var debounce = TimeSpan.FromSeconds(SyncConstants.NetworkRefreshDebounceSeconds);
+        await refreshStarted.Task.WaitAsync(debounce + TimeSpan.FromSeconds(5));
+        await service.StopPassiveAsync(CancellationToken.None);
+
+        Assert.AreEqual(1, syncTasks.StopAllCalls);
+        Assert.AreEqual(1, transport.StopCalls);
+        Assert.AreEqual(2, transport.StartCalls);
+        Assert.IsFalse(service.RequiresProcessRestart);
     }
 
     [TestMethod]
     public async Task Stop_CancelsPollingWaitAndProfileChangeDoesNotRestartIt()
     {
         var profiles = CreateProfiles(TimeSpan.FromSeconds(30), isInteractive: false);
-        using var service = CreateService(profiles, new FakeLocalNetworkAddressService());
+        await using var fixture = new SyncNetworkRefreshFixture(profiles, new FakeLocalNetworkAddressService());
+        var service = fixture.Service;
         await service.StartAsync(CancellationToken.None);
 
         await service.StopAsync(CancellationToken.None);
         profiles.SetProfile(CreateProfile(TimeSpan.FromMilliseconds(20)), isInteractive: true);
         service.NotifyNetworkChange();
-        await Task.Delay(100);
 
         Assert.IsFalse(service.HasPendingRefresh);
-    }
-
-    private static SyncNetworkRefreshHostedService CreateService(
-        FakeBackendExecutionProfileProvider profiles,
-        FakeLocalNetworkAddressService networkAddresses,
-        FakeDeviceSyncTaskService? syncTasks = null, bool syncOn = true)
-    {
-        var identity = new FakeDeviceIdentityService { IsSyncOn = syncOn };
-        var enrollmentState = new EnrollmentRuntimeState();
-        var registry = new DiscoveredDeviceEndpointRegistry();
-        syncTasks ??= new FakeDeviceSyncTaskService();
-        var transport = new FakeLocalDiscoveryTransport();
-        var discovery = new LocalDiscoveryHostedService(
-            identity,
-            new FakeSyncDeviceIdentityService(),
-            registry,
-            syncTasks,
-            enrollmentState,
-            networkAddresses,
-            transport,
-            new FakeLocalDiscoveryNetworkLease(),
-            profiles);
-        var root = new ServiceCollection().BuildServiceProvider();
-        var tcpServer = new TcpSyncServerHostedService(
-            identity,
-            new SyncPeerProtocolHandler(root),
-            enrollmentState);
-        return new SyncNetworkRefreshHostedService(
-            identity,
-            enrollmentState,
-            registry,
-            syncTasks,
-            networkAddresses,
-            tcpServer,
-            discovery,
-            profiles);
     }
 
     private static FakeBackendExecutionProfileProvider CreateProfiles(TimeSpan interval, bool isInteractive)

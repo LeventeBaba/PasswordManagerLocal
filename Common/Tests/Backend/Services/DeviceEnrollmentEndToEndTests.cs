@@ -1,27 +1,22 @@
 using Google.Protobuf;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Utils;
+using static PasswordManagerLocal.Common.Tests.Backend.Services.EnrollmentIntegrationTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
 [DoNotParallelize]
-public sealed partial class DeviceEnrollmentEndToEndTests
+public sealed class DeviceEnrollmentEndToEndTests
 {
-    private const int TestTimeoutMilliseconds = 60_000;
-    private static readonly TimeSpan EnrollmentStepTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan CancellationDrainTimeout = TimeSpan.FromSeconds(2);
 
     public TestContext TestContext { get; set; } = null!;
@@ -451,20 +446,6 @@ public sealed partial class DeviceEnrollmentEndToEndTests
         Assert.AreEqual(DeviceEnrollmentCommitStatus.Transferred, commit.Status);
     }
 
-    private static async Task AssertNoImportedProfileAsync(
-        ProductionEnrollmentTestHost target, Guid userId, Guid sourceDeviceId,
-        DeviceEnrollmentState expectedState = DeviceEnrollmentState.Waiting)
-    {
-        Assert.AreEqual(0, (await GetUserIdsAsync(target)).Count);
-        Assert.AreEqual(expectedState, (await target.Endpoints.GetDeviceEnrollmentStatusAsync()).State);
-        using var scope = target.Services.CreateScope();
-        var services = scope.ServiceProvider;
-        Assert.IsNull(await services.GetRequiredService<IDeviceRepository>().GetByIdAsNoTrackingAsync(sourceDeviceId));
-        Assert.IsNull(await services.GetRequiredService<IUserCanonicalCheckpointRepository>().GetAsync(userId));
-        Assert.AreEqual(0, (await services.GetRequiredService<IUserControlOperationRepository>().ListForUserAsync(userId)).Count);
-        Assert.AreEqual(0, (await services.GetRequiredService<IUserMembershipAuthorizationRepository>().ListForUserAsync(userId)).Count);
-    }
-
     private async Task<T> RunStepAsync<T>(
         string step,
         Func<CancellationToken, Task<T>> operation)
@@ -569,33 +550,6 @@ public sealed partial class DeviceEnrollmentEndToEndTests
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
     }
 
-    private static void Connect(
-        ProductionEnrollmentTestHost source,
-        ProductionEnrollmentTestHost target)
-    {
-        source.ConnectEnrollmentTransportTo(target);
-    }
-
-    private static async Task<DeviceEnrollmentCommit> GetOnlyEnrollmentCommitAsync(
-        ProductionEnrollmentTestHost host)
-    {
-        var commits = await GetEnrollmentCommitsAsync(host);
-        Assert.AreEqual(1, commits.Count);
-        return commits[0];
-    }
-
-    private static async Task<IReadOnlyList<DeviceEnrollmentCommit>> GetEnrollmentCommitsAsync(
-        ProductionEnrollmentTestHost host)
-    {
-        using var scope = host.Services.CreateScope();
-        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-        var userIds = await users.ListUserIdsAsync();
-        Assert.AreEqual(1, userIds.Count);
-        return await scope.ServiceProvider
-            .GetRequiredService<IDeviceEnrollmentCommitRepository>()
-            .ListForUserAsync(userIds[0]);
-    }
-
     private static async Task<UserCanonicalCheckpoint?> GetOnlyCanonicalCheckpointAsync(
         ProductionEnrollmentTestHost host)
     {
@@ -618,25 +572,5 @@ public sealed partial class DeviceEnrollmentEndToEndTests
             .ListLoginIdentityStatesAsync();
         Assert.AreEqual(1, identities.Count);
         return identities[0];
-    }
-
-    private static async Task<User> GetOnlyUserAsync(
-        ProductionEnrollmentTestHost host)
-    {
-        using var scope = host.Services.CreateScope();
-        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-        var userIds = await users.ListUserIdsAsync();
-        Assert.AreEqual(1, userIds.Count);
-        return await users.GetByIdAsync(userIds[0])
-            ?? throw new AssertFailedException("The expected canonical user could not be loaded.");
-    }
-
-    private static async Task<IReadOnlyList<Guid>> GetUserIdsAsync(
-        ProductionEnrollmentTestHost host)
-    {
-        using var scope = host.Services.CreateScope();
-        return await scope.ServiceProvider
-            .GetRequiredService<IUserRepository>()
-            .ListUserIdsAsync();
     }
 }

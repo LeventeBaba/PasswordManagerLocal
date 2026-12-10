@@ -20,6 +20,7 @@ internal sealed class FakeLocalDiscoveryTransport : ILocalDiscoveryTransport
     public int StartCalls { get; private set; }
     public int StopCalls { get; private set; }
     public Exception? StartFailure { get; set; }
+    public Action? OnStart { get; set; }
 
     public Task StartAsync(Func<LocalDiscoveryDatagram, CancellationToken, Task> receiveHandler, CancellationToken ct = default)
     {
@@ -30,6 +31,7 @@ internal sealed class FakeLocalDiscoveryTransport : ILocalDiscoveryTransport
 
         _receiveHandler = receiveHandler;
         IsStarted = true;
+        OnStart?.Invoke();
         return Task.CompletedTask;
     }
 

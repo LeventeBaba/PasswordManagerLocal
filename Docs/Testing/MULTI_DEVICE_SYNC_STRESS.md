@@ -11,15 +11,15 @@ Synchronization cases require `PASSWORDMANAGERLOCAL_SYNC_STRESS=1`; wire-limit c
 | [MultiDeviceConvergenceStressTests](../../Common/Tests/Backend/Services/MultiDeviceConvergenceStressTests.cs) | `SyncStress` | `1701`, `20261111`; five devices | Partitions, concurrent writes, edit/delete races, tags/colors, relay, failed transfer/retry, persistent restart, chain/mesh convergence |
 | [MultiDeviceRuntimeEligibilityStressTests](../../Common/Tests/Backend/Services/MultiDeviceRuntimeEligibilityStressTests.cs) | `SyncStress` | `20261115`, `7719`; five devices | Offline eligibility, peer disable/re-enable, duplicate wake-ups, controlled-service failure/retry, persisted restart decisions |
 | [MultiDeviceAdversarialChurnStressTests](../../Common/Tests/Backend/Services/MultiDeviceAdversarialChurnStressTests.cs) | `SyncStressExtended` | `271828`, `314159`; five devices | Stale fifth replica, 12 write/partition waves, relay restart, queue loss, anti-entropy recovery, second partition/convergence, no resurrection |
-| [LockedRelayRestart](../../Common/Tests/Backend/Services/Relay/RegularSyncEndToEndTests.cs) | `SyncStressExtended` | Three-device scenario | Pending signed-envelope custody across locked relay restart, indirect merge, and merge after unlock |
+| [LockedRelayRestart](../../Common/Tests/Backend/Services/Relay/LockedRelaySyncTests.cs) | `SyncStressExtended` | Three-device scenario | Pending signed-envelope custody across locked relay restart, indirect merge, and merge after unlock |
 | [EnrollmentRemovalCycles](../../Common/Tests/Backend/Services/Storage/DatabaseGrowthBaselineTests.cs) | `SyncStressExtended`, `DatabaseGrowthBaseline` | Four enrollment/removal cycles | Bounded live membership with retained historical-authority measurements |
 | [BoundedStorageGrowthStressTests](../../Common/Tests/Backend/Persistence/BoundedStorageGrowthStressTests.cs) | `SyncStressExtended`, `BoundedGrowth` | Seed `1701`; file-backed vault per collection; reduced 32 KiB category budgets | Structural history exhaustion and repeated refusal across snapshot/origin, control/membership, revocation/debt and recovery/fault collections |
-| [RecoveredCanonicalPublication](../../Common/Tests/Backend/Services/Recovery/RegularSyncEndToEndTests.cs) | `SyncStressExtended`, `Recovery`, `TransactionHardening` | Enrolled pair; latest edit published before root damage | Old-session rejection and recovered credential after fresh login, exact pending snapshot across locked restart, and merge without redelivery |
+| [RecoveredCanonicalPublication](../../Common/Tests/Backend/Services/Recovery/RecoveredSnapshotSyncTests.cs) | `SyncStressExtended`, `Recovery`, `TransactionHardening` | Enrolled pair; latest edit published before root damage | Old-session rejection and recovered credential after fresh login, exact pending snapshot across locked restart, and merge without redelivery |
 | [FiveDevices_DelayedDeliveryAndLockedRecipients](../../Common/Tests/Backend/Services/AuthenticatedForkRemovalTests.cs) | `SyncStressExtended`, `DeviceRemoval` | Five independent installations | Signed fork exclusion, delayed removal delivery and locked recipients |
-| [EvidenceCompaction_RepeatedDuplicateArrivals](../../Common/Tests/Backend/Services/EvidenceCompaction/RevocationReceiptServiceTests.cs) | `SyncStressExtended`, `EvidenceCompaction`, `BoundedGrowth` | Three peers; file-backed vault; 64 duplicate-proof rounds | Cross-session schema visibility, stable row counts and storage charges after authenticated evidence reclamation |
-| [TcpEnrollment_EnforcesSnapshotByteLimitBeforeImport](../../Common/Tests/Backend/Services/Adversarial/DeviceEnrollmentEndToEndTests.cs) | `SecurityStress` | At-limit and oversized payload cases | Enrollment snapshot byte admission before import |
-| [ProductionTcp_EnforcesAggregateDeltaBytes](../../Common/Tests/Backend/Services/Adversarial/RegularSyncEndToEndTests.cs) | `SecurityStress` | At-limit and oversized aggregate cases | Total bytes admitted during one TCP delta exchange |
-| [ProductionTcp_GlobalLimitAppliesAcrossDistinctLoopbackSources](../../Common/Tests/Backend/Services/Adversarial/RegularSyncEndToEndTests.cs) | `SecurityStress` | Multiple loopback source addresses | Global connection limit across distinct sources |
+| [EvidenceCompaction_RepeatedDuplicateArrivals](../../Common/Tests/Backend/Services/EvidenceCompaction/RevocationEvidenceCompactionTests.cs) | `SyncStressExtended`, `EvidenceCompaction`, `BoundedGrowth` | Three peers; file-backed vault; 64 duplicate-proof rounds | Cross-session schema visibility, stable row counts and storage charges after authenticated evidence reclamation |
+| [TcpEnrollment_EnforcesSnapshotByteLimitBeforeImport](../../Common/Tests/Backend/Services/Adversarial/EnrollmentTcpAdmissionAndCommitTests.cs) | `SecurityStress` | At-limit and oversized payload cases | Enrollment snapshot byte admission before import |
+| [ProductionTcp_EnforcesAggregateDeltaBytes](../../Common/Tests/Backend/Services/Adversarial/SyncTcpAndAuthorizationTests.cs) | `SecurityStress` | At-limit and oversized aggregate cases | Total bytes admitted during one TCP delta exchange |
+| [ProductionTcp_GlobalLimitAppliesAcrossDistinctLoopbackSources](../../Common/Tests/Backend/Services/Adversarial/SyncTcpAndAuthorizationTests.cs) | `SecurityStress` | Multiple loopback source addresses | Global connection limit across distinct sources |
 
 Five-device cases enroll independent installations; databases are not cloned. Enrollment preflight propagates signed membership before partitioning. Reachable edges are explicit. Queue-loss scenarios remove queue bookkeeping while retaining the durable signed snapshots needed for anti-entropy.
 
@@ -61,15 +61,15 @@ The fixed seeds and healing-pass limits are part of regression coverage. Failure
 | --- | --- |
 | Committed eligibility and lifecycle | `SyncRuntimeEligibilityTests`, `SyncRuntimeCommittedTransitionTests`, `SyncRuntimeServiceTests`, `SyncRuntimeResilienceTests` |
 | Worker/network behavior | `DeviceSyncTaskServiceTests`, `NetworkSignatureChangeTrackerTests`, `SyncNetworkRefreshExecutionProfileTests`, `LocalDiscoveryNetworkLeaseTests` |
-| Revocation and deletion | `RevocationReceiptServiceTests`, account-lifecycle and revocation partials of `RegularSyncEndToEndTests`, interrupted-export scenario |
+| Revocation and deletion | `RevocationReceiptServiceTests`, `AccountLifecycleSyncTests`, `RevocationDeliverySyncTests`, `RevocationRestartBeforeExportTests` |
 | Recovery durability/concurrency | `UserDataRecoveryCoordinatorTests`, `AutomaticRecoveryTriggerTests`, `UserRecoverySessionServiceTests`, lifecycle and tombstone suites |
-| Android ownership/restoration | `AndroidRuntimeServiceHostTests`, `AndroidBackgroundRestorationPolicyTests`, `AndroidServiceStartStateMachineTests` |
+| Android ownership/restoration | `AndroidRuntimeAttachmentTests`, `AndroidRuntimeDatabaseResetTests`, `AndroidRuntimeCleanupTests`, `AndroidBackgroundRuntimeTests`, `AndroidFrontendChangeDeliveryTests`, `AndroidBackgroundRestorationPolicyTests`, `AndroidServiceStartStateMachineTests` |
 | Windows ownership/IPC | `WindowsAgentBackendRuntimeOwnerTests`, `WindowsBackgroundSyncCoordinatorTests`, Windows IPC and Endpoint RPC suites |
 
 ```powershell
 dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~SyncRuntime|FullyQualifiedName~DeviceSyncTaskServiceTests|FullyQualifiedName~NetworkSignatureChangeTrackerTests'
-dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~RevocationReceiptServiceTests|FullyQualifiedName~FinalDeletionReceipt_RestartBeforeExport|FullyQualifiedName~UserDataRecoveryCoordinatorTests'
-dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~AndroidRuntimeServiceHostTests|FullyQualifiedName~AndroidBackgroundRestorationPolicyTests|FullyQualifiedName~AndroidServiceStartStateMachineTests'
+dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~RevocationReceiptServiceTests|FullyQualifiedName~CriticalIngressStorageTests|FullyQualifiedName~RevocationReceiptDeliveryTests|FullyQualifiedName~RevocationEvidenceCompactionTests|FullyQualifiedName~RevocationEvidencePaginationTests|FullyQualifiedName~FinalDeletionReceipt_RestartBeforeExport|FullyQualifiedName~UserDataRecoveryCoordinatorTests|FullyQualifiedName~RecoveryConcurrencyAndDurabilityTests'
+dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~AndroidFrontendChangeDeliveryTests|FullyQualifiedName~AndroidBackgroundRuntimeTests|FullyQualifiedName~AndroidRuntimeCleanupTests|FullyQualifiedName~AndroidRuntimeAttachmentTests|FullyQualifiedName~AndroidRuntimeDatabaseResetTests|FullyQualifiedName~AndroidBackgroundRestorationPolicyTests|FullyQualifiedName~AndroidServiceStartStateMachineTests'
 dotnet test .\Windows\Tests.IPC\PasswordManagerLocal.Windows.Tests.IPC.csproj -c Debug --no-build --no-restore
 dotnet test .\Windows\Tests.EndpointRpc\PasswordManagerLocal.Windows.Tests.EndpointRpc.csproj -c Debug --no-build --no-restore
 ```
@@ -145,7 +145,7 @@ Production-SQLite cases cover checkpoint validity, independent-session reopen, c
 
 ```powershell
 dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'TestCategory=EvidenceCompaction&TestCategory!=SyncStressExtended'
-dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'TestCategory=CausalGC|FullyQualifiedName~UserTombstoneGarbageCollectorTests|FullyQualifiedName~UserTombstoneGarbageCollectorIntegrationTests'
+dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'TestCategory=CausalGC|FullyQualifiedName~UserTombstoneGarbageCollectorTests|FullyQualifiedName~UserTombstoneGarbageCollectorIntegrationTests|FullyQualifiedName~TombstonePendingEvidenceTests|FullyQualifiedName~TombstoneCollectionPersistenceTests'
 dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --environment 'PASSWORDMANAGERLOCAL_SYNC_STRESS=1' --filter 'TestCategory=EvidenceCompaction&TestCategory=SyncStressExtended'
 ```
 
@@ -161,3 +161,9 @@ In-process transport and controlled runtime services do not reproduce OS socket 
 | Android | Foreground notification/readiness; activity closure/replacement; enabled idle and local reactivation; screen lock/sleep; Wi-Fi/router multicast; reboot/first unlock; supported service restoration; notification/start restrictions; battery/OEM limits; revocation-only delivery; remembered-key recovery; force-stop behavior |
 
 Passing the seeded cases establishes behavior for those scenarios. It does not establish universal convergence across every interleaving or guarantee platform restoration when the operating system forbids execution.
+
+## Platform verification
+
+The Windows CI job runs Common.Tests, Windows IPC, and Windows EndpointRpc in Release, including `RepositoryArchitectureGuardTests`. The two isolated preference test runs report the region detected by each test process and explicitly require US and Hungarian regions respectively. The standard Ubuntu job needs access to network-interface enumeration for `SyncNetworkRefreshExecutionProfileTests`.
+
+The manually dispatched **Android package check** workflow builds the ARM64 Debug APK and runs `VerifyAndroidPackage.ps1` on the generated package. It uses debug signing and exercises package structure independently of release credentials. Device launch and Android lifecycle diagnostics can be checked on a supported test device or emulator with `Tools/Android/InvokeAndroidIntegrationChecks.ps1`. Pass the generated APK, the application ID, the launcher activity from the packaged manifest, and the intended test-device serial.

@@ -1,9 +1,6 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using System.Text;
@@ -156,7 +153,7 @@ public sealed class DatabaseGrowthBaselineTests
     }
 
     [TestMethod]
-    public async Task BoundedLiveContent_EditDeleteAndCausalCollection_RecordsStorageWithoutAnArtificialSizeLimit()
+    public async Task RepeatedEditDeleteAndCollection_LeavesNoPasswordsOrTombstonesAndBoundsSnapshots()
     {
         await using var host = await ProductionSyncTestHost.CreateAsync();
         var token = await host.Endpoints.RegisterAsync(host.CreateRegistrationRequest("growth-churn"));
@@ -185,10 +182,9 @@ public sealed class DatabaseGrowthBaselineTests
                 Assert.AreEqual(0, bundle.UserPasswordsData.DeletedPasswords.Count,
                     "This local-only workload must collect stable password tombstones through the causal proof path.");
             Assert.AreEqual(0, (await host.Endpoints.GetSavedPasswordsAsync(token)).Passwords.Count);
-            if (round % 4 == 3)
-                (await SqliteStorageMeasurement.CaptureAsync(host)).WriteTo(TestContext, $"churn-after-{round + 1}");
         }
         var final = await SqliteStorageMeasurement.CaptureAsync(host);
+        final.WriteTo(TestContext, "churn-before-passive-checkpoint");
         Assert.AreEqual(1L, final.Rows["Users"]);
         Assert.IsTrue(final.Rows["UserSyncSnapshots"] <= 1, "One unchanged installation retains one latest local snapshot row.");
         var checkpoint = await SqliteStorageMeasurement.CheckpointAsync(host);

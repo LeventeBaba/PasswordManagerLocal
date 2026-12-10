@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
@@ -11,7 +10,6 @@ using System.Security.Cryptography;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -23,7 +21,7 @@ public sealed class AuthoritativeAccountDeletionTests
     [TestCategory("Security")]
     public async Task LocalDeletion_AtomicallyRetainsSignedEvidence_AndRemovesMutableAccountState()
     {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
+        await using var database = await SqliteRepositoryTestDatabase.CreateFileBackedAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey, Guid.NewGuid(), Guid.NewGuid(), 'A');
         var user = CreateUser(Guid.NewGuid(), savedKey: RandomNumberGenerator.GetBytes(32));
@@ -330,7 +328,7 @@ public sealed class AuthoritativeAccountDeletionTests
     [TestCategory("Security")]
     public async Task LocalDeletion_RollsBackAccountAndEvidence_WhenCleanupFailsBeforeCommit()
     {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
+        await using var database = await SqliteRepositoryTestDatabase.CreateFileBackedAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey, Guid.NewGuid(), Guid.NewGuid(), 'E');
         var user = CreateUser(Guid.NewGuid(), savedKey: RandomNumberGenerator.GetBytes(32));
@@ -380,11 +378,12 @@ public sealed class AuthoritativeAccountDeletionTests
 
         await MSTestAssert.ThrowsExactlyAsync<InvalidOperationException>(() => deletion.DeleteUserAsync(user.UId));
 
-        MSTestAssert.IsNotNull(await database.Users.GetByIdAsync(user.UId));
-        MSTestAssert.IsNull(await database.DeletedUserBarriers.GetAsync(user.UId));
-        using (var command = await database.UnitOfWork.CreateCommandAsync("SELECT COUNT(*) FROM RevocationDeliveryReceipts;"))
+        using var persisted = database.OpenSession();
+        MSTestAssert.IsNotNull(await new UserRepository(persisted).GetByIdAsync(user.UId));
+        MSTestAssert.IsNull(await new DeletedUserBarrierRepository(persisted).GetAsync(user.UId));
+        using (var command = await persisted.CreateCommandAsync("SELECT COUNT(*) FROM RevocationDeliveryReceipts;"))
             MSTestAssert.AreEqual(0L, (long)(await command.ExecuteScalarAsync())!);
-        MSTestAssert.IsFalse((await database.UserControlOperations.ListForUserAsync(user.UId))
+        MSTestAssert.IsFalse((await new UserControlOperationRepository(persisted).ListForUserAsync(user.UId))
             .Any(row => row.OperationType == UserControlOperationType.AccountDeletion));
     }
 
@@ -394,7 +393,7 @@ public sealed class AuthoritativeAccountDeletionTests
     [TestCategory("Security")]
     public async Task RemoteDeletion_CleanupFailureLeavesDurablePendingBarrier_AndBlocksUserLookup()
     {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
+        await using var database = await SqliteRepositoryTestDatabase.CreateFileBackedAsync();
         using var sourceSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         using var localSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var source = CreateIdentity(sourceSigningKey, Guid.NewGuid(), Guid.NewGuid(), 'H');
@@ -445,13 +444,16 @@ public sealed class AuthoritativeAccountDeletionTests
         UserControlOperationEnvelopeUtil.FillOriginAuthentication(pendingFork, source);
         var forkReceipt = await inbox.StoreAndApplyAsync(pendingFork, source.LocalDeviceId);
 
-        var stored = await database.UserControlOperations.GetByIdAsync(envelope.OperationId);
+        using var persisted = database.OpenSession();
+        var users = new UserRepository(persisted);
+        var deletionBarriers = new DeletedUserBarrierRepository(persisted);
+        var stored = await new UserControlOperationRepository(persisted).GetByIdAsync(envelope.OperationId);
         MSTestAssert.AreEqual(UserControlOperationReceiptState.Quarantined, forkReceipt.State);
         MSTestAssert.IsNotNull(stored);
         MSTestAssert.AreEqual(UserControlOperationStatus.StoredPending, stored!.Status);
-        MSTestAssert.IsNotNull(await database.DeletedUserBarriers.GetAsync(user.UId));
-        MSTestAssert.IsNotNull(await database.Users.GetByIdAsync(user.UId));
-        var failClosedLookup = new UserLookupService(database.Users, null!, null!, database.DeletedUserBarriers);
+        MSTestAssert.IsNotNull(await deletionBarriers.GetAsync(user.UId));
+        MSTestAssert.IsNotNull(await users.GetByIdAsync(user.UId));
+        var failClosedLookup = new UserLookupService(users, null!, null!, deletionBarriers);
         MSTestAssert.IsNull(await failClosedLookup.GetUserByUidAsync(user.UId));
         MSTestAssert.HasCount(1, auth.LogoutUserCalls);
     }
@@ -462,7 +464,7 @@ public sealed class AuthoritativeAccountDeletionTests
     [TestCategory("Security")]
     public async Task RemoteDeletion_InvalidSignatureIsRejected_AndOperationIdForkIsQuarantined()
     {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
+        await using var database = await SqliteRepositoryTestDatabase.CreateFileBackedAsync();
         using var sourceSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         using var localSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var source = CreateIdentity(sourceSigningKey, Guid.NewGuid(), Guid.NewGuid(), 'F');
@@ -545,7 +547,7 @@ public sealed class AuthoritativeAccountDeletionTests
     [TestCategory("Security")]
     public async Task DeletionBarrier_BlocksRepositoryResurrection()
     {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
+        await using var database = await SqliteRepositoryTestDatabase.CreateFileBackedAsync();
         var userId = Guid.NewGuid();
         await database.DeletedUserBarriers.AddAsync(new DeletedUserBarrier
         {
@@ -568,7 +570,10 @@ public sealed class AuthoritativeAccountDeletionTests
 
         await database.Users.AddAsync(CreateUser(userId, savedKey: null));
         await MSTestAssert.ThrowsExactlyAsync<InvalidOperationException>(() => database.UnitOfWork.SaveChangesAsync());
-        database.UnitOfWork.ClearTrackedChanges();
+
+        using var persisted = database.OpenSession();
+        MSTestAssert.IsNull(await new UserRepository(persisted).GetByIdAsync(userId));
+        MSTestAssert.IsNotNull(await new DeletedUserBarrierRepository(persisted).GetAsync(userId));
     }
 
     private static UserAccountDeletionCleanupService CreateCleanup(SqliteRepositoryTestDatabase database) =>

@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
@@ -12,7 +10,6 @@ using PasswordManagerLocal.Common.Tests.Fakes;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -52,7 +49,7 @@ public sealed class DeviceSyncTaskServiceTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
-    public async Task TryStart_WhenSendSucceeds_MarksQueueItemProcessedAndPersists()
+    public async Task TryStart_WhenSendSucceeds_MarksQueueItemProcessedAndRequestsSave()
     {
         using var setup = CreateSetup(sendResult: true);
         setup.Queue.Seed(CreateQueueItem(setup.Device.Id));
@@ -469,23 +466,12 @@ public sealed class DeviceSyncTaskServiceTests
     [TestCategory("Integration")]
     public async Task Discovery_DuringFinalPendingCheck_DoesNotStartAnotherFullSession()
     {
-        var cleanupEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseCleanup = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var setup = CreateSetup(enableAntiEntropy: true);
-        // With an empty queue, the first check is before anti-entropy; the second
-        // occurs in RunAsync's final cleanup after inventories have been exchanged.
-        setup.Queue.OnHasPendingCheckAsync = async check =>
-        {
-            if (check != 2)
-                return;
-            cleanupEntered.TrySetResult(true);
-            await releaseCleanup.Task;
-        };
 
-        MSTestAssert.IsTrue(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device));
         try
         {
-            await cleanupEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await StartAndWaitForFinalPendingCheckAsync(setup, releaseCleanup.Task);
             for (var i = 0; i < 5; i++)
                 MSTestAssert.IsFalse(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device),
                     "An unchanged discovery must be coalesced even while the worker is finishing cleanup.");
@@ -505,21 +491,12 @@ public sealed class DeviceSyncTaskServiceTests
     [TestCategory("Integration")]
     public async Task ExplicitActivation_DuringFinalPendingCheck_StillRunsSecondSession()
     {
-        var cleanupEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseCleanup = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var setup = CreateSetup(enableAntiEntropy: true);
-        setup.Queue.OnHasPendingCheckAsync = async check =>
-        {
-            if (check != 2)
-                return;
-            cleanupEntered.TrySetResult(true);
-            await releaseCleanup.Task;
-        };
 
-        MSTestAssert.IsTrue(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device));
         try
         {
-            await cleanupEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await StartAndWaitForFinalPendingCheckAsync(setup, releaseCleanup.Task);
             MSTestAssert.IsFalse(setup.Service.TryStart(setup.Endpoint, setup.Device),
                 "An explicit activation must be retained as a pending follow-up while cleanup is active.");
         }
@@ -538,16 +515,8 @@ public sealed class DeviceSyncTaskServiceTests
     [TestCategory("Integration")]
     public async Task Discovery_EndpointChangeDuringFinalPendingCheck_StillReconcilesNewRoute()
     {
-        var cleanupEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseCleanup = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var setup = CreateSetup(enableAntiEntropy: true);
-        setup.Queue.OnHasPendingCheckAsync = async check =>
-        {
-            if (check != 2)
-                return;
-            cleanupEntered.TrySetResult(true);
-            await releaseCleanup.Task;
-        };
         var moved = new DiscoveredDeviceEndpoint
         {
             Host = "192.168.1.40",
@@ -555,10 +524,9 @@ public sealed class DeviceSyncTaskServiceTests
             TlsCertFingerprint = setup.Endpoint.TlsCertFingerprint
         };
 
-        MSTestAssert.IsTrue(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device));
         try
         {
-            await cleanupEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await StartAndWaitForFinalPendingCheckAsync(setup, releaseCleanup.Task);
             MSTestAssert.IsFalse(setup.Service.TryStartFromDiscovery(moved, setup.Device),
                 "An updated route must schedule a follow-up, not a concurrent worker.");
         }
@@ -843,6 +811,22 @@ public sealed class DeviceSyncTaskServiceTests
             IsTrusted = isTrusted ?? source.IsTrusted,
             IsBlocked = isBlocked ?? source.IsBlocked
         };
+
+    private static Task StartAndWaitForFinalPendingCheckAsync(DeviceSyncTaskSetup setup, Task release)
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        // An empty queue is checked before inventory exchange and again during cleanup.
+        setup.Queue.OnHasPendingCheckAsync = check =>
+        {
+            if (check != 2)
+                return Task.CompletedTask;
+
+            entered.TrySetResult();
+            return release;
+        };
+        MSTestAssert.IsTrue(setup.Service.TryStartFromDiscovery(setup.Endpoint, setup.Device));
+        return entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {

@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Exceptions;
@@ -7,14 +6,12 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Contracts.Notifications;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -30,10 +27,7 @@ public sealed class UserSnapshotInboxServiceTests
         var original = user.EncryptedPayload.ToArray();
         var position = hub.CurrentPosition.Sequence;
         var scheduler = new FakeUserDataRecoveryScheduler();
-        var service = new UserSnapshotInboxService(database.Users, database.UserSyncSnapshots,
-            database.UserRevisionKnowledge, CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork, new UserLifecycleCoordinator(), new FakeUserMembershipAuthorizationService(),
-            recoveryScheduler: scheduler);
+        var service = CreateInboxWithMembershipTestDouble(database, recoveryScheduler: scheduler);
         await using var connection = database.Connections.CreateConnection();
         await connection.OpenAsync();
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection, "Snapshots", 1);
@@ -65,15 +59,7 @@ public sealed class UserSnapshotInboxServiceTests
         var originalDevices = user.EncryptedUserDevicesDataPayload.ToArray();
         var localIdentity = CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid());
         var recoveryScheduler = new FakeUserDataRecoveryScheduler();
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            localIdentity,
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService(),
-            recoveryScheduler: recoveryScheduler);
+        var service = CreateInboxWithMembershipTestDouble(database, localIdentity, recoveryScheduler: recoveryScheduler);
 
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
@@ -120,14 +106,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -171,14 +150,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -217,14 +189,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -264,14 +229,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -311,14 +269,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -350,14 +301,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -398,14 +342,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -449,14 +386,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -494,14 +424,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -565,14 +488,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -765,15 +681,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(reportingDeviceId, before.BlockingDeviceId);
 
         var recoveryScheduler = new FakeUserDataRecoveryScheduler();
-        var inbox = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService(),
-            recoveryScheduler: recoveryScheduler);
+        var inbox = CreateInboxWithMembershipTestDouble(database, recoveryScheduler: recoveryScheduler);
         var receipt = await inbox.StoreAsync(reportingEnvelope, Guid.NewGuid());
 
         var retained = await database.UserSyncSnapshots.GetAsync(
@@ -816,14 +724,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -1056,14 +957,7 @@ public sealed class UserSnapshotInboxServiceTests
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = await AddCanonicalUserAsync(database);
-        var service = new UserSnapshotInboxService(
-            database.Users,
-            database.UserSyncSnapshots,
-            database.UserRevisionKnowledge,
-            CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork,
-            new UserLifecycleCoordinator(),
-            new FakeUserMembershipAuthorizationService());
+        var service = CreateInboxWithMembershipTestDouble(database);
         using var originKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -1208,6 +1102,15 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.HasCount(0, await database.UserControlOperations.ListForUserAsync(user.UId));
         MSTestAssert.HasCount(0, scheduler.Calls);
     }
+
+    private static UserSnapshotInboxService CreateInboxWithMembershipTestDouble(
+        SqliteRepositoryTestDatabase database,
+        FakeDeviceIdentityService? localIdentity = null,
+        FakeUserDataRecoveryScheduler? recoveryScheduler = null) =>
+        new(database.Users, database.UserSyncSnapshots, database.UserRevisionKnowledge,
+            localIdentity ?? CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
+            database.UnitOfWork, new UserLifecycleCoordinator(), new FakeUserMembershipAuthorizationService(),
+            recoveryScheduler: recoveryScheduler);
 
     private static async Task<User> AddCanonicalUserAsync(SqliteRepositoryTestDatabase database)
     {

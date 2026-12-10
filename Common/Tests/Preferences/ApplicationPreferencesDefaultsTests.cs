@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Preferences;
 using PasswordManagerLocal.Common.Preferences;
 using System.Globalization;
@@ -9,6 +8,8 @@ namespace PasswordManagerLocal.Common.Tests.Preferences;
 [DoNotParallelize]
 public sealed class ApplicationPreferencesDefaultsTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     [DataRow("en-US", "en-US", false)]
     [DataRow("hu-HU", "en-US", true)]
@@ -18,8 +19,13 @@ public sealed class ApplicationPreferencesDefaultsTests
         string uiCultureName,
         bool hungarianCulture)
     {
-        var hungarianRegion = RegionInfo.CurrentRegion.TwoLetterISORegionName == "HU";
-        var expectedLanguage = hungarianCulture || hungarianRegion ? AppLanguage.Hungarian : AppLanguage.English;
+        var region = RegionInfo.CurrentRegion.TwoLetterISORegionName;
+        TestContext.WriteLine($"Process region: {region}, culture under test: {cultureName}, UI culture under test: {uiCultureName}");
+        var expectedRegion = Environment.GetEnvironmentVariable("PML_TEST_EXPECTED_REGION");
+        if (!string.IsNullOrEmpty(expectedRegion))
+            Assert.AreEqual(expectedRegion, region, "The test process must use the requested Windows region.");
+
+        var expectedLanguage = hungarianCulture || region == "HU" ? AppLanguage.Hungarian : AppLanguage.English;
         var originalCulture = CultureInfo.CurrentCulture;
         var originalUiCulture = CultureInfo.CurrentUICulture;
         try

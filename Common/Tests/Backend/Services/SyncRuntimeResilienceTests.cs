@@ -1,19 +1,13 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
-using PasswordManagerLocal.Common.Backend.State;
-using PasswordManagerLocal.Common.Backend.Sync.Discovery;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using static PasswordManagerLocal.Common.Tests.Backend.Services.SyncRuntimeFailureTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
 [TestCategory("Backend")]
 [TestCategory("Unit")]
-public sealed partial class SyncRuntimeResilienceTests
+public sealed class SyncRuntimeResilienceTests
 {
     [TestMethod]
     public async Task IdleHasNoNetworkWork_EnrollmentStillWorks_AndUnchangedEligibleStateDoesNotRestart()
@@ -202,27 +196,6 @@ public sealed partial class SyncRuntimeResilienceTests
         Assert.AreEqual(2, passive.Stops);
     }
 
-    private sealed class PassiveRuntime : IPassiveSyncRuntime
-    {
-        public bool IsHealthy { get; set; }
-        public int Starts { get; private set; }
-        public int Stops { get; private set; }
-        public int FailuresRemaining { get; set; }
-        public bool FailStop { get; set; }
-        public Task StartAsync(CancellationToken ct = default)
-        {
-            Starts++; IsHealthy = true;
-            if (FailuresRemaining-- > 0) throw new IOException("Injected partial passive startup failure.");
-            return Task.CompletedTask;
-        }
-        public Task StopAsync(CancellationToken ct = default)
-        {
-            Stops++;
-            if (FailStop) throw new IOException("Injected uncertain passive ownership.");
-            IsHealthy = false; return Task.CompletedTask;
-        }
-    }
-
     [TestMethod]
     public void RetryDelayIsExponentialAndBounded()
     {
@@ -243,67 +216,4 @@ public sealed partial class SyncRuntimeResilienceTests
         private static TimeSpan Scale(TimeSpan value) => value == Timeout.InfiniteTimeSpan ? value
             : TimeSpan.FromMilliseconds(Math.Max(1, value.TotalMilliseconds / 100));
     }
-
-    private sealed class Fixture : IDisposable
-    {
-        public FakeSyncRuntimeEligibilityService Eligibility { get; } = new();
-        public FakeDeviceIdentityService Identity { get; } = new() { IsSyncOn = false };
-        public RevocationDeliveryActivity Activity { get; } = new();
-        public FakeRevocationDeliveryService Delivery { get; } = new();
-        public FaultingService[] Services { get; } = Enumerable.Range(0, 4).Select(index => new FaultingService(index * 10)).ToArray();
-        public SyncRuntimeService Runtime { get; }
-        private readonly ServiceProvider _provider;
-        public Fixture(IPassiveSyncRuntime? passive = null)
-        {
-            var services = new ServiceCollection();
-            services.AddSingleton<ISyncRuntimeEligibilityService>(Eligibility);
-            services.AddSingleton<IRevocationDeliveryActivity>(Activity);
-            services.AddSingleton<IRevocationDeliveryService>(Delivery);
-            _provider = services.BuildServiceProvider();
-            Runtime = new SyncRuntimeService(_provider.GetRequiredService<IServiceScopeFactory>(), Identity,
-                new EnrollmentRuntimeState(), new FakeSyncDeviceIdentityService(), new DiscoveredDeviceEndpointRegistry(),
-                new FakeDeviceSyncTaskService(), Services, passive: passive);
-        }
-        public void Dispose() => _provider.Dispose();
-    }
-
-    private sealed class FaultingService(int order) : ISyncControlledHostedService, ISyncRuntimeHealth
-    {
-        public int StartOrder => order;
-        public int Starts { get; private set; }
-        public int Stops { get; private set; }
-        public int FailuresRemaining { get; set; }
-        public bool FailStop { get; set; }
-        public bool IsHealthy { get; set; }
-        public int MaximumConcurrentStarts { get; private set; }
-        private int _starting;
-        public TaskCompletionSource? StartEntered { get; set; }
-        public Task? StartRelease { get; set; }
-        public TaskCompletionSource? StopEntered { get; set; }
-        public Task? StopRelease { get; set; }
-        public async Task StartAsync(CancellationToken ct)
-        {
-            var active = Interlocked.Increment(ref _starting);
-            MaximumConcurrentStarts = Math.Max(active, MaximumConcurrentStarts);
-            try
-            {
-                Starts++;
-                StartEntered?.TrySetResult();
-                if (StartRelease is not null) await StartRelease.WaitAsync(ct);
-                await Task.Yield();
-                if (FailuresRemaining-- > 0) throw new IOException("temporary controlled-service failure");
-                IsHealthy = true;
-            }
-            finally { Interlocked.Decrement(ref _starting); }
-        }
-        public async Task StopAsync(CancellationToken ct)
-        {
-            Stops++;
-            StopEntered?.TrySetResult();
-            if (StopRelease is not null) await StopRelease.WaitAsync(ct);
-            if (FailStop) throw new IOException("uncertain resource ownership");
-            IsHealthy = false;
-        }
-    }
-
 }

@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
@@ -15,7 +13,7 @@ namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 [TestClass]
 [TestCategory("Backend")]
 [TestCategory("Integration")]
-public sealed partial class SyncRuntimeCommittedTransitionTests
+public sealed class SyncRuntimeCommittedTransitionTests
 {
     [TestMethod]
     public async Task CommittedRemoteSettingsSecurityAndMembershipChanges_WakeRuntimeWithoutFrontendRefresh()
@@ -93,6 +91,7 @@ public sealed partial class SyncRuntimeCommittedTransitionTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         while (!predicate()) await Task.Delay(5, timeout.Token);
     }
+
     private sealed class RecordingActivity : IRevocationDeliveryActivity
     {
         public int Refreshes { get; private set; }

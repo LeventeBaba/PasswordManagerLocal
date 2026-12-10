@@ -1,17 +1,15 @@
 using Microsoft.Data.Sqlite;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Configuration;
 using PasswordManagerLocal.Common.Backend.Persistence;
+using static PasswordManagerLocal.Common.Tests.Backend.Persistence.DatabaseMigrationTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 
 [TestClass]
 [TestCategory("MigrationStorage")]
 [TestCategory("StoragePhysical")]
-public sealed partial class DatabaseEncryptionMigratorTests
+public sealed class DatabaseEncryptionMigratorTests
 {
-    private const string TestPassword = "bWlncmF0aW9uLXRlc3QtZGF0YWJhc2Uta2V5";
-
     static DatabaseEncryptionMigratorTests() => SqliteProviderInitializer.EnsureInitialized();
 
     [TestMethod]
@@ -116,35 +114,4 @@ public sealed partial class DatabaseEncryptionMigratorTests
             // production runtime connections deliberately retain pooling.
             Pooling = false
         }.ToString();
-
-    private static string CreateLegacySqlCipherConnectionString(
-        string databasePath,
-        SqliteOpenMode mode = SqliteOpenMode.ReadWrite) =>
-        new SqliteConnectionStringBuilder
-        {
-            DataSource = $"{new Uri(Path.GetFullPath(databasePath)).AbsoluteUri}?cipher=sqlcipher&legacy=4",
-            Password = TestPassword,
-            Mode = mode,
-            Pooling = false
-        }.ToString();
-
-    private sealed class TemporaryDirectory : IDisposable
-    {
-        public TemporaryDirectory()
-        {
-            Path = System.IO.Path.Combine(
-                System.IO.Path.GetTempPath(),
-                "PasswordManagerLocal.DatabaseEncryptionMigrationTests",
-                Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(Path);
-        }
-
-        public string Path { get; }
-
-        public void Dispose()
-        {
-            if (Directory.Exists(Path))
-                Directory.Delete(Path, recursive: true);
-        }
-    }
 }
