@@ -23,7 +23,11 @@ public sealed partial class UserTombstoneGarbageCollectorIntegrationTests
         await using var scenario = await PendingCausalScenario.CreateSqliteAsync();
         var services = scenario.Services;
         var result = await services.GetRequiredService<IUserTombstoneGarbageCollector>().CollectAsync(scenario.UserId, scenario.Key);
-        Assert.AreEqual(1, result.RemovedCount); Assert.AreEqual(1, result.RetainedCount);
+        Assert.IsTrue(result.Changed);
+        Assert.AreEqual(2, result.ExaminedCount);
+        Assert.AreEqual(1, result.RemovedCount);
+        Assert.AreEqual(1, result.RetainedCount);
+        Assert.AreEqual(TombstoneGarbageCollectionReason.PendingSnapshotMerge, result.Diagnostics.Single().Reason);
         await using var reopened = scenario.SqliteHost.Services.CreateAsyncScope();
         var user = (await reopened.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdWithRelationsAsync(scenario.UserId))!;
         using var bundle = await reopened.ServiceProvider.GetRequiredService<IUserDataReaderService>().GetAndVerifyUserDataBundleAsync(user, scenario.Key);

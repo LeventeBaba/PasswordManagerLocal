@@ -53,13 +53,16 @@ public sealed class SettingsViewModelBackgroundSyncTests
     }
 
     [TestMethod]
-    public async Task ConclusiveFailureRestoresAuthoritativeStateAndReenablesToggle()
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public async Task ToggleCompletion_UsesReportedStateAndReenablesControl(bool outcomeUncertain, bool reportedEnabled)
     {
         var client = new FakeBackgroundSyncSettingsClient
         {
             SetResult = new BackgroundSyncChangeResult(
-                FakeBackgroundSyncSettingsClient.Available(false),
-                WasOutcomeUncertain: false)
+                FakeBackgroundSyncSettingsClient.Available(reportedEnabled),
+                WasOutcomeUncertain: outcomeUncertain)
         };
         var viewModel = await CreateViewModelAsync(client);
         await viewModel.LoadBackgroundSyncStateAsync();
@@ -67,27 +70,10 @@ public sealed class SettingsViewModelBackgroundSyncTests
         viewModel.IsBackgroundSyncEnabled = true;
         await WaitUntilAsync(() => client.SetCount == 1 && viewModel.IsBackgroundSyncToggleEnabled);
 
-        Assert.IsFalse(viewModel.IsBackgroundSyncEnabled);
-        Assert.IsTrue(viewModel.IsBackgroundSyncToggleEnabled);
-    }
-
-    [TestMethod]
-    public async Task UncertainOutcomeUsesReadBackStateAndDoesNotLeaveControlDisabled()
-    {
-        var client = new FakeBackgroundSyncSettingsClient
-        {
-            SetResult = new BackgroundSyncChangeResult(
-                FakeBackgroundSyncSettingsClient.Available(true),
-                WasOutcomeUncertain: true)
-        };
-        var viewModel = await CreateViewModelAsync(client);
-        await viewModel.LoadBackgroundSyncStateAsync();
-
-        viewModel.IsBackgroundSyncEnabled = true;
-        await WaitUntilAsync(() => client.SetCount == 1 && viewModel.IsBackgroundSyncToggleEnabled);
-
-        Assert.IsTrue(viewModel.IsBackgroundSyncEnabled);
-        Assert.IsTrue(viewModel.IsBackgroundSyncToggleEnabled);
+        Assert.AreEqual(true, client.LastRequestedEnabled);
+        Assert.AreEqual(reportedEnabled, viewModel.IsBackgroundSyncEnabled);
+        Assert.AreEqual(outcomeUncertain, viewModel.IsStatusMessageInformation);
+        Assert.IsFalse(viewModel.IsBackgroundSyncProgressVisible);
     }
 
     [TestMethod]

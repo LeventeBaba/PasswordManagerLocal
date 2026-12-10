@@ -171,13 +171,14 @@ public sealed partial class UserDataRecoveryCoordinatorTests
     [TestCategory("Integration")]
     [TestCategory("Recovery")]
     [TestCategory("Transaction")]
-    public async Task PostCommitActivationFailure_FreshSessionSeesAuthenticatedCheckpointAndLoginProjection()
+    public async Task PostCommitActivationFailure_PreservesVerifiedCanonicalDataAndLoginProjection()
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         using var harness = await CoordinatorHarness.CreateAsync(database, includeHealthyCandidate: true, failNextActivation: true);
         var result = await harness.Coordinator.TryRecoverAsync(harness.UserId, harness.Key,
             UserSyncKeyConfidence.AuthenticatedSession, UserDataRecoveryTrigger.ManualRetry);
         Assert.AreEqual(UserDataRecoveryState.Recovered, result.State);
+        Assert.IsFalse(harness.ActivationControl.FailNextActivation, "Recovery must reach the injected activation failure.");
         using var readback = database.OpenSession();
         var users = new UserRepository(readback);
         var persisted = await users.GetByIdAsNoTrackingAsync(harness.UserId);
@@ -185,6 +186,9 @@ public sealed partial class UserDataRecoveryCoordinatorTests
         Assert.IsNotNull(persisted);
         Assert.IsNotNull(checkpoint);
         UserCanonicalCheckpointUtil.Verify(persisted, checkpoint, harness.LocalIdentity);
+        using var verification = await harness.Verification.VerifyCanonicalAsync(
+            persisted, harness.Key, UserSyncKeyConfidence.ExplicitlyTrusted);
+        Assert.IsTrue(verification.IsHealthy);
         var projection = await users.GetLoginIdentityStateAsync(harness.UserId);
         Assert.IsNotNull(projection);
         Assert.AreEqual(UserLoginIdentityStatus.Active, projection.Status);

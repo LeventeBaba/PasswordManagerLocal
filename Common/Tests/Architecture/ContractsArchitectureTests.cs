@@ -1,12 +1,11 @@
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Contracts.Notifications;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Serialization;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
-using System.Xml.Linq;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 
@@ -42,40 +41,23 @@ public sealed class ContractsArchitectureTests
     }
 
     [TestMethod]
-    public void FrontendReferencesContractsWithoutBackendImplementationAssemblies()
+    public void FrontendReferencesContractsAndPreferencesWithoutBackendImplementation()
     {
-        var projectPath = Path.Combine(
-            GetRepositoryRoot(),
-            "Common",
-            "Frontend",
-            "PasswordManagerLocal.Common.Frontend.csproj");
-        var references = XDocument.Load(projectPath)
-            .Descendants("ProjectReference")
-            .Select(reference => reference.Attribute("Include")?.Value ?? string.Empty)
-            .ToArray();
+        var references = TestRepository.ReadProjectReferences(Path.Combine(
+            TestRepository.Root, "Common", "Frontend", "PasswordManagerLocal.Common.Frontend.csproj"));
 
         Assert.IsTrue(references.Any(reference => reference.EndsWith(
-            "PasswordManagerLocal.Common.Contracts.csproj",
-            StringComparison.OrdinalIgnoreCase)));
-        Assert.IsFalse(references.Any(reference => reference.EndsWith(
-            "PasswordManagerLocal.Common.Backend.csproj",
-            StringComparison.OrdinalIgnoreCase)));
+            "PasswordManagerLocal.Common.Contracts.csproj", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsTrue(references.Any(reference => reference.EndsWith(
+            "PasswordManagerLocal.Common.Preferences.csproj", StringComparison.OrdinalIgnoreCase)));
         Assert.IsFalse(references.Any(reference => reference.Contains(
-            "Runtime.Abstractions",
-            StringComparison.OrdinalIgnoreCase)));
+            "PasswordManagerLocal.Common.Backend", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(references.Any(reference => reference.Contains(
+            "Runtime.Abstractions", StringComparison.OrdinalIgnoreCase)));
     }
 
     [TestMethod]
-    public void ObsoleteRuntimeAbstractionsProjectIsRemoved()
-    {
-        var root = GetRepositoryRoot();
-        Assert.IsFalse(Directory.Exists(Path.Combine(root, "PasswordManagerLocal.Runtime.Abstractions")));
-        Assert.IsFalse(File.ReadAllText(Path.Combine(root, "PasswordManagerLocal.sln"))
-            .Contains("PasswordManagerLocal.Runtime.Abstractions", StringComparison.Ordinal));
-    }
-
-    [TestMethod]
-    public void EndpointContractSerializationMetadataRoundTripsMovedDto()
+    public void LoginRequest_RoundTripsThroughSourceGeneratedSerialization()
     {
         var source = new LoginRequest
         {
@@ -142,7 +124,4 @@ public sealed class ContractsArchitectureTests
 
         Assert.Fail($"Endpoint method '{methodName}' exposes non-contract type '{type.FullName}'.");
     }
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", ".."));
 }

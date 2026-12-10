@@ -1,7 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Preferences;
 using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Information;
 using PasswordManagerLocal.Common.Tests.Fakes;
 
@@ -82,17 +81,4 @@ public sealed class InformationViewModelTests
         CreateLocalizedPreferencesAsync() =>
         TestUiPreferencesFactory.CreateAsync(
             resourceLoader: new ShippedLocalizationLoader());
-
-    private sealed class ShippedLocalizationLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(
-            AppLanguage language,
-            CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var fileName = language == AppLanguage.Hungarian ? "hu.json" : "en_us.json";
-            return ValueTask.FromResult<Stream>(File.OpenRead(
-                Path.Combine(AppContext.BaseDirectory, "Localization", fileName)));
-        }
-    }
 }

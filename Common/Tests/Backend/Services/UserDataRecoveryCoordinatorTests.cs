@@ -334,38 +334,6 @@ public sealed partial class UserDataRecoveryCoordinatorTests
     [TestCategory("Backend")]
     [TestCategory("Integration")]
     [TestCategory("Recovery")]
-    [TestCategory("Transaction")]
-    public async Task TryRecoverAsync_ActivationFailureAfterCommit_RemainsRecoveredAndDurable()
-    {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
-        using var harness = await CoordinatorHarness.CreateAsync(
-            database,
-            includeHealthyCandidate: true,
-            failNextActivation: true);
-
-        var result = await harness.Coordinator.TryRecoverAsync(
-            harness.UserId,
-            harness.Key,
-            UserSyncKeyConfidence.AuthenticatedSession,
-            UserDataRecoveryTrigger.ManualRetry);
-
-        MSTestAssert.AreEqual(UserDataRecoveryState.Recovered, result.State);
-        MSTestAssert.HasCount(1, harness.Queue.EnqueuedItems);
-        var recovered = await database.Users.GetByIdAsync(harness.UserId);
-        MSTestAssert.IsNotNull(recovered);
-        using var verification = await harness.Verification.VerifyCanonicalAsync(
-            recovered,
-            harness.Key,
-            UserSyncKeyConfidence.ExplicitlyTrusted);
-        MSTestAssert.IsTrue(verification.IsHealthy);
-        MSTestAssert.IsTrue((await database.UserSyncSnapshots.ListForUserAsync(harness.UserId))
-            .Any(snapshot => snapshot.Status == UserSyncSnapshotStatus.LocalPublished));
-    }
-
-    [TestMethod]
-    [TestCategory("Backend")]
-    [TestCategory("Integration")]
-    [TestCategory("Recovery")]
     public async Task TryRecoverAsync_SameRevisionFork_RemainsTerminal()
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();

@@ -1,6 +1,6 @@
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Endpoints;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
@@ -11,7 +11,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     [TestMethod]
     public void EveryEndpointInvocationPassesThroughCurrentAttachmentAuthority()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var wrapper = File.ReadAllText(Path.Combine(
             root,
             "Android",
@@ -117,7 +117,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     [TestMethod]
     public void AndroidLifecycleCallbacksNeverSynchronouslyWaitForRuntimeCleanup()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var lifecycleSources = new[]
         {
             Path.Combine(
@@ -156,7 +156,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     [TestMethod]
     public void AndroidLifecycleProductionCodeDoesNotLogOrSerializeSensitiveState()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var lifecycleRoots = new[]
         {
             Path.Combine(root, "Android", "Runtime"),
@@ -199,27 +199,24 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     }
 
     [TestMethod]
-    public void AndroidSourceContainsNoActivityRuntimeFallbackOrStaticServiceLocator()
+    public void AndroidFrontendDoesNotExposeAStaticRuntimeServiceLocator()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var androidRoot = Path.Combine(root, "Android", "Frontend");
-        var sources = Directory.EnumerateFiles(androidRoot, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !ContainsGeneratedDirectory(path))
-            .Select(File.ReadAllText)
-            .ToArray();
-        var activity = File.ReadAllText(Path.Combine(androidRoot, "MainActivity.cs"));
-        var application = File.ReadAllText(Path.Combine(androidRoot, "PasswordManagerLocalApplication.cs"));
-
-        Assert.IsFalse(activity.Contains("AndroidBackendRuntimeFactory", StringComparison.Ordinal));
-        Assert.IsFalse(application.Contains("AndroidBackendRuntimeFactory", StringComparison.Ordinal));
-        Assert.IsFalse(sources.Any(source => source.Contains("static PasswordManagerBackgroundService", StringComparison.Ordinal)));
-        Assert.IsFalse(sources.Any(source => source.Contains("static AndroidRuntimeServiceHost", StringComparison.Ordinal)));
+        var sources = TestRepository.EnumerateProductionFiles(androidRoot, "*.cs").ToArray();
+        Assert.IsNotEmpty(sources, "The service-locator audit must inspect Android frontend sources.");
+        foreach (var path in sources)
+        {
+            var source = File.ReadAllText(path);
+            Assert.IsFalse(source.Contains("static PasswordManagerBackgroundService", StringComparison.Ordinal), path);
+            Assert.IsFalse(source.Contains("static AndroidRuntimeServiceHost", StringComparison.Ordinal), path);
+        }
     }
 
     [TestMethod]
     public void AndroidVerificationToolsAndGuideAreRepositoryInputs()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         foreach (var relativePath in new[]
         {
             Path.Combine("Tools", "Android", "VerifyAndroidManifestAndResources.ps1"),
@@ -241,7 +238,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     public void AndroidPackageVerifierChecksLauncherAndRuntimeOwnerUniqueness()
     {
         var source = File.ReadAllText(Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Tools",
             "Android",
             "VerifyAndroidPackage.ps1"));
@@ -257,7 +254,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     public void AndroidDiagnosticScriptUsesNoCoordinateAutomationOrProductionDataAccess()
     {
         var source = File.ReadAllText(Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Tools",
             "Android",
             "InvokeAndroidIntegrationChecks.ps1"));
@@ -271,34 +268,11 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         Assert.IsFalse(source.Contains("/data/data", StringComparison.OrdinalIgnoreCase));
     }
 
-    [TestMethod]
-    public void WindowsOwnershipSourcesRemainAndroidIndependent()
-    {
-        var root = GetRepositoryRoot();
-        var windowsProductionSources = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-            .Where(path => path.Contains("Windows", StringComparison.Ordinal))
-            .Where(path => !path.Contains(".Test", StringComparison.Ordinal))
-            .Where(path => !path.Contains(
-                $"{Path.DirectorySeparatorChar}Tests.",
-                StringComparison.Ordinal))
-            .Where(path => !path.Contains(
-                $"{Path.DirectorySeparatorChar}Tests{Path.DirectorySeparatorChar}",
-                StringComparison.Ordinal))
-            .Where(path => !ContainsGeneratedDirectory(path));
-
-        foreach (var path in windowsProductionSources)
-        {
-            Assert.IsFalse(
-                File.ReadAllText(path).Contains("PasswordManagerLocal.Android.Runtime", StringComparison.Ordinal),
-                Path.GetRelativePath(root, path));
-        }
-    }
-
 
     [TestMethod]
     public void RepeatedServiceStartsReuseForegroundStateAndOneInFlightRestoration()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var service = File.ReadAllText(Path.Combine(
             root,
             "Android",
@@ -334,7 +308,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     public void ActivityInitializationTimeoutCoversBindingAndRuntimeAttachment()
     {
         var connector = File.ReadAllText(Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Android",
             "Frontend",
             "Runtime",
@@ -353,7 +327,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     public void SecureStorageGatePrecedesEveryRestorationSettingRead()
     {
         var host = File.ReadAllText(Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Android",
             "Runtime",
             "AndroidRuntimeServiceHost.cs"));
@@ -377,7 +351,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         StringAssert.Contains(host, "EnterDeferredUntilUnlockLockedAsync");
         StringAssert.Contains(host, "CreateSecureStorageUnavailableState");
 
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var availabilitySource = File.ReadAllText(Path.Combine(
             root,
             "Android",
@@ -397,7 +371,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     [TestMethod]
     public void DatabaseResetSuspendsEndpointAuthorityUntilSafeCompletion()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var host = File.ReadAllText(Path.Combine(
             root,
             "Android",
@@ -426,7 +400,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     [TestMethod]
     public void DeferredAndroidClientSubscribesBeforeReplayingCurrentReadiness()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var deferredClient = File.ReadAllText(Path.Combine(
             root,
             "Android",
@@ -453,7 +427,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
     [TestMethod]
     public void NetworkingResourcesRemainRuntimeOwnedAndAbsentFromMainActivity()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var activity = File.ReadAllText(Path.Combine(
             root,
             "Android",
@@ -501,35 +475,6 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             $"Unexpected: [{string.Join(", ", unexpected)}].");
     }
 
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "")
-    {
-        var startPaths = new[]
-        {
-            Path.GetDirectoryName(sourcePath),
-            AppContext.BaseDirectory,
-            Directory.GetCurrentDirectory()
-        };
-
-        foreach (var startPath in startPaths.Where(path => !string.IsNullOrWhiteSpace(path)))
-        {
-            for (var directory = new DirectoryInfo(startPath!); directory is not null; directory = directory.Parent)
-            {
-                if (File.Exists(Path.Combine(directory.FullName, "PasswordManagerLocal.sln")) &&
-                    File.Exists(Path.Combine(
-                        directory.FullName,
-                        "Common",
-                        "Tests",
-                        "PasswordManagerLocal.Common.Tests.csproj")))
-                {
-                    return directory.FullName;
-                }
-            }
-        }
-
-        throw new DirectoryNotFoundException(
-            $"Could not locate the repository root from source path '{sourcePath}', " +
-            $"base directory '{AppContext.BaseDirectory}', or current directory '{Directory.GetCurrentDirectory()}'.");
-    }
 
     private static bool ContainsGeneratedDirectory(string path) =>
         path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)

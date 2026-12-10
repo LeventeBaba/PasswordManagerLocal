@@ -1,5 +1,5 @@
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Preferences;
@@ -33,14 +33,12 @@ public sealed class AppThemeManagerTests
             XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
             var entries = document.Root!.Elements().ToArray();
             Assert.IsTrue(entries.All(element => element.Name.LocalName == "SolidColorBrush"), theme.ToString());
-            var actual = entries
-                .Select(element => (string?)element.Attribute(x + "Key"))
-                .Where(key => key is not null)
-                .Cast<string>()
+            Assert.IsTrue(entries.All(element => element.Attribute(x + "Key") is not null),
+                $"{theme} contains an unnamed resource.");
+            var keys = entries.Select(element => element.Attribute(x + "Key")!.Value)
                 .Order(StringComparer.Ordinal)
                 .ToArray();
-            CollectionAssert.AreEqual(required, actual, theme.ToString());
-            Assert.AreEqual(actual.Length, actual.Distinct(StringComparer.Ordinal).Count());
+            CollectionAssert.AreEqual(required, keys, $"{theme} must define each required resource exactly once.");
         }
     }
 
@@ -217,12 +215,6 @@ public sealed class AppThemeManagerTests
         }
     }
 
-    private static string ThemePath(string theme, [CallerFilePath] string sourcePath = "") =>
-        Path.Combine(
-            Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", "..")),
-            "Frontend",
-            "Assets",
-            "Themes",
-            theme,
-            "Theme.axaml");
+    private static string ThemePath(string theme) =>
+        Path.Combine(TestRepository.Root, "Common", "Frontend", "Assets", "Themes", theme, "Theme.axaml");
 }

@@ -1,4 +1,5 @@
 using Google.Protobuf;
+using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
@@ -31,15 +32,7 @@ public sealed partial class RevocationReceiptServiceTests
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection, "Revocation", 1);
         await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Errors.StorageCapacityExceededException>(() =>
             scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
-        using (var readback = scenario.Db.OpenSession())
-        {
-            Assert.IsNotNull(await new UserRepository(readback).GetByIdAsNoTrackingAsync(scenario.User.UId));
-            Assert.IsNotNull(await new DeletedUserBarrierRepository(readback).GetAsync(scenario.User.UId));
-            Assert.AreEqual(UserControlOperationStatus.StoredPending,
-                (await new UserControlOperationRepository(readback).GetByIdAsync(scenario.Operation.OperationId))!.Status);
-            Assert.AreEqual(0, (await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId)).Count);
-            Assert.IsNull(await new RevocationReceiptRepository(readback).GetEvidenceAsync(scenario.Operation.OperationId));
-        }
+        await AssertDeletionRemainsPendingAsync(scenario);
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection,
             "Revocation", StorageCapacityConstants.RevocationBytes);
         var retry = await scenario.Inbox.TryApplyStoredAsync(scenario.Operation.OperationId);
@@ -116,20 +109,31 @@ public sealed partial class RevocationReceiptServiceTests
             CREATE TRIGGER RejectReceipt BEFORE INSERT ON "RevocationDeliveryReceipts"
             BEGIN SELECT RAISE(ABORT, 'injected-receipt-write-failure'); END;
             """)) await command.ExecuteNonQueryAsync();
-        var failed = false;
-        try { await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId); }
-        catch (Exception) { failed = true; }
-        Assert.IsTrue(failed);
-        Assert.IsNotNull(await scenario.Db.Users.GetByIdAsync(scenario.User.UId));
-        Assert.IsNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
-        Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
-        Assert.AreEqual(UserControlOperationStatus.StoredPending,
-            (await scenario.Db.UserControlOperations.GetByIdAsync(scenario.Operation.OperationId))!.Status);
+        var failure = await Assert.ThrowsExactlyAsync<SqliteException>(() =>
+            scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
+        StringAssert.Contains(failure.Message, "injected-receipt-write-failure");
+        await AssertDeletionRemainsPendingAsync(scenario);
         using (var command = await scenario.Db.UnitOfWork.CreateCommandAsync("DROP TRIGGER RejectReceipt;"))
             await command.ExecuteNonQueryAsync();
-        await scenario.Inbox.TryApplyStoredAsync(scenario.Operation.OperationId);
-        Assert.IsNull(await scenario.Db.Users.GetByIdAsync(scenario.User.UId));
-        Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
+        var retry = await scenario.Inbox.TryApplyStoredAsync(scenario.Operation.OperationId);
+        Assert.AreEqual(UserControlOperationReceiptState.Applied, retry.State);
+        using var readback = scenario.Db.OpenSession();
+        Assert.IsNull(await new UserRepository(readback).GetByIdAsNoTrackingAsync(scenario.User.UId));
+        Assert.HasCount(1, await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId));
+    }
+
+    private static async Task AssertDeletionRemainsPendingAsync(Scenario scenario)
+    {
+        using var readback = scenario.Db.OpenSession();
+        var receipts = new RevocationReceiptRepository(readback);
+        var operation = await new UserControlOperationRepository(readback).GetByIdAsync(scenario.Operation.OperationId);
+
+        Assert.IsNotNull(await new UserRepository(readback).GetByIdAsNoTrackingAsync(scenario.User.UId));
+        Assert.IsNotNull(await new DeletedUserBarrierRepository(readback).GetAsync(scenario.User.UId));
+        Assert.IsNotNull(operation);
+        Assert.AreEqual(UserControlOperationStatus.StoredPending, operation.Status);
+        Assert.IsEmpty(await receipts.ListAsync(scenario.Operation.OperationId));
+        Assert.IsNull(await receipts.GetEvidenceAsync(scenario.Operation.OperationId));
     }
 
     [TestMethod]

@@ -73,7 +73,7 @@ public sealed partial class DatabaseEncryptionMigratorTests
             Assert.IsFalse(await reader.ReadAsync());
         }
 
-        await ExpectThrowsAsync<SqliteException>(async () =>
+        await Assert.ThrowsAsync<SqliteException>(async () =>
         {
             await using var legacyConnection = new SqliteConnection(
                 CreateLegacySqlCipherConnectionString(paths.DatabasePath));
@@ -88,19 +88,6 @@ public sealed partial class DatabaseEncryptionMigratorTests
             TestPassword,
             CancellationToken.None);
         Assert.IsFalse(secondMigration, "A migrated database should be recognized without re-keying again.");
-    }
-
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action)
-        where TException : Exception
-    {
-        try
-        {
-            await action();
-            Assert.Fail($"Expected {typeof(TException).Name}.");
-        }
-        catch (TException)
-        {
-        }
     }
 
     private static async Task CreateLegacySqlCipherDatabaseAsync(string databasePath)

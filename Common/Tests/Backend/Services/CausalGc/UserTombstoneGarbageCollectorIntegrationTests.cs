@@ -24,28 +24,6 @@ public sealed partial class UserTombstoneGarbageCollectorIntegrationTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("CausalGC")]
-    public async Task CollectAsync_AuthenticatedPendingAncestor_CollectsOnlyTheLaterStableDeletion()
-    {
-        using var scenario = await PendingCausalScenario.CreateAsync();
-        var services = scenario.Host.Services;
-        var collector = CreateCollector(services, CreateRealPublisher(services));
-        var result = await collector.CollectAsync(scenario.UserId, scenario.Key);
-        Assert.IsTrue(result.Changed);
-        Assert.AreEqual(2, result.ExaminedCount);
-        Assert.AreEqual(1, result.RemovedCount);
-        Assert.AreEqual(1, result.RetainedCount);
-        Assert.AreEqual(TombstoneGarbageCollectionReason.PendingSnapshotMerge, result.Diagnostics.Single().Reason);
-        var user = (await services.GetRequiredService<IUserRepository>().GetByIdWithRelationsAsync(scenario.UserId))!;
-        using var data = await services.GetRequiredService<IUserDataReaderService>().GetAndVerifyUserDataBundleAsync(user, scenario.Key);
-        Assert.AreEqual(scenario.OlderDeletionId, data.UserPasswordsData.DeletedPasswords.Single().Id);
-        var retained = await services.GetRequiredService<IUserSyncSnapshotRepository>().ListForUserAsync(scenario.UserId);
-        Assert.IsTrue(retained.Any(row => row.Id == scenario.PendingRow.Id && row.Status == UserSyncSnapshotStatus.Pending));
-        CollectionAssert.AreEqual(scenario.PendingRow.EnvelopePayload, retained.Single(row => row.Id == scenario.PendingRow.Id).EnvelopePayload);
-    }
-
-    [TestMethod]
-    [TestCategory("Backend")]
-    [TestCategory("CausalGC")]
     [DataRow("stored-only")]
     [DataRow("missing-anchor")]
     [DataRow("hash-mismatch")]

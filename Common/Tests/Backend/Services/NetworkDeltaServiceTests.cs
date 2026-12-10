@@ -11,8 +11,6 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -27,7 +25,7 @@ public sealed class NetworkDeltaServiceTests
         var identity = new FakeDeviceIdentityService { IsSyncOn = false };
         var service = CreateService(identity, new FakeDeviceRepository());
 
-        await ExpectThrowsAsync<SyncRouteDisabledException>(() => service.ApplyAsync(new NetworkDelta()));
+        await Assert.ThrowsAsync<SyncRouteDisabledException>(() => service.ApplyAsync(new NetworkDelta()));
     }
 
     [TestMethod]
@@ -39,7 +37,7 @@ public sealed class NetworkDeltaServiceTests
         setup.Delta.Sig[0] ^= 0xFF;
         var service = CreateService(setup.Recipient, new FakeDeviceRepository());
 
-        await ExpectThrowsAsync<InvalidDataException>(() => service.ApplyAsync(setup.Delta));
+        await Assert.ThrowsAsync<InvalidDataException>(() => service.ApplyAsync(setup.Delta));
     }
 
     [TestMethod]
@@ -50,7 +48,7 @@ public sealed class NetworkDeltaServiceTests
         using var setup = await CreateValidDeltaAsync();
         var service = CreateService(setup.Recipient, new FakeDeviceRepository());
 
-        await ExpectThrowsAsync<UnauthorizedAccessException>(() => service.ApplyAsync(setup.Delta));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.ApplyAsync(setup.Delta));
     }
 
     private static NetworkDeltaService CreateService(IDeviceIdentityService identity, FakeDeviceRepository devices)
@@ -174,17 +172,5 @@ public sealed class NetworkDeltaServiceTests
         new(
             provider.GetRequiredService<IServiceScopeFactory>(),
             () => DeviceType.WindowsPc);
-
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 
 }

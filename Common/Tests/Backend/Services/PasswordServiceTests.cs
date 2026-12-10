@@ -7,8 +7,6 @@ using System.Security.Cryptography;
 using System.Text;
 using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -30,7 +28,7 @@ public sealed class PasswordServiceTests
 
         var req = new NewPasswordRequest();
 
-        await ExpectThrowsAsync<InvalidInputException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
         {
             await service.AddNewPassword(req, passwords);
         });
@@ -49,7 +47,7 @@ public sealed class PasswordServiceTests
             Password = Encoding.UTF8.GetBytes("first")
         }, passwords);
 
-        await ExpectThrowsAsync<DuplicatePasswordNameException>(async () =>
+        await Assert.ThrowsAsync<DuplicatePasswordNameException>(async () =>
         {
             await service.AddNewPassword(new NewPasswordRequest
             {
@@ -58,7 +56,7 @@ public sealed class PasswordServiceTests
             }, passwords);
         });
 
-        MSTestAssert.HasCount(1, passwords.Passwords);
+        Assert.HasCount(1, passwords.Passwords);
     }
 
     [TestMethod]
@@ -80,7 +78,7 @@ public sealed class PasswordServiceTests
         }
         passwords.GenerateIntegrityHash();
 
-        await ExpectThrowsAsync<LimitReachedException>(async () =>
+        await Assert.ThrowsAsync<LimitReachedException>(async () =>
         {
             await service.AddNewPassword(new NewPasswordRequest
             {
@@ -119,13 +117,13 @@ public sealed class PasswordServiceTests
 
         var sourceId = sourcePasswords.Passwords[0].Id;
 
-        await ExpectThrowsAsync<LimitReachedException>(async () =>
+        await Assert.ThrowsAsync<LimitReachedException>(async () =>
         {
             await service.ExportPasswordsAsync([sourceId], sourcePasswords, targetPasswords);
         });
 
-        MSTestAssert.HasCount(MaxNumberOfPasswords, targetPasswords.Passwords);
-        MSTestAssert.IsFalse(targetPasswords.Passwords.Any(password => password.Name == "Exported"));
+        Assert.HasCount(MaxNumberOfPasswords, targetPasswords.Passwords);
+        Assert.IsFalse(targetPasswords.Passwords.Any(password => password.Name == "Exported"));
         targetPasswords.VerifyIntegrity();
     }
 
@@ -150,12 +148,12 @@ public sealed class PasswordServiceTests
 
         await service.ExportPasswordsAsync([sourcePassword.Id], sourcePasswords, targetPasswords);
 
-        MSTestAssert.HasCount(1, sourcePasswords.Passwords);
-        MSTestAssert.HasCount(1, targetPasswords.Passwords);
-        MSTestAssert.AreNotEqual(sourcePassword.Id, targetPasswords.Passwords[0].Id);
-        MSTestAssert.AreEqual("Email", targetPasswords.Passwords[0].Name);
-        MSTestAssert.AreEqual("Description", targetPasswords.Passwords[0].Description);
-        MSTestAssert.AreEqual("#FF010203", targetPasswords.Passwords[0].Color);
+        Assert.HasCount(1, sourcePasswords.Passwords);
+        Assert.HasCount(1, targetPasswords.Passwords);
+        Assert.AreNotEqual(sourcePassword.Id, targetPasswords.Passwords[0].Id);
+        Assert.AreEqual("Email", targetPasswords.Passwords[0].Name);
+        Assert.AreEqual("Description", targetPasswords.Passwords[0].Description);
+        Assert.AreEqual("#FF010203", targetPasswords.Passwords[0].Color);
         CollectionAssert.AreEqual(raw, await service.GetUnsecurePasswordAsync(targetPasswords.Passwords[0].Id, targetPasswords));
         sourcePasswords.VerifyIntegrity();
         targetPasswords.VerifyIntegrity();
@@ -182,7 +180,7 @@ public sealed class PasswordServiceTests
 
         var bankId = passwords.Passwords.Single(password => password.Name == "Bank").Id;
 
-        await ExpectThrowsAsync<DuplicatePasswordNameException>(async () =>
+        await Assert.ThrowsAsync<DuplicatePasswordNameException>(async () =>
         {
             await service.UpdatePasswordAsync(new UpdatePasswordRequest
             {
@@ -191,7 +189,7 @@ public sealed class PasswordServiceTests
             }, passwords);
         });
 
-        MSTestAssert.AreEqual("Bank", passwords.Passwords.Single(password => password.Id == bankId).Name);
+        Assert.AreEqual("Bank", passwords.Passwords.Single(password => password.Id == bankId).Name);
     }
 
     [TestMethod]
@@ -230,8 +228,8 @@ public sealed class PasswordServiceTests
 
         service.RemovePasswords([firstId, secondId], passwords);
 
-        MSTestAssert.HasCount(1, passwords.Passwords);
-        MSTestAssert.AreEqual(keptId, passwords.Passwords[0].Id);
+        Assert.HasCount(1, passwords.Passwords);
+        Assert.AreEqual(keptId, passwords.Passwords[0].Id);
         CollectionAssert.AreEquivalent(
             new[] { firstId, secondId },
             passwords.DeletedPasswords.Select(deleted => deleted.Id).ToArray());
@@ -257,14 +255,14 @@ public sealed class PasswordServiceTests
         passwords.GenerateIntegrityHash();
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        ExpectThrows<PasswordNotFoundException>(() =>
+        Assert.Throws<PasswordNotFoundException>(() =>
         {
             service.RemovePasswords([existing.Id, Guid.NewGuid()], passwords);
         });
 
-        MSTestAssert.HasCount(1, passwords.Passwords);
-        MSTestAssert.AreEqual(existing.Id, passwords.Passwords[0].Id);
-        MSTestAssert.IsEmpty(passwords.DeletedPasswords);
+        Assert.HasCount(1, passwords.Passwords);
+        Assert.AreEqual(existing.Id, passwords.Passwords[0].Id);
+        Assert.IsEmpty(passwords.DeletedPasswords);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
@@ -290,7 +288,7 @@ public sealed class PasswordServiceTests
             Description = string.Empty
         }, passwords);
 
-        MSTestAssert.AreEqual(string.Empty, passwords.Passwords[0].Description);
+        Assert.AreEqual(string.Empty, passwords.Passwords[0].Description);
         passwords.VerifyIntegrity();
     }
 
@@ -311,7 +309,7 @@ public sealed class PasswordServiceTests
         var stored = passwords.Passwords.Single();
         stored.Password[0] ^= 0x01;
 
-        await ExpectThrowsAsync<InvalidDataIntegrityException>(() =>
+        await Assert.ThrowsAsync<InvalidDataIntegrityException>(() =>
             service.GetUnsecurePasswordAsync(stored.Id, passwords));
     }
 
@@ -339,9 +337,9 @@ public sealed class PasswordServiceTests
             TagIds = [tag.Id]
         }, passwords);
 
-        MSTestAssert.HasCount(1, passwords.Passwords);
-        MSTestAssert.HasCount(1, passwords.Passwords[0].TagIds);
-        MSTestAssert.AreEqual(tag.Id, passwords.Passwords[0].TagIds[0]);
+        Assert.HasCount(1, passwords.Passwords);
+        Assert.HasCount(1, passwords.Passwords[0].TagIds);
+        Assert.AreEqual(tag.Id, passwords.Passwords[0].TagIds[0]);
         passwords.VerifyIntegrity();
     }
 
@@ -353,7 +351,7 @@ public sealed class PasswordServiceTests
         var passwords = CreateEmptyPasswords();
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        await ExpectThrowsAsync<PasswordTagNotFoundException>(async () =>
+        await Assert.ThrowsAsync<PasswordTagNotFoundException>(async () =>
         {
             await service.AddNewPassword(new NewPasswordRequest
             {
@@ -363,7 +361,7 @@ public sealed class PasswordServiceTests
             }, passwords);
         });
 
-        MSTestAssert.IsEmpty(passwords.Passwords);
+        Assert.IsEmpty(passwords.Passwords);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
@@ -416,31 +414,8 @@ public sealed class PasswordServiceTests
             TagIds = []
         }, passwords);
 
-        MSTestAssert.IsEmpty(passwords.Passwords[0].TagIds);
+        Assert.IsEmpty(passwords.Passwords[0].TagIds);
         passwords.VerifyIntegrity();
     }
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
-
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

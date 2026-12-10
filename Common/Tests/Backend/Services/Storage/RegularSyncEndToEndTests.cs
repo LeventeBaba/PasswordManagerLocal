@@ -54,7 +54,7 @@ public sealed partial class RegularSyncEndToEndTests
             }
             var after = await SqliteStorageMeasurement.CaptureAsync(pair.Target, ct);
             after.WriteTo(TestContext, "malformed-envelope-after-16");
-            before.AssertSameRows(after);
+            before.AssertSamePersistentFootprint(after);
             var persisted = await pair.Target.GetOnlyCanonicalCheckpointAsync(ct);
             Assert.IsNotNull(persisted);
             CollectionAssert.AreEqual(checkpoint.CanonicalContentHash, persisted.CanonicalContentHash,
@@ -96,7 +96,7 @@ public sealed partial class RegularSyncEndToEndTests
             "The workload must actually execute control anti-entropy.");
         var after = await SqliteStorageMeasurement.CaptureAsync(pair.Source);
         after.WriteTo(TestContext, "no-op-sync-after-12");
-        before.AssertSameRows(after);
+        before.AssertSamePersistentFootprint(after);
         CollectionAssert.AreEqual(revisions, await BaselineSnapshotIdentitiesAsync(pair.Source),
             "No-op synchronization must preserve signed origin revisions and hashes.");
         using (var scope = pair.Source.Services.CreateScope())
@@ -115,7 +115,7 @@ public sealed partial class RegularSyncEndToEndTests
                 "Unchanged discovery within the reconciliation window must not reopen control sessions.");
             var discovery = await SqliteStorageMeasurement.CaptureAsync(pair.Source);
             discovery.WriteTo(TestContext, "duplicate-discovery-after-48");
-            after.AssertSameRows(discovery);
+            after.AssertSamePersistentFootprint(discovery);
         }
         await SqliteStorageMeasurement.CheckpointAsync(pair.Source);
         (await SqliteStorageMeasurement.CaptureAsync(pair.Source)).WriteTo(TestContext, "no-op-sync-checkpointed");
@@ -126,7 +126,7 @@ public sealed partial class RegularSyncEndToEndTests
     [TestCategory("Integration")]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
     [TestCategory("DatabaseGrowthBaseline")]
-    public async Task RepeatedEditsAndRemoteMerges_WithOneLivePassword_RecordBothVaults()
+    public async Task RepeatedEditsAndRemoteMerges_KeepOnePasswordAndBoundSnapshotRows()
     {
         await using var pair = await CreateEnrolledPairAsync();
         await PauseAutomaticDeliveryAsync(pair);

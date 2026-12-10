@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -50,7 +50,7 @@ public sealed class ThirdPartyNoticeCatalogTests
     [TestMethod]
     public void ManifestCoversProductionPackageReferencesAndLockedRuntimePackages()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var catalog = ThirdPartyNoticeCatalogLoader.Load();
         var coveredPackages = catalog.Notices
             .SelectMany(notice => notice.Packages)
@@ -93,7 +93,7 @@ public sealed class ThirdPartyNoticeCatalogTests
     [TestMethod]
     public void ConfiguredDirectProductionVersionsMatchManifest()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var catalog = ThirdPartyNoticeCatalogLoader.Load();
         var reviewedVersions = catalog.Notices
             .SelectMany(notice => notice.Packages)
@@ -159,7 +159,4 @@ public sealed class ThirdPartyNoticeCatalogTests
         path.Contains($"{Path.DirectorySeparatorChar}Tests{Path.DirectorySeparatorChar}",
             StringComparison.OrdinalIgnoreCase) ||
         path.Contains($"{Path.DirectorySeparatorChar}Tests.", StringComparison.OrdinalIgnoreCase);
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", "..", ".."));
 }

@@ -5,8 +5,6 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -38,9 +36,9 @@ public sealed class UserControlOperationAntiEntropyServiceTests
 
         var requests = service.FindMissingOperations(local, remote);
 
-        MSTestAssert.HasCount(1, requests);
-        MSTestAssert.AreEqual(missing.OperationId, requests[0].OperationId);
-        MSTestAssert.AreEqual(missing.OriginSequence, requests[0].OriginSequence);
+        Assert.HasCount(1, requests);
+        Assert.AreEqual(missing.OperationId, requests[0].OperationId);
+        Assert.AreEqual(missing.OriginSequence, requests[0].OriginSequence);
         CollectionAssert.AreEqual(missing.OperationHash.ToByteArray(), requests[0].ExpectedOperationHash.ToByteArray());
     }
 
@@ -129,12 +127,12 @@ public sealed class UserControlOperationAntiEntropyServiceTests
             Operations = { remoteEntry, remoteEntry.Clone() }
         };
 
-        ExpectThrows<InvalidDataException>(() => service.FindMissingOperations(local, new[] { duplicateUser }));
+        Assert.Throws<InvalidDataException>(() => service.FindMissingOperations(local, new[] { duplicateUser }));
 
         var conflictingLocal = remoteEntry.Clone();
         conflictingLocal.OperationHash = ByteString.CopyFrom(Enumerable.Repeat((byte)0x99, SyncConstants.SyncDeltaPayloadHashBytes).ToArray());
         local.Users[0].Operations.Add(conflictingLocal);
-        ExpectThrows<InvalidDataException>(() => service.FindMissingOperations(
+        Assert.Throws<InvalidDataException>(() => service.FindMissingOperations(
             local,
             new[] { new UserControlOperationUserInventory { UserId = userId.ToString("N"), Operations = { remoteEntry } } }));
     }
@@ -154,15 +152,4 @@ public sealed class UserControlOperationAntiEntropyServiceTests
             OperationHash = ByteString.CopyFrom(Enumerable.Repeat(hashMarker, SyncConstants.SyncDeltaPayloadHashBytes).ToArray())
         };
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

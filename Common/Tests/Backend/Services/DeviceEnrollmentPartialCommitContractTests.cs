@@ -30,17 +30,13 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
     public async Task InvalidEnrollmentCodeIsRejectedBeforeAnyEnrollmentCommitExists()
     {
         using var host = new BackendTestHost();
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
-        var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest("enrollment-invalid-code"));
-        await endpoints.SetLocalUserSyncOnAsync(token, true);
-        var user = await host.Services.GetRequiredService<IUserLookupService>()
-            .GetAndVerifyUserAsync(token);
+        var (token, userId) = await RegisterSyncingUserAsync(host, "enrollment-invalid-code");
         using var service = CreateService(host.Services);
 
         var exception = await Assert.ThrowsExactlyAsync<DeviceEnrollmentException>(() =>
             service.AddDeviceByCodeAsync(token, "not-an-enrollment-code"));
         var commits = await host.Services.GetRequiredService<IDeviceEnrollmentCommitRepository>()
-            .ListForUserAsync(user.UId);
+            .ListForUserAsync(userId);
 
         Assert.AreEqual(DeviceEnrollmentErrorCode.InvalidCode, exception.ErrorCode);
         Assert.IsTrue(exception.IsKnownNotCommitted);
@@ -51,14 +47,10 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
-    public async Task TargetMissingBeforeCommitLeavesNoDurableEnrollmentCommit()
+    public async Task TargetMissingBeforeCommitDoesNotRecordAnEnrollmentCommit()
     {
         using var host = new BackendTestHost();
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
-        var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest("enrollment-target-missing"));
-        await endpoints.SetLocalUserSyncOnAsync(token, true);
-        var user = await host.Services.GetRequiredService<IUserLookupService>()
-            .GetAndVerifyUserAsync(token);
+        var (token, userId) = await RegisterSyncingUserAsync(host, "enrollment-target-missing");
         var transport = new FakeSyncTransportClientService
         {
             EnrollmentInfoReply = new GetDeviceEnrollmentInfoReply
@@ -74,7 +66,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         var exception = await Assert.ThrowsExactlyAsync<DeviceEnrollmentException>(() =>
             service.AddDeviceByCodeAsync(token, code));
         var commits = await host.Services.GetRequiredService<IDeviceEnrollmentCommitRepository>()
-            .ListForUserAsync(user.UId);
+            .ListForUserAsync(userId);
 
         Assert.AreEqual(DeviceEnrollmentErrorCode.NewDeviceNotFound, exception.ErrorCode);
         Assert.IsTrue(exception.IsKnownNotCommitted);
@@ -85,14 +77,10 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
-    public async Task IdentityMismatchBeforeCommitLeavesNoDurableEnrollmentCommit()
+    public async Task IdentityMismatchBeforeCommitDoesNotRecordAnEnrollmentCommit()
     {
         using var host = new BackendTestHost();
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
-        var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest("enrollment-identity-mismatch"));
-        await endpoints.SetLocalUserSyncOnAsync(token, true);
-        var user = await host.Services.GetRequiredService<IUserLookupService>()
-            .GetAndVerifyUserAsync(token);
+        var (token, userId) = await RegisterSyncingUserAsync(host, "enrollment-identity-mismatch");
         var transport = new FakeSyncTransportClientService
         {
             EnrollmentInfoReply = CreateSuccessfulEnrollmentInfoReply(new string('C', 64))
@@ -103,7 +91,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         var exception = await Assert.ThrowsExactlyAsync<DeviceEnrollmentException>(() =>
             service.AddDeviceByCodeAsync(token, code));
         var commits = await host.Services.GetRequiredService<IDeviceEnrollmentCommitRepository>()
-            .ListForUserAsync(user.UId);
+            .ListForUserAsync(userId);
 
         Assert.AreEqual(DeviceEnrollmentErrorCode.DeviceIdentityConflict, exception.ErrorCode);
         Assert.IsTrue(exception.IsKnownNotCommitted);
@@ -117,11 +105,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
     public async Task FullEnrollmentSuccessMarksTheAuthoritativeCommitTransferred()
     {
         using var host = new BackendTestHost();
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
-        var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest("enrollment-full-success"));
-        await endpoints.SetLocalUserSyncOnAsync(token, true);
-        var user = await host.Services.GetRequiredService<IUserLookupService>()
-            .GetAndVerifyUserAsync(token);
+        var (token, userId) = await RegisterSyncingUserAsync(host, "enrollment-full-success");
         var transport = new FakeSyncTransportClientService
         {
             EnrollmentInfoReply = CreateMatchingEnrollmentInfoReply(),
@@ -131,7 +115,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
 
         await service.AddDeviceByCodeAsync(token, CreateRemoteEnrollmentCode());
         var commits = await host.Services.GetRequiredService<IDeviceEnrollmentCommitRepository>()
-            .ListForUserAsync(user.UId);
+            .ListForUserAsync(userId);
 
         Assert.HasCount(1, commits);
         Assert.AreEqual(DeviceEnrollmentCommitStatus.Transferred, commits[0].Status);
@@ -146,33 +130,15 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
     [TestCategory("Integration")]
     public async Task SnapshotTransferFailurePreservesARecoverablePartialCommit()
     {
-        using var host = new BackendTestHost();
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
-        var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest("enrollment-transfer-failure"));
-        await endpoints.SetLocalUserSyncOnAsync(token, true);
-        var user = await host.Services.GetRequiredService<IUserLookupService>()
-            .GetAndVerifyUserAsync(token);
         var transport = new FakeSyncTransportClientService
         {
             EnrollmentInfoReply = CreateMatchingEnrollmentInfoReply(),
             EnrollmentCompletionException = new IOException("snapshot response was lost")
         };
-        using var service = CreateService(host.Services, transport);
 
-        var exception = await Assert.ThrowsExactlyAsync<DeviceEnrollmentPartiallyCommittedException>(() =>
-            service.AddDeviceByCodeAsync(token, CreateRemoteEnrollmentCode()));
-        var commits = await host.Services.GetRequiredService<IDeviceEnrollmentCommitRepository>()
-            .ListForUserAsync(user.UId);
+        var exception = await ExerciseRecoverableTransferFailureAsync(transport);
 
-        Assert.HasCount(1, commits);
-        Assert.AreEqual(DeviceEnrollmentCommitStatus.TransferFailed, commits[0].Status);
-        Assert.AreEqual(commits[0].CommitId, exception.EnrollmentCommitId);
-        Assert.AreEqual(RemoteDeviceId, exception.TargetDeviceId);
-        Assert.IsTrue(exception.RecoveryAvailable);
-        Assert.IsTrue(exception.TransferPending);
-        Assert.IsTrue(exception.RequiresSignedRemovalToUndo);
         Assert.IsFalse(exception.RequiresProcessRestart);
-        Assert.AreEqual(1, transport.EnrollmentCompletionCalls);
     }
 
     [TestMethod]
@@ -183,33 +149,15 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
     public async Task RejectedTransferAfterCommitPreservesRecoveryAndClassifiesRestart(
         DeviceEnrollmentErrorCode errorCode, bool requiresRestart)
     {
-        using var host = new BackendTestHost();
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
-        var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest("enrollment-rejected-transfer"));
-        await endpoints.SetLocalUserSyncOnAsync(token, true);
-        var user = await host.Services.GetRequiredService<IUserLookupService>()
-            .GetAndVerifyUserAsync(token);
         var transport = new FakeSyncTransportClientService
         {
             EnrollmentInfoReply = CreateMatchingEnrollmentInfoReply(),
             EnrollmentCompletionReply = CreateRejectedCompletionReply(errorCode)
         };
-        using var service = CreateService(host.Services, transport);
 
-        var exception = await Assert.ThrowsExactlyAsync<DeviceEnrollmentPartiallyCommittedException>(() =>
-            service.AddDeviceByCodeAsync(token, CreateRemoteEnrollmentCode()));
-        var commits = await host.Services.GetRequiredService<IDeviceEnrollmentCommitRepository>()
-            .ListForUserAsync(user.UId);
+        var exception = await ExerciseRecoverableTransferFailureAsync(transport);
 
-        Assert.HasCount(1, commits);
-        Assert.AreEqual(DeviceEnrollmentCommitStatus.TransferFailed, commits[0].Status);
         Assert.AreEqual(errorCode, exception.ErrorCode);
-        Assert.AreEqual(commits[0].CommitId, exception.EnrollmentCommitId);
-        Assert.AreEqual(RemoteDeviceId, exception.TargetDeviceId);
-        Assert.AreEqual(RemoteOriginInstanceId, exception.TargetOriginInstanceId);
-        Assert.IsTrue(exception.RecoveryAvailable);
-        Assert.IsTrue(exception.TransferPending);
-        Assert.IsTrue(exception.RequiresSignedRemovalToUndo);
         Assert.AreEqual(requiresRestart, exception.RequiresProcessRestart);
     }
 
@@ -226,6 +174,38 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
 
         Assert.IsFalse(uncertain.IsKnownNotCommitted);
         Assert.IsTrue(rolledBack.IsKnownNotCommitted);
+    }
+
+    private static async Task<(Guid Token, Guid UserId)> RegisterSyncingUserAsync(BackendTestHost host, string username)
+    {
+        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
+        var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest(username));
+        await endpoints.SetLocalUserSyncOnAsync(token, true);
+        var user = await host.Services.GetRequiredService<IUserLookupService>().GetAndVerifyUserAsync(token);
+        return (token, user.UId);
+    }
+
+    private static async Task<DeviceEnrollmentPartiallyCommittedException> ExerciseRecoverableTransferFailureAsync(
+        FakeSyncTransportClientService transport)
+    {
+        using var host = new BackendTestHost();
+        var (token, userId) = await RegisterSyncingUserAsync(host, "enrollment-transfer-failure");
+        using var service = CreateService(host.Services, transport);
+
+        var exception = await Assert.ThrowsExactlyAsync<DeviceEnrollmentPartiallyCommittedException>(() =>
+            service.AddDeviceByCodeAsync(token, CreateRemoteEnrollmentCode()));
+        var commits = await host.Services.GetRequiredService<IDeviceEnrollmentCommitRepository>().ListForUserAsync(userId);
+
+        var commit = commits.Single();
+        Assert.AreEqual(DeviceEnrollmentCommitStatus.TransferFailed, commit.Status);
+        Assert.AreEqual(commit.CommitId, exception.EnrollmentCommitId);
+        Assert.AreEqual(RemoteDeviceId, exception.TargetDeviceId);
+        Assert.AreEqual(RemoteOriginInstanceId, exception.TargetOriginInstanceId);
+        Assert.IsTrue(exception.RecoveryAvailable);
+        Assert.IsTrue(exception.TransferPending);
+        Assert.IsTrue(exception.RequiresSignedRemovalToUndo);
+        Assert.AreEqual(1, transport.EnrollmentCompletionCalls);
+        return exception;
     }
 
     private static string CreateRemoteEnrollmentCode(string? fingerprint = null) =>

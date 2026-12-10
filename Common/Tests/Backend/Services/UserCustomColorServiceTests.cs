@@ -5,8 +5,6 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -31,7 +29,7 @@ public sealed class UserCustomColorServiceTests
         ]);
 
         var response = await passwordService.GetSavedPasswordsAsync(token);
-        MSTestAssert.HasCount(3, response.CustomColors);
+        Assert.HasCount(3, response.CustomColors);
         CollectionAssert.AreEquivalent(
             new[] { "Blue", "Green", "Red" },
             response.CustomColors.Select(color => color.ColorName).ToArray());
@@ -49,7 +47,7 @@ public sealed class UserCustomColorServiceTests
 
         var token = await auth.RegisterAsync(host.CreateValidRegistrationRequest("colors-batch-atomic"));
 
-        await ExpectThrowsAsync<DuplicateCustomUserColorNameException>(async () =>
+        await Assert.ThrowsAsync<DuplicateCustomUserColorNameException>(async () =>
         {
             await customColorService.AddCustomUserColorsAsync(token,
             [
@@ -59,7 +57,7 @@ public sealed class UserCustomColorServiceTests
         });
 
         var response = await passwordService.GetSavedPasswordsAsync(token);
-        MSTestAssert.IsEmpty(response.CustomColors);
+        Assert.IsEmpty(response.CustomColors);
     }
 
 
@@ -84,9 +82,9 @@ public sealed class UserCustomColorServiceTests
 
         cache.InvalidateToken(token);
         var added = await passwordService.GetSavedPasswordsAsync(token);
-        MSTestAssert.HasCount(1, added.CustomColors);
-        MSTestAssert.AreEqual("Work", added.CustomColors[0].ColorName);
-        MSTestAssert.AreEqual("#FF123456", added.CustomColors[0].ColorCode);
+        Assert.HasCount(1, added.CustomColors);
+        Assert.AreEqual("Work", added.CustomColors[0].ColorName);
+        Assert.AreEqual("#FF123456", added.CustomColors[0].ColorCode);
 
         var colorId = added.CustomColors[0].Id;
         await customColorService.UpdateCustomUserColorAsync(token, new UpdateCustomUserColorRequest
@@ -98,15 +96,15 @@ public sealed class UserCustomColorServiceTests
 
         cache.InvalidateToken(token);
         var updated = await passwordService.GetSavedPasswordsAsync(token);
-        MSTestAssert.HasCount(1, updated.CustomColors);
-        MSTestAssert.IsNull(updated.CustomColors[0].ColorName);
-        MSTestAssert.AreEqual("#FF654321", updated.CustomColors[0].ColorCode);
+        Assert.HasCount(1, updated.CustomColors);
+        Assert.IsNull(updated.CustomColors[0].ColorName);
+        Assert.AreEqual("#FF654321", updated.CustomColors[0].ColorCode);
 
         await customColorService.DeleteCustomUserColorsAsync(token, [colorId]);
 
         cache.InvalidateToken(token);
         var deleted = await passwordService.GetSavedPasswordsAsync(token);
-        MSTestAssert.IsEmpty(deleted.CustomColors);
+        Assert.IsEmpty(deleted.CustomColors);
     }
 
 
@@ -140,8 +138,8 @@ public sealed class UserCustomColorServiceTests
         cache.InvalidateToken(token);
         var after = await passwordService.GetSavedPasswordsAsync(token);
 
-        MSTestAssert.HasCount(1, after.CustomColors);
-        MSTestAssert.AreEqual("Green", after.CustomColors[0].ColorName);
+        Assert.HasCount(1, after.CustomColors);
+        Assert.AreEqual("Green", after.CustomColors[0].ColorName);
     }
 
 
@@ -180,12 +178,12 @@ public sealed class UserCustomColorServiceTests
         var sourceAfter = await passwordService.GetSavedPasswordsAsync(sourceToken);
         var targetAfter = await passwordService.GetSavedPasswordsAsync(targetToken);
 
-        MSTestAssert.HasCount(2, sourceAfter.CustomColors);
-        MSTestAssert.HasCount(2, targetAfter.CustomColors);
+        Assert.HasCount(2, sourceAfter.CustomColors);
+        Assert.HasCount(2, targetAfter.CustomColors);
         CollectionAssert.AreEquivalent(
             new[] { "Personal", "Work" },
             targetAfter.CustomColors.Select(color => color.ColorName).ToArray());
-        MSTestAssert.IsFalse(targetAfter.CustomColors.Any(color => sourceColorIds.Contains(color.Id)));
+        Assert.IsFalse(targetAfter.CustomColors.Any(color => sourceColorIds.Contains(color.Id)));
     }
 
 
@@ -224,11 +222,11 @@ public sealed class UserCustomColorServiceTests
         var sourceAfter = await passwordService.GetSavedPasswordsAsync(sourceToken);
         var targetAfter = await passwordService.GetSavedPasswordsAsync(targetToken);
 
-        MSTestAssert.HasCount(1, sourceAfter.CustomColors);
-        MSTestAssert.AreEqual("Personal", sourceAfter.CustomColors[0].ColorName);
-        MSTestAssert.HasCount(1, targetAfter.CustomColors);
-        MSTestAssert.AreEqual("Work", targetAfter.CustomColors[0].ColorName);
-        MSTestAssert.AreNotEqual(workColorId, targetAfter.CustomColors[0].Id);
+        Assert.HasCount(1, sourceAfter.CustomColors);
+        Assert.AreEqual("Personal", sourceAfter.CustomColors[0].ColorName);
+        Assert.HasCount(1, targetAfter.CustomColors);
+        Assert.AreEqual("Work", targetAfter.CustomColors[0].ColorName);
+        Assert.AreNotEqual(workColorId, targetAfter.CustomColors[0].Id);
     }
 
 
@@ -238,7 +236,7 @@ public sealed class UserCustomColorServiceTests
         using var host = new BackendTestHost();
         var customColorService = host.Services.GetRequiredService<IUserCustomColorService>();
 
-        await ExpectThrowsAsync<InvalidTokenException>(async () =>
+        await Assert.ThrowsAsync<InvalidTokenException>(async () =>
         {
             await AddColorAsync(customColorService, Guid.NewGuid(), new NewCustomUserColorRequest
             {
@@ -255,15 +253,4 @@ public sealed class UserCustomColorServiceTests
         customColorService.AddCustomUserColorsAsync(token, [request]);
 
 
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

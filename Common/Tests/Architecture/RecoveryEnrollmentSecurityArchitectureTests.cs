@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -11,7 +11,7 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
     [TestCategory("EnrollmentSecurity")]
     public void FaultRecoveryAndHistoryCleanup_CannotStartEnrollmentOrTransferBootstrap()
     {
-        var root = RepositoryRoot();
+        var root = TestRepository.Root;
         var services = Path.Combine(root, "Common", "Backend", "Services");
         var files = Directory.EnumerateFiles(services, "*.cs", SearchOption.AllDirectories)
             .Where(path => Path.GetFileName(path).StartsWith("SelfDiagnostics", StringComparison.Ordinal) ||
@@ -35,7 +35,7 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
     [TestCategory("EnrollmentSecurity")]
     public void DatabaseResetAndRecoveryGuidanceCannotGrantMembershipOrDeleteAccountsGlobally()
     {
-        var root = RepositoryRoot();
+        var root = TestRepository.Root;
         foreach (var relative in new[]
         {
             "Common/Backend/Persistence/BackendStorageCleaner.cs",
@@ -48,12 +48,5 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
             Assert.IsFalse(Regex.IsMatch(source,
                 @"\b(?:StartEnrollmentAsync|StartDeviceEnrollmentAsync|AddDeviceByCodeAsync|AuthorizeAdditionAsync|CreateGenesisAsync|TransferSnapshotAsync|ImportSnapshotAsync|DeleteUserAccountAsync)\s*\("), relative);
         }
-    }
-
-    private static string RepositoryRoot([CallerFilePath] string source = "")
-    {
-        for (var directory = new DirectoryInfo(Path.GetDirectoryName(source)!); directory is not null; directory = directory.Parent)
-            if (File.Exists(Path.Combine(directory.FullName, "PasswordManagerLocal.sln"))) return directory.FullName;
-        throw new DirectoryNotFoundException("The source repository was not found.");
     }
 }

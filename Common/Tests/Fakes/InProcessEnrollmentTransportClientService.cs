@@ -32,6 +32,9 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
 
     private sealed record SnapshotInventoryTrace(int Completed, string LastHints, string? LastFailure);
 
+    internal int GetCompletedSnapshotInventoryExchanges(string fingerprint) =>
+        _snapshotInventoryTraces.GetValueOrDefault(FingerprintUtil.NormalizeOrEmpty(fingerprint))?.Completed ?? 0;
+
     public string DescribeSnapshotInventoryExchanges(string fingerprint) =>
         _snapshotInventoryTraces.TryGetValue(FingerprintUtil.NormalizeOrEmpty(fingerprint), out var trace)
             ? $"Completed={trace.Completed}/LastHints=[{trace.LastHints}]/LastFailure={trace.LastFailure ?? "none"}"

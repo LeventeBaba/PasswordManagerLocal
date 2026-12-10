@@ -1,27 +1,15 @@
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Runtime.CompilerServices;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 
 [TestClass]
-public sealed class Avalonia12AndroidSessionArchitectureTests
+public sealed class AndroidUiSessionArchitectureTests
 {
-    [TestMethod]
-    public void PackageBaselineUsesAvalonia12ReactiveUiAvaloniaAndSkia4()
-    {
-        var root = GetRepositoryRoot();
-        var packages = File.ReadAllText(Path.Combine(root, "Directory.Packages.props"));
-
-        StringAssert.Contains(packages, "<PackageVersion Include=\"Avalonia\" Version=\"12.1.4\" />");
-        StringAssert.Contains(packages, "<PackageVersion Include=\"ReactiveUI.Avalonia\" Version=\"12.1.6\" />");
-        StringAssert.Contains(packages, "<PackageVersion Include=\"SkiaSharp\" Version=\"4.153.1\" />");
-        Assert.IsFalse(packages.Contains("Avalonia.ReactiveUI", StringComparison.Ordinal));
-    }
-
     [TestMethod]
     public void AndroidUsesActivityLifetimeFactoryAndFreshUiSession()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var app = File.ReadAllText(Path.Combine(root, "Android", "Frontend", "PasswordManagerLocalApplication.cs"));
         var activity = File.ReadAllText(Path.Combine(root, "Android", "Frontend", "MainActivity.cs"));
         var commonApp = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "App.axaml.cs"));
@@ -40,7 +28,7 @@ public sealed class Avalonia12AndroidSessionArchitectureTests
     [TestMethod]
     public void ActivityBoundPlatformServicesAreSessionInstances()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var services = new[]
         {
             "ClipboardService.cs",
@@ -61,7 +49,4 @@ public sealed class Avalonia12AndroidSessionArchitectureTests
         StringAssert.Contains(platformServices, "public void Deactivate()");
         StringAssert.Contains(platformServices, "SensitiveData.ClearSubscribers()");
     }
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", ".."));
 }

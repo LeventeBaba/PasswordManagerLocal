@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Avalonia.Media;
@@ -23,36 +23,9 @@ public sealed class SemanticStyleArchitectureTests
     };
 
     [TestMethod]
-    public void DarkAndLightThemeDictionariesContainTheCompleteSemanticContract()
-    {
-        var root = GetRepositoryRoot();
-        var expectedKeys = ThemeContract.RequiredResources
-            .Select(ThemeContract.GetResourceName)
-            .OrderBy(key => key, StringComparer.Ordinal)
-            .ToArray();
-        var xamlKey = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml") + "Key";
-
-        foreach (var theme in new[] { "Dark", "Light" })
-        {
-            var path = Path.Combine(root, "Common", "Frontend", "Assets", "Themes", theme, "Theme.axaml");
-            var dictionary = XDocument.Load(path);
-            var resourceKeys = dictionary.Root!
-                .Elements()
-                .Select(element => (string?)element.Attribute(xamlKey))
-                .Where(key => key is not null)
-                .Cast<string>()
-                .ToArray();
-
-            Assert.AreEqual(resourceKeys.Length, resourceKeys.Distinct(StringComparer.Ordinal).Count(),
-                $"{theme} theme contains duplicate resource keys.");
-            CollectionAssert.AreEquivalent(expectedKeys, resourceKeys, $"{theme} theme does not match ThemeContract.");
-        }
-    }
-
-    [TestMethod]
     public void SharedCardCornerRadiusMetricUsesTheCornerRadiusType()
     {
-        var frontend = Path.Combine(GetRepositoryRoot(), "Common", "Frontend");
+        var frontend = Path.Combine(TestRepository.Root, "Common", "Frontend");
         var resourcePath = Path.Combine(frontend, "Assets", "Styles", "SharedUiResources.axaml");
         var stylePath = Path.Combine(frontend, "Assets", "Styles", "CommonStyles.axaml");
         var xamlKey = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml") + "Key";
@@ -79,7 +52,7 @@ public sealed class SemanticStyleArchitectureTests
     [TestMethod]
     public void ApplicationAndPageXamlKeepColorLiteralsInApprovedResourcesOnly()
     {
-        var frontend = Path.Combine(GetRepositoryRoot(), "Common", "Frontend");
+        var frontend = Path.Combine(TestRepository.Root, "Common", "Frontend");
         var approvedResourceFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             Path.GetFullPath(Path.Combine(frontend, "Assets", "Styles", "SharedUiResources.axaml"))
@@ -127,7 +100,7 @@ public sealed class SemanticStyleArchitectureTests
     [TestMethod]
     public void ViewModelsExposeUserColorValuesButNoPresentationBrushProperties()
     {
-        var viewModelDirectory = Path.Combine(GetRepositoryRoot(), "Common", "Frontend", "ViewModels");
+        var viewModelDirectory = Path.Combine(TestRepository.Root, "Common", "Frontend", "ViewModels");
         var sources = string.Join('\n', Directory.EnumerateFiles(viewModelDirectory, "*.cs", SearchOption.AllDirectories)
             .Select(File.ReadAllText));
 
@@ -170,7 +143,4 @@ public sealed class SemanticStyleArchitectureTests
     // Transparent-only control surfaces preserve existing interaction templates and carry no palette color.
     private static bool IsApprovedTransparentLiteral(string value) =>
         string.Equals(value.Trim(), "Transparent", StringComparison.OrdinalIgnoreCase);
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", ".."));
 }

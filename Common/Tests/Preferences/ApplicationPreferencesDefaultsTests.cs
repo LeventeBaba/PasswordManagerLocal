@@ -10,19 +10,22 @@ namespace PasswordManagerLocal.Common.Tests.Preferences;
 public sealed class ApplicationPreferencesDefaultsTests
 {
     [TestMethod]
-    [DataRow("en-US", AppLanguage.English)]
-    [DataRow("hu-HU", AppLanguage.Hungarian)]
-    public void DefaultsFollowCultureAndAlwaysUseDarkTheme(
+    [DataRow("en-US", "en-US", false)]
+    [DataRow("hu-HU", "en-US", true)]
+    [DataRow("en-US", "hu-HU", true)]
+    public void DefaultsFollowCultureAndRegionAndUseDarkTheme(
         string cultureName,
-        AppLanguage expectedLanguage)
+        string uiCultureName,
+        bool hungarianCulture)
     {
+        var hungarianRegion = RegionInfo.CurrentRegion.TwoLetterISORegionName == "HU";
+        var expectedLanguage = hungarianCulture || hungarianRegion ? AppLanguage.Hungarian : AppLanguage.English;
         var originalCulture = CultureInfo.CurrentCulture;
         var originalUiCulture = CultureInfo.CurrentUICulture;
         try
         {
-            var culture = CultureInfo.GetCultureInfo(cultureName);
-            CultureInfo.CurrentCulture = culture;
-            CultureInfo.CurrentUICulture = culture;
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(uiCultureName);
 
             var defaults = ApplicationPreferencesDefaults.Create();
 

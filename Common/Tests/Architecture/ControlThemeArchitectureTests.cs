@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -11,7 +11,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ButtonUsesAnApplicationOwnedSemanticControlTheme()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -104,6 +104,50 @@ public sealed class ControlThemeArchitectureTests
         });
     }
 
+    private static void AssertPasswordInputContracts(string viewRoot, XNamespace avalonia, XElement[] textBoxes)
+    {
+        (string View, string TextBinding)[] passwordFields =
+        [
+            ("Auth/LoginView.axaml", "{Binding Password}"),
+            ("Auth/RegistrationView.axaml", "{Binding Password}"),
+            ("Auth/RegistrationView.axaml", "{Binding ConfirmPassword}"),
+            ("Pages/Passwords/PasswordEditorView.axaml", "{Binding EditorPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"),
+            ("Pages/Profile/DeviceDisconnectView.axaml", "{Binding DisconnectDevicePassword}"),
+            ("Pages/Profile/DeviceHistoryRecoveryDialogView.axaml", "{Binding HistoryRecoveryPassword}"),
+            ("Pages/Profile/ProfileDeleteAccountView.axaml", "{Binding DeleteAccountPassword}"),
+            ("Pages/Profile/ProfileMasterPasswordView.axaml", "{Binding CurrentPassword}"),
+            ("Pages/Profile/ProfileMasterPasswordView.axaml", "{Binding NewPassword}"),
+            ("Pages/Profile/ProfileMasterPasswordView.axaml", "{Binding ConfirmNewPassword}")
+        ];
+        foreach (var view in passwordFields.GroupBy(field => field.View))
+        {
+            var fields = XDocument.Load(Path.Combine(viewRoot, view.Key))
+                .Descendants(avalonia + "TextBox").ToArray();
+            foreach (var (_, binding) in view)
+            {
+                var field = fields.SingleOrDefault(box => (string?)box.Attribute("Text") == binding);
+                Assert.IsNotNull(field, $"{view.Key} is missing the password field {binding}.");
+                Assert.IsFalse(string.IsNullOrWhiteSpace((string?)field.Attribute("PasswordChar")),
+                    $"{view.Key} must mask {binding}.");
+
+                if (binding == "{Binding HistoryRecoveryPassword}")
+                {
+                    Assert.AreEqual("●", (string?)field.Attribute("PasswordChar"));
+                    Assert.AreEqual("{Binding IsHistoryRecoveryPasswordVisible}", (string?)field.Attribute("RevealPassword"));
+                }
+            }
+        }
+
+        foreach (var field in textBoxes.Where(box => box.Attribute("PasswordChar") is not null))
+        {
+            Assert.IsNotNull(field.Attribute("Text"), "Password fields must retain their text binding.");
+            Assert.AreEqual("Password", (string?)field.Attribute("TextInputOptions.ContentType"));
+            Assert.AreEqual("True", (string?)field.Attribute("TextInputOptions.IsSensitive"));
+            Assert.AreEqual("False", (string?)field.Attribute("TextInputOptions.AutoCapitalization"));
+            Assert.AreEqual("False", (string?)field.Attribute("TextInputOptions.ShowSuggestions"));
+        }
+    }
+
     private static void AssertDisabledButtonStyle(
         IReadOnlyDictionary<string, XElement> styles,
         string selector,
@@ -128,7 +172,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void CheckBoxUsesAnApplicationOwnedSemanticThemeWithSelectionAndFocusStates()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -214,7 +258,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ToggleSwitchUsesAnApplicationOwnedThemeWithRequiredPartsAndTouchStates()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -320,7 +364,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ApplicationKeepsLoginThemesGlobalAndLoadsFeatureThemesOnDemand()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var app = XDocument.Load(Path.Combine(root, "Common", "Frontend", "App.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
         var includedDictionaries = app.Descendants(avalonia + "ResourceInclude")
@@ -359,7 +403,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ColorViewUsesAnApplicationOwnedTemplateAndPreservesTheColorEditingContract()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         XNamespace primitives = "using:Avalonia.Controls.Primitives";
@@ -410,7 +454,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ColorPickerSlidersAndComponentEditorsUseApplicationOwnedThemes()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         XNamespace primitives = "using:Avalonia.Controls.Primitives";
@@ -507,7 +551,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ColorPickerSharedVisualResourcesUseTheApplicationPalette()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var colorPickerThemesPath = Path.Combine(
             root, "Common", "Frontend", "Assets", "Styles", "ColorPickerThemes.axaml");
         var colorPickerThemes = XDocument.Load(colorPickerThemesPath);
@@ -563,7 +607,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ColorSpectrumUsesAnApplicationOwnedTemplateAndPreservesItsInteractionParts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         var themes = XDocument.Load(Path.Combine(
@@ -642,7 +686,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ColorPreviewerUsesApplicationOwnedTemplateAndCheckeredBrush()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         var themes = XDocument.Load(Path.Combine(
@@ -709,7 +753,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void TransitioningContentControlUsesAnApplicationOwnedTemplateWithBothPresenterSlots()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         var themes = XDocument.Load(Path.Combine(
@@ -758,7 +802,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ContentControlUsesAnApplicationOwnedTemplateWithTheFrameworkPresenterContract()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         var themes = XDocument.Load(Path.Combine(
@@ -809,7 +853,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void WindowUsesAnApplicationOwnedTemplateAndPreservesDecorationContentContracts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         var themes = XDocument.Load(Path.Combine(
@@ -860,7 +904,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ItemsControlUsesAnApplicationOwnedPresenterAndPreservesCurrentItemLayouts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -918,7 +962,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void CarouselUsesAnApplicationOwnedScrollingPresenterAndRetainsMobileNavigationBindings()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -958,7 +1002,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void PathIconUsesAnApplicationOwnedTemplateAndPreservesInheritedForeground()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1008,7 +1052,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ExistingButtonVariantsKeepTheirLayoutIntentOnTheSharedTemplate()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var stylesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "CommonStyles.axaml");
         var styles = XDocument.Load(stylesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1032,7 +1076,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void WindowsMainNavigationHasDistinctSelectedAndHoverStates()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace avalonia = "https://github.com/avaloniaui";
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         var viewPath = Path.Combine(root, "Common", "Frontend", "Views", "MainView.axaml");
@@ -1138,7 +1182,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ProgressBarUsesAnApplicationOwnedThemeForDeterminateAndIndeterminateStates()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1228,7 +1272,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ToolTipUsesAnApplicationOwnedThemeWithBoundedWrappingContent()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1297,7 +1341,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void TabItemUsesAnApplicationOwnedThemeAndPreservesProfileHeadersAndSelection()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "FeatureControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1382,7 +1426,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void TabControlUsesAnApplicationOwnedHostAndPreservesProfileSelection()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "FeatureControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1473,7 +1517,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ComboBoxAndItemsUseApplicationOwnedTemplatesAndPreserveSelectionContracts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "FeatureControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1595,7 +1639,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void TextBoxUsesAnApplicationOwnedEditingTemplateAndPreservesInputContracts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1708,26 +1752,7 @@ public sealed class ControlThemeArchitectureTests
             "The view audit must discover TextBoxes before checking their theme contracts.");
         Assert.IsTrue(textBoxes.All(textBox => textBox.Attribute("Theme") is null),
             "All view TextBoxes should inherit the application-owned default editing theme.");
-        var passwordTextBoxes = textBoxes.Where(textBox => textBox.Attribute("PasswordChar") is not null).ToArray();
-        Assert.IsTrue(passwordTextBoxes.Length > 0,
-            "The view audit must discover password fields before checking their input contracts.");
-        foreach (var passwordTextBox in passwordTextBoxes)
-        {
-            Assert.IsNotNull(passwordTextBox.Attribute("Text"),
-                "Password fields must retain their text binding.");
-            Assert.AreEqual("Password", (string?)passwordTextBox.Attribute("TextInputOptions.ContentType"));
-            Assert.AreEqual("True", (string?)passwordTextBox.Attribute("TextInputOptions.IsSensitive"));
-            Assert.AreEqual("False", (string?)passwordTextBox.Attribute("TextInputOptions.AutoCapitalization"));
-            Assert.AreEqual("False", (string?)passwordTextBox.Attribute("TextInputOptions.ShowSuggestions"));
-        }
-
-        // Attach field-specific contracts to the view rather than a global control count.
-        var recoveryDialog = XDocument.Load(Path.Combine(
-            viewRoot, "Pages", "Profile", "DeviceHistoryRecoveryDialogView.axaml"));
-        var recoveryPassword = recoveryDialog.Descendants(avalonia + "TextBox").Single();
-        Assert.AreEqual("{Binding HistoryRecoveryPassword}", (string?)recoveryPassword.Attribute("Text"));
-        Assert.AreEqual("●", (string?)recoveryPassword.Attribute("PasswordChar"));
-        Assert.AreEqual("{Binding IsHistoryRecoveryPasswordVisible}", (string?)recoveryPassword.Attribute("RevealPassword"));
+        AssertPasswordInputContracts(viewRoot, avalonia, textBoxes);
 
         var watermarkedTextBoxSource = File.ReadAllText(Path.Combine(
             root, "Common", "Frontend", "Views", "Controls", "WatermarkWidthTextBox.cs"));
@@ -1747,7 +1772,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void MenuFlyoutPresenterUsesAnApplicationOwnedThemeAndRetainsKeyboardAndScrollContracts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themes = XDocument.Load(Path.Combine(
             root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1814,7 +1839,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void MenuItemAndSeparatorUseApplicationOwnedThemesAndPreserveMenuBehavior()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themesPath = Path.Combine(root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml");
         var themes = XDocument.Load(themesPath);
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -1930,7 +1955,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void FlyoutPresenterUsesAnApplicationOwnedThemeAndPreservesContentLayout()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themes = XDocument.Load(Path.Combine(
             root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -2017,7 +2042,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ScrollViewerUsesAnApplicationOwnedTemplateAndPreservesScrollingContracts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themes = XDocument.Load(Path.Combine(
             root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -2122,7 +2147,7 @@ public sealed class ControlThemeArchitectureTests
     [TestMethod]
     public void ScrollBarUsesApplicationOwnedOrientationTemplatesAndKeepsRequiredPartContracts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themes = XDocument.Load(Path.Combine(
             root, "Common", "Frontend", "Assets", "Styles", "ControlThemes.axaml"));
         XNamespace avalonia = "https://github.com/avaloniaui";
@@ -2339,7 +2364,4 @@ public sealed class ControlThemeArchitectureTests
         style.Elements(avalonia + "Setter").Any(setter =>
             (string?)setter.Attribute("Property") == property &&
             (string?)setter.Attribute("Value") == value);
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", ".."));
 }

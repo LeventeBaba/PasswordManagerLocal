@@ -74,7 +74,7 @@ public sealed class DatabaseGrowthBaselineTests
         }
         var after = await SqliteStorageMeasurement.CaptureAsync(host);
         after.WriteTo(TestContext, "failed-auth-after-6");
-        before.AssertSameRows(after);
+        before.AssertSamePersistentFootprint(after);
     }
 
     [TestMethod]
@@ -100,6 +100,11 @@ public sealed class DatabaseGrowthBaselineTests
             UserSyncKeyConfidence.AuthenticatedSession, UserDataRecoveryTrigger.ManualRetry)).State);
         var before = await SqliteStorageMeasurement.CaptureAsync(host);
         before.WriteTo(TestContext, "no-evidence-recovery-before");
+        using var readback = host.Services.CreateScope();
+        var faultRepository = readback.ServiceProvider.GetRequiredService<IUserSyncFaultRepository>();
+        var originalFault = (await faultRepository.ListActiveForUserAsync(userId))
+            .Single(fault => fault.BlocksPublishing && fault.BlocksLogin);
+
         for (var index = 0; index < 12; index++)
         {
             Assert.AreEqual(UserDataRecoveryState.AwaitingPeerEvidence, (await recovery.TryRecoverAsync(userId, key,
@@ -109,11 +114,11 @@ public sealed class DatabaseGrowthBaselineTests
         after.WriteTo(TestContext, "no-evidence-recovery-after-12");
         before.AssertSameRows(after);
         Assert.AreEqual(0L, after.Rows["UserSyncSnapshots"]);
-        using var readback = host.Services.CreateScope();
         var persisted = (await readback.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId))!;
         CollectionAssert.AreEqual(damaged, persisted.EncryptedPayload);
-        var faults = await readback.ServiceProvider.GetRequiredService<IUserSyncFaultRepository>().ListActiveForUserAsync(userId);
-        Assert.IsTrue(faults.Any(fault => fault.BlocksPublishing && fault.BlocksLogin));
+        var retainedFault = (await faultRepository.ListActiveForUserAsync(userId))
+            .Single(fault => fault.BlocksPublishing && fault.BlocksLogin);
+        Assert.AreEqual(originalFault.Id, retainedFault.Id);
     }
 
     [TestMethod]
@@ -144,7 +149,7 @@ public sealed class DatabaseGrowthBaselineTests
         }
         var after = await SqliteStorageMeasurement.CaptureAsync(host);
         after.WriteTo(TestContext, "unchanged-after-24");
-        before.AssertSameRows(after);
+        before.AssertSamePersistentFootprint(after);
         var checkpoint = await SqliteStorageMeasurement.CheckpointAsync(host);
         Assert.AreEqual(0L, checkpoint.Busy);
         (await SqliteStorageMeasurement.CaptureAsync(host)).WriteTo(TestContext, "unchanged-after-passive-checkpoint");

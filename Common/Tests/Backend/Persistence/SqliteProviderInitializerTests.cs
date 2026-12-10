@@ -1,8 +1,8 @@
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
 
@@ -61,7 +61,7 @@ public sealed class SqliteProviderInitializerTests
     [TestMethod]
     public void ApplicationAndFixturesHaveOneProviderRegistrationOwner()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var owner = Path.Combine(root, "Common", "Backend", "Persistence", "SqliteProviderInitializer.cs");
         var regression = Path.Combine(root, "Common", "Tests", "Backend", "Persistence", "SqliteProviderInitializerTests.cs");
         var directRegistration = new Regex(
@@ -76,7 +76,4 @@ public sealed class SqliteProviderInitializerTests
         Assert.IsEmpty(violations, "Provider replacement can invalidate live native callbacks: " +
             string.Join(Environment.NewLine, violations));
     }
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", "..", ".."));
 }

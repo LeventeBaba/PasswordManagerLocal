@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -13,7 +13,7 @@ public sealed class DeviceSyncUiArchitectureTests
         XNamespace controls = "clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls";
         foreach (var name in new[] { "DeviceListView.axaml", "DeviceDetailsView.axaml" })
         {
-            var view = XDocument.Load(Path.Combine(Root(), "Common", "Frontend", "Views", "Pages", "Profile", name));
+            var view = XDocument.Load(Path.Combine(TestRepository.Root, "Common", "Frontend", "Views", "Pages", "Profile", name));
             var toggle = view.Descendants(controls + "ConfirmedToggleSwitch").Single();
             StringAssert.Contains((string)toggle.Attribute("ConfirmedIsChecked")!, "IsSyncOn, Mode=OneWay");
             StringAssert.Contains((string)toggle.Attribute("IsEnabled")!, "CanToggleDeviceSync");
@@ -36,7 +36,7 @@ public sealed class DeviceSyncUiArchitectureTests
     public void ConfirmationWrapsTextScrollsItsBodyAndKeepsBothActionsOutsideTheScroller()
     {
         XNamespace av = "https://github.com/avaloniaui";
-        var dialog = XDocument.Load(Path.Combine(Root(), "Common", "Frontend", "Views", "Pages", "Profile", "LocalSyncDialogView.axaml"));
+        var dialog = XDocument.Load(Path.Combine(TestRepository.Root, "Common", "Frontend", "Views", "Pages", "Profile", "LocalSyncDialogView.axaml"));
         var title = dialog.Descendants(av + "TextBlock").Single(element =>
             (string?)element.Attribute("Text") == "{Binding LocalSyncDialogTitle}");
         Assert.AreEqual("Wrap", (string?)title.Attribute("TextWrapping"));
@@ -73,13 +73,5 @@ public sealed class DeviceSyncUiArchitectureTests
         StringAssert.Contains(dialog, "FindControl<Button>(\"LocalSyncCancelButton\")?.Focus()");
     }
 
-    private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root() }.Concat(parts).ToArray()));
-
-    private static string Root([CallerFilePath] string source = "")
-    {
-        var directory = new DirectoryInfo(Path.GetDirectoryName(source)!);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Directory.Packages.props")))
-            directory = directory.Parent;
-        return directory?.FullName ?? throw new DirectoryNotFoundException("Repository root not found.");
-    }
+    private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { TestRepository.Root }.Concat(parts).ToArray()));
 }

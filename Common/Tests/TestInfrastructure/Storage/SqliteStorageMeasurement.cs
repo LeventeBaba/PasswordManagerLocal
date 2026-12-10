@@ -123,11 +123,18 @@ internal sealed record SqliteStorageMeasurement(
 
     public void AssertSameRows(SqliteStorageMeasurement actual, params string[] tables)
     {
-        foreach (var table in tables.Length == 0 ? Rows.Keys.ToArray() : tables)
+        foreach (var table in tables.Length == 0 ? Rows.Keys : tables)
         {
             Assert.IsTrue(actual.Rows.ContainsKey(table), $"Missing table: {table}");
             Assert.AreEqual(Rows[table], actual.Rows[table], $"Persistent row count changed: {table}");
         }
+    }
+
+    public void AssertSamePersistentFootprint(SqliteStorageMeasurement actual)
+    {
+        CollectionAssert.AreEquivalent(Rows.ToArray(), actual.Rows.ToArray(), "Persistent row counts changed.");
+        CollectionAssert.AreEquivalent(BlobBytes.ToArray(), actual.BlobBytes.ToArray(), "Persistent BLOB sizes changed.");
+        CollectionAssert.AreEquivalent(ChargedBytes.ToArray(), actual.ChargedBytes.ToArray(), "Storage charges changed.");
     }
 
     private static long Size(string path) => File.Exists(path) ? new FileInfo(path).Length : 0;

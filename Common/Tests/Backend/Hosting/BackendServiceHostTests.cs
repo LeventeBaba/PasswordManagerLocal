@@ -41,7 +41,7 @@ public sealed class BackendServiceHostTests
 
         await using var host = new BackendServiceHost(services.BuildServiceProvider());
 
-        await ExpectThrowsAsync<InvalidOperationException>(() => host.StartAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => host.StartAsync());
 
         CollectionAssert.AreEqual(
             new[] { "start:started", "start:failing", "stop:failing", "stop:started" },
@@ -74,15 +74,4 @@ public sealed class BackendServiceHostTests
             async () => await host.DisposeAsync());
     }
 
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            Assert.Fail($"Expected {typeof(TException).Name}.");
-        }
-        catch (TException)
-        {
-        }
-    }
 }
