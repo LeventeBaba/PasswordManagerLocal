@@ -24,7 +24,7 @@ internal sealed class SqliteConnectionFactory
         _connectionString = new(() =>
         {
             var password = DbConfigManager.GetOrCreateDatabasePassword(paths, keyProtector);
-            return DatabaseEncryptionMigrator.CreateRuntimeConnectionString(paths.DatabasePath, password);
+            return CreateRuntimeConnectionString(paths.DatabasePath, password);
         });
     }
 
@@ -46,7 +46,33 @@ internal sealed class SqliteConnectionFactory
 
     private string ConnectionString => _connectionString.Value;
 
-    public string GetDatabasePassword() => new SqliteConnectionStringBuilder(ConnectionString).Password;
+    internal static string CreateRuntimeConnectionString(string databasePath, string password) =>
+        CreateEncryptedConnectionOptions(databasePath, password).ToString();
+
+    internal static SqliteConnection CreateSchemaMigrationConnection(
+        string path, string password, DatabaseMigrationStoragePolicy storage)
+    {
+        storage.RequireFileWithinLimit(path);
+        var options = CreateEncryptedConnectionOptions(path, password);
+        options.Mode = SqliteOpenMode.ReadWrite;
+        options.Pooling = false;
+        options.DefaultTimeout = 1;
+        return new SqliteConnectionFactory(options.ToString(), maximumDatabaseBytes: storage.MaximumDatabaseBytes,
+            physicalLimits: storage.PhysicalLimits).CreateConnection();
+    }
+
+    private static SqliteConnectionStringBuilder CreateEncryptedConnectionOptions(string databasePath, string password)
+    {
+        var fileUri = new Uri(Path.GetFullPath(databasePath)).AbsoluteUri;
+        return new SqliteConnectionStringBuilder
+        {
+            DataSource = $"{fileUri}?cipher=chacha20",
+            Password = password,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Pooling = true
+        };
+    }
+
     internal long WalPressureThresholdBytes => _walPressure.PressureBytes;
 
     internal void TryRelieveWalPressure(SqliteConnection connection) => _walPressure.TryCheckpoint(connection);

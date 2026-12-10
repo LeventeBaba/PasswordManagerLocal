@@ -146,14 +146,10 @@ public sealed class DbConfigManagerTests
     [TestMethod]
     public void MissingKeyWithOnlyDatabaseRecoveryArtifacts_DoesNotGenerateAReplacement()
     {
-        for (var artifact = 0; artifact < 8; artifact++)
+        using var directory = new TemporaryDirectory();
+        var paths = new BackendStoragePaths(directory.Path);
+        foreach (var recoveryPath in paths.EnumerateDatabaseImageFiles().Where(path => path != paths.DatabasePath))
         {
-            using var directory = new TemporaryDirectory();
-            var paths = new BackendStoragePaths(directory.Path);
-            var recoveryPath = new[] { paths.DatabaseMigrationBackupPath, paths.DatabaseMigrationTempPath,
-                paths.DatabaseWalPath, paths.DatabaseShmPath, paths.DatabaseJournalPath,
-                $"{paths.DatabaseMigrationBackupPath}-wal", $"{paths.DatabaseMigrationTempPath}-journal",
-                $"{paths.DatabaseMigrationTempPath}-shm" }[artifact];
             File.WriteAllText(recoveryPath, "existing recovery evidence");
             File.WriteAllText($"{paths.DatabaseConfigPath}.tmp", "possible recovery key");
 
@@ -163,6 +159,7 @@ public sealed class DbConfigManagerTests
             Assert.IsFalse(File.Exists(paths.DatabaseConfigPath));
             Assert.AreEqual("existing recovery evidence", File.ReadAllText(recoveryPath));
             Assert.AreEqual("possible recovery key", File.ReadAllText($"{paths.DatabaseConfigPath}.tmp"));
+            File.Delete(recoveryPath);
         }
     }
 
@@ -175,7 +172,7 @@ public sealed class DbConfigManagerTests
         var password = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
         SqliteProviderInitializer.EnsureInitialized();
         var factory = new SqliteConnectionFactory(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(
-            DatabaseEncryptionMigrator.CreateRuntimeConnectionString(paths.DatabasePath, password))
+            SqliteConnectionFactory.CreateRuntimeConnectionString(paths.DatabasePath, password))
         {
             Pooling = false
         }.ToString());

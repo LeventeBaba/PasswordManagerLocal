@@ -1,11 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Data.Sqlite;
-using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
+using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Configuration;
+using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Persistence.Migrations;
@@ -14,6 +15,8 @@ namespace PasswordManagerLocal.Common.Backend.Services;
 
 internal sealed class BackendInitializationService : IBackendInitializationService
 {
+    private const int MinimumSqlitePageSize = 512;
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IDeviceIdentityService _deviceIdentity;
     private readonly BackendStoragePaths _storagePaths;
@@ -58,18 +61,9 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
 
         await DatabaseSchemaMigrator.MigrateIfRequiredAsync(_storagePaths, _keyProtector, cancellationToken);
 
-        if (await DatabaseEncryptionMigrator.MigrateIfRequiredAsync(
-                _storagePaths,
-                _connections.GetDatabasePassword(),
-                cancellationToken))
-        {
-            BackendDebugLog.Info(
-                "The existing SQLCipher database was migrated to the SQLite3MC ChaCha20 cipher.",
-                "Initialization");
-        }
-
         await using (var connection = _connections.CreateConnection())
         {
+            ValidateDatabaseImage();
             await AppDatabaseInitializer.InitializeAsync(connection, cancellationToken);
         }
 
@@ -93,5 +87,30 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
             $"Backend database and device identity initialization completed successfully. " +
             $"DeviceId={_deviceIdentity.LocalDeviceId:N}, DeviceType={_deviceIdentity.DeviceType}, SyncEnabled={_deviceIdentity.IsSyncOn}.",
             "Initialization");
+    }
+
+    private void ValidateDatabaseImage()
+    {
+        var database = new FileInfo(_storagePaths.DatabasePath);
+        var exists = database.Exists;
+        var length = exists ? database.Length : 0;
+        if (length > StorageCapacityConstants.MainDatabaseBytes)
+            throw new StorageCapacityExceededException();
+        if (length >= MinimumSqlitePageSize)
+            return;
+
+        var hasSidecars = Path.Exists(_storagePaths.DatabaseWalPath) ||
+                          Path.Exists(_storagePaths.DatabaseShmPath) ||
+                          Path.Exists(_storagePaths.DatabaseJournalPath);
+
+        if ((!exists && hasSidecars) || (length == 0 && _storagePaths.EnumerateDatabaseCopyFiles().Any(Path.Exists)))
+            throw new DatabaseUnreadableException(new InvalidDataException(
+                "The main vault image is missing or empty while recovery files remain. Existing files were preserved."));
+
+        // An isolated partial page is too short to hold a SQLite database. Leave
+        // images with journal recovery evidence for SQLite to handle.
+        if (length > 0 && !hasSidecars)
+            throw new DatabaseUnreadableException(new InvalidDataException(
+                "The encrypted vault is shorter than a SQLite page. The file was preserved."));
     }
 }

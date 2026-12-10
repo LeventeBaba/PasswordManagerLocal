@@ -79,10 +79,7 @@ internal static class DbConfigManager
             Path.Exists(paths.SchemaMigrationConfigStagePath) ||
             Path.Exists(paths.SchemaMigrationConfigBackupPath) ||
             Path.Exists($"{paths.SchemaMigrationConfigBackupPath}.tmp") ||
-            new[] { paths.DatabasePath, paths.DatabaseMigrationBackupPath, paths.DatabaseMigrationTempPath,
-                    paths.SchemaMigrationStagePath, paths.SchemaMigrationBackupPath }
-            .Any(path => File.Exists(path) || File.Exists($"{path}-wal") ||
-                         File.Exists($"{path}-shm") || File.Exists($"{path}-journal")))
+            paths.EnumerateDatabaseImageFiles().Any(Path.Exists))
             throw new DatabaseConfigurationInvalidException("The configuration file is missing for an existing database.");
 
         using var key = EncryptionKey.Create();

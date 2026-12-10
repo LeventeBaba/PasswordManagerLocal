@@ -209,7 +209,7 @@ public sealed class SqliteWalPressureTests
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "vault #%.db");
         var time = new CheckpointTimeProvider();
-        var factory = new SqliteConnectionFactory(DatabaseEncryptionMigrator.CreateRuntimeConnectionString(path, "test-key"),
+        var factory = new SqliteConnectionFactory(SqliteConnectionFactory.CreateRuntimeConnectionString(path, "test-key"),
             ReducedThreshold, time);
         try
         {

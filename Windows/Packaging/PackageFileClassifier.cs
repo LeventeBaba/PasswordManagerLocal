@@ -35,7 +35,6 @@ internal static class PackageFileClassifier
             fileName.Contains("Reactive", StringComparison.OrdinalIgnoreCase))
             return "frontend-asset";
         if (fileName.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) ||
-            fileName.Contains("sqlcipher", StringComparison.OrdinalIgnoreCase) ||
             fileName.Contains("sodium", StringComparison.OrdinalIgnoreCase))
             return "agent-backend-asset";
         if (fileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))

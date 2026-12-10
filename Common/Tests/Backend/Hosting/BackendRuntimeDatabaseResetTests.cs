@@ -111,15 +111,18 @@ public sealed class BackendRuntimeDatabaseResetTests
             paths.DatabaseWalPath,
             paths.DatabaseShmPath,
             paths.DatabaseJournalPath,
+            paths.SchemaMigrationStagePath,
+            paths.SchemaMigrationBackupPath,
+            $"{paths.SchemaMigrationStagePath}-wal",
+            $"{paths.SchemaMigrationBackupPath}-journal",
+            $"{paths.DatabasePath}.sqlite3mc-migration.tmp",
+            $"{paths.DatabasePath}.sqlcipher-migration.bak",
+            $"{paths.DatabasePath}.sqlite3mc-migration.tmp-shm",
+            $"{paths.DatabasePath}.sqlcipher-migration.bak-wal",
+            paths.SchemaMigrationIntentPath,
+            paths.SchemaMigrationConfigStagePath,
+            paths.SchemaMigrationConfigBackupPath,
             paths.DatabaseConfigPath,
-            paths.DatabaseMigrationTempPath,
-            paths.DatabaseMigrationBackupPath,
-            $"{paths.DatabaseMigrationTempPath}-wal",
-            $"{paths.DatabaseMigrationTempPath}-shm",
-            $"{paths.DatabaseMigrationTempPath}-journal",
-            $"{paths.DatabaseMigrationBackupPath}-wal",
-            $"{paths.DatabaseMigrationBackupPath}-shm",
-            $"{paths.DatabaseMigrationBackupPath}-journal",
             $"{paths.DatabaseConfigPath}.tmp",
             $"{paths.DatabaseConfigPath}.123.tmp"
         };
@@ -327,7 +330,7 @@ public sealed class BackendRuntimeDatabaseResetTests
         await File.WriteAllTextAsync(paths.DatabasePath, "original");
         await File.WriteAllTextAsync(paths.DatabaseConfigPath, "key");
         // A directory at a fixed file path is a real, portable deletion failure.
-        Directory.CreateDirectory(paths.DatabaseMigrationTempPath);
+        Directory.CreateDirectory(paths.SchemaMigrationStagePath);
         await Assert.ThrowsAsync<DatabaseUnreadableException>(() => runtime.EnsureStartedAsync());
         await Assert.ThrowsAsync<DatabaseResetIncompleteException>(() => runtime.ResetDatabaseAndRestartAsync());
         Assert.IsFalse(runtime.Snapshot.IsReady);
@@ -337,7 +340,7 @@ public sealed class BackendRuntimeDatabaseResetTests
         Assert.AreEqual(0L, new FileInfo(paths.DatabaseResetPendingPath).Length);
         await Assert.ThrowsAsync<DatabaseResetIncompleteException>(() => runtime.EnsureStartedAsync());
         Assert.AreEqual(1, attempts, "No host may open surviving partially reset storage.");
-        Directory.Delete(paths.DatabaseMigrationTempPath);
+        Directory.Delete(paths.SchemaMigrationStagePath);
         await runtime.ResetDatabaseAndRestartAsync();
         Assert.IsTrue(runtime.Snapshot.IsReady);
         Assert.IsFalse(File.Exists(paths.DatabaseResetPendingPath));

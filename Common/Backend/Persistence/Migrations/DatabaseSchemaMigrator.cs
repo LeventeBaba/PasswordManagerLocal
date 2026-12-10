@@ -60,7 +60,6 @@ internal static class DatabaseSchemaMigrator
                 return;
 
             isSchemaUpgrade = true;
-            RejectCipherMigrationArtifacts(paths);
             var databasePassword = DbConfigManager.UnprotectDatabasePassword(configuration, protector);
             await PrepareSourceAsync(paths, storage, databasePassword, migrations[0], ct);
 
@@ -138,7 +137,7 @@ internal static class DatabaseSchemaMigrator
         string password, IDatabaseSchemaMigration first, CancellationToken ct)
     {
         SqliteConnection.ClearAllPools();
-        await using (var source = DatabaseEncryptionMigrator.CreateSchemaMigrationConnection(paths.DatabasePath, password, storage))
+        await using (var source = SqliteConnectionFactory.CreateSchemaMigrationConnection(paths.DatabasePath, password, storage))
         {
             await source.OpenAsync(ct);
             var marker = await ReadSchemaVersionAsync(source, null, ct);
@@ -147,7 +146,7 @@ internal static class DatabaseSchemaMigrator
             await first.ValidateSourceAsync(source, null, ct);
             await AppDatabaseInitializer.RunQuickCheckAsync(source, null, ct);
             await CheckForeignKeysAsync(source, null, ct);
-            await DatabaseEncryptionMigrator.CheckpointWalAsync(source, ct);
+            await CheckpointWalAsync(source, ct);
         }
         RequireNoSidecars(paths.DatabasePath);
     }
@@ -155,7 +154,7 @@ internal static class DatabaseSchemaMigrator
     private static async Task UpgradeStageAsync(string path, DatabaseMigrationStoragePolicy storage, string password,
         IReadOnlyList<IDatabaseSchemaMigration> migrations, CancellationToken ct)
     {
-        await using (var stage = DatabaseEncryptionMigrator.CreateSchemaMigrationConnection(path, password, storage))
+        await using (var stage = SqliteConnectionFactory.CreateSchemaMigrationConnection(path, password, storage))
         {
             await stage.OpenAsync(ct);
             await AppDatabaseInitializer.ExecuteAsync(stage, null, "PRAGMA synchronous = FULL;", ct);
@@ -173,7 +172,7 @@ internal static class DatabaseSchemaMigrator
                 await CheckForeignKeysAsync(stage, transaction, ct);
                 await transaction.CommitAsync(ct);
             }
-            await DatabaseEncryptionMigrator.CheckpointWalAsync(stage, ct);
+            await CheckpointWalAsync(stage, ct);
         }
         RequireNoSidecars(path);
         using (var stagedFile = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
@@ -184,7 +183,6 @@ internal static class DatabaseSchemaMigrator
     private static async Task ResumePromotionAsync(BackendStoragePaths paths, DatabaseMigrationStoragePolicy storage,
         PromotionIntent intent, int configurationVersion, byte[] targetConfiguration, string password, CancellationToken ct)
     {
-        RejectCipherMigrationArtifacts(paths);
         RequireNoSidecars(paths.DatabasePath);
         var currentHash = await FingerprintFileAsync(paths.DatabasePath, storage, ct);
         var configHash = FingerprintConfiguration(paths.DatabaseConfigPath);
@@ -241,7 +239,7 @@ internal static class DatabaseSchemaMigrator
     private static async Task VerifyTargetAsync(string path, DatabaseMigrationStoragePolicy storage,
         string password, int targetVersion, CancellationToken ct)
     {
-        await using var connection = DatabaseEncryptionMigrator.CreateSchemaMigrationConnection(path, password, storage);
+        await using var connection = SqliteConnectionFactory.CreateSchemaMigrationConnection(path, password, storage);
         await connection.OpenAsync(ct);
         if (await ReadSchemaVersionAsync(connection, null, ct) != targetVersion)
             throw new InvalidDataException("The migrated vault does not contain its target schema marker.");
@@ -288,11 +286,21 @@ internal static class DatabaseSchemaMigrator
             throw new IOException("A previous upgrade's rollback files must be resolved before a later upgrade.");
     }
 
-    private static void RejectCipherMigrationArtifacts(BackendStoragePaths paths)
+    private static async Task CheckpointWalAsync(
+        SqliteConnection connection,
+        CancellationToken cancellationToken)
     {
-        foreach (var path in new[] { paths.DatabaseMigrationTempPath, paths.DatabaseMigrationBackupPath })
-            if (Path.Exists(path) || HasSidecars(path))
-                throw new IOException("An earlier encryption migration must be resolved before the schema upgrade.");
+        await using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            throw new InvalidDataException("SQLite did not return a WAL checkpoint result.");
+
+        if (reader.GetInt32(0) != 0)
+        {
+            throw new IOException(
+                "The database could not be checkpointed because another SQLite connection is still using it.");
+        }
     }
 
     private static bool HasSidecars(string path) =>

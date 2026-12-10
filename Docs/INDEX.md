@@ -8,7 +8,7 @@
 | [Synchronization](Architecture/SYNCHRONIZATION.md) | Eligibility, runtime supervision, discovery, transport, snapshot relay/merge, and causal tombstone collection |
 | [Account and device lifecycle](Architecture/ACCOUNT_LIFECYCLE.md) | Enrollment, removal, key rotation, login projection, account deletion, and authenticated revocation delivery |
 | [Integrity and recovery](Architecture/RECOVERY.md) | Canonical checkpoints, fault isolation, automatic reconstruction, and confirmed device-history repair |
-| [Phase 4 storage checklist](Architecture/STORAGE_PHASE4.md) | Finite logical/physical growth, evidence retention, bounded reclamation and validation status |
+| [Storage limits and recovery](Architecture/APPLICATION.md#storage-admission-and-limits) | Logical budgets, SQLite file limits, evidence retention, and schema recovery |
 | [Interactive project map](SOLUTION_PROJECT_ARCHITECTURE.html) | Default project-reference graph and platform process boundaries |
 
 ## Build and test
@@ -30,7 +30,7 @@ dotnet test .\PasswordManagerLocal.sln -c Debug --no-build --no-restore --filter
 | Document | Scope |
 | --- | --- |
 | [Windows publishing and installer](WINDOWS_INSTALLER.md) | Managed/ReadyToRun/Native AOT output, SVG-derived branding, MSI integration, upgrades, uninstall, and diagnostics |
-| [Microsoft Store / MSIX](MICROSOFT_STORE.md) | `publish -M`, package identity and behavior, local test signing, and validation. See the [implementation handoff](MICROSOFT_STORE_IMPLEMENTATION.md) for verification status. |
+| [Microsoft Store / MSIX](MICROSOFT_STORE.md) | `publish -M`, package identity and behavior, local test signing, and validation. |
 | [Release signing](RELEASE_SIGNING.md) | Android APK/App Bundle signing and optional Windows Authenticode |
 | [Third-party notices](THIRD_PARTY_NOTICES.md) | Dependency attribution shipped with the Windows installer |
 

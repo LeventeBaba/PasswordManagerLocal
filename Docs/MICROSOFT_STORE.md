@@ -140,9 +140,7 @@ The signing helper creates a `.test-signed.msix` copy. Keep the original unsigne
 
 ## Validation before submitting
 
-This implementation was prepared statically. Builds, tests and runtime validation are left to the developer.
-
-1. Run the normal solution build and existing/new tests, including Windows.Tests.IPC. Ubuntu CI does not cover MSIX.
+1. On Windows, [build the solution and run its tests](INDEX.md#build-and-test), including the IPC and Endpoint RPC suites.
 2. Run `publish -M -StoreTest` to validate packaging before reserving the app. Resolve any AOT or Windows projection diagnostics.
 3. Install a test-signed MSIX on clean Windows without developer runtimes. Check native DLL dependencies, profile creation, DPAPI persistence, tray and IPC.
 4. Enable/disable background sync, sign out/in, and test Windows Startup user/policy states.
@@ -151,7 +149,7 @@ This implementation was prepared statically. Builds, tests and runtime validatio
 7. Check uninstall/reset using disposable test data; the legacy vault and remote accounts must remain unaffected.
 8. Configure the actual Store identity, run `publish -M` and check its package with Windows App Certification Kit. Then test a Store-signed private release.
 
-Keep identity stable across updates. No self-updater or Partner Center publishing API is introduced. Direct local MSI→MSIX vault migration remains a separate feature.
+Keep the package identity stable across updates and submit the release package through Partner Center.
 
 ## References
 
