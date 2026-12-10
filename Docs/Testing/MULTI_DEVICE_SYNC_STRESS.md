@@ -164,6 +164,6 @@ Passing the seeded cases establishes behavior for those scenarios. It does not e
 
 ## Platform verification
 
-The Windows CI job runs Common.Tests, Windows IPC, and Windows EndpointRpc in Release, including `RepositoryArchitectureGuardTests`. The two isolated preference test runs report the region detected by each test process and explicitly require US and Hungarian regions respectively. The standard Ubuntu job needs access to network-interface enumeration for `SyncNetworkRefreshExecutionProfileTests`.
+The CI workflow runs `Common.Tests` in Release on Ubuntu. The hosted network refresh cases in `SyncNetworkRefreshExecutionProfileTests` require access to network-interface enumeration. Run the Windows IPC and Endpoint RPC suites on Windows using the commands under [Supporting regression suites](#supporting-regression-suites).
 
 The manually dispatched **Android package check** workflow builds the ARM64 Debug APK and runs `VerifyAndroidPackage.ps1` on the generated package. It uses debug signing and exercises package structure independently of release credentials. Device launch and Android lifecycle diagnostics can be checked on a supported test device or emulator with `Tools/Android/InvokeAndroidIntegrationChecks.ps1`. Pass the generated APK, the application ID, the launcher activity from the packaged manifest, and the intended test-device serial.
