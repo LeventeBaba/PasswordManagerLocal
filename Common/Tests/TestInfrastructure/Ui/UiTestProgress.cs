@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Ui;
 
 internal sealed class UiTestProgress(Action<string>? writeLine = null)
 {

@@ -1,9 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Dependency;
+namespace PasswordManagerLocal.Common.Tests.Architecture;
 
 [TestClass]
 public sealed class RepositoryArchitectureGuardTests
@@ -12,7 +12,7 @@ public sealed class RepositoryArchitectureGuardTests
     public void ContractsRemainsPlatformIndependentAndDependencyFree()
     {
         var projectPath = Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Common",
             "Contracts",
             "PasswordManagerLocal.Common.Contracts.csproj");
@@ -27,14 +27,13 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void ProductionProjectReferenceGraphHasNoCycle()
     {
-        var root = GetRepositoryRoot();
-        var projects = Directory.EnumerateFiles(root, "*.csproj", SearchOption.AllDirectories)
-            .Where(path => !ContainsGeneratedDirectory(path))
+        var root = TestRepository.Root;
+        var projects = TestRepository.EnumerateRepositoryFiles(root, "*.csproj")
             .ToArray();
         var graph = projects.ToDictionary(
             project => Path.GetFullPath(project),
-            project => ProjectReferences(project)
-                .Select(reference => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(project)!, reference)))
+            project => TestRepository.ReadProjectReferences(project)
+                .Select(reference => TestRepository.ResolveProjectReference(project, reference))
                 .Where(File.Exists)
                 .ToArray(),
             StringComparer.OrdinalIgnoreCase);
@@ -49,10 +48,8 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void AgentRemainsTheOnlyWindowsStartupRegistryWriter()
     {
-        var root = GetRepositoryRoot();
-        var callers = Directory.EnumerateFiles(Path.Combine(root, "Windows"), "*.cs", SearchOption.AllDirectories)
-            .Where(path => !ContainsGeneratedDirectory(path))
-            .Where(path => !ContainsTestDirectory(path))
+        var root = TestRepository.Root;
+        var callers = TestRepository.EnumerateProductionFiles(Path.Combine(root, "Windows"), "*.cs")
             .Where(path => File.ReadAllText(path).Contains(
                 "new WindowsRunStartupRegistration(",
                 StringComparison.Ordinal))
@@ -67,10 +64,9 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void ProcessTestHostIsReferencedOnlyByTheWindowsIpcTestProject()
     {
-        var root = GetRepositoryRoot();
-        var referencingProjects = Directory.EnumerateFiles(root, "*.csproj", SearchOption.AllDirectories)
-            .Where(path => !ContainsGeneratedDirectory(path))
-            .Where(path => ProjectReferences(path).Any(reference =>
+        var root = TestRepository.Root;
+        var referencingProjects = TestRepository.EnumerateRepositoryFiles(root, "*.csproj")
+            .Where(path => TestRepository.ReadProjectReferences(path).Any(reference =>
                 reference.EndsWith(
                     "PasswordManagerLocal.Windows.Tests.Host.csproj",
                     StringComparison.OrdinalIgnoreCase)))
@@ -85,13 +81,12 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void SourceFilesUseOneMatchingPrimaryType()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var declarationPattern = new Regex(
             @"^(?:public|internal)\s+(?:sealed\s+|abstract\s+|partial\s+|static\s+|readonly\s+)*(?:class|record(?:\s+class|\s+struct)?|struct|interface|enum)\s+(?<name>\w+)",
             RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
-        foreach (var path in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-                     .Where(path => !ContainsGeneratedDirectory(path)))
+        foreach (var path in TestRepository.EnumerateRepositoryFiles(root, "*.cs"))
         {
             var names = declarationPattern.Matches(File.ReadAllText(path))
                 .Select(match => match.Groups["name"].Value)
@@ -115,9 +110,8 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void DocumentationMarkdownRemainsUnderDocsExceptForRootReadme()
     {
-        var root = GetRepositoryRoot();
-        var outsideDocs = Directory.EnumerateFiles(root, "*.md", SearchOption.AllDirectories)
-            .Where(path => !ContainsGeneratedDirectory(path))
+        var root = TestRepository.Root;
+        var outsideDocs = TestRepository.EnumerateRepositoryFiles(root, "*.md")
             .Select(path => Path.GetRelativePath(root, path))
             .Where(path => !path.Equals("README.md", StringComparison.OrdinalIgnoreCase))
             .Where(path => !path.StartsWith(
@@ -131,7 +125,7 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void WindowsPublishEntryPointDelegatesToTheAuthoritativeProductPackager()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var wrapper = File.ReadAllText(Path.Combine(root, "Tools", "PublishWindowsX64.ps1"));
         var packager = File.ReadAllText(Path.Combine(root, "Tools", "Windows", "PublishWindowsProduct.ps1"));
 
@@ -145,7 +139,7 @@ public sealed class RepositoryArchitectureGuardTests
     public void WindowsUiProjectDefinesRepositoryRootForThePublishOptimizer()
     {
         var projectPath = Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Windows",
             "Frontend",
             "PasswordManagerLocal.Windows.Frontend.csproj");
@@ -171,7 +165,7 @@ public sealed class RepositoryArchitectureGuardTests
     public void WindowsAgentPublishOptimizerAlsoNormalizesItsOutputPath()
     {
         var project = XDocument.Load(Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Windows",
             "Agent",
             "PasswordManagerLocal.Windows.Agent.csproj"));
@@ -194,7 +188,7 @@ public sealed class RepositoryArchitectureGuardTests
     public void WindowsFrontendProjectProducesCanonicalExecutableNameDirectly()
     {
         var projectPath = Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Windows",
             "Frontend",
             "PasswordManagerLocal.Windows.Frontend.csproj");
@@ -214,7 +208,7 @@ public sealed class RepositoryArchitectureGuardTests
                 StringComparison.Ordinal)));
 
         var executableNamesSource = File.ReadAllText(Path.Combine(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Windows",
             "IPC",
             "Constants",
@@ -228,7 +222,7 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void WindowsPublishToolingUsesCanonicalFrontendArtifactStem()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var sources = new[]
         {
             File.ReadAllText(Path.Combine(root, "Tools", "Publish.ps1")),
@@ -262,7 +256,7 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void WindowsPublishVerifierRemainsCompatibleWithWindowsPowerShell()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var verifier = File.ReadAllText(Path.Combine(
             root, "Tools", "Windows", "VerifyWindowsPublishedLayout.ps1"));
 
@@ -278,7 +272,7 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void WindowsPublishToolingNormalizesAbsolutePathsWithoutCurrentDirectoryAssumptions()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var verifier = File.ReadAllText(Path.Combine(
             root, "Tools", "Windows", "VerifyWindowsPublishedLayout.ps1"));
         var packager = File.ReadAllText(Path.Combine(
@@ -293,13 +287,8 @@ public sealed class RepositoryArchitectureGuardTests
     [TestMethod]
     public void WindowsProductionSourcesContainNoTestHostOrProductionTestModeReference()
     {
-        var root = GetRepositoryRoot();
-        var productionSources = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !ContainsGeneratedDirectory(path))
-            .Where(path => !ContainsTestDirectory(path))
-            .Where(path => !path.Contains(
-                $"{Path.DirectorySeparatorChar}Tests.Host{Path.DirectorySeparatorChar}",
-                StringComparison.Ordinal))
+        var root = TestRepository.Root;
+        var productionSources = TestRepository.EnumerateProductionFiles(root, "*.cs")
             .Select(File.ReadAllText)
             .ToArray();
 
@@ -337,30 +326,6 @@ public sealed class RepositoryArchitectureGuardTests
         visited.Add(project);
     }
 
-    private static string[] ProjectReferences(string projectPath) =>
-        XDocument.Load(projectPath)
-            .Descendants("ProjectReference")
-            .Select(element => element.Attribute("Include")?.Value)
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Cast<string>()
-            .ToArray();
-
     private static string? Property(XDocument project, string name) =>
         project.Descendants(name).Select(element => element.Value).FirstOrDefault();
-
-    private static bool ContainsTestDirectory(string path) =>
-        path.Contains(".Test", StringComparison.Ordinal) ||
-        path.Contains(
-            $"{Path.DirectorySeparatorChar}Tests.",
-            StringComparison.Ordinal) ||
-        path.Contains(
-            $"{Path.DirectorySeparatorChar}Tests{Path.DirectorySeparatorChar}",
-            StringComparison.Ordinal);
-
-    private static bool ContainsGeneratedDirectory(string path) =>
-        path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal) ||
-        path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourceFilePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourceFilePath)!, "..", "..", ".."));
 }

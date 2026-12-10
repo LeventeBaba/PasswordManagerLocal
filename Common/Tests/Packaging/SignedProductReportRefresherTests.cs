@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Packaging;
 using System.Security.Cryptography;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Packaging;
+namespace PasswordManagerLocal.Common.Tests.Packaging;
 
 [TestClass]
 public sealed class SignedProductReportRefresherTests

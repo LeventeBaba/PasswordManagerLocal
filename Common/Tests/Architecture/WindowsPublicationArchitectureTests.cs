@@ -1,8 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Packaging;
+namespace PasswordManagerLocal.Common.Tests.Architecture;
 
 [TestClass]
 public sealed class WindowsPublicationArchitectureTests
@@ -10,7 +10,7 @@ public sealed class WindowsPublicationArchitectureTests
     [TestMethod]
     public void FirewallScriptsAreDevelopmentOnlyAndRejectedFromPublications()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var project = XDocument.Load(Path.Combine(root, "Windows", "Frontend", "PasswordManagerLocal.Windows.Frontend.csproj"));
         var content = project.Descendants().Where(element => element.Name.LocalName is "None" or "Content")
             .Select(element => (string?)element.Attribute("Include") ?? string.Empty).ToArray();
@@ -31,7 +31,7 @@ public sealed class WindowsPublicationArchitectureTests
     [TestMethod]
     public void ReleaseWinX64ProjectsDeclareCompatibleTrimSettings()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         foreach (var relativePath in new[]
         {
             Path.Combine("Windows", "Frontend", "PasswordManagerLocal.Windows.Frontend.csproj"),
@@ -55,7 +55,7 @@ public sealed class WindowsPublicationArchitectureTests
     public void AgentHasNoBroadTrimmerRootOrGlobalWarningSuppression()
     {
         var project = XDocument.Load(Path.Combine(
-            GetRepositoryRoot(), "Windows", "Agent", "PasswordManagerLocal.Windows.Agent.csproj"));
+            TestRepository.Root, "Windows", "Agent", "PasswordManagerLocal.Windows.Agent.csproj"));
 
         Assert.IsFalse(project.Descendants("TrimmerRootAssembly").Any());
         Assert.IsFalse(project.Descendants("TrimmerRootDescriptor").Any());
@@ -68,7 +68,7 @@ public sealed class WindowsPublicationArchitectureTests
     [TestMethod]
     public void WindowsPublishToolingStagesSeparateProjectsAndValidatesSharedProductLayout()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var publish = File.ReadAllText(Path.Combine(root, "Tools", "Publish.ps1"));
         var packager = File.ReadAllText(Path.Combine(root, "Tools", "Windows", "PublishWindowsProduct.ps1"));
         var verifier = File.ReadAllText(Path.Combine(root, "Tools", "Windows", "VerifyWindowsPublishedLayout.ps1"));
@@ -98,7 +98,7 @@ public sealed class WindowsPublicationArchitectureTests
     [TestMethod]
     public void WindowsArchiveUsesZipSafeDeterministicTimestampsAndSelfValidation()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var script = File.ReadAllText(Path.Combine(
             root, "Tools", "Windows", "PublishWindowsProduct.ps1"));
 
@@ -117,7 +117,7 @@ public sealed class WindowsPublicationArchitectureTests
     [TestMethod]
     public void AgentOptimizerRemovesCopyPromotedXmlSerializerFacadeAndManifestAsset()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var agentProject = File.ReadAllText(Path.Combine(
             root, "Windows", "Agent", "PasswordManagerLocal.Windows.Agent.csproj"));
         var optimizer = File.ReadAllText(Path.Combine(root, "Tools", "OptimizeWindowsPublish.ps1"));
@@ -137,7 +137,7 @@ public sealed class WindowsPublicationArchitectureTests
     [TestMethod]
     public void PublicationPrunesAndRejectsDllsNotOwnedByDependencyManifests()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var packager = File.ReadAllText(Path.Combine(
             root, "Tools", "Windows", "PublishWindowsProduct.ps1"));
         var validator = File.ReadAllText(Path.Combine(
@@ -166,7 +166,7 @@ public sealed class WindowsPublicationArchitectureTests
     [TestMethod]
     public void SharedRuntimeUsesCollisionDrivenDirectLinkerActions()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var targets = File.ReadAllText(Path.Combine(
             root, "Windows", "Packaging", "SharedRuntimeTrimming.targets"));
         StringAssert.Contains(targets, "AfterTargets=\"PrepareForILLink\"");
@@ -232,7 +232,4 @@ public sealed class WindowsPublicationArchitectureTests
         Assert.IsTrue(values.Contains(expected, StringComparer.OrdinalIgnoreCase),
             $"Expected <{name}>{expected}</{name}>.");
     }
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourceFilePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourceFilePath)!, "..", "..", ".."));
 }

@@ -10,17 +10,31 @@ internal static class TestRepository
     internal static string[] ReadProjectReferences(string projectPath) =>
         XDocument.Load(projectPath)
             .Descendants("ProjectReference")
-            .Select(reference => (string?)reference.Attribute("Include") ?? string.Empty)
+            .Select(reference => (string?)reference.Attribute("Include"))
+            .OfType<string>()
             .ToArray();
 
-    internal static IEnumerable<string> EnumerateProductionFiles(string directory, string searchPattern) =>
-        Directory.EnumerateFiles(directory, searchPattern, SearchOption.AllDirectories)
-            .Where(path => !Path.GetRelativePath(directory, path)
-                .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                .Any(IsExcludedPathPart));
+    internal static string ResolveProjectReference(string projectPath, string reference) =>
+        Path.GetFullPath(Path.Combine(
+            Path.GetDirectoryName(projectPath)!,
+            reference.Replace('\\', Path.DirectorySeparatorChar)));
 
-    private static bool IsExcludedPathPart(string part) =>
-        part is "bin" or "obj" or ".git" or "artifacts" or "Tests" ||
+    internal static IEnumerable<string> EnumerateRepositoryFiles(string directory, string searchPattern) =>
+        Directory.EnumerateFiles(directory, searchPattern, SearchOption.AllDirectories)
+            .Where(path => !RelativePathParts(directory, path).Any(IsGeneratedPathPart));
+
+    internal static IEnumerable<string> EnumerateProductionFiles(string directory, string searchPattern) =>
+        EnumerateRepositoryFiles(directory, searchPattern)
+            .Where(path => !RelativePathParts(directory, path).Any(IsTestPathPart));
+
+    private static string[] RelativePathParts(string directory, string path) =>
+        Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+    private static bool IsGeneratedPathPart(string part) =>
+        part.ToLowerInvariant() is "bin" or "obj" or ".git" or ".nuget" or ".vs" or "artifacts" or "testresults";
+
+    private static bool IsTestPathPart(string part) =>
+        part == "Tests" ||
         part.StartsWith("Tests.", StringComparison.Ordinal) ||
         part.EndsWith(".Tests.csproj", StringComparison.Ordinal);
 

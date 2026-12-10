@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Ui;
 
 /// <summary>
 /// Keeps the test runner independent of a blocked UI thread, including during shutdown.
@@ -55,7 +55,7 @@ internal static class BoundedUiTestRunner
         if (scenarioFailure is not null || shutdownFailure is not null)
         {
             throw new AssertFailedException(
-                $"Windows UI scenario failed. Scenario: {scenarioFailure?.ToString() ?? "completed"}" +
+                $"UI scenario failed. Scenario: {scenarioFailure?.ToString() ?? "completed"}" +
                 $"{Environment.NewLine}Shutdown: {shutdownFailure?.ToString() ?? "completed"}" +
                 $"{Environment.NewLine}Progress:{Environment.NewLine}{progress.Describe()}");
         }

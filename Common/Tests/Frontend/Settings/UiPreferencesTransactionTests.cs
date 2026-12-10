@@ -152,6 +152,39 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual(1, notifier.Count);
         Assert.AreEqual(AppLanguage.Hungarian, persistedAtNotification);
         Assert.AreEqual(AppLanguage.Hungarian, activeAtNotification);
+        Assert.AreEqual(AppLanguage.Hungarian, store.Current.Language);
+        Assert.HasCount(1, store.Writes);
+    }
+
+    [TestMethod]
+    public async Task ThemeOnlyAndSameLanguageChangesDoNotNotifyAgent()
+    {
+        var store = new CoordinatedPreferencesStore(DefaultPreferences() with { Theme = AppThemeId.Light });
+        var notifier = new RecordingNotifier();
+        await using var service = await CreateServiceAsync(store, notifier);
+
+        await service.SetLanguageAsync(AppLanguage.English);
+        await service.SetThemeAsync(AppThemeId.Dark);
+
+        Assert.AreEqual(0, notifier.Count);
+        Assert.HasCount(1, store.Writes);
+        Assert.AreEqual(AppThemeId.Dark, store.Current.Theme);
+    }
+
+    [TestMethod]
+    public async Task NotificationFailureDoesNotRollbackPersistedPreference()
+    {
+        var store = new CoordinatedPreferencesStore(DefaultPreferences());
+        var notifier = new RecordingNotifier { Failure = new IOException("Agent notification failed") };
+        await using var service = await CreateServiceAsync(store, notifier);
+
+        var result = await service.SetLanguageAsync(AppLanguage.Hungarian);
+
+        Assert.AreEqual(UiPreferenceUpdateStatus.Applied, result.Status);
+        Assert.IsTrue(result.AgentNotificationFailed);
+        Assert.AreEqual(AppLanguage.Hungarian, service.CurrentLanguage);
+        Assert.AreEqual(AppLanguage.Hungarian, store.Current.Language);
+        Assert.AreEqual(1, notifier.Count);
     }
 
     [TestMethod]
@@ -289,6 +322,7 @@ public sealed class UiPreferencesTransactionTests
         IApplicationPreferencesChangeNotifier
     {
         public int Count { get; private set; }
+        public Exception? Failure { get; init; }
 
         public Task NotifyLanguagePersistedAsync(
             CancellationToken cancellationToken = default)
@@ -296,7 +330,7 @@ public sealed class UiPreferencesTransactionTests
             cancellationToken.ThrowIfCancellationRequested();
             Count++;
             callback?.Invoke();
-            return Task.CompletedTask;
+            return Failure is null ? Task.CompletedTask : Task.FromException(Failure);
         }
     }
 

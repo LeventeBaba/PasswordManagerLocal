@@ -1,9 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Packaging;
+namespace PasswordManagerLocal.Common.Tests.Architecture;
 
 [TestClass]
 public sealed class WindowsStorePublicationArchitectureTests
@@ -11,7 +11,7 @@ public sealed class WindowsStorePublicationArchitectureTests
     [TestMethod]
     public void ManifestStartupTaskMatchesTheRuntimeAdapterAndStartsOnlyTheBackgroundRole()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var document = XDocument.Load(Path.Combine(root, "Windows", "MicrosoftStore", "AppxManifest.template.xml"));
         XNamespace desktop = "http://schemas.microsoft.com/appx/manifest/desktop/windows10";
         XNamespace uap10 = "http://schemas.microsoft.com/appx/manifest/uap/windows10/10";
@@ -28,7 +28,7 @@ public sealed class WindowsStorePublicationArchitectureTests
     [TestMethod]
     public void ManifestDeclaresMediumIntegrityDesktopAndOnlyTheRequiredRestrictedCapability()
     {
-        var document = XDocument.Load(Path.Combine(GetRepositoryRoot(), "Windows", "MicrosoftStore", "AppxManifest.template.xml"));
+        var document = XDocument.Load(Path.Combine(TestRepository.Root, "Windows", "MicrosoftStore", "AppxManifest.template.xml"));
         XNamespace package = "http://schemas.microsoft.com/appx/manifest/foundation/windows10";
         XNamespace uap10 = "http://schemas.microsoft.com/appx/manifest/uap/windows10/10";
         XNamespace restricted = "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities";
@@ -38,7 +38,4 @@ public sealed class WindowsStorePublicationArchitectureTests
         CollectionAssert.AreEqual(new[] { "runFullTrust" }, document.Descendants(restricted + "Capability")
             .Select(element => (string?)element.Attribute("Name")).ToArray());
     }
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourceFilePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourceFilePath)!, "..", "..", ".."));
 }

@@ -8,28 +8,6 @@ namespace PasswordManagerLocal.Windows.Tests.IPC.Firewall;
 public sealed class WindowsFirewallArchitectureTests
 {
     [TestMethod]
-    public void ElevatedModeExitsBeforeAnyUserDataInstanceAgentOrUiStartup()
-    {
-        var source = Read("Windows", "Frontend", "Program.cs");
-        var helper = source.IndexOf("Firewall.WindowsFirewallSetup.Run()", StringComparison.Ordinal);
-        Assert.IsTrue(helper >= 0);
-        foreach (var marker in new[] { "new WindowsApplicationDataPathProvider()", "new FileProcessInstanceLock(",
-                     "new WindowsAgentControlConnection(", "BuildAvaloniaApp(frontendContext)" })
-            Assert.IsTrue(helper < source.IndexOf(marker, StringComparison.Ordinal), marker);
-        StringAssert.Contains(source, "args.Length == 1");
-        StringAssert.Contains(source, "Firewall.WindowsFirewallSetup.InvalidArgumentsExitCode");
-        StringAssert.Contains(source, "Environment.ExitCode");
-    }
-
-    [TestMethod]
-    public void OldSavedStatusCannotBypassLiveFirewallChecks()
-    {
-        var source = Read("Common", "Frontend", "Services", "FirewallPermissionStartupPrompt.cs");
-        Assert.IsFalse(source.Contains("WindowsFirewallConfigurationStore.IsConfigured()", StringComparison.Ordinal));
-        StringAssert.Contains(source, "await CheckFirewallAsync(ct)");
-    }
-
-    [TestMethod]
     public void ResetToolRecognizesEveryOwnedRuleAndNeverChangesGlobalPolicy()
     {
         var source = Read("Tools", "ResetWindowsFirewall.ps1");

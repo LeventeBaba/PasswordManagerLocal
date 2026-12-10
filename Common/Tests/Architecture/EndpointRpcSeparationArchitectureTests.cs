@@ -1,7 +1,8 @@
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Dependency;
+namespace PasswordManagerLocal.Common.Tests.Architecture;
 
 [TestClass]
 public sealed class EndpointRpcSeparationArchitectureTests
@@ -9,7 +10,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
     [TestMethod]
     public void EndpointRpcProductionProjectsHaveOneWayDependencies()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var contracts = ProjectReferenceNames(Project(root, "Windows", "EndpointRpc", "Contracts", "PasswordManagerLocal.Windows.EndpointRpc.Contracts.csproj"));
         var client = ProjectReferenceNames(Project(root, "Windows", "EndpointRpc", "Client", "PasswordManagerLocal.Windows.EndpointRpc.Client.csproj"));
         var server = ProjectReferenceNames(Project(root, "Windows", "EndpointRpc", "Server", "PasswordManagerLocal.Windows.EndpointRpc.Server.csproj"));
@@ -36,7 +37,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
     [TestMethod]
     public void WindowsFrontendTransitiveGraphContainsNoBackendOrServerProject()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var frontend = Project(root, "Windows", "Frontend", "PasswordManagerLocal.Windows.Frontend.csproj");
         var closure = GetTransitiveProjectClosure(frontend)
             .Select(Path.GetFileName)
@@ -54,7 +55,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
     [TestMethod]
     public void WindowsAgentOwnsEndpointServerAndBackendDependencies()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var agent = Project(root, "Windows", "Agent", "PasswordManagerLocal.Windows.Agent.csproj");
         var closure = GetTransitiveProjectClosure(agent)
             .Select(Path.GetFileName)
@@ -71,7 +72,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
     [TestMethod]
     public void FrontendAndEndpointClientSourcesDoNotImportBackendNamespaces()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var sourceRoots = new[]
         {
             Path.Combine(root, "Common", "Frontend"),
@@ -81,7 +82,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
         };
 
         var violations = sourceRoots
-            .SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
+            .SelectMany(directory => TestRepository.EnumerateProductionFiles(directory, "*.cs"))
             .Where(path => File.ReadAllText(path).Contains(
                 "PasswordManagerLocal.Common.Backend",
                 StringComparison.Ordinal))
@@ -94,10 +95,9 @@ public sealed class EndpointRpcSeparationArchitectureTests
     [TestMethod]
     public void EndpointRpcContractsSourcesDoNotReferenceClientOrServerAssemblies()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var contractsRoot = Path.Combine(root, "Windows", "EndpointRpc", "Contracts");
-        var violations = Directory
-            .EnumerateFiles(contractsRoot, "*.cs", SearchOption.AllDirectories)
+        var violations = TestRepository.EnumerateProductionFiles(contractsRoot, "*.cs")
             .Where(path =>
             {
                 var source = File.ReadAllText(path);
@@ -120,7 +120,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
     public void FrontendTrimmerRootsContainNoBackendOrEntityFrameworkAssemblies()
     {
         var project = XDocument.Load(Project(
-            GetRepositoryRoot(),
+            TestRepository.Root,
             "Windows",
             "Frontend",
             "PasswordManagerLocal.Windows.Frontend.csproj"));
@@ -139,7 +139,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
     [TestMethod]
     public void FirewallUsesNativeApiSharedPortsAndTheSiblingAgentWithoutScripts()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var manager = File.ReadAllText(Project(root, "Windows", "Frontend", "WindowsFirewallPermissionManager.cs"));
         var setup = File.ReadAllText(Project(root, "Windows", "Frontend", "Firewall", "WindowsFirewallSetup.cs"));
         var service = File.ReadAllText(Project(root, "Windows", "Frontend", "Firewall", "WindowsFirewallConfigurationService.cs"));
@@ -162,8 +162,8 @@ public sealed class EndpointRpcSeparationArchitectureTests
     }
 
     private static string[] ProjectReferenceNames(string projectPath) =>
-        ProjectReferences(projectPath)
-            .Select(path => Path.GetFileName(path)
+        TestRepository.ReadProjectReferences(projectPath)
+            .Select(path => Path.GetFileName(TestRepository.ResolveProjectReference(projectPath, path))
                 ?? throw new InvalidDataException($"Project reference has no file name: {path}"))
             .ToArray();
 
@@ -180,9 +180,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
 
             foreach (var reference in RuntimeProjectReferences(project))
             {
-                var referencedProject = Path.GetFullPath(Path.Combine(
-                    Path.GetDirectoryName(project)!,
-                    reference));
+                var referencedProject = TestRepository.ResolveProjectReference(project, reference);
                 if (File.Exists(referencedProject))
                     pending.Push(referencedProject);
             }
@@ -201,25 +199,6 @@ public sealed class EndpointRpcSeparationArchitectureTests
             .Select(element => element.Attribute("Include")?.Value)
             .OfType<string>();
 
-    private static IEnumerable<string> ProjectReferences(string projectPath) =>
-        XDocument.Load(projectPath)
-            .Descendants("ProjectReference")
-            .Select(element => element.Attribute("Include")?.Value)
-            .OfType<string>();
-
     private static string Project(string root, params string[] parts) =>
         Path.Combine(new[] { root }.Concat(parts).ToArray());
-
-    private static string GetRepositoryRoot()
-    {
-        var current = new DirectoryInfo(AppContext.BaseDirectory);
-        while (current is not null)
-        {
-            if (File.Exists(Path.Combine(current.FullName, "PasswordManagerLocal.sln")))
-                return current.FullName;
-            current = current.Parent;
-        }
-
-        throw new DirectoryNotFoundException("The repository root could not be located.");
-    }
 }

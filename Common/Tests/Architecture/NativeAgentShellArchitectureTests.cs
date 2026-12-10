@@ -1,16 +1,15 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Dependency;
+namespace PasswordManagerLocal.Common.Tests.Architecture;
 
 [TestClass]
 public sealed class NativeAgentShellArchitectureTests
 {
-
     [TestMethod]
     public void NativeShellUsesBlockingMessageLoopAndMessageDrivenDispatch()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var window = File.ReadAllText(Path.Combine(
             root, "Windows", "Agent", "Native", "WindowsNativeMessageWindow.cs"));
         var methods = File.ReadAllText(Path.Combine(
@@ -34,7 +33,7 @@ public sealed class NativeAgentShellArchitectureTests
     [TestMethod]
     public void NativeCallbackSourceDeclaresExceptionFallbackAndResourceCleanup()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var window = File.ReadAllText(Path.Combine(
             root, "Windows", "Agent", "Native", "WindowsNativeMessageWindow.cs"));
         var tray = File.ReadAllText(Path.Combine(
@@ -54,7 +53,7 @@ public sealed class NativeAgentShellArchitectureTests
     [TestMethod]
     public void NativeTraySourceContainsNoPollingOrFileWatchers()
     {
-        var traySource = ReadSources(Path.Combine(GetRepositoryRoot(), "Windows", "Agent", "Tray"));
+        var traySource = ReadSources(Path.Combine(TestRepository.Root, "Windows", "Agent", "Tray"));
 
         Assert.IsFalse(traySource.Contains("Task.Delay", StringComparison.Ordinal));
         Assert.IsFalse(traySource.Contains("FileSystemWatcher", StringComparison.Ordinal));
@@ -64,9 +63,6 @@ public sealed class NativeAgentShellArchitectureTests
     private static string ReadSources(string directory) =>
         string.Join(
             Environment.NewLine,
-            Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
+            TestRepository.EnumerateProductionFiles(directory, "*.cs")
                 .Select(File.ReadAllText));
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourceFilePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourceFilePath)!, "..", "..", ".."));
 }

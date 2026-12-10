@@ -20,6 +20,7 @@ using PasswordManagerLocal.Common.Frontend;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.Views;
 using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure.Ui;
 using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;

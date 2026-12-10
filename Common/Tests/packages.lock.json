@@ -335,6 +335,9 @@
           "PasswordManagerLocal.Common.Contracts": "[1.1.0, )"
         }
       },
+      "passwordmanagerlocal.windows.packaging": {
+        "type": "Project"
+      },
       "Avalonia": {
         "type": "CentralTransitive",
         "requested": "[12.1.4, )",
