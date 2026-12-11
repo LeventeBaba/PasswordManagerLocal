@@ -7,6 +7,7 @@ public interface IUserControlOperationRepository
     Task<UserControlOperation?> GetByIdAsync(Guid operationId, CancellationToken ct = default);
     Task<UserControlOperation?> GetByOriginSequenceAsync(Guid userId, Guid originDeviceId, Guid originInstanceId, long originSequence, CancellationToken ct = default);
     Task<IReadOnlyList<UserControlOperation>> ListForUserAsync(Guid userId, CancellationToken ct = default);
+    Task<IReadOnlyList<UserControlOperation>> ListRelayableForUsersAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
     Task<IReadOnlyList<UserControlOperation>> ListAllRelayableAsync(CancellationToken ct = default);
     Task<bool> HasAppliedAccountDeletionAsync(CancellationToken ct = default);
     Task<bool> HasAppliedRevocationAsync(CancellationToken ct = default);

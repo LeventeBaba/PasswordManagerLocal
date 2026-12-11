@@ -300,6 +300,7 @@ public sealed class AuthoritativeAccountDeletionTests
             Result = new NetworkDelta { Payload = [1] }
         };
         var antiEntropy = new UserControlOperationAntiEntropyService(
+            database.UnitOfWork,
             database.UserControlOperations,
             database.Devices,
             database.SyncRoutes,

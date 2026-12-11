@@ -1,8 +1,11 @@
 using Google.Protobuf;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Repositories;
+using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Backend.Sync;
@@ -28,67 +31,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         var quarantinedOriginId = Guid.NewGuid();
         var historicalOriginId = Guid.NewGuid();
         var olderReceiptOriginId = Guid.NewGuid();
-        var user = new User
-        {
-            UId = Guid.NewGuid(),
-            UsernameHash = [0x01],
-            UsernameSalt = [0x02],
-            PasswordSalt = [0x03],
-            EncryptedPayload = [0x04],
-            EncryptedGeneralUserDataPayload = [0x05],
-            EncryptedUserPasswordsDataPayload = [0x06],
-            EncryptedUserDevicesDataPayload = [0x07],
-            KeyEpoch = 1,
-            MembershipEpoch = 2
-        };
-        user.GenerateIntegrityHash();
-        await database.Users.AddAsync(user);
-
-        var localIdentityModel = new LocalDeviceIdentity
-        {
-            Id = localDeviceId,
-            OriginInstanceId = Guid.NewGuid(),
-            AgreementPrivateKeyBlob = [0x01],
-            SignPrivateKeyBlob = [0x02],
-            PFXCertificate = [0x03],
-            DeviceType = DeviceType.WindowsPc,
-            IsSyncOn = true
-        };
-        localIdentityModel.GenerateIntegrityHash();
-        await database.DeviceIdentity.Create(localIdentityModel);
-        var localLink = new LocalUserDevice
-        {
-            UserId = user.UId,
-            LocalDeviceIdentityId = localDeviceId,
-            IsSyncOn = true
-        };
-        localLink.GenerateIntegrityHash();
-        await database.LocalUserDevices.AddAsync(localLink);
-
-        foreach (var deviceId in new[] { peerDeviceId, retainedOriginId, mergedOnlyOriginId, quarantinedOriginId })
-        {
-            var device = new Device
-            {
-                Id = deviceId,
-                PublicKey = Enumerable.Repeat((byte)0x11, 32).ToArray(),
-                SignPublicKey = Enumerable.Repeat((byte)0x22, 32).ToArray(),
-                TlsCertFingerprint = deviceId.ToString("N"),
-                DeviceType = DeviceType.WindowsPc,
-                IsTrusted = true,
-                IsBlocked = false
-            };
-            device.GenerateIntegrityHash();
-            await database.Devices.AddAsync(device);
-            var link = new UserDevice
-            {
-                UserId = user.UId,
-                DeviceId = deviceId,
-                IsSyncOn = true,
-                IsDeleted = false
-            };
-            link.GenerateIntegrityHash();
-            await database.UserDevices.AddAsync(link);
-        }
+        var user = await SeedEligibleUserAsync(database, localDeviceId, peerDeviceId);
 
         var retainedInstance = Guid.NewGuid();
         var mergedOnlyInstance = Guid.NewGuid();
@@ -101,7 +44,17 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         await database.UserRevisionKnowledge.AddAsync(Knowledge(user.UId, historicalOriginId, historicalInstance, stored: 7, merged: 7, marker: 0x07));
         await database.UserRevisionKnowledge.AddAsync(Knowledge(user.UId, olderReceiptOriginId, olderReceiptInstance, stored: 20, merged: 20, marker: 0x20));
         await database.UserSyncSnapshots.AddAsync(Snapshot(user, retainedOriginId, retainedInstance, 16, UserSyncSnapshotStatus.MergedReceipt, 0x16));
-        await database.UserSyncSnapshots.AddAsync(Snapshot(user, quarantinedOriginId, quarantinedInstance, 9, UserSyncSnapshotStatus.IsolatedFork, 0x31, 0x32));
+        var quarantined = Snapshot(user, quarantinedOriginId, quarantinedInstance, 9, UserSyncSnapshotStatus.IsolatedFork, 0x31, 0x32);
+        quarantined.ConflictingEnvelopePayload = [0x02];
+        await database.UserSyncSnapshots.AddAsync(quarantined);
+
+        var wrongAccount = Snapshot(user, mergedOnlyOriginId, mergedOnlyInstance, 15, UserSyncSnapshotStatus.Pending, 0x15);
+        wrongAccount.UserId = Guid.NewGuid();
+        var wrongEpoch = Snapshot(user, mergedOnlyOriginId, mergedOnlyInstance, 15, UserSyncSnapshotStatus.Pending, 0x15);
+        wrongEpoch.UserKeyEpoch++;
+        await database.UserSyncSnapshots.AddAsync(wrongAccount);
+        await database.UserSyncSnapshots.AddAsync(wrongEpoch);
+        await database.UserSyncSnapshots.AddAsync(Snapshot(user, mergedOnlyOriginId, Guid.NewGuid(), 15, UserSyncSnapshotStatus.Pending, 0x15));
         await database.UserSyncSnapshots.AddAsync(Snapshot(user, historicalOriginId, historicalInstance, 7, UserSyncSnapshotStatus.MergedReceipt, 0x07, membershipEpoch: 1));
         await database.UserSyncSnapshots.AddAsync(Snapshot(user, olderReceiptOriginId, olderReceiptInstance, 15, UserSyncSnapshotStatus.MergedReceipt, 0x15));
         await database.UnitOfWork.FlushWritesAsync();
@@ -117,9 +70,13 @@ public sealed class UserSnapshotAntiEntropyServiceTests
             new FakeDeviceIdentityService { LocalDeviceId = localDeviceId },
             new FakeUserMembershipAuthorizationService());
 
-        var inventory = await service.BuildInventoryAsync(peerDeviceId);
+        var (inventory, reads) = await SqliteReadMeasurement.CaptureAsync(() => service.BuildInventoryAsync(peerDeviceId));
 
+        MSTestAssert.AreEqual(6L, reads.SqlReadCommands);
+        MSTestAssert.AreEqual(0L, reads.EnvelopeBytesRead);
         MSTestAssert.HasCount(1, inventory.Users);
+        CollectionAssert.AreEqual(new[] { retainedOriginId, mergedOnlyOriginId, quarantinedOriginId, historicalOriginId, olderReceiptOriginId }.Order().ToArray(),
+            inventory.Users[0].Revisions.Select(entry => Guid.Parse(entry.OriginDeviceId)).ToArray());
         var entries = inventory.Users[0].Revisions.ToDictionary(entry => Guid.Parse(entry.OriginDeviceId));
         MSTestAssert.AreEqual(16L, entries[retainedOriginId].HighestStoredRevision);
         MSTestAssert.AreEqual(10L, entries[retainedOriginId].HighestMergedRevision);
@@ -138,6 +95,62 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         MSTestAssert.AreEqual(0L, entries[quarantinedOriginId].HighestStoredRevision);
         MSTestAssert.AreEqual(9L, entries[quarantinedOriginId].QuarantinedRevision);
         CollectionAssert.AreEqual(Hash(0x32), entries[quarantinedOriginId].ConflictingSnapshotHash.ToByteArray());
+    }
+
+    [TestMethod]
+    [DataRow("deleted")]
+    [DataRow("new revision")]
+    [DataRow("new hash")]
+    [DataRow("new membership epoch")]
+    [DataRow("new status")]
+    public async Task BuildInventory_SkipsEquivalence_WhenSelectedPublicationChangesBeforeEnvelopeLoad(string change)
+    {
+        await using var database = await SqliteRepositoryTestDatabase.CreateFileBackedAsync();
+        var identity = new FakeDeviceIdentityService();
+        var peerId = Guid.NewGuid();
+        var peerInstance = Guid.NewGuid();
+        var user = await SeedEligibleUserAsync(database, identity.LocalDeviceId, peerId);
+        await database.UnitOfWork.FlushWritesAsync();
+        var peer = (await database.Devices.GetByIdAsync(peerId))!;
+        var publication = Snapshot(user, identity.LocalDeviceId, identity.OriginInstanceId, 5, UserSyncSnapshotStatus.LocalPublished, 0x15);
+        var receipt = Snapshot(user, peerId, peerInstance, 3, UserSyncSnapshotStatus.MergedReceipt, 0x13);
+        receipt.OriginSignPublicKey = peer.SignPublicKey;
+        await database.UserSyncSnapshots.AddAsync(publication);
+        await database.UserSyncSnapshots.AddAsync(receipt);
+        await database.UserRevisionKnowledge.AddAsync(Knowledge(user.UId, publication.OriginDeviceId, publication.OriginInstanceId,
+            stored: 5, merged: 5, marker: 0x15));
+        await database.UserRevisionKnowledge.AddAsync(Knowledge(user.UId, peerId, peerInstance, stored: 3, merged: 3, marker: 0x13));
+        await database.UnitOfWork.FlushWritesAsync();
+
+        var mutation = change switch
+        {
+            "deleted" => """DELETE FROM "UserSyncSnapshots" WHERE "Id" = $id;""",
+            "new revision" => """UPDATE "UserSyncSnapshots" SET "OriginRevision" = 6 WHERE "Id" = $id;""",
+            "new hash" => """UPDATE "UserSyncSnapshots" SET "SnapshotHash" = zeroblob(32) WHERE "Id" = $id;""",
+            "new membership epoch" => """UPDATE "UserSyncSnapshots" SET "MembershipEpoch" = 1 WHERE "Id" = $id;""",
+            "new status" => """UPDATE "UserSyncSnapshots" SET "Status" = $pending WHERE "Id" = $id;""",
+            _ => throw new ArgumentOutOfRangeException(nameof(change))
+        };
+        using var writer = database.OpenSession();
+        using var command = await writer.CreateCommandAsync(mutation);
+        command.Parameters.AddWithValue("$id", publication.Id);
+        if (change == "new status")
+            command.Parameters.AddWithValue("$pending", (byte)UserSyncSnapshotStatus.Pending);
+
+        var service = new UserSnapshotAntiEntropyService(
+            database.Users, database.UserDevices, database.LocalUserDevices, database.UserRevisionKnowledge,
+            database.UserSyncSnapshots, database.Devices, new FakeOutgoingDeltaBuilderService(), identity,
+            new FakeUserMembershipAuthorizationService(), keyResolver: new MutatingKeyResolver(command.ExecuteNonQuery),
+            bundleVerification: new UserDataBundleVerificationService(new UserDataBundleIntegrityService()));
+
+        var (inventory, reads) = await SqliteReadMeasurement.CaptureAsync(() => service.BuildInventoryAsync(peerId));
+
+        var advertised = inventory.Users.Single().Revisions.Single(entry => entry.OriginDeviceId == identity.LocalDeviceId.ToString("N"));
+        MSTestAssert.AreEqual(5L, advertised.HighestStoredRevision);
+        MSTestAssert.AreEqual(ByteString.CopyFrom(publication.SnapshotHash), advertised.HighestStoredSnapshotHash);
+        MSTestAssert.AreEqual(ByteString.Empty, advertised.EquivalentPeerSnapshotHash);
+        MSTestAssert.AreEqual(7L, reads.SqlReadCommands);
+        MSTestAssert.AreEqual(0L, reads.EnvelopeBytesRead);
     }
 
     [TestMethod]
@@ -348,6 +361,80 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         var service = new UserSnapshotAntiEntropyService(null!, null!, null!, null!, null!, null!, null!, identity, null!);
         var authenticatedPeer = scenario == "different-transport-peer" ? Guid.NewGuid() : peerId;
         MSTestAssert.HasCount(requestCount, service.FindMissingSnapshots(local, remote.Users, authenticatedPeer));
+    }
+
+    private static async Task<User> SeedEligibleUserAsync(SqliteRepositoryTestDatabase database, Guid localDeviceId, Guid peerDeviceId)
+    {
+        var user = new User
+        {
+            UId = Guid.NewGuid(),
+            UsernameHash = [0x01],
+            UsernameSalt = [0x02],
+            PasswordSalt = [0x03],
+            EncryptedPayload = [0x04],
+            EncryptedGeneralUserDataPayload = [0x05],
+            EncryptedUserPasswordsDataPayload = [0x06],
+            EncryptedUserDevicesDataPayload = [0x07],
+            KeyEpoch = 1,
+            MembershipEpoch = 2
+        };
+        user.GenerateIntegrityHash();
+        await database.Users.AddAsync(user);
+
+        var localIdentityModel = new LocalDeviceIdentity
+        {
+            Id = localDeviceId,
+            OriginInstanceId = Guid.NewGuid(),
+            AgreementPrivateKeyBlob = [0x01],
+            SignPrivateKeyBlob = [0x02],
+            PFXCertificate = [0x03],
+            DeviceType = DeviceType.WindowsPc,
+            IsSyncOn = true
+        };
+        localIdentityModel.GenerateIntegrityHash();
+        await database.DeviceIdentity.Create(localIdentityModel);
+        var localLink = new LocalUserDevice
+        {
+            UserId = user.UId,
+            LocalDeviceIdentityId = localDeviceId,
+            IsSyncOn = true
+        };
+        localLink.GenerateIntegrityHash();
+        await database.LocalUserDevices.AddAsync(localLink);
+
+        var device = new Device
+        {
+            Id = peerDeviceId,
+            PublicKey = Enumerable.Repeat((byte)0x11, 32).ToArray(),
+            SignPublicKey = Enumerable.Repeat((byte)0x22, 32).ToArray(),
+            TlsCertFingerprint = peerDeviceId.ToString("N"),
+            DeviceType = DeviceType.WindowsPc,
+            IsTrusted = true,
+            IsBlocked = false
+        };
+        device.GenerateIntegrityHash();
+        await database.Devices.AddAsync(device);
+        var link = new UserDevice
+        {
+            UserId = user.UId,
+            DeviceId = peerDeviceId,
+            IsSyncOn = true,
+            IsDeleted = false
+        };
+        link.GenerateIntegrityHash();
+        await database.UserDevices.AddAsync(link);
+
+        return user;
+    }
+
+    private sealed class MutatingKeyResolver(Func<int> mutate) : IUserSyncKeyResolverService
+    {
+        public bool TryResolve(User user, out EncryptionKey? key)
+        {
+            MSTestAssert.AreEqual(1, mutate());
+            key = EncryptionKey.Create();
+            return true;
+        }
     }
 
     private static UserRevisionKnowledge Knowledge(

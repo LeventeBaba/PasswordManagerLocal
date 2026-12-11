@@ -108,13 +108,13 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
                 MembershipEpoch = user.MembershipEpoch
             };
 
-            UserSyncSnapshot? peerSnapshot = null;
-            UserSyncSnapshot? localPublication = null;
+            UserSnapshotInventoryMetadata? peerSnapshot = null;
+            UserSnapshotInventoryMetadata? localPublication = null;
             UserSnapshotRevisionInventory? localPublicationInventory = null;
-            var entries = await _knowledge.ListAsync(user.UId, user.KeyEpoch, ct);
-            foreach (var item in entries
-                         .OrderBy(item => item.OriginDeviceId)
-                         .ThenBy(item => item.OriginInstanceId))
+            var entries = await _knowledge.ListForInventoryAsync(user.UId, user.KeyEpoch, ct);
+            foreach (var (item, retained) in entries
+                         .OrderBy(entry => entry.Knowledge.OriginDeviceId)
+                         .ThenBy(entry => entry.Knowledge.OriginInstanceId))
             {
                 if (item.HighestStoredRevision < 0 || item.HighestMergedRevision < 0)
                     throw new SyncStateUnavailableException("User revision knowledge contains an invalid revision.");
@@ -125,16 +125,6 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
                 }
                 if (item.HighestStoredRevision == 0 && item.HighestStoredSnapshotHash.Length != 0)
                     throw new SyncStateUnavailableException("User revision knowledge contains a hash without a known revision.");
-
-                // Knowledge records what has ever been received and merged, but an exact snapshot
-                // may be deleted after a successful true merge. Advertise "stored" only when the
-                // immutable relayable envelope is still retained locally.
-                var retained = await _snapshots.GetAsync(
-                    user.UId,
-                    item.OriginDeviceId,
-                    item.OriginInstanceId,
-                    item.UserKeyEpoch,
-                    ct);
 
                 var storedRevision = 0L;
                 byte[] storedHash = [];
@@ -234,8 +224,8 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
 
     private async Task<bool> IsEquivalentForPeerAsync(
         User user,
-        UserSyncSnapshot localPublication,
-        UserSyncSnapshot peerSnapshot,
+        UserSnapshotInventoryMetadata localPublication,
+        UserSnapshotInventoryMetadata peerSnapshot,
         CancellationToken ct)
     {
         if (_keyResolver is null || _bundleVerification is null)
@@ -253,8 +243,12 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
 
             using (key)
             {
-                var local = Deserialize(localPublication);
-                var peer = Deserialize(peerSnapshot);
+                var local = await ReadInventorySnapshotAsync(localPublication, ct);
+                if (local is null)
+                    return false;
+                var peer = await ReadInventorySnapshotAsync(peerSnapshot, ct);
+                if (peer is null)
+                    return false;
                 var peerCoverage = peer.Coverage.ToDictionary(
                     entry => (entry.OriginDeviceId, entry.OriginInstanceId, entry.UserKeyEpoch),
                     entry => entry.OriginRevision);
@@ -519,7 +513,7 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
             NetworkDelta delta;
             try
             {
-                var envelope = Deserialize(snapshot);
+                var envelope = Deserialize(snapshot.EnvelopePayload, snapshot.SnapshotHash);
                 await _membershipAuthorization.VerifySnapshotAuthorAsync(envelope, ct);
                 delta = await _deltaBuilder.BuildUserSnapshotRelayAsync(snapshot, peer, ct);
             }
@@ -671,11 +665,29 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
 
 
 
-    private UserSnapshotEnvelope Deserialize(UserSyncSnapshot snapshot)
+    private async Task<UserSnapshotEnvelope?> ReadInventorySnapshotAsync(UserSnapshotInventoryMetadata selected, CancellationToken ct)
     {
-        var envelope = UserSnapshotEnvelopeUtil.ReadStoredEnvelope(snapshot.EnvelopePayload);
+        var payload = await _snapshots.ReadInventoryEnvelopeAsync(selected, ct);
+        if (payload is null)
+            return null;
+
+        var envelope = Deserialize(payload, selected.SnapshotHash);
+        if (envelope.UserId != selected.UserId || envelope.OriginDeviceId != selected.OriginDeviceId ||
+            envelope.OriginInstanceId != selected.OriginInstanceId || envelope.UserKeyEpoch != selected.UserKeyEpoch ||
+            envelope.MembershipEpoch != selected.MembershipEpoch || envelope.OriginRevision != selected.OriginRevision ||
+            !Hashing.Verify(envelope.OriginSignPublicKey, selected.OriginSignPublicKey))
+        {
+            throw new InvalidDataException("The selected user snapshot metadata does not match its immutable envelope.");
+        }
+
+        return envelope;
+    }
+
+    private static UserSnapshotEnvelope Deserialize(byte[] payload, byte[] snapshotHash)
+    {
+        var envelope = UserSnapshotEnvelopeUtil.ReadStoredEnvelope(payload);
         UserSnapshotEnvelopeUtil.ValidateStructureAndHash(envelope);
-        if (!Hashing.Verify(envelope.SnapshotHash, snapshot.SnapshotHash))
+        if (!Hashing.Verify(envelope.SnapshotHash, snapshotHash))
             throw new InvalidDataException("The stored user snapshot row hash does not match its immutable envelope.");
         return envelope;
     }

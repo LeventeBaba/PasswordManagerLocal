@@ -349,7 +349,7 @@ public sealed class RevocationReceiptServiceTests
         await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         var receipts = await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId);
-        var anti = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!);
+        var anti = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!, null!);
         var request = new UserControlOperationInventoryExchangeRequest();
         request.RequestedReceipts.Add(receipts[0]);
         await Assert.ThrowsExactlyAsync<SyncStateUnavailableException>(() => anti.AcceptReceiptReplyAsync(

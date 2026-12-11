@@ -32,7 +32,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
                 Operations = { existing.Clone(), missing, quarantined }
             }
         };
-        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!);
+        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!, null!);
 
         var requests = service.FindMissingOperations(local, remote);
 
@@ -69,7 +69,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
             UserId = userId.ToString("N"),
             Operations = { later, earlier }
         };
-        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!);
+        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!, null!);
 
         var requests = service.FindMissingOperations(local, new[] { remote });
 
@@ -103,7 +103,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
             UserId = userId.ToString("N"),
             Operations = { dependentAddition, keyTransition }
         };
-        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!);
+        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!, null!);
 
         var requests = service.FindMissingOperations(local, new[] { remote });
 
@@ -118,7 +118,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
     {
         var userId = Guid.NewGuid();
         var remoteEntry = CreateEntry(originSequence: 1, hashMarker: 0x11);
-        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!);
+        var service = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!, null!);
         var local = new UserControlOperationInventoryExchangeRequest();
         local.Users.Add(new UserControlOperationUserInventory { UserId = userId.ToString("N") });
         var duplicateUser = new UserControlOperationUserInventory

@@ -16,6 +16,11 @@ public sealed class FakeUserControlOperationRepository : IUserControlOperationRe
     public Task<IReadOnlyList<UserControlOperation>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<UserControlOperation>>(_rows.Where(row => row.UserId == userId).ToList());
 
+    public Task<IReadOnlyList<UserControlOperation>> ListRelayableForUsersAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<UserControlOperation>>(_rows
+            .Where(row => userIds.Contains(row.UserId) && row.Status != UserControlOperationStatus.Rejected).ToList());
+
     public Task<IReadOnlyList<UserControlOperation>> ListAllRelayableAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<UserControlOperation>>(_rows.Where(row => row.Status != UserControlOperationStatus.Rejected).ToList());
 

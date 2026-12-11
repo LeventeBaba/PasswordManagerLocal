@@ -65,6 +65,11 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
             .ThenBy(operation => operation.OriginSequence)
             .ToArray();
 
+    public async Task<IReadOnlyList<UserControlOperation>> ListRelayableForUsersAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        await session.ReadByIdsAsync(userIds, Select + """ WHERE "UserId" IN ({ids}) AND "Status" <> $rejected;""",
+            Read, ct, ("$rejected", (byte)UserControlOperationStatus.Rejected));
+
     public async Task<IReadOnlyList<UserControlOperation>> ListAllRelayableAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""
             {Select} WHERE "Status" <> $rejected

@@ -2,6 +2,7 @@ using Google.Protobuf;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
@@ -414,6 +415,18 @@ public sealed class SyncPairIntegrationTests
         Assert.IsTrue(receiverRevision.HighestStoredRevision > 0,
             "The receiver must still advertise the exact signed publication.");
         Assert.AreEqual(scenario == "ordinary", receiverRevision.EquivalentPeerSnapshotHash.Length > 0);
+        if (scenario == "ordinary")
+        {
+            using var receiverScope = pair.Target.Services.CreateScope();
+            var receiverInventoryService = receiverScope.ServiceProvider.GetRequiredService<IUserSnapshotAntiEntropyService>();
+            var (cachedInventory, reads) = await SqliteReadMeasurement.CaptureAsync(() =>
+                receiverInventoryService.BuildInventoryAsync(pair.Source.Identity.LocalDeviceId));
+            var cachedRevision = cachedInventory.Users.Single().Revisions.Single(revision =>
+                revision.OriginDeviceId == receiverRevision.OriginDeviceId &&
+                revision.OriginInstanceId == receiverRevision.OriginInstanceId);
+            Assert.AreEqual(receiverRevision.EquivalentPeerSnapshotHash, cachedRevision.EquivalentPeerSnapshotHash);
+            Assert.AreEqual(0L, reads.EnvelopeBytesRead);
+        }
 
         var missing = originInventoryService.FindMissingSnapshots(inventory, reply.Users, pair.Target.Identity.LocalDeviceId);
         Assert.AreEqual(scenario != "ordinary",

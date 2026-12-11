@@ -47,6 +47,28 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
             ORDER BY "OriginDeviceId", "OriginInstanceId";
             """, ReadForWrite, ct, ("$user", userId), ("$epoch", userKeyEpoch));
 
+    public async Task<IReadOnlyList<(UserRevisionKnowledge Knowledge, UserSnapshotInventoryMetadata? Retained)>> ListForInventoryAsync(
+        Guid userId, long userKeyEpoch, CancellationToken ct = default) =>
+        await session.ReadAsync("""
+            SELECT k."UserId", k."OriginDeviceId", k."OriginInstanceId", k."UserKeyEpoch", k."HighestMergedRevision",
+                   k."HighestStoredRevision", k."HighestStoredSnapshotHash", k."LastUpdatedAtUtc",
+                   s."OriginRevision", s."MembershipEpoch", s."Status", s."SnapshotHash",
+                   s."OriginSignPublicKey", s."ConflictingSnapshotHash"
+            FROM "UserRevisionKnowledge" k
+            LEFT JOIN "UserSyncSnapshots" s
+              ON s."UserId" = k."UserId" AND s."OriginDeviceId" = k."OriginDeviceId"
+              AND s."OriginInstanceId" = k."OriginInstanceId" AND s."UserKeyEpoch" = k."UserKeyEpoch"
+            WHERE k."UserId" = $user AND k."UserKeyEpoch" = $epoch;
+            """, row =>
+        {
+            var knowledge = Read(row);
+            var retained = row.IsDBNull(8) ? null : new UserSnapshotInventoryMetadata(
+                knowledge.UserId, knowledge.OriginDeviceId, knowledge.OriginInstanceId, knowledge.UserKeyEpoch,
+                row.GetInt64(8), row.GetInt64(9), (UserSyncSnapshotStatus)row.GetByte(10),
+                row.Blob(11), row.Blob(12), row.NullableBlob(13));
+            return (knowledge, retained);
+        }, ct, ("$user", userId), ("$epoch", userKeyEpoch));
+
     public async Task<IReadOnlyList<UserRevisionKnowledge>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""
             {Select} WHERE "UserId" = $user ORDER BY "OriginDeviceId", "OriginInstanceId", "UserKeyEpoch";

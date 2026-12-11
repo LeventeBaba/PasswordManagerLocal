@@ -3,7 +3,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;
 
-public sealed class FakeUserRevisionKnowledgeRepository : IUserRevisionKnowledgeRepository
+public sealed class FakeUserRevisionKnowledgeRepository(IUserSyncSnapshotRepository? snapshots = null) : IUserRevisionKnowledgeRepository
 {
     private readonly List<UserRevisionKnowledge> _items = [];
 
@@ -19,6 +19,21 @@ public sealed class FakeUserRevisionKnowledgeRepository : IUserRevisionKnowledge
             .Where(item => item.UserId == userId && item.UserKeyEpoch == userKeyEpoch)
             .ToList());
 
+
+    public async Task<IReadOnlyList<(UserRevisionKnowledge Knowledge, UserSnapshotInventoryMetadata? Retained)>> ListForInventoryAsync(
+        Guid userId, long userKeyEpoch, CancellationToken ct = default)
+    {
+        var entries = new List<(UserRevisionKnowledge, UserSnapshotInventoryMetadata?)>();
+        foreach (var item in await ListAsync(userId, userKeyEpoch, ct))
+        {
+            var row = snapshots is null ? null :
+                await snapshots.GetAsync(userId, item.OriginDeviceId, item.OriginInstanceId, userKeyEpoch, ct);
+            entries.Add((item, row is null ? null : new UserSnapshotInventoryMetadata(
+                row.UserId, row.OriginDeviceId, row.OriginInstanceId, row.UserKeyEpoch, row.OriginRevision, row.MembershipEpoch,
+                row.Status, row.SnapshotHash, row.OriginSignPublicKey, row.ConflictingSnapshotHash)));
+        }
+        return entries;
+    }
 
     public Task<IReadOnlyList<UserRevisionKnowledge>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<UserRevisionKnowledge>>(_items
