@@ -83,14 +83,18 @@ public sealed class EndpointFailureLocalizationTests
         {
             Username = "ValidUser1",
             FirstName = "Valid",
-            LastName = "Person",
-            Email = "valid@example.com",
             Password = "ValidPassword1!",
             ConfirmPassword = "ValidPassword1!"
         };
         typeof(RegistrationViewModel)
             .GetMethod("SetBackendInitialized", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(viewModel, [true]);
+        Assert.IsTrue(viewModel.CanRegister);
+        viewModel.Email = "invalid-address";
+        Assert.IsFalse(viewModel.CanRegister);
+        viewModel.Email = string.Empty;
+        Assert.IsTrue(viewModel.CanRegister);
+
         var register = typeof(RegistrationViewModel).GetMethod(
             "RegisterAsync",
             BindingFlags.Instance | BindingFlags.NonPublic)!;

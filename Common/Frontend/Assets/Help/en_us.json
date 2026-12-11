@@ -89,7 +89,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Enter your profile details",
-          "body": "From Sign in, choose Create a new account. Enter a username, email address, first name, and last name. Keep your username private. Save your username and master password securely before creating the profile."
+          "body": "From Sign in, choose Create a new account. Enter a username and first name. The last name and email address are optional. You can add, change, or remove them later under Edit personal information. Keep your username private. Save your username and master password securely before creating the profile."
         },
         {
           "id": "master",

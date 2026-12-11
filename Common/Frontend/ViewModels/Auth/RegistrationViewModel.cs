@@ -35,8 +35,6 @@ public sealed class RegistrationViewModel : ViewModelBase
 
     private bool _usernameTouched;
     private bool _firstNameTouched;
-    private bool _lastNameTouched;
-    private bool _emailTouched;
     private bool _passwordTouched;
     private bool _confirmPasswordTouched;
 
@@ -117,7 +115,6 @@ public sealed class RegistrationViewModel : ViewModelBase
                 return;
 
             this.RaiseAndSetIfChanged(ref _lastName, value);
-            _lastNameTouched = true;
             _lastNameServerValidationMessage = null;
             RefreshPasswordStrength();
             RaiseRegistrationValidationChanged();
@@ -134,7 +131,6 @@ public sealed class RegistrationViewModel : ViewModelBase
                 return;
 
             this.RaiseAndSetIfChanged(ref _email, value);
-            _emailTouched = true;
             _emailServerValidationMessage = null;
             RefreshPasswordStrength();
             RaiseRegistrationValidationChanged();
@@ -292,9 +288,9 @@ public sealed class RegistrationViewModel : ViewModelBase
 
     public string FirstNameLabel => GetTranslation("Register_FirstName_Label");
 
-    public string LastNameLabel => GetTranslation("Register_LastName_Label");
+    public string LastNameLabel => GetTranslation("Register_LastName_OptionalLabel");
 
-    public string EmailLabel => GetTranslation("Register_Email_Label");
+    public string EmailLabel => GetTranslation("Register_Email_OptionalLabel");
 
     public string PasswordLabel => GetTranslation("Register_Password_Label");
 
@@ -552,12 +548,10 @@ public sealed class RegistrationViewModel : ViewModelBase
                     applied = true;
                     break;
                 case "LastName":
-                    _lastNameTouched = true;
                     _lastNameServerValidationMessage = GetTranslation("Validation_LastName_Invalid");
                     applied = true;
                     break;
                 case "Email":
-                    _emailTouched = true;
                     _emailServerValidationMessage = GetTranslation("Validation_Email_Invalid");
                     applied = true;
                     break;
@@ -620,31 +614,13 @@ public sealed class RegistrationViewModel : ViewModelBase
             : GetTranslation("Validation_FirstName_Invalid");
     }
 
-    private string? GetLastNameValidationMessage()
-    {
-        if (_lastNameServerValidationMessage is not null)
-            return _lastNameServerValidationMessage;
-        if (!_lastNameTouched && LastName.Length == 0)
-            return null;
-        if (string.IsNullOrWhiteSpace(LastName))
-            return GetTranslation("Validation_LastName_Required");
-        return IsLastNameLocallyValid()
-            ? null
-            : GetTranslation("Validation_LastName_Invalid");
-    }
+    private string? GetLastNameValidationMessage() =>
+        _lastNameServerValidationMessage ??
+        (IsLastNameLocallyValid() ? null : GetTranslation("Validation_LastName_Invalid"));
 
-    private string? GetEmailValidationMessage()
-    {
-        if (_emailServerValidationMessage is not null)
-            return _emailServerValidationMessage;
-        if (!_emailTouched && Email.Length == 0)
-            return null;
-        if (string.IsNullOrWhiteSpace(Email))
-            return GetTranslation("Validation_Email_Required");
-        return IsEmailLocallyValid()
-            ? null
-            : GetTranslation("Validation_Email_Invalid");
-    }
+    private string? GetEmailValidationMessage() =>
+        _emailServerValidationMessage ??
+        (IsEmailLocallyValid() ? null : GetTranslation("Validation_Email_Invalid"));
 
     private string? GetPasswordValidationMessage()
     {
@@ -675,10 +651,10 @@ public sealed class RegistrationViewModel : ViewModelBase
         DataValidation.IsValidFirstName(FirstName.Trim());
 
     private bool IsLastNameLocallyValid() =>
-        DataValidation.IsValidLastName(LastName.Trim());
+        DataValidation.IsValidOptionalLastName(LastName.Trim());
 
     private bool IsEmailLocallyValid() =>
-        DataValidation.IsValidEmail(Email.Trim());
+        DataValidation.IsValidOptionalEmail(Email.Trim());
 
     private bool IsPasswordLocallyValid() =>
         !string.IsNullOrWhiteSpace(Password);
@@ -698,8 +674,6 @@ public sealed class RegistrationViewModel : ViewModelBase
     {
         _usernameTouched = true;
         _firstNameTouched = true;
-        _lastNameTouched = true;
-        _emailTouched = true;
         _passwordTouched = true;
         _confirmPasswordTouched = true;
     }
@@ -708,8 +682,6 @@ public sealed class RegistrationViewModel : ViewModelBase
     {
         _usernameTouched = false;
         _firstNameTouched = false;
-        _lastNameTouched = false;
-        _emailTouched = false;
         _passwordTouched = false;
         _confirmPasswordTouched = false;
         ClearServerValidationMessages();

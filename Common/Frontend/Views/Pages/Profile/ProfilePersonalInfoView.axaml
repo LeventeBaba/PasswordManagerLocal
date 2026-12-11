@@ -35,8 +35,9 @@
           </TextBox>
         </StackPanel>
         <StackPanel Spacing="6">
-          <TextBlock Text="{Binding LastNameLabel}" Classes="subtleText" />
+          <TextBlock Text="{Binding OptionalLastNameLabel}" Classes="subtleText" TextWrapping="Wrap" />
           <TextBox Text="{Binding EditLastName}"
+                   AutomationProperties.Name="{Binding OptionalLastNameLabel}"
                    TextInputOptions.ContentType="Name"
                    TextInputOptions.AutoCapitalization="True">
             <TextBox.KeyBindings>
@@ -45,8 +46,9 @@
           </TextBox>
         </StackPanel>
         <StackPanel Spacing="6">
-          <TextBlock Text="{Binding EmailLabel}" Classes="subtleText" />
+          <TextBlock Text="{Binding OptionalEmailLabel}" Classes="subtleText" TextWrapping="Wrap" />
           <TextBox Text="{Binding EditEmail}"
+                   AutomationProperties.Name="{Binding OptionalEmailLabel}"
                    TextInputOptions.ContentType="Email"
                    TextInputOptions.AutoCapitalization="False"
                    TextInputOptions.ShowSuggestions="False"

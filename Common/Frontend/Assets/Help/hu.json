@@ -88,7 +88,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Add meg a profil adatait",
-          "body": "A Bejelentkezés képernyőn válaszd az Új fiók létrehozása lehetőséget. Adj meg felhasználónevet, e-mail-címet, keresztnevet és vezetéknevet. Kezeld bizalmasan a felhasználónevedet. A profil létrehozása előtt tárold biztonságosan a felhasználónevedet és a mesterjelszavadat."
+          "body": "A Bejelentkezés képernyőn válaszd az Új fiók létrehozása lehetőséget. Adj meg felhasználónevet és keresztnevet. A vezetéknév és az e-mail-cím megadása nem kötelező. Ezeket később a Személyes adatok szerkesztése alatt is megadhatod, módosíthatod vagy törölheted. Kezeld bizalmasan a felhasználónevedet. A profil létrehozása előtt tárold biztonságosan a felhasználónevedet és a mesterjelszavadat."
         },
         {
           "id": "master",

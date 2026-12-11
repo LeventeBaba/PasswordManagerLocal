@@ -8,6 +8,12 @@ Registration creates a user ID, initializes key/membership epochs at one, and re
 
 [UserControlOperationInboxService](../../Common/Backend/Services/UserControlOperationInboxService.cs) verifies historical authorization and applies transitions under per-user lifecycle ownership. Addition/removal advances the membership epoch by one. Missing predecessors remain pending. Incompatible transitions preserve the last uncontested authority and record a conflict.
 
+## Profile fields
+
+Local registration requires a username, first name, and master password. Last name and email are optional. Supplied values use the same validation rules during registration and profile edits.
+
+Encrypted general data represents missing optional values as empty strings. A profile edit leaves an omitted field unchanged and clears an optional field sent with a blank value. Profile changes use the existing general-data version and synchronize with the rest of the encrypted profile metadata. Existing profiles retain their saved values.
+
 ## Enrollment
 
 Enrollment must be initiated deliberately through the existing interactive Add Device (+) workflow. The authorizing source requires a current authenticated profile session and the target must present a fresh interactive enrollment session/code. Saved codes, synchronization retries, faults, history repair and newly generated local identities are not authorization to enroll or transfer bootstrap data. Applying an already signed addition during synchronization preserves its original user-granted authority; it is not permission to create another addition.

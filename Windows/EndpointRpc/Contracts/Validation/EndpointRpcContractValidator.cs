@@ -417,8 +417,8 @@ public sealed class EndpointRpcContractValidator
         value is not null && ValidGuid(value.UId) &&
         DataValidation.IsValidUsername(value.Username) &&
         DataValidation.IsValidFirstName(value.FirstName) &&
-        DataValidation.IsValidLastName(value.LastName) &&
-        DataValidation.IsValidEmail(value.Email) &&
+        (value.LastName == string.Empty || DataValidation.IsValidLastName(value.LastName)) &&
+        (value.Email == string.Empty || DataValidation.IsValidEmail(value.Email)) &&
         value.RegistrationDate.Kind == DateTimeKind.Utc &&
         ValidString(value.RegistrationTimeZoneId, 1, EndpointRpcLimits.MaximumTimeZoneIdLength) &&
         Enum.IsDefined(value.RegistrationDeviceType);

@@ -43,6 +43,66 @@ public sealed class UserProfileServiceTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
+    public async Task Register_WithoutOptionalFields_CanSignInAndReadProfile()
+    {
+        using var host = new BackendTestHost();
+        const string username = "optional_profile";
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var profile = host.Services.GetRequiredService<IUserProfileService>();
+
+        await auth.RegisterAsync(new RegistrationRequest
+        {
+            Username = username,
+            FirstName = "Alice",
+            Password = host.CreateValidLoginRequest(username).Password
+        });
+
+        var token = await auth.LoginAsync(host.CreateValidLoginRequest(username));
+        var info = await profile.GetUserProfileInfoAsync(token);
+
+        Assert.AreEqual(username, info.Username);
+        Assert.AreEqual("Alice", info.FirstName);
+        Assert.AreEqual(string.Empty, info.LastName);
+        Assert.AreEqual(string.Empty, info.Email);
+    }
+
+    [TestMethod]
+    [TestCategory("Backend")]
+    [TestCategory("Unit")]
+    public async Task UpdateUserProfileInfo_ClearsOptionalValuesAndPreservesOmittedValues()
+    {
+        using var host = new BackendTestHost();
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var profile = host.Services.GetRequiredService<IUserProfileService>();
+        var cache = host.Services.GetRequiredService<IDataCachingService>();
+        var registration = host.CreateValidRegistrationRequest("existing_profile");
+        var token = await auth.RegisterAsync(registration);
+
+        await profile.UpdateUserProfileInfoAsync(new UpdateUserProfileRequest
+        {
+            Token = token,
+            NewEamil = string.Empty
+        });
+        cache.InvalidateToken(token);
+        var withoutEmail = await profile.GetUserProfileInfoAsync(token);
+        Assert.AreEqual(string.Empty, withoutEmail.Email);
+        Assert.AreEqual(registration.LastName, withoutEmail.LastName);
+
+        await profile.UpdateUserProfileInfoAsync(new UpdateUserProfileRequest
+        {
+            Token = token,
+            NewLastName = " "
+        });
+        cache.InvalidateToken(token);
+        var withoutOptionalFields = await profile.GetUserProfileInfoAsync(token);
+        Assert.AreEqual(string.Empty, withoutOptionalFields.LastName);
+        Assert.AreEqual(string.Empty, withoutOptionalFields.Email);
+        Assert.AreEqual(registration.FirstName, withoutOptionalFields.FirstName);
+    }
+
+    [TestMethod]
+    [TestCategory("Backend")]
+    [TestCategory("Unit")]
     public async Task UpdateUserProfileInfo_ChangesPersist()
     {
         using var host = new BackendTestHost();
