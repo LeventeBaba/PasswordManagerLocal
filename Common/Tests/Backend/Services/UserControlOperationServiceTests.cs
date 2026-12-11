@@ -65,7 +65,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             membership,
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService(),
             loginIdentities: loginIdentities);
@@ -128,7 +127,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
         await service.StoreAndApplyAsync(first, authorDevice.Id);
@@ -194,7 +192,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
 
@@ -248,7 +245,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
 
@@ -274,7 +270,6 @@ public sealed class UserControlOperationServiceTests
             restartedSession,
             new FakeUserMembershipAuthorizationService(),
             new UserMembershipAuthorizationRepository(restartedSession),
-            new LocalUserDeviceRepository(restartedSession),
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
         var applied = await restartedService.TryApplyStoredAsync(envelope.OperationId);
@@ -321,7 +316,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
 
@@ -407,7 +401,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             localIdentity,
             new FakeSyncRuntimeService(),
             pendingSyncActivation: activation);

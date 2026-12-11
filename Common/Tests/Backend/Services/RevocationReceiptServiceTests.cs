@@ -408,5 +408,8 @@ public sealed class RevocationReceiptServiceTests
     {
         public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
             throw new InvalidOperationException("injected-cleanup-failure");
+
+        public Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default) =>
+            throw new InvalidOperationException("injected-cleanup-failure");
     }
 }

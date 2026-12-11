@@ -35,7 +35,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
         IUserLifecycleCoordinator? lifecycle = null, IUserMembershipAuthorizationService? membership = null) => new(
         Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices, Db.UserSyncSnapshots,
         lifecycle ?? Lifecycle, new FakeInteractiveSessionStateService(new FakeAuthService()), Db.UnitOfWork, membership ?? Membership,
-        Db.UserMembershipAuthorizations, Db.LocalUserDevices, Peers[1], new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
+        Db.UserMembershipAuthorizations, Peers[1], new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
         cleanup ?? new UserAccountDeletionCleanupService(new UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
         revocationReceipts: Receipts, criticalIngress: ingress);
 

@@ -2,40 +2,36 @@ using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class UserLocalProfileServiceTests
+public sealed class DisconnectedProfileCleanupTests
 {
     [TestMethod]
     [TestCategory("Recovery")]
-    [TestCategory("LocalProfileCleanup")]
+    [TestCategory("DeviceRemoval")]
     [TestCategory("EnrollmentSecurity")]
     [Timeout(180_000)]
-    public async Task ExplicitCleanup_AfterSignedRemoval_ErasesOnlyLocalCopyAndRetainsAuthorityAndReceipts()
+    public async Task SignedRemoval_ErasesOnlyLocalCopyAndRetainsAuthorityAndReceipts()
     {
         await using var source = await ProductionSyncTestHost.CreateAsync();
         await using var target = await ProductionSyncTestHost.CreateAsync();
-        var token = await source.Endpoints.RegisterAsync(source.CreateRegistrationRequest("cleanup_profile"));
+        var token = await source.Endpoints.RegisterAsync(source.CreateRegistrationRequest("disconnect_target"));
         source.ConnectTo(target); target.ConnectTo(source);
         await source.EnableSyncAsync(token);
         var code = await target.Endpoints.StartDeviceEnrollmentAsync();
         await source.Endpoints.AddDeviceByCodeAsync(token, code.Code);
-        var targetToken = await target.Endpoints.LoginAsync(target.CreateLoginRequest("cleanup_profile"));
+        var targetToken = await target.Endpoints.LoginAsync(target.CreateLoginRequest("disconnect_target"));
         var userId = (await target.Endpoints.GetUserProfileInfoAsync(targetToken)).UId;
-        var otherToken = await target.Endpoints.RegisterAsync(target.CreateRegistrationRequest("cleanup_unaffected"));
+        var otherToken = await target.Endpoints.RegisterAsync(target.CreateRegistrationRequest("other_local_profile"));
         var otherId = (await target.Endpoints.GetUserProfileInfoAsync(otherToken)).UId;
         var originalDevice = target.Identity.LocalDeviceId;
         var originalOrigin = target.Identity.OriginInstanceId;
-        await Assert.ThrowsExactlyAsync<InvalidInputException>(() => target.Endpoints.RemoveLocalProfileAsync(Request(), false));
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => target.Endpoints.RemoveLocalProfileAsync(Request(), true));
         var removal = await source.Endpoints.DisconnectUserDeviceAsync(token, target.Identity.LocalDeviceId, Password());
         Assert.IsTrue(removal.OperationId.HasValue, "A successful device removal must create a signed control operation.");
         var removalOperationId = removal.OperationId.Value;
@@ -43,13 +39,7 @@ public sealed class UserLocalProfileServiceTests
         using (var scope = source.Services.CreateScope())
             operation = UserControlOperationEnvelopeUtil.Deserialize((await scope.ServiceProvider.GetRequiredService<IUserControlOperationRepository>()
                 .GetByIdAsync(removalOperationId))!.EnvelopePayload);
-        using (var scope = target.Services.CreateScope())
-            Assert.AreEqual(UserControlOperationReceiptState.Applied,
-                (await scope.ServiceProvider.GetRequiredService<IUserControlOperationInboxService>()
-                    .StoreAndApplyAsync(operation, source.Identity.LocalDeviceId)).State);
-        await Assert.ThrowsExactlyAsync<InvalidInputException>(() => target.Endpoints.RemoveLocalProfileAsync(
-            new LoginRequest { Username = "cleanup_profile", Password = Encoding.UTF8.GetBytes("WrongPassword123!") }, true));
-        // Explicit local erasure must retain even uncertain original fork evidence;
+        // Local erasure must retain even uncertain original fork evidence;
         // an ordinary signed removal does not necessarily embed that evidence itself.
         byte[] retainedOriginal; byte[] retainedCompeting;
         using (var scope = target.Services.CreateScope())
@@ -70,11 +60,23 @@ public sealed class UserLocalProfileServiceTests
             });
             await scope.ServiceProvider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().SaveChangesAsync();
         }
+        using (var scope = target.Services.CreateScope())
+        {
+            var inbox = scope.ServiceProvider.GetRequiredService<IUserControlOperationInboxService>();
+            Assert.AreEqual(UserControlOperationReceiptState.Applied,
+                (await inbox.StoreAndApplyAsync(operation, source.Identity.LocalDeviceId)).State);
+        }
         byte[][] receipts;
         using (var scope = target.Services.CreateScope())
             receipts = (await scope.ServiceProvider.GetRequiredService<IRevocationReceiptRepository>().ListAsync(removalOperationId))
                 .Select(row => row.Payload.ToArray()).ToArray();
-        await target.Endpoints.RemoveLocalProfileAsync(Request(), true);
+        Assert.IsNotEmpty(receipts);
+        using (var scope = target.Services.CreateScope())
+        {
+            var inbox = scope.ServiceProvider.GetRequiredService<IUserControlOperationInboxService>();
+            Assert.AreEqual(UserControlOperationReceiptState.Applied,
+                (await inbox.StoreAndApplyAsync(operation, source.Identity.LocalDeviceId)).State);
+        }
         using (var scope = target.Services.CreateScope())
         {
             Assert.IsNull(await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsync(userId));
@@ -101,8 +103,11 @@ public sealed class UserLocalProfileServiceTests
         Assert.AreEqual(originalDevice, target.Identity.LocalDeviceId);
         Assert.AreEqual(originalOrigin, target.Identity.OriginInstanceId);
         Assert.AreEqual(otherId, (await target.Endpoints.GetUserProfileInfoAsync(otherToken)).UId);
+        var removedSession = await target.Endpoints.GetAuthSessionStatusAsync(targetToken);
+        Assert.IsFalse(removedSession.IsAuthenticated);
+        Assert.AreEqual(AuthSessionInvalidationReason.ProfileRemoved, removedSession.InvalidationReason);
         Assert.AreEqual(userId, (await source.Endpoints.GetUserProfileInfoAsync(token)).UId);
-        await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => target.Endpoints.LoginAsync(target.CreateLoginRequest("cleanup_profile")));
+        await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => target.Endpoints.LoginAsync(target.CreateLoginRequest("disconnect_target")));
         var restart = await target.RestartAsync();
         try
         {
@@ -138,59 +143,6 @@ public sealed class UserLocalProfileServiceTests
     }
 
     [TestMethod]
-    [TestCategory("LocalProfileCleanup")]
-    [DataRow(true, false)]
-    [DataRow(false, true)]
-    [DataRow(true, true)]
-    [Timeout(120_000)]
-    public async Task CommittedCleanupStillRefreshesBackgroundEligibilityAndReportsFollowupFailure(
-        bool failLogout, bool failRefresh)
-    {
-        await using var source = await ProductionSyncTestHost.CreateAsync();
-        await using var target = await ProductionSyncTestHost.CreateAsync();
-        var token = await source.Endpoints.RegisterAsync(source.CreateRegistrationRequest("cleanup_profile"));
-        var userId = (await source.Endpoints.GetUserProfileInfoAsync(token)).UId;
-        source.ConnectTo(target); target.ConnectTo(source);
-        await source.EnableSyncAsync(token);
-        var code = await target.Endpoints.StartDeviceEnrollmentAsync();
-        await source.Endpoints.AddDeviceByCodeAsync(token, code.Code);
-        var removal = await source.Endpoints.DisconnectUserDeviceAsync(token, target.Identity.LocalDeviceId, Password());
-        using (var from = source.Services.CreateScope())
-        using (var to = target.Services.CreateScope())
-        {
-            var operation = (await from.ServiceProvider.GetRequiredService<IUserControlOperationRepository>()
-                .GetByIdAsync(removal.OperationId!.Value))!;
-            await to.ServiceProvider.GetRequiredService<IUserControlOperationInboxService>().StoreAndApplyAsync(
-                UserControlOperationEnvelopeUtil.Deserialize(operation.EnvelopePayload), source.Identity.LocalDeviceId);
-        }
-        var sessions = new PasswordManagerLocal.Common.Tests.Fakes.FakeInteractiveSessionStateService
-        {
-            LogoutFailure = failLogout ? new IOException("session invalidation failed") : null
-        };
-        var runtime = new PasswordManagerLocal.Common.Tests.Fakes.FakeSyncRuntimeService
-        {
-            RefreshFailure = failRefresh ? new IOException("runtime refresh failed") : null
-        };
-        using var scope = target.Services.CreateScope();
-        var services = scope.ServiceProvider;
-        var cleanup = new PasswordManagerLocal.Common.Backend.Services.UserLocalProfileService(
-            services.GetRequiredService<IUserRepository>(), services.GetRequiredService<IUserMembershipAuthorizationRepository>(),
-            services.GetRequiredService<IUserControlOperationRepository>(), services.GetRequiredService<IUserMembershipAuthorizationService>(),
-            services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUserAccountDeletionStore>(),
-            services.GetRequiredService<IUserLifecycleCoordinator>(),
-            services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>(),
-            sessions, runtime, target.Identity);
-        var failure = await Assert.ThrowsExactlyAsync<MutationPartiallyCommittedException>(() => cleanup.RemoveAsync(Request(), true));
-        Assert.IsTrue(failure.RequiresProcessRestart);
-        Assert.AreEqual(1, runtime.RefreshSyncEnabledCalls, "Post-commit session failure cannot skip background reconciliation.");
-        Assert.IsNull(await services.GetRequiredService<IUserRepository>().GetByIdAsync(userId));
-        Assert.IsFalse(await services.GetRequiredService<IDeletedUserBarrierRepository>().ExistsAsync(userId));
-        Assert.IsFalse((await services.GetRequiredService<IUserMembershipAuthorizationRepository>().ListForUserAsync(userId))
-            .Single(row => row.DeviceId == target.Identity.LocalDeviceId).IsActive);
-    }
-
-    [TestMethod]
-    [TestCategory("LocalProfileCleanup")]
     [TestCategory("EnrollmentSecurity")]
     [TestCategory("DeviceRemoval")]
     [Timeout(180_000)]
@@ -199,7 +151,7 @@ public sealed class UserLocalProfileServiceTests
         await using var source = await ProductionSyncTestHost.CreateAsync();
         await using var removed = await ProductionSyncTestHost.CreateAsync();
         await using var healthy = await ProductionSyncTestHost.CreateAsync();
-        var token = await source.Endpoints.RegisterAsync(source.CreateRegistrationRequest("cleanup_profile"));
+        var token = await source.Endpoints.RegisterAsync(source.CreateRegistrationRequest("disconnect_target"));
         var userId = (await source.Endpoints.GetUserProfileInfoAsync(token)).UId;
         await source.Endpoints.AddNewPasswordAsync(token, new NewPasswordRequest
         {
@@ -212,13 +164,12 @@ public sealed class UserLocalProfileServiceTests
             var enrollment = await target.Endpoints.StartDeviceEnrollmentAsync();
             await source.Endpoints.AddDeviceByCodeAsync(token, enrollment.Code);
         }
-        var healthyToken = await healthy.Endpoints.LoginAsync(healthy.CreateLoginRequest("cleanup_profile"));
+        var healthyToken = await healthy.Endpoints.LoginAsync(healthy.CreateLoginRequest("disconnect_target"));
         var oldOrigin = removed.Identity.OriginInstanceId;
         var oldDevice = removed.Identity.LocalDeviceId;
         await source.Endpoints.DisconnectUserDeviceAsync(token, oldDevice, Password());
         await DeliverControlsAsync(source, removed, userId);
         await DeliverControlsAsync(source, healthy, userId);
-        await removed.Endpoints.RemoveLocalProfileAsync(Request(), true);
         Assert.AreEqual(oldOrigin, removed.Identity.OriginInstanceId);
         using (var scope = removed.Services.CreateScope())
         {
@@ -278,6 +229,5 @@ public sealed class UserLocalProfileServiceTests
         }
     }
 
-    private static LoginRequest Request() => new() { Username = "cleanup_profile", Password = Password() };
     private static byte[] Password() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

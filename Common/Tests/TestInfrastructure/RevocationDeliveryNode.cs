@@ -25,7 +25,7 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         Delivery = new(Db.RevocationReceipts, Db.UserControlOperations, Db.UserControlStates, Db.DeletedUserBarriers, Db.UserMembershipAuthorizations);
         Inbox = new(Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices, Db.UserSyncSnapshots,
             _lifecycle, new FakeInteractiveSessionStateService(new FakeAuthService()), Db.UnitOfWork, membership,
-            Db.UserMembershipAuthorizations, Db.LocalUserDevices, identity, new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
+            Db.UserMembershipAuthorizations, identity, new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
             new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Repositories.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
             revocationReceipts: Receipts);
         Writer = new(Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices,

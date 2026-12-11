@@ -18,7 +18,7 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
                 Path.GetFileName(path) is "UserSyncFaultService.cs" or "UserCanonicalHealthService.cs" or
                     "UserDataRecoveryCoordinator.cs" or "UserSnapshotInboxService.cs" or "UserSnapshotMergeCoordinator.cs" or
                     "UserDataRecoveryHostedService.cs" or "UserRecoveryJournalService.cs" or "UserRecoveryJournalHostedService.cs" or
-                    "UserRecoverySessionService.cs" or "UserDeviceDisconnectionService.cs" or "UserForkRecoveryService.cs" or "UserLocalProfileService.cs" or "UserAccountDeletionCleanupService.cs")
+                    "UserRecoverySessionService.cs" or "UserDeviceDisconnectionService.cs" or "UserForkRecoveryService.cs" or "UserAccountDeletionCleanupService.cs")
             .ToArray();
         Assert.IsTrue(files.Length >= 15);
         var forbiddenCalls = new Regex(@"\b(?:StartEnrollmentAsync|StartDeviceEnrollmentAsync|AddDeviceByCodeAsync|BeginEnrollmentOnlyAsync|RegisterRemoteDeviceAsync|RegisterIncomingEnrollmentSourceEndpointAsync|AuthorizeAdditionAsync|CreateAppliedDeviceAdditionUnderLifecycleAsync|CreateGenesisAsync|TransferSnapshotAsync|ImportSnapshotAsync)\s*\(");

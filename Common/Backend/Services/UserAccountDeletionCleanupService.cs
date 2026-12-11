@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
@@ -19,6 +20,17 @@ public sealed class UserAccountDeletionCleanupService(IUserAccountDeletionStore 
         if (user is null)
             return;
 
+        StageUserDelete(user);
+    }
+
+    public async Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default)
+    {
+        await store.DeleteLocalProfileStateAsync(user.UId, ct);
+        StageUserDelete(user);
+    }
+
+    private void StageUserDelete(User user)
+    {
         store.StageUserDelete(user);
         if (user.SavedKey is not null)
             CryptographicOperations.ZeroMemory(user.SavedKey);

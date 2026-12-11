@@ -33,7 +33,7 @@ public sealed class ForkEvidenceStorageTests
             using var check = connection.CreateCommand();
             check.CommandText = $"PRAGMA foreign_key_list(\"{table}\");";
             using var reader = await check.ExecuteReaderAsync();
-            Assert.IsFalse(await reader.ReadAsync(), "Historical evidence must survive local profile removal.");
+            Assert.IsFalse(await reader.ReadAsync(), "Historical evidence must survive automatic profile cleanup after disconnection.");
         }
         long originalUsage;
         using (var read = connection.CreateCommand())

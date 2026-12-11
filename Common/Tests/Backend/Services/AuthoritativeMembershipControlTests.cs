@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
@@ -75,7 +76,9 @@ public sealed class AuthoritativeMembershipControlTests
     [TestCategory("Backend")]
     [TestCategory("Integration")]
     [TestCategory("Security")]
-    public async Task LockedTargetInstallation_AppliesSignedRemovalAndInvalidatesLocalRuntimeAfterCommit()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task LockedTargetInstallation_DeletesLocalCopyAndInvalidatesRuntimeAfterCommit(bool failFirstCleanup)
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         using var sourceSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
@@ -148,11 +151,28 @@ public sealed class AuthoritativeMembershipControlTests
         var auth = new FakeAuthService();
         var runtime = new FakeSyncRuntimeService();
         var membershipService = new UserMembershipAuthorizationService(database.UserMembershipAuthorizations, database.UserOriginRemovalCutoffs, target);
+        var cleanup = new InterruptibleDisconnectionCleanup(new UserAccountDeletionCleanupService(
+            new UserAccountDeletionStore(database.UnitOfWork, database.Users, database.DeviceEnrollmentCommits), database.Users))
+        {
+            FailAfterStaging = failFirstCleanup
+        };
         var inbox = new UserControlOperationInboxService(
             database.UserControlOperations, database.UserControlStates, database.Users, database.Devices,
             database.UserDevices, database.UserSyncSnapshots, new UserLifecycleCoordinator(), new FakeInteractiveSessionStateService(auth),
             database.UnitOfWork, membershipService, database.UserMembershipAuthorizations,
-            database.LocalUserDevices, target, runtime);
+            target, runtime, deletionCleanup: cleanup);
+
+        if (failFirstCleanup)
+        {
+            await MSTestAssert.ThrowsExactlyAsync<IOException>(() => inbox.StoreAndApplyAsync(removalEnvelope, source.LocalDeviceId));
+            MSTestAssert.IsNotNull(await database.Users.GetByIdAsync(user.UId));
+            MSTestAssert.IsTrue((await database.UserMembershipAuthorizations.GetByIdAsync(targetAuthorization.AuthorizationId))!.IsActive);
+            MSTestAssert.AreEqual(UserControlOperationStatus.StoredPending,
+                (await database.UserControlOperations.GetByIdAsync(removalEnvelope.OperationId))!.Status);
+            MSTestAssert.IsEmpty(auth.LogoutUserCalls);
+            MSTestAssert.AreEqual(0, runtime.RefreshSyncEnabledCalls);
+            cleanup.FailAfterStaging = false;
+        }
 
         var receipt = await inbox.StoreAndApplyAsync(removalEnvelope, source.LocalDeviceId);
 
@@ -161,14 +181,29 @@ public sealed class AuthoritativeMembershipControlTests
         var reloadedLink = await database.UserDevices.GetAsync(user.UId, target.LocalDeviceId);
         var reloadedLocal = await database.LocalUserDevices.GetAsync(user.UId);
         MSTestAssert.AreEqual(UserControlOperationReceiptState.Applied, receipt.State);
-        MSTestAssert.AreEqual(3L, reloadedUser!.MembershipEpoch);
-        MSTestAssert.IsNull(reloadedUser.SavedKey);
+        MSTestAssert.IsNull(reloadedUser);
         MSTestAssert.IsFalse(reloadedTarget!.IsActive);
-        MSTestAssert.IsTrue(reloadedLink!.IsDeleted);
-        MSTestAssert.IsFalse(reloadedLocal!.IsSyncOn);
+        MSTestAssert.IsNull(reloadedLink);
+        MSTestAssert.IsNull(reloadedLocal);
         MSTestAssert.HasCount(1, auth.LogoutUserCalls);
         MSTestAssert.AreEqual(AuthSessionInvalidationReason.ProfileRemoved, auth.LogoutUserCalls[0].Reason);
         MSTestAssert.AreEqual(1, runtime.RefreshSyncEnabledCalls);
+    }
+
+    private sealed class InterruptibleDisconnectionCleanup(UserAccountDeletionCleanupService inner)
+        : PasswordManagerLocal.Common.Backend.Abstractions.Services.IUserAccountDeletionCleanupService
+    {
+        public bool FailAfterStaging { get; set; }
+
+        public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
+            inner.DeleteCanonicalAndPendingStateAsync(userId, ct);
+
+        public async Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default)
+        {
+            await inner.DeleteDisconnectedProfileAsync(user, ct);
+            if (FailAfterStaging)
+                throw new IOException("Injected failure before committing disconnection cleanup.");
+        }
     }
 
     private static UserControlOperation CreateStoredRow(Guid userId, UserControlOperationType type, long previousMembershipEpoch) => new()

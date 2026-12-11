@@ -21,7 +21,6 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
     private readonly IUserMembershipAuthorizationService _membershipAuthorization;
     private readonly IUserForkRecoveryService? _forkRecovery;
     private readonly IUserMembershipAuthorizationRepository _authorizationRows;
-    private readonly ILocalUserDeviceRepository _localUsers;
     private readonly IDeviceIdentityService _identity;
     private readonly ISyncRuntimeService _syncRuntime;
     private readonly IDeletedUserBarrierRepository? _deletionBarriers;
@@ -48,7 +47,6 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         IUnitOfWork uow,
         IUserMembershipAuthorizationService membershipAuthorization,
         IUserMembershipAuthorizationRepository authorizationRows,
-        ILocalUserDeviceRepository localUsers,
         IDeviceIdentityService identity,
         ISyncRuntimeService syncRuntime,
         IDeletedUserBarrierRepository? deletionBarriers = null,
@@ -77,7 +75,6 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         _membershipAuthorization = membershipAuthorization;
         _forkRecovery = forkRecovery;
         _authorizationRows = authorizationRows;
-        _localUsers = localUsers;
         _identity = identity;
         _syncRuntime = syncRuntime;
         _deletionBarriers = deletionBarriers;
@@ -201,13 +198,14 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, ex.Message);
         }
 
+        var existing = await _operations.GetByIdAsync(envelope.OperationId, ct);
         var user = await _users.GetByIdAsync(envelope.UserId, ct);
-        if (user is null && !isAccountDeletion)
+        // An applied removal can outlive the local profile and still carry receipt history.
+        if (user is null && !isAccountDeletion &&
+            !(envelope.OperationType == UserControlOperationType.DeviceRemoval && existing?.Status == UserControlOperationStatus.Applied))
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, "The canonical account does not exist locally.");
 
         var serialized = UserControlOperationEnvelopeUtil.Serialize(envelope);
-
-        var existing = await _operations.GetByIdAsync(envelope.OperationId, ct);
         if (existing is not null)
         {
             if (!HashEquals(existing.OperationHash, envelope.OperationHash))
@@ -1019,15 +1017,13 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         if (user.MembershipEpoch > envelope.PreviousMembershipEpoch)
         {
             var ended = await _authorizationRows.ListForUserAsync(user.UId, ct);
-            if (payload.Origins.All(origin => ended.Any(auth => auth.AuthorizationId == origin.AuthorizationId && auth.RemovalOperationId == envelope.OperationId && auth.RemovalOperationHash is not null && HashEquals(auth.RemovalOperationHash, envelope.OperationHash))))
+            var reflected = ended.Where(authorization => !authorization.IsActive &&
+                authorization.RemovalOperationId == envelope.OperationId && authorization.RemovalOperationHash is not null &&
+                HashEquals(authorization.RemovalOperationHash, envelope.OperationHash)).ToArray();
+            if (payload.Origins.All(origin => reflected.Any(authorization => authorization.AuthorizationId == origin.AuthorizationId)))
             {
-                MarkApplied(row, state, envelope, "The exact device removal was already reflected in canonical membership.");
-                if (_revocationReceipts is not null)
-                    await _revocationReceipts.StageAppliedAsync(envelope, ct);
-                if (_loginIdentities is not null)
-                    await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
-                await _uow.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
-                return Receipt(envelope, UserControlOperationReceiptState.Applied, row.StatusReason);
+                return await CommitDeviceRemovalAsync(row, envelope, user, state, transaction,
+                    reflected.Any(IsLocalInstallation), "The exact device removal was already reflected in canonical membership.", ct);
             }
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "The device removal is obsolete because canonical membership advanced beyond its base epoch.";
@@ -1058,39 +1054,72 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             link.IsDeleted = true; link.DeletedAt = envelope.CreatedAtUtc; link.IsSyncOn = false; link.LastModifiedAt = envelope.CreatedAtUtc;
             _userDevices.Update(link);
         }
-        var removesLocalInstallation = payload.RemovedDeviceId == _identity.LocalDeviceId;
+        var removesLocalInstallation = active.Any(IsLocalInstallation);
+        if (!removesLocalInstallation)
+        {
+            user.MembershipEpoch = payload.ResultingMembershipEpoch;
+            user.GenerateIntegrityHash();
+            _users.Update(user);
+            if (_canonicalHealth is not null)
+                await _canonicalHealth.UpdateCheckpointAsync(user, ct);
+            await RecordCanonicalVerificationPendingAsync(
+                user,
+                "membership-removal",
+                "membership-removal-awaiting-keyed-verification",
+                ct);
+        }
+
+        return await CommitDeviceRemovalAsync(row, envelope, user, state, transaction, removesLocalInstallation, null, ct);
+    }
+
+    private bool IsLocalInstallation(UserMembershipAuthorization authorization) =>
+        authorization.DeviceId == _identity.LocalDeviceId && authorization.OriginInstanceId == _identity.OriginInstanceId;
+
+    private async Task<UserControlOperationReceiptResult> CommitDeviceRemovalAsync(
+        UserControlOperation row,
+        UserControlOperationEnvelope envelope,
+        User user,
+        UserControlState state,
+        Abstractions.Persistence.IUnitOfWorkTransaction transaction,
+        bool removesLocalInstallation,
+        string? reason,
+        CancellationToken ct)
+    {
         if (removesLocalInstallation)
         {
-            user.SavedKey = null;
-            var localLink = await _localUsers.GetAsync(user.UId, ct);
-            if (localLink is not null) { localLink.IsSyncOn = false; _localUsers.Update(localLink); }
+            if (_deletionCleanup is null)
+                throw new InvalidOperationException("Local profile deletion services are not registered.");
+
+            // Cleanup reads persisted snapshot status. Flush staged fork evidence inside
+            // this transaction before deleting ordinary snapshots.
+            await _uow.SaveChangesAsync(ct);
+            await _deletionCleanup.DeleteDisconnectedProfileAsync(user, ct);
         }
-        user.MembershipEpoch = payload.ResultingMembershipEpoch;
-        user.GenerateIntegrityHash();
-        _users.Update(user);
-        if (_canonicalHealth is not null)
-            await _canonicalHealth.UpdateCheckpointAsync(user, ct);
-        await RecordCanonicalVerificationPendingAsync(
-            user,
-            "membership-removal",
-            "membership-removal-awaiting-keyed-verification",
-            ct);
-        MarkApplied(row, state, envelope, null);
+
+        MarkApplied(row, state, envelope, reason);
         if (_revocationReceipts is not null)
             await _revocationReceipts.StageAppliedAsync(envelope, ct);
-        if (_loginIdentities is not null)
+        if (!removesLocalInstallation && _loginIdentities is not null)
             await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
         await _uow.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+
         if (removesLocalInstallation)
         {
-            await _interactiveSessions.LogoutUserAsync(
-                user.UId,
-                AuthSessionInvalidationReason.ProfileRemoved,
-                CancellationToken.None);
-            await _syncRuntime.RefreshSyncEnabledAsync(CancellationToken.None);
+            try
+            {
+                await _interactiveSessions.LogoutUserAsync(
+                    user.UId,
+                    AuthSessionInvalidationReason.ProfileRemoved,
+                    CancellationToken.None);
+            }
+            finally
+            {
+                await _syncRuntime.RefreshSyncEnabledAsync(CancellationToken.None);
+            }
         }
-        return Receipt(envelope, UserControlOperationReceiptState.Applied);
+
+        return Receipt(envelope, UserControlOperationReceiptState.Applied, reason);
     }
 
     private async Task ApplyCurrentAdditionAsync(DeviceAdditionPayload payload, DateTimeOffset addedAtUtc, CancellationToken ct)

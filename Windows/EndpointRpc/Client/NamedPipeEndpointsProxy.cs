@@ -132,17 +132,6 @@ public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
         return response.Profile;
     }
 
-    public async Task RemoveLocalProfileAsync(LoginRequest request, bool acknowledgeDataLoss, CancellationToken ct = default)
-    {
-        await InvokeAsync(EndpointOperationId.RemoveLocalProfile,
-            () => new RemoveLocalProfileEndpointRequest
-            {
-                Request = request is null ? null! : EndpointSensitiveData.Clone(request),
-                AcknowledgeDataLoss = acknowledgeDataLoss
-            }, EndpointRpcJsonContext.Default.RemoveLocalProfileEndpointRequest,
-            EndpointRpcJsonContext.Default.EmptyEndpointResponse, ct);
-    }
-
     public async Task DeleteUserAccountAsync(Guid token, byte[] password, CancellationToken ct = default)
     {
         await InvokeAsync(
@@ -548,7 +537,7 @@ public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
         byte[]? responsePayload = null;
         TResponse? response = null;
         var responseTransferred = false;
-        var conclusiveSuccessResponseReceived = false;
+        var transportResponseReceived = false;
         EndpointRpcAdmissionLease? admission = null;
         try
         {
@@ -568,7 +557,8 @@ public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
                 requestPayload,
                 descriptor.MutatesState,
                 cancellationToken);
-            conclusiveSuccessResponseReceived = true;
+            transportResponseReceived = true;
+            transportResponse = EndpointRpcClientResponseMapper.RequireSuccess(transportResponse);
             responsePayload = transportResponse.ResponseKind switch
             {
                 EndpointRpcResponseKind.InlineResult when transportResponse.InlinePayload is not null =>
@@ -618,7 +608,7 @@ public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
             throw MapRemoteFailure(operationId, exception);
         }
         catch (Exception exception)
-            when (descriptor.MutatesState && conclusiveSuccessResponseReceived)
+            when (descriptor.MutatesState && transportResponseReceived)
         {
             throw CreateOutcomeUnknownException(operationId, exception);
         }

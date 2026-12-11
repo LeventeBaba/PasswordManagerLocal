@@ -506,7 +506,7 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "Removal reaches other devices through communication",
-          "body": "Removal reaches other installations when they can communicate. An offline installation may not yet know it was removed. After it has applied the signed removal, its local copy can be erased through the login screen using its username, master password and explicit acknowledgement. This keeps other local profiles and does not renew the installation identity. A removed identity cannot rejoin. Fresh setup may require reinstalling or clearing all app storage, affecting every local profile; preserve their data first. Then explicitly use + (Add Device) on a healthy authorized device and approve the fresh installation."
+          "body": "Removal reaches other installations when they can communicate. An offline installation may not yet know it was removed. When an installation applies the signed removal for itself, it signs out and automatically deletes its local copy of that profile. Changes saved only there are lost. A removed identity cannot rejoin. Fresh setup may require reinstalling or clearing all app storage, affecting every local profile; preserve their data first. Then explicitly use + (Add Device) on a healthy authorized device and approve the fresh installation."
         }
       ],
       "relatedTopicIds": [

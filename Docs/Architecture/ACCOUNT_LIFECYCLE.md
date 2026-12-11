@@ -26,7 +26,7 @@ An unresolved terminal fork or control-plane conflict normally blocks initiating
 
 The existing removal operation carries both signed originals and their authorization ID; its zero cutoffs exclude every target revision/control sequence. Payload hash and operation signature bind that proof. Ordinary removals keep their existing bounded-history semantics. An unaffected receiver retires the fault as historical evidence; an unproven or contaminated receiver keeps its data and terminal blocker. No fork branch is selected, replacement membership minted or installation identity rotated. Applied receipts and completion remain governed by the normal revocation protocol.
 
-A locked installation can apply removal. On the removed installation, application clears saved account access and the local sync link. Session/runtime invalidation follows commit. Unobserved changes held only by an offline removed installation can be lost.
+A locked installation can apply removal. The removed installation deletes its local profile, including saved account access. Session invalidation and runtime refresh follow commit. Changes held only by that installation are lost when it applies the removal.
 
 ## Master-password changes
 
@@ -44,11 +44,9 @@ Projection selection uses current epochs, deterministic general-data versions, a
 
 Canonical recovery requires the current installation's exact active authorization. History repair cannot reconstruct missing or ended local membership merely from a password, an old local session or confirmation of a reset. The local device and origin identity belongs to the installation as a whole, so renewing it for one profile would affect other profiles.
 
-The login view exposes explicit local-only erasure after an authenticated signed removal of this exact installation is already applied. Username/master-password verification and a separate warning acknowledgement are required. One transaction removes only the selected mutable local profile while preserving signed controls, membership/cutoffs, receipts and original fork/fault evidence. Session/key invalidation and runtime refresh follow commit. It does not call account deletion, revoke another device or replace remote signed removal. Local-only changes are lost only after that explicit acknowledgement.
+The receiving installation deletes its local profile copy in the same transaction that applies its verified signed disconnection. The transaction preserves signed controls, membership and cutoffs, receipts, and original fork and fault evidence. Session invalidation and runtime refresh follow commit. The warning on the authorizing device covers changes saved only on the target.
 
-Cleanup reports a durable removal followed by failed session cleanup/runtime reconciliation as a partial commit, rather than a clean failure. In-memory remembered key material is cleared even if session invalidation fails; background eligibility is still reconciled after releasing the profile lifecycle lock. Incomplete follow-up requires restart and review, not a blind second deletion. The frontend closes the destructive form for a confirmed partial commit or an unknown transport outcome and never uses either result to start enrollment.
-
-Cleanup does not create a fresh identity. The retired installation remains ineligible for enrollment; fresh manual setup is installation-wide and can affect every local profile. [Recovery](RECOVERY.md#explicit-local-profile-cleanup) describes the constraints and separate user-initiated enrollment step.
+Cleanup does not create a fresh identity. The retired installation remains ineligible for enrollment; fresh manual setup is installation-wide and can affect every local profile. [Recovery](RECOVERY.md#automatic-local-profile-cleanup-after-disconnection) describes the constraints and separate user-initiated enrollment step.
 
 ## Account deletion
 
