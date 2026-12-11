@@ -627,7 +627,7 @@ public sealed class SyncPairIntegrationTests
         tamperedSignature.Sig[0] ^= 1;
         var signatureFailure = await Assert.ThrowsExactlyAsync<SyncProtocolException>(() =>
             DeliverDeltaAsync(pair, tamperedSignature));
-        Assert.AreEqual(SyncProtocolStatusCode.InvalidArgument, signatureFailure.StatusCode);
+        Assert.AreEqual(SyncProtocolStatusCode.InvalidMessage, signatureFailure.StatusCode);
 
         var tamperedTag = DeltaMapping.FromProto(DeltaMapping.ToProto(genuine));
         tamperedTag.Tag[0] ^= 1;
@@ -635,12 +635,12 @@ public sealed class SyncPairIntegrationTests
         NetDeltaSigner.FillSignature(tamperedTag, pair.Source.Identity);
         var tagFailure = await Assert.ThrowsExactlyAsync<SyncProtocolException>(() =>
             DeliverDeltaAsync(pair, tamperedTag));
-        Assert.AreEqual(SyncProtocolStatusCode.InvalidArgument, tagFailure.StatusCode);
+        Assert.AreEqual(SyncProtocolStatusCode.InvalidMessage, tagFailure.StatusCode);
 
         var forgedOrigin = BuildSnapshotWithInvalidOriginSignature(pair, genuine);
         var originFailure = await Assert.ThrowsExactlyAsync<SyncProtocolException>(() =>
             DeliverDeltaAsync(pair, forgedOrigin));
-        Assert.AreEqual(SyncProtocolStatusCode.InvalidArgument, originFailure.StatusCode);
+        Assert.AreEqual(SyncProtocolStatusCode.InvalidMessage, originFailure.StatusCode);
         StringAssert.Contains(originFailure.Message, "origin signature");
 
         Assert.IsFalse(await HasPasswordAsync(pair.Target, pair.TargetToken, name));

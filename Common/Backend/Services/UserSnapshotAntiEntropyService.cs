@@ -369,8 +369,8 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
                                            localEntry.KnownSnapshotRevision == remoteEntry.HighestStoredRevision &&
                                            localEntry.KnownSnapshotHash.Length == SyncConstants.SyncDeltaPayloadHashBytes &&
                                            CryptographicOperations.FixedTimeEquals(
-                                               localEntry.KnownSnapshotHash.ToByteArray(),
-                                               remoteEntry.HighestStoredSnapshotHash.ToByteArray());
+                                               localEntry.KnownSnapshotHash.Span,
+                                               remoteEntry.HighestStoredSnapshotHash.Span);
                 if (sameKnownBadRevision)
                     continue;
 
@@ -378,8 +378,8 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
                                             localEntry.KnownSnapshotRevision == remoteEntry.HighestStoredRevision &&
                                             localEntry.KnownSnapshotHash.Length == SyncConstants.SyncDeltaPayloadHashBytes &&
                                             !CryptographicOperations.FixedTimeEquals(
-                                                localEntry.KnownSnapshotHash.ToByteArray(),
-                                                remoteEntry.HighestStoredSnapshotHash.ToByteArray());
+                                                localEntry.KnownSnapshotHash.Span,
+                                                remoteEntry.HighestStoredSnapshotHash.Span);
                 // A newer retained envelope from the same immutable origin/key namespace
                 // dominates an older retained envelope because published coverage is monotonic.
                 // Durable "known" revision metadata is deliberately not enough here: the exact
@@ -394,8 +394,8 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
                                     localEntry.HighestStoredRevision < remoteEntry.HighestStoredRevision ||
                                     (localEntry.HighestStoredRevision == remoteEntry.HighestStoredRevision &&
                                      !CryptographicOperations.FixedTimeEquals(
-                                         localEntry.HighestStoredSnapshotHash.ToByteArray(),
-                                         remoteEntry.HighestStoredSnapshotHash.ToByteArray()));
+                                         localEntry.HighestStoredSnapshotHash.Span,
+                                         remoteEntry.HighestStoredSnapshotHash.Span));
                 if (!needsSnapshot)
                     continue;
 
@@ -513,7 +513,7 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
                 throw new SyncStateUnavailableException("The requested user snapshot is not relayable.");
             if (snapshot.MembershipEpoch != request.MembershipEpoch)
                 throw new InvalidDataException("The requested user snapshot membership epoch does not match.");
-            if (!Hashing.Verify(snapshot.SnapshotHash, request.ExpectedSnapshotHash.ToByteArray()))
+            if (!Hashing.Verify(snapshot.SnapshotHash, request.ExpectedSnapshotHash.Span))
                 throw new InvalidDataException("The requested user snapshot hash does not match the stored envelope.");
 
             NetworkDelta delta;
@@ -654,8 +654,8 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
         if (entry.HighestStoredRevision > 0 &&
             entry.KnownSnapshotRevision == entry.HighestStoredRevision &&
             !CryptographicOperations.FixedTimeEquals(
-                entry.KnownSnapshotHash.ToByteArray(),
-                entry.HighestStoredSnapshotHash.ToByteArray()))
+                entry.KnownSnapshotHash.Span,
+                entry.HighestStoredSnapshotHash.Span))
         {
             throw new InvalidDataException("The inventory retained and known snapshot hashes conflict at the same revision.");
         }

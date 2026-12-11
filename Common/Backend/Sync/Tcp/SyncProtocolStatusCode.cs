@@ -5,7 +5,7 @@ public enum SyncProtocolStatusCode
     Unknown,
     Unauthenticated,
     Unavailable,
-    InvalidArgument,
+    InvalidMessage,
     PermissionDenied,
     ResourceExhausted,
     FailedPrecondition

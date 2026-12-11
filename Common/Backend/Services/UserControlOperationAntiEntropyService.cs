@@ -171,11 +171,11 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         var seen = new HashSet<(Guid, Guid, Guid, Guid, int, string)>();
         foreach (var payload in reply.ReceiptResponses)
         {
-            var receipt = RevocationDeliveryReceiptUtil.Deserialize(payload.ToByteArray());
+            var receipt = RevocationDeliveryReceiptUtil.Deserialize(payload.Span);
             var entry = RevocationReceiptService.ToInventory(receipt);
             var key = RevocationReceiptService.Key(entry);
             if (!seen.Add(key) || !expected.TryGetValue(key, out var wanted) ||
-                !Hashing.Verify(entry.ReceiptHash.ToByteArray(), wanted.ReceiptHash.ToByteArray()))
+                !Hashing.Verify(entry.ReceiptHash.Span, wanted.ReceiptHash.Span))
                 throw new InvalidDataException("A receipt response does not match an exact outstanding request.");
         }
         if (seen.Count != expected.Count)
@@ -217,12 +217,12 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
                 if (operationUser != userId) throw new InvalidDataException("Cross-user receipt inventory replay.");
                 if (known.TryGetValue(key, out var existing))
                 {
-                    if (!Hashing.Verify(existing.ReceiptHash.ToByteArray(), receipt.ReceiptHash.ToByteArray()))
+                    if (!Hashing.Verify(existing.ReceiptHash.Span, receipt.ReceiptHash.Span))
                         throw new InvalidDataException("Conflicting revocation receipt hash.");
                     continue;
                 }
                 if (receipt.Kind == 3 && !local.SelectMany(u => u.Receipts).Concat(result).Any(r =>
-                        r.Kind == (int)RevocationReceiptKind.Applied && Hashing.Verify(r.ReceiptHash.ToByteArray(), receipt.AttestedReceiptHash.ToByteArray())))
+                        r.Kind == (int)RevocationReceiptKind.Applied && Hashing.Verify(r.ReceiptHash.Span, receipt.AttestedReceiptHash.Span)))
                     continue;
                 if (result.Count < SyncConstants.MaxRevocationReceiptsPerCall) result.Add(receipt.Clone());
             }
@@ -285,8 +285,8 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
                 if (localById.TryGetValue(operationId, out var localExact))
                 {
                     if (localExact.UserId != userId || !CryptographicOperations.FixedTimeEquals(
-                            localExact.Operation.OperationHash.ToByteArray(),
-                            operation.OperationHash.ToByteArray()))
+                            localExact.Operation.OperationHash.Span,
+                            operation.OperationHash.Span))
                     {
                         throw new InvalidDataException("The same control-operation id is advertised with a conflicting hash.");
                     }
@@ -295,8 +295,8 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
 
                 if (localBySequence.TryGetValue(sequenceKey, out var localSequence) &&
                     !CryptographicOperations.FixedTimeEquals(
-                        localSequence.Operation.OperationHash.ToByteArray(),
-                        operation.OperationHash.ToByteArray()))
+                        localSequence.Operation.OperationHash.Span,
+                        operation.OperationHash.Span))
                 {
                     throw new InvalidDataException("The same original-author control sequence is advertised with incompatible content.");
                 }
@@ -553,7 +553,7 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         row.ResultingKeyEpoch == request.ResultingKeyEpoch &&
         row.PreviousMembershipEpoch == request.PreviousMembershipEpoch &&
         row.ResultingMembershipEpoch == request.ResultingMembershipEpoch &&
-        CryptographicOperations.FixedTimeEquals(row.OperationHash, request.ExpectedOperationHash.ToByteArray());
+        CryptographicOperations.FixedTimeEquals(row.OperationHash, request.ExpectedOperationHash.Span);
 
     private void EnsureRowMatchesEnvelope(UserControlOperation row, UserControlOperationEnvelope envelope)
     {

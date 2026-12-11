@@ -212,7 +212,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await using var second = await LoopbackSyncPeer.ConnectAsync(listener.Endpoint, pair.Target.Identity, pair.Source.Identity, ct);
         await SyncTcpFrameIo.WriteAsync(second.Stream, operation, ct);
         var error = (await LoopbackSyncPeer.ReadFrameAsync(second.Stream, SyncTcpMessageType.Error, ct)).Parse(SyncError.Parser);
-        Assert.AreEqual(SyncProtocolStatusCode.FailedPrecondition.ToString(), error.Code);
+        Assert.AreEqual("FailedPrecondition", error.Code);
         Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(second.Stream, ct));
         Assert.IsFalse(pair.Target.IsOnline(pair.Source));
     }
@@ -911,7 +911,7 @@ public sealed class SyncTcpAndAuthorizationTests
                 {
                     await restarted.ProtocolHandler.PushDeltaAsync(SingleDeltaAsync(replay), hello, ct);
                 }
-                catch (SyncProtocolException ex) when (ex.StatusCode is SyncProtocolStatusCode.PermissionDenied or SyncProtocolStatusCode.InvalidArgument)
+                catch (SyncProtocolException ex) when (ex.StatusCode is SyncProtocolStatusCode.PermissionDenied or SyncProtocolStatusCode.InvalidMessage)
                 {
                 }
             });
@@ -957,7 +957,7 @@ public sealed class SyncTcpAndAuthorizationTests
     {
         await SyncTcpFrameIo.WriteAsync(stream, SyncTcpMessageType.UserSnapshotRequestBatch, SnapshotBatch(request), ct);
         var error = (await LoopbackSyncPeer.ReadFrameAsync(stream, SyncTcpMessageType.Error, ct)).Parse(SyncError.Parser);
-        Assert.AreEqual(SyncProtocolStatusCode.PermissionDenied.ToString(), error.Code);
+        Assert.AreEqual("PermissionDenied", error.Code);
         Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(stream, ct));
     }
 
@@ -1117,9 +1117,12 @@ public sealed class SyncTcpAndAuthorizationTests
             if (fault is "truncated-header" or "truncated-body")
                 await peer.Stream.ShutdownAsync().WaitAsync(ct);
             var reply = await LoopbackSyncPeer.ReadUntilCloseAsync(peer.Stream, ct);
+            if (fault is "unknown-type" or "out-of-order")
+                Assert.IsNotNull(reply);
             if (reply is not null)
             {
                 Assert.AreEqual(SyncTcpMessageType.Error, reply.Type);
+                Assert.AreEqual("InvalidArgument", reply.Parse(SyncError.Parser).Code);
                 Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(peer.Stream, ct));
             }
         }
@@ -1238,7 +1241,7 @@ public sealed class SyncTcpAndAuthorizationTests
         else
         {
             var error = (await LoopbackSyncPeer.ReadFrameAsync(peer.Stream, SyncTcpMessageType.Error, ct)).Parse(SyncError.Parser);
-            Assert.AreEqual(SyncProtocolStatusCode.ResourceExhausted.ToString(), error.Code);
+            Assert.AreEqual("ResourceExhausted", error.Code);
         }
         Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(peer.Stream, ct));
     }
@@ -1296,7 +1299,7 @@ public sealed class SyncTcpAndAuthorizationTests
             var extra = DeltaMapping.ToProto(CreateDeviceLinkDelta(pair, userId, isDeletion: false, out _));
             await SyncTcpFrameIo.WriteAsync(peer.Stream, SyncTcpMessageType.DeltaChunk, extra, ct);
             var error = (await LoopbackSyncPeer.ReadFrameAsync(peer.Stream, SyncTcpMessageType.Error, ct)).Parse(SyncError.Parser);
-            Assert.AreEqual(SyncProtocolStatusCode.ResourceExhausted.ToString(), error.Code);
+            Assert.AreEqual("ResourceExhausted", error.Code);
         }
         else
         {

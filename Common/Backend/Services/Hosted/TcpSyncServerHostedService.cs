@@ -330,7 +330,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
                         return;
 
                     default:
-                        await WriteErrorAsync(stream, SyncProtocolStatusCode.InvalidArgument, "Unsupported sync TCP frame type.", ct);
+                        await WriteErrorAsync(stream, SyncProtocolStatusCode.InvalidMessage, "Unsupported sync TCP frame type.", ct);
                         return;
                 }
             }
@@ -341,7 +341,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
             }
             catch (InvalidDataException ex)
             {
-                await WriteErrorAsync(stream, SyncProtocolStatusCode.InvalidArgument, ex.Message, ct);
+                await WriteErrorAsync(stream, SyncProtocolStatusCode.InvalidMessage, ex.Message, ct);
                 return;
             }
         }
@@ -380,7 +380,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
                 yield break;
 
             if (frame.Type != SyncTcpMessageType.DeltaChunk)
-                throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Expected delta chunk frame.");
+                throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Expected delta chunk frame.");
 
             yield return frame.Parse(DeltaChunk.Parser);
         }
@@ -468,7 +468,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
                 yield break;
 
             if (frame.Type != SyncTcpMessageType.CompleteDeviceEnrollmentChunk)
-                throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Expected enrollment chunk frame.");
+                throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Expected enrollment chunk frame.");
 
             var chunk = frame.Parse(CompleteDeviceEnrollmentChunk.Parser);
             totalBytes += chunk.SnapshotChunk.Length;
@@ -484,7 +484,16 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
     {
         await WriteFrameAsync(stream, SyncTcpMessageType.Error, new SyncError
         {
-            Code = statusCode.ToString(),
+            Code = statusCode switch
+            {
+                SyncProtocolStatusCode.Unauthenticated => "Unauthenticated",
+                SyncProtocolStatusCode.Unavailable => "Unavailable",
+                SyncProtocolStatusCode.InvalidMessage => "InvalidArgument",
+                SyncProtocolStatusCode.PermissionDenied => "PermissionDenied",
+                SyncProtocolStatusCode.ResourceExhausted => "ResourceExhausted",
+                SyncProtocolStatusCode.FailedPrecondition => "FailedPrecondition",
+                _ => "Unknown"
+            },
             Message = message
         }, ct);
     }

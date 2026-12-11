@@ -24,9 +24,6 @@ message HelloReply {
   int32 database_version = 7;
 }
 
-message NeedSyncRequest { int64 since_ts = 1; }
-message NeedSyncReply   { bool needed = 1; int64 latest_ts = 2; }
-
 message DeltaChunk {
   string entity = 1;
   bytes payload = 2;
@@ -233,19 +230,6 @@ message GetDeviceEnrollmentInfoReply {
 
 message CompleteDeviceEnrollmentStartRequest {
   int32 source_database_version = 1;
-}
-
-message CompleteDeviceEnrollmentRequest {
-  string session_id = 1;
-  bytes code_proof = 2;
-  bytes snapshot = 3;
-  string source_device_id = 4;
-  bytes source_sign_pub = 5;
-  string source_tls_cert_fingerprint = 6;
-  int32 source_database_version = 7;
-  string source_origin_instance_id = 8;
-  string target_device_id = 9;
-  string target_origin_instance_id = 10;
 }
 
 message CompleteDeviceEnrollmentChunk {
