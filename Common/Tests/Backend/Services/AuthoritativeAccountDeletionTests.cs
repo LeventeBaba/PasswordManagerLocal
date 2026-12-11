@@ -119,7 +119,7 @@ public sealed class AuthoritativeAccountDeletionTests
         await database.SyncItems.AddAsync(new SyncItem { ModelId = sharedDevice.Id, ModelType = SyncModelType.Device, ChangeType = SyncChangeType.Updated });
         await database.Tombstones.UpsertAsync(localDevice.Id, SyncModelType.Device, 1);
         await database.Tombstones.UpsertAsync(sharedDevice.Id, SyncModelType.Device, 1);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         // Keep seeding and readback independent from the deletion transaction.
         using var uow = database.OpenSession();
@@ -173,7 +173,7 @@ public sealed class AuthoritativeAccountDeletionTests
         await using (var transaction = await uow.BeginTransactionAsync())
         {
             await cleanup.DeleteCanonicalAndPendingStateAsync(user.UId);
-            await uow.SaveChangesAsync();
+            await uow.FlushWritesAsync();
             await transaction.RollbackAsync();
         }
         MSTestAssert.IsNotNull(await journals.ReadPersistedAsync(journal.Id, default));
@@ -243,7 +243,7 @@ public sealed class AuthoritativeAccountDeletionTests
         await database.UserMembershipAuthorizations.AddAsync(sourceAuthorization);
         await database.UserMembershipAuthorizations.AddAsync(relayAuthorization);
         await database.Devices.AddAsync(relayPeerDevice);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var payload = UserControlOperationEnvelopeUtil.CreateAccountDeletionPayload(
             detachedUser,
@@ -343,7 +343,7 @@ public sealed class AuthoritativeAccountDeletionTests
             AppliedKeyEpoch = user.KeyEpoch,
             AppliedMembershipEpoch = user.MembershipEpoch
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var membership = new UserMembershipAuthorizationService(
             database.UserMembershipAuthorizations,
@@ -401,7 +401,7 @@ public sealed class AuthoritativeAccountDeletionTests
         var sourceAuthorization = CreateAuthorization(user.UId, source, isGenesis: true);
         await database.Users.AddAsync(user);
         await database.UserMembershipAuthorizations.AddAsync(sourceAuthorization);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var membership = new UserMembershipAuthorizationService(
             database.UserMembershipAuthorizations,
@@ -470,7 +470,7 @@ public sealed class AuthoritativeAccountDeletionTests
         var detachedUser = CreateUser(Guid.NewGuid(), savedKey: null);
         var sourceAuthorization = CreateAuthorization(detachedUser.UId, source, isGenesis: true);
         await database.UserMembershipAuthorizations.AddAsync(sourceAuthorization);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var membership = new UserMembershipAuthorizationService(
             database.UserMembershipAuthorizations,
@@ -563,10 +563,10 @@ public sealed class AuthoritativeAccountDeletionTests
             OriginSignPublicKey = RandomNumberGenerator.GetBytes(32),
             OriginSignature = RandomNumberGenerator.GetBytes(64)
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         await database.Users.AddAsync(CreateUser(userId, savedKey: null));
-        await MSTestAssert.ThrowsExactlyAsync<InvalidOperationException>(() => database.UnitOfWork.SaveChangesAsync());
+        await MSTestAssert.ThrowsExactlyAsync<InvalidOperationException>(() => database.UnitOfWork.FlushWritesAsync());
 
         using var persisted = database.OpenSession();
         MSTestAssert.IsNull(await new UserRepository(persisted).GetByIdAsync(userId));

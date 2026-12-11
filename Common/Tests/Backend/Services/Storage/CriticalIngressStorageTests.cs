@@ -34,7 +34,7 @@ public sealed class CriticalIngressStorageTests
         {
             Assert.IsNull(await new UserControlOperationRepository(readback).GetByIdAsync(scenario.Operation.OperationId));
             Assert.IsNull(await new DeletedUserBarrierRepository(readback).GetAsync(scenario.User.UId));
-            Assert.IsNotNull(await new UserRepository(readback).GetByIdAsNoTrackingAsync(scenario.User.UId));
+            Assert.IsNotNull(await new UserRepository(readback).GetDetachedByIdAsync(scenario.User.UId));
             Assert.AreEqual(0, (await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId)).Count);
         }
         var key = (await ingress.ListKeysAsync()).Single();

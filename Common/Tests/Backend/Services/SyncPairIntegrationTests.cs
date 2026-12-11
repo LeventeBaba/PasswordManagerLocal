@@ -442,7 +442,7 @@ public sealed class SyncPairIntegrationTests
         {
             using var scope = pair.Target.Services.CreateScope();
             var services = scope.ServiceProvider;
-            var user = await services.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(delta.SnapshotUserId, ct)
+            var user = await services.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(delta.SnapshotUserId, ct)
                 ?? throw new InvalidOperationException("The enrolled user is missing.");
             scheduler.DeferUntilInitialRead(user.UId, user.KeyEpoch, user.MembershipEpoch, pair.TargetToken);
             Assert.IsTrue(scheduler.IsInitialReadPending(user.UId));
@@ -540,7 +540,7 @@ public sealed class SyncPairIntegrationTests
         using var retainedScope = pair.Target.Services.CreateScope();
         var services = retainedScope.ServiceProvider;
         var userId = (await services.GetRequiredService<IUserRepository>().ListUserIdsAsync()).Single();
-        // Seed the outer transport scope with an older tracked generation deliberately.
+        // Read an older generation in the outer transport scope before applying deltas.
         Assert.IsNotNull(await services.GetRequiredService<IUserRepository>().GetByIdWithRelationsAsync(userId));
         var applier = services.GetRequiredService<IIncomingDeltaApplierService>();
         await AddPasswordAsync(pair.Source, pair.SourceToken, "First remote edit", Encoding.UTF8.GetBytes("remote-one-secret"));

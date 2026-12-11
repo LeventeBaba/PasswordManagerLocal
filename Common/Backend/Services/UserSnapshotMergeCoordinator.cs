@@ -190,14 +190,14 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         catch (DeterministicSyncConflictException ex)
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             await RecordDeterministicConflictAsync(userId, candidates, ex, ct);
             throw;
         }
         catch (Exception ex) when (IsCandidateFailure(ex))
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return false;
         }
 
@@ -214,7 +214,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                 // remote snapshot remains an ordinary authentication failure. Do not persist a
                 // corruption conclusion from ambiguous evidence.
                 await transaction.RollbackAsync(CancellationToken.None);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 return false;
             }
 
@@ -262,11 +262,11 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                     ct);
             }
 
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             if (_loginIdentities is not null)
             {
                 await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
             }
             await transaction.CommitAsync(ct);
             return false;
@@ -303,12 +303,12 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
             return false;
         }
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
 
         if (_deletionBarriers is not null && await _deletionBarriers.ExistsAsync(userId, ct))
         {
             await transaction.RollbackAsync(ct);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return false;
         }
 
@@ -367,14 +367,14 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         if (_deletionBarriers is not null && await _deletionBarriers.ExistsAsync(userId, ct))
         {
             await transaction.RollbackAsync(ct);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return false;
         }
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         if (_loginIdentities is not null)
         {
             await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
         }
         await transaction.CommitAsync(ct);
 
@@ -404,11 +404,11 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         Guid userId,
         CancellationToken ct)
     {
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         if (_loginIdentities is not null)
         {
             await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
         }
         await transaction.CommitAsync(ct);
     }
@@ -474,7 +474,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                 BlocksGarbageCollection = true
             }, ct);
         }
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         await transaction.CommitAsync(ct);
     }
 

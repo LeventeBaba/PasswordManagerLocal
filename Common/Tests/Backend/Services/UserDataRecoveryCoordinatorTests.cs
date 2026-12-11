@@ -168,7 +168,7 @@ public sealed class UserDataRecoveryCoordinatorTests
             AppliedAtUtc = DateTimeOffset.UtcNow,
             LastUpdatedAtUtc = DateTimeOffset.UtcNow
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var result = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -205,7 +205,7 @@ public sealed class UserDataRecoveryCoordinatorTests
             BlocksLogin = true,
             BlocksGarbageCollection = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var deferred = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -242,7 +242,7 @@ public sealed class UserDataRecoveryCoordinatorTests
             envelope,
             BackendJsonSerializerContext.Default.UserSnapshotEnvelope);
         database.UserSyncSnapshots.Update(candidate);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var result = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -285,7 +285,7 @@ public sealed class UserDataRecoveryCoordinatorTests
             BlocksLogin = true,
             BlocksGarbageCollection = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var failed = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -295,7 +295,7 @@ public sealed class UserDataRecoveryCoordinatorTests
 
         MSTestAssert.AreEqual(UserDataRecoveryState.Failed, failed.State);
         using var readback = database.OpenSession();
-        var rolledBackUser = await new UserRepository(readback).GetByIdAsNoTrackingAsync(harness.UserId);
+        var rolledBackUser = await new UserRepository(readback).GetDetachedByIdAsync(harness.UserId);
         MSTestAssert.IsNotNull(rolledBackUser);
         CollectionAssert.AreEqual(damagedCiphertext, rolledBackUser.EncryptedPayload);
         var rolledBackCheckpoint = await new UserCanonicalCheckpointRepository(readback).GetAsync(harness.UserId);
@@ -346,7 +346,7 @@ public sealed class UserDataRecoveryCoordinatorTests
             BlocksLogin = true,
             BlocksGarbageCollection = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var result = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,

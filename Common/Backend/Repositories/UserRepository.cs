@@ -66,7 +66,7 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
             : GetAsync(id, remember: true, ct);
     }
 
-    public Task<User?> GetByIdAsNoTrackingAsync(Guid id, CancellationToken ct = default) =>
+    public Task<User?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default) =>
         GetAsync(id, remember: false, ct);
 
     public async Task<(bool found, User? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
@@ -87,7 +87,7 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
     public Task<User?> GetByIdWithRelationsAsync(Guid id, CancellationToken ct = default) =>
         GetWithRelationsAsync(id, remember: true, ct);
 
-    public Task<User?> GetByIdAsNoTrackingWithRelationsAsync(Guid id, CancellationToken ct = default) =>
+    public Task<User?> GetDetachedByIdWithRelationsAsync(Guid id, CancellationToken ct = default) =>
         GetWithRelationsAsync(id, remember: false, ct);
 
     public Task AddAsync(User entity, CancellationToken ct = default)

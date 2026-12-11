@@ -75,10 +75,10 @@ public sealed class UserMembershipAuthorizationServiceTests
 
         var service = new UserMembershipAuthorizationService(database.UserMembershipAuthorizations, database.UserOriginRemovalCutoffs, identity);
         var genesis = await service.CreateGenesisAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         database.Devices.Delete(device);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var valid = CreateSnapshot(user.UId, identity.LocalDeviceId, identity.OriginInstanceId, membershipEpoch: 1, keyEpoch: 1, revision: 1, signingKey);
         var verified = await service.VerifySnapshotAuthorAsync(valid);
@@ -106,7 +106,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         await database.Users.AddAsync(user);
         var service = new UserMembershipAuthorizationService(database.UserMembershipAuthorizations, database.UserOriginRemovalCutoffs, identity);
         var authorization = await service.CreateGenesisAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var operationId = Guid.NewGuid();
         var operationHash = Enumerable.Repeat((byte)0x5A, 32).ToArray();
@@ -125,7 +125,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         };
         UserControlOperationEnvelopeUtil.FinalizeDeviceRemovalPayload(removal);
         await service.EndAuthorizationAsync(authorization, removal, operationId, operationHash, DateTimeOffset.UtcNow);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         // Historical snapshots within a valid cutoff remain verifiable, but that
         // evidence cannot restore the removed installation's current authority.
@@ -171,7 +171,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         };
         UserControlOperationEnvelopeUtil.FinalizeDeviceRemovalPayload(removal);
         await service.EndAuthorizationAsync(genesis, removal, Guid.NewGuid(), RandomNumberGenerator.GetBytes(32), DateTimeOffset.UtcNow);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var reusedOrigin = UserControlOperationEnvelopeUtil.CreateDeviceAdditionPayload(
             user.UId, 1, 2, identity.LocalDeviceId, identity.OriginInstanceId,
@@ -204,7 +204,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         var user = CreateUser();
         var service = new UserMembershipAuthorizationService(database.UserMembershipAuthorizations, database.UserOriginRemovalCutoffs, identity);
         var authorization = await service.CreateGenesisAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var removal = new DeviceRemovalPayload
         {
             UserId = user.UId, RemovedDeviceId = identity.LocalDeviceId,
@@ -217,7 +217,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         await MSTestAssert.ThrowsExactlyAsync<InvalidDataException>(() => service.EndAuthorizationAsync(
             authorization, removal, Guid.NewGuid(), RandomNumberGenerator.GetBytes(32), DateTimeOffset.UtcNow));
         // Even a caller that saves after catching the error must not persist a partial removal.
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         MSTestAssert.IsTrue((await database.UserMembershipAuthorizations.GetByIdAsync(authorization.AuthorizationId))!.IsActive);
         MSTestAssert.AreEqual(0, (await database.UserOriginRemovalCutoffs.ListForUserAsync(user.UId)).Count);
     }
@@ -240,7 +240,7 @@ public sealed class UserMembershipAuthorizationServiceTests
             RemovalOperationId = Guid.NewGuid(), RemovalOperationHash = RandomNumberGenerator.GetBytes(32),
             ResultingMembershipEpoch = 2
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var removal = new DeviceRemovalPayload
         {
             UserId = user.UId, RemovedDeviceId = identity.LocalDeviceId,
@@ -251,7 +251,7 @@ public sealed class UserMembershipAuthorizationServiceTests
 
         await MSTestAssert.ThrowsExactlyAsync<InvalidOperationException>(() => service.EndAuthorizationAsync(
             authorization, removal, Guid.NewGuid(), RandomNumberGenerator.GetBytes(32), DateTimeOffset.UtcNow));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         MSTestAssert.IsTrue((await database.UserMembershipAuthorizations.GetByIdAsync(authorization.AuthorizationId))!.IsActive);
         var retained = await database.UserOriginRemovalCutoffs.ListForUserAsync(user.UId);
         MSTestAssert.AreEqual(1, retained.Count);
@@ -271,7 +271,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         var user = CreateUser();
         var service = new UserMembershipAuthorizationService(database.UserMembershipAuthorizations, database.UserOriginRemovalCutoffs, identity);
         var authorization = await service.CreateGenesisAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         if (emptyBlobs)
         {
             // Seed the actual persisted representation rather than going through a
@@ -297,7 +297,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         };
         UserControlOperationEnvelopeUtil.FinalizeDeviceRemovalPayload(removal);
         await service.EndAuthorizationAsync(retained, removal, Guid.NewGuid(), RandomNumberGenerator.GetBytes(32), DateTimeOffset.UtcNow);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var ended = (await database.UserMembershipAuthorizations.GetByIdAsync(authorization.AuthorizationId))!;
         MSTestAssert.IsFalse(ended.IsActive);
         MSTestAssert.HasCount(32, ended.RemovalOperationHash!);
@@ -327,7 +327,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         var service = new UserMembershipAuthorizationService(database.UserMembershipAuthorizations,
             database.UserOriginRemovalCutoffs, identity);
         var authorization = await service.CreateGenesisAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var oldOrigin = identity.OriginInstanceId;
         var oldDevice = identity.LocalDeviceId;
         switch (condition)
@@ -343,7 +343,7 @@ public sealed class UserMembershipAuthorizationServiceTests
             case "contradictory-removal": authorization.RemovalOperationId = Guid.NewGuid(); break;
         }
         if (condition != "missing") database.UserMembershipAuthorizations.Update(authorization);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         if (condition == "healthy")
             MSTestAssert.AreEqual(authorization.AuthorizationId,
                 (await service.VerifyLocalInstallationAsync(user.UId, 1, 1)).AuthorizationId);

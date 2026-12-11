@@ -772,14 +772,14 @@ public sealed class SyncTcpAndAuthorizationTests
         // new generation. Revocation must refresh it before preparing the signed cutoff.
         using var removalScope = pair.Source.Services.CreateScope();
         var removalUsers = removalScope.ServiceProvider.GetRequiredService<IUserRepository>();
-        var tracked = await removalUsers.GetByIdAsync(revokedUser);
-        Assert.IsNotNull(tracked);
-        await Sync.RunStepAsync("advance canonical data after tracking the revocation candidate",
+        var earlierUser = await removalUsers.GetByIdAsync(revokedUser);
+        Assert.IsNotNull(earlierUser);
+        await Sync.RunStepAsync("advance canonical data after reading the revocation candidate",
             ct => AddPasswordAsync(pair.Source, revokedToken, "Latest revocation entry",
                 Encoding.UTF8.GetBytes("synthetic-revocation-secret"), ct));
-        var current = await removalUsers.GetByIdAsNoTrackingAsync(revokedUser);
+        var current = await removalUsers.GetDetachedByIdAsync(revokedUser);
         Assert.IsNotNull(current);
-        Assert.IsFalse(tracked.EncryptedUserPasswordsDataPayload.AsSpan().SequenceEqual(current.EncryptedUserPasswordsDataPayload));
+        Assert.IsFalse(earlierUser.EncryptedUserPasswordsDataPayload.AsSpan().SequenceEqual(current.EncryptedUserPasswordsDataPayload));
 
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
         var ct = deadline.Token;
@@ -1019,7 +1019,7 @@ public sealed class SyncTcpAndAuthorizationTests
         using (var scope = receiver.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
-            var known = await services.GetRequiredService<IDeviceRepository>().GetByIdAsNoTrackingAsync(candidate.Identity.LocalDeviceId);
+            var known = await services.GetRequiredService<IDeviceRepository>().GetDetachedByIdAsync(candidate.Identity.LocalDeviceId);
             Assert.IsNotNull(known);
             Assert.IsTrue(known.IsTrusted);
             Assert.AreEqual(candidate.Identity.FingerprintHex, known.TlsCertFingerprint);

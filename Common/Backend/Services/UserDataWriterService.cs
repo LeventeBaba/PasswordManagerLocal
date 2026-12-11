@@ -104,7 +104,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
         await _users.AddAsync(user, ct);
         if (_canonicalHealth is not null)
             await _canonicalHealth.UpdateCheckpointAsync(user, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
     public Task UpdateUserAsync(User user, CancellationToken ct = default) =>
@@ -130,7 +130,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
             return;
         }
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
     public Task UpdateSavedKeyOnlyAsync(User user, CancellationToken ct = default) =>
@@ -165,7 +165,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
         CancellationToken ct)
     {
         await EnsureWritableAsync(user.UId, ct);
-        var persisted = await _users.GetByIdAsNoTrackingAsync(user.UId, ct)
+        var persisted = await _users.GetDetachedByIdAsync(user.UId, ct)
             ?? throw new UserNotFoundException();
         if (bundle.CanonicalGeneration is not null &&
             !Hashing.Verify(bundle.CanonicalGeneration, UserDataGeneration.Capture(persisted)))
@@ -375,7 +375,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
             throw;
         }
 
-        // Verify the actual candidate ciphertext set BEFORE changing tracked state, signing,
+        // Verify the candidate ciphertext before updating the canonical user, signing,
         // or enqueueing. This also checks every child retained by a partial update.
         var candidate = new User
         {
@@ -428,7 +428,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
             _users.Update(user);
             if (_canonicalHealth is not null)
                 await _canonicalHealth.UpdateCheckpointAsync(user, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
         }
         else
         {

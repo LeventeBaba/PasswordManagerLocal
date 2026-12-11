@@ -262,7 +262,7 @@ public sealed class AuthenticatedForkRemovalTests
                     Status = UserSyncHealthStatus.TerminalConflict, OriginDeviceId = healthy.Identity.LocalDeviceId,
                     OriginInstanceId = healthy.Identity.OriginInstanceId, KeyEpoch = 1, OriginRevision = 5, BlocksLogin = true
                 });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var denied = false;
         try
@@ -335,7 +335,7 @@ public sealed class AuthenticatedForkRemovalTests
             var user = (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!;
             using var key = EncryptionKey.FromPassword(Password(), user.PasswordSalt);
             Assert.IsTrue(await scope.ServiceProvider.GetRequiredService<IUserSnapshotMergeCoordinator>().TryMergePendingAsync(userId, key));
-            scope.ServiceProvider.GetRequiredService<IUnitOfWork>().ClearTrackedChanges();
+            scope.ServiceProvider.GetRequiredService<IUnitOfWork>().DiscardPendingWrites();
             canonicalBefore = (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!.EncryptedUserPasswordsDataPayload.ToArray();
             Assert.IsTrue((await scope.ServiceProvider.GetRequiredService<IUserRevisionKnowledgeRepository>()
                 .GetAsync(userId, faulty.Identity.LocalDeviceId, faulty.Identity.OriginInstanceId, 1))!.HighestMergedRevision > 0);
@@ -368,8 +368,8 @@ public sealed class AuthenticatedForkRemovalTests
     {
         public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
             new FailCommitTransaction(await inner.BeginTransactionAsync(ct));
-        public Task<int> SaveChangesAsync(CancellationToken ct = default) => inner.SaveChangesAsync(ct);
-        public void ClearTrackedChanges() => inner.ClearTrackedChanges();
+        public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
+        public void DiscardPendingWrites() => inner.DiscardPendingWrites();
     }
     private sealed class FailCommitTransaction(IUnitOfWorkTransaction inner) : IUnitOfWorkTransaction
     {
@@ -408,7 +408,7 @@ public sealed class AuthenticatedForkRemovalTests
             var user = (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!;
             using var key = EncryptionKey.FromPassword(Password(), user.PasswordSalt);
             await scope.ServiceProvider.GetRequiredService<IUserSnapshotMergeCoordinator>().TryMergePendingAsync(userId, key);
-            scope.ServiceProvider.GetRequiredService<IUnitOfWork>().ClearTrackedChanges();
+            scope.ServiceProvider.GetRequiredService<IUnitOfWork>().DiscardPendingWrites();
             user = (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!;
             await scope.ServiceProvider.GetRequiredService<IUserSnapshotPublisherService>().GetOrCreateAfterRecoveryAsync(user, key, UserSyncKeyConfidence.ExplicitlyTrusted);
         }

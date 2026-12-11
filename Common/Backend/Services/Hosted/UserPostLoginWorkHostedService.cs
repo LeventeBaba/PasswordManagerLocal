@@ -93,7 +93,7 @@ public sealed class UserPostLoginWorkHostedService(
         var snapshots = scope.ServiceProvider.GetRequiredService<IUserSyncSnapshotRepository>();
         foreach (var userId in await users.ListUserIdsAsync(ct))
         {
-            var user = await users.GetByIdAsNoTrackingAsync(userId, ct);
+            var user = await users.GetDetachedByIdAsync(userId, ct);
             if (user is not null && (await snapshots.ListPendingForKeyEpochAsync(userId, user.KeyEpoch, ct)).Count != 0)
                 scheduler.Schedule(userId);
         }
@@ -120,7 +120,7 @@ public sealed class UserPostLoginWorkHostedService(
             using var sessionLifetime = CancellationTokenSource.CreateLinkedTokenSource(innerCt, expiry.Token);
             innerCt = sessionLifetime.Token;
             var users = services.GetRequiredService<IUserRepository>();
-            var user = await users.GetByIdAsNoTrackingAsync(item.UserId, innerCt);
+            var user = await users.GetDetachedByIdAsync(item.UserId, innerCt);
             if (user is null || (item.KeyEpoch.HasValue && item.KeyEpoch != user.KeyEpoch) ||
                 (item.MembershipEpoch.HasValue && item.MembershipEpoch != user.MembershipEpoch))
                 return;
@@ -165,7 +165,7 @@ public sealed class UserPostLoginWorkHostedService(
                             await interactive.LogoutUserAsync(item.UserId, AuthSessionInvalidationReason.LocalDataVerificationFailed, workCt);
                             throw;
                         }
-                        var current = await users.GetByIdAsNoTrackingAsync(item.UserId, workCt);
+                        var current = await users.GetDetachedByIdAsync(item.UserId, workCt);
                         if (current is not null)
                         {
                             await interactive.RefreshSyncedUserSessionsAsync(current, workCt);

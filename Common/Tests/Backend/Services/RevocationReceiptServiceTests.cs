@@ -112,7 +112,7 @@ public sealed class RevocationReceiptServiceTests
         var retry = await scenario.Inbox.TryApplyStoredAsync(scenario.Operation.OperationId);
         Assert.AreEqual(UserControlOperationReceiptState.Applied, retry.State);
         using var readback = scenario.Db.OpenSession();
-        Assert.IsNull(await new UserRepository(readback).GetByIdAsNoTrackingAsync(scenario.User.UId));
+        Assert.IsNull(await new UserRepository(readback).GetDetachedByIdAsync(scenario.User.UId));
         Assert.HasCount(1, await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId));
     }
 
@@ -122,7 +122,7 @@ public sealed class RevocationReceiptServiceTests
         var receipts = new RevocationReceiptRepository(readback);
         var operation = await new UserControlOperationRepository(readback).GetByIdAsync(scenario.Operation.OperationId);
 
-        Assert.IsNotNull(await new UserRepository(readback).GetByIdAsNoTrackingAsync(scenario.User.UId));
+        Assert.IsNotNull(await new UserRepository(readback).GetDetachedByIdAsync(scenario.User.UId));
         Assert.IsNotNull(await new DeletedUserBarrierRepository(readback).GetAsync(scenario.User.UId));
         Assert.IsNotNull(operation);
         Assert.AreEqual(UserControlOperationStatus.StoredPending, operation.Status);
@@ -220,7 +220,7 @@ public sealed class RevocationReceiptServiceTests
         // Exercise the same live-table deletion boundary used by confirmed history reset.
         scenario.Db.UserControlOperations.DeleteRange(await scenario.Db.UserControlOperations.ListForUserAsync(scenario.User.UId));
         scenario.Db.UserMembershipAuthorizations.DeleteRange(await scenario.Db.UserMembershipAuthorizations.ListForUserAsync(scenario.User.UId));
-        await scenario.Db.UnitOfWork.SaveChangesAsync();
+        await scenario.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsNotNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
         CollectionAssert.AreEqual(before.Payload, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Single().Payload);
         Assert.AreEqual(0, (await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId)).Count);
@@ -251,7 +251,7 @@ public sealed class RevocationReceiptServiceTests
         scenario.Members[1] = retired;
         scenario.User.MembershipEpoch = 3; scenario.User.GenerateIntegrityHash();
         scenario.Db.Users.Update(scenario.User);
-        await scenario.Db.UnitOfWork.SaveChangesAsync();
+        await scenario.Db.UnitOfWork.FlushWritesAsync();
         scenario.Operation.PreviousMembershipEpoch = 3; scenario.Operation.ResultingMembershipEpoch = 3;
         scenario.Operation.OperationPayload = UserControlOperationEnvelopeUtil.SerializeAccountDeletionPayload(
             UserControlOperationEnvelopeUtil.CreateAccountDeletionPayload(scenario.User, scenario.Members));
@@ -271,7 +271,7 @@ public sealed class RevocationReceiptServiceTests
         var row = (await scenario.Db.UserControlOperations.GetByIdAsync(scenario.Operation.OperationId))!;
         row.Status = UserControlOperationStatus.Quarantined;
         scenario.Db.UserControlOperations.Update(row);
-        await scenario.Db.UnitOfWork.SaveChangesAsync();
+        await scenario.Db.UnitOfWork.FlushWritesAsync();
         Assert.AreEqual(0, (await scenario.Receipts.GetInventoryAsync(row.OperationId)).Count);
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(row.OperationId)).Count);
     }
@@ -381,7 +381,7 @@ public sealed class RevocationReceiptServiceTests
         await using (var transaction = await scenario.Db.UnitOfWork.BeginTransactionAsync())
         {
             await scenario.Receipts.StageAppliedAsync(scenario.Operation);
-            await scenario.Db.UnitOfWork.SaveChangesAsync();
+            await scenario.Db.UnitOfWork.FlushWritesAsync();
             Assert.IsNotNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
             Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
             await transaction.RollbackAsync();

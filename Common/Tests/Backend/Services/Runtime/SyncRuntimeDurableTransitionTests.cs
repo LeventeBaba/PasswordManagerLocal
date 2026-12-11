@@ -37,7 +37,7 @@ public sealed class SyncRuntimeDurableTransitionTests
                 var link = (await db.Db.UserDevices.GetAsync(user.UId, peer!.Id))!;
                 link.IsSyncOn = index % 2 != 0;
                 db.Db.UserDevices.Update(link);
-                await db.Db.UnitOfWork.SaveChangesAsync();
+                await db.Db.UnitOfWork.FlushWritesAsync();
                 activity.RequestRefresh();
             }
             var idle = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -49,7 +49,7 @@ public sealed class SyncRuntimeDurableTransitionTests
             var final = (await db.Db.UserDevices.GetAsync(user.UId, peer!.Id))!;
             final.IsSyncOn = true;
             db.Db.UserDevices.Update(final);
-            await db.Db.UnitOfWork.SaveChangesAsync();
+            await db.Db.UnitOfWork.FlushWritesAsync();
             for (var pass = 0; ; pass++)
             {
                 Assert.IsTrue(pass < 8, "Duplicate notifications must settle after a bounded number of reconciliations.");

@@ -99,7 +99,7 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
         {
             await _lifecycle.ExecuteAsync(eligible.UId, async ct =>
             {
-            var user = await _users.GetByIdAsNoTrackingAsync(eligible.UId, ct);
+            var user = await _users.GetDetachedByIdAsync(eligible.UId, ct);
             if (user is null) return;
             var userInventory = new UserSnapshotUserInventory
             {
@@ -496,7 +496,7 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
                 throw new UnauthorizedAccessException("The requesting peer cannot access this user.");
             }
 
-            var user = await _users.GetByIdAsNoTrackingAsync(userId, ct)
+            var user = await _users.GetDetachedByIdAsync(userId, ct)
                 ?? throw new UnauthorizedAccessException("The requested user does not exist locally.");
             if (user.KeyEpoch != request.UserKeyEpoch || request.MembershipEpoch > user.MembershipEpoch)
                 throw new SyncStateUnavailableException("The requested snapshot epoch is not safely available from canonical state.");

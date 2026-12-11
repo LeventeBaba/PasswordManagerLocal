@@ -267,12 +267,12 @@ public sealed class UserTombstoneGarbageCollector : IUserTombstoneGarbageCollect
             foreach (var descriptor in stable)
                 modifiedBlobs |= descriptor.Remove();
 
-            var latest = await _users.GetByIdAsNoTrackingAsync(userId, ct);
+            var latest = await _users.GetDetachedByIdAsync(userId, ct);
             if (latest is null || latest.KeyEpoch != capturedKeyEpoch || latest.MembershipEpoch != capturedMembershipEpoch ||
                 await _deletionBarriers.ExistsAsync(userId, ct))
             {
                 await transaction.RollbackAsync(ct);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 return TombstoneGarbageCollectionResult.Blocked(
                     userId,
                     TombstoneGarbageCollectionReason.ConcurrentCanonicalChange,
@@ -301,7 +301,7 @@ public sealed class UserTombstoneGarbageCollector : IUserTombstoneGarbageCollect
                 await _deletionBarriers.ExistsAsync(userId, ct))
             {
                 await transaction.RollbackAsync(ct);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 return TombstoneGarbageCollectionResult.Blocked(
                     userId,
                     TombstoneGarbageCollectionReason.ConcurrentCanonicalChange,
@@ -309,7 +309,7 @@ public sealed class UserTombstoneGarbageCollector : IUserTombstoneGarbageCollect
                     diagnostics);
             }
 
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             committed = true;
 
@@ -348,7 +348,7 @@ public sealed class UserTombstoneGarbageCollector : IUserTombstoneGarbageCollect
             if (!committed)
             {
                 await transaction.RollbackAsync(CancellationToken.None);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
             }
             throw;
         }

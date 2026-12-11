@@ -47,7 +47,7 @@ public sealed class RevocationEvidencePaginationTests
                 });
                 if (index == 9) reclaimableId = operation.OperationId;
             }
-            await scenario.Db.UnitOfWork.SaveChangesAsync(); await transaction.CommitAsync();
+            await scenario.Db.UnitOfWork.FlushWritesAsync(); await transaction.CommitAsync();
         }
         using var session = scenario.Db.OpenSession();
         var compactor = new SqliteSynchronizationEvidenceCompactor(session, scenario.Lifecycle);

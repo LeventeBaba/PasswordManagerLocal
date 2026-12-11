@@ -48,7 +48,7 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
                 UserControlOperationEnvelopeUtil.Serialize(operation), UserControlOperationStatus.Applied, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow));
         await db.UserControlStates.AddAsync(new UserControlState { UserId = scenario.User.UId, LocalOriginInstanceId = scenario.Peers[index].OriginInstanceId,
             NextOriginSequence = index == 0 ? scenario.Peers.Length + 1 : 1, AppliedKeyEpoch = 1, AppliedMembershipEpoch = scenario.User.MembershipEpoch });
-        await db.UnitOfWork.SaveChangesAsync();
+        await db.UnitOfWork.FlushWritesAsync();
         return new(db, scenario.Peers[index], true);
     }
     public Task<UserControlOperationReceiptResult> ApplyAsync(UserControlOperationEnvelope operation) => Inbox.StoreAndApplyAsync(operation, Guid.NewGuid());
@@ -60,7 +60,7 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         await Db.DeletedUserBarriers.AddAsync(DeletedUserBarrierUtil.Create(operation, payload, DateTimeOffset.UtcNow));
         await new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Repositories.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users)
             .DeleteCanonicalAndPendingStateAsync(user.UId);
-        await Receipts.StageAppliedAsync(operation); await Db.UnitOfWork.SaveChangesAsync(); await transaction.CommitAsync();
+        await Receipts.StageAppliedAsync(operation); await Db.UnitOfWork.FlushWritesAsync(); await transaction.CommitAsync();
         return operation;
     }
     public async ValueTask DisposeAsync() { if (_owns) await Db.DisposeAsync(); }

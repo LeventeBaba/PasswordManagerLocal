@@ -40,7 +40,7 @@ public sealed class UserSnapshotInboxServiceTests
         using var readback = database.OpenSession();
         MSTestAssert.IsNull(await new UserSyncSnapshotRepository(readback).GetAsync(user.UId, device, instance, user.KeyEpoch));
         MSTestAssert.IsNull(await new UserRevisionKnowledgeRepository(readback).GetAsync(user.UId, device, instance, user.KeyEpoch));
-        CollectionAssert.AreEqual(original, (await new UserRepository(readback).GetByIdAsNoTrackingAsync(user.UId))!.EncryptedPayload);
+        CollectionAssert.AreEqual(original, (await new UserRepository(readback).GetDetachedByIdAsync(user.UId))!.EncryptedPayload);
         MSTestAssert.AreEqual(position, hub.CurrentPosition.Sequence);
         MSTestAssert.AreEqual(0, scheduler.Calls.Count);
     }
@@ -75,7 +75,7 @@ public sealed class UserSnapshotInboxServiceTests
             user.UId, originDeviceId, originInstanceId, user.KeyEpoch);
         var knowledge = await new UserRevisionKnowledgeRepository(readback).GetAsync(
             user.UId, originDeviceId, originInstanceId, user.KeyEpoch);
-        var reloadedUser = await new UserRepository(readback).GetByIdAsNoTrackingAsync(user.UId);
+        var reloadedUser = await new UserRepository(readback).GetDetachedByIdAsync(user.UId);
 
         MSTestAssert.AreEqual(UserSnapshotReceiptState.StoredPending, receipt.State);
         MSTestAssert.IsNotNull(stored);
@@ -113,7 +113,7 @@ public sealed class UserSnapshotInboxServiceTests
 
         var revisionTwo = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 2, originKey, marker: 0x22);
         var first = await service.StoreAsync(revisionTwo, Guid.NewGuid());
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var revisionOne = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 1, originKey, marker: 0x11);
         var obsolete = await service.StoreAsync(revisionOne, Guid.NewGuid());
@@ -121,7 +121,7 @@ public sealed class UserSnapshotInboxServiceTests
 
         var revisionThree = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 3, originKey, marker: 0x33);
         var replaced = await service.StoreAsync(revisionThree, Guid.NewGuid());
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var rows = (await database.UserSyncSnapshots.ListForUserAsync(user.UId))
             .Where(snapshot => snapshot.OriginDeviceId == originDeviceId).ToArray();
@@ -157,15 +157,15 @@ public sealed class UserSnapshotInboxServiceTests
 
         var original = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 9, originKey, marker: 0x44);
         await service.StoreAsync(original, Guid.NewGuid());
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var fork = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 9, originKey, marker: 0x45);
         var forkReceipt = await service.StoreAsync(fork, Guid.NewGuid());
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var later = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 10, originKey, marker: 0x46);
         var laterReceipt = await service.StoreAsync(later, Guid.NewGuid());
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var row = await database.UserSyncSnapshots.GetAsync(
             user.UId,
@@ -204,7 +204,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = merged.SnapshotHash.ToArray(),
             HighestMergedRevision = 5
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var fork = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 5, originKey, marker: 0x52);
         var receipt = await service.StoreAsync(fork, Guid.NewGuid());
@@ -243,7 +243,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = [],
             HighestMergedRevision = 5
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var envelope = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 5, originKey, marker: 0x54);
 
         var receipt = await service.StoreAsync(envelope, Guid.NewGuid());
@@ -281,7 +281,7 @@ public sealed class UserSnapshotInboxServiceTests
             ?? throw new AssertFailedException("Revision knowledge was not stored.");
         knowledge.HighestMergedRevision = envelope.OriginRevision;
         database.UserRevisionKnowledge.Update(knowledge);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var promoted = await service.StoreAsync(envelope, Guid.NewGuid());
 
@@ -316,7 +316,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = newerKnownHash.ToArray(),
             HighestMergedRevision = 8
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var envelope = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 10, originKey, marker: 0x10);
 
         var receipt = await service.StoreAsync(envelope, Guid.NewGuid());
@@ -357,7 +357,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = newerKnownHash.ToArray(),
             HighestMergedRevision = 20
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var envelope = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 15, originKey, marker: 0x15);
 
         var first = await service.StoreAsync(envelope, Guid.NewGuid());
@@ -400,7 +400,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = Enumerable.Repeat((byte)0x20, 32).ToArray(),
             HighestMergedRevision = 20
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var original = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 15, originKey, marker: 0x15);
         var fork = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 15, originKey, marker: 0x16);
 
@@ -440,7 +440,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = [],
             HighestMergedRevision = 20
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var retained = CreateSignedEnvelope(
             user,
             originDeviceId,
@@ -504,7 +504,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = [],
             HighestMergedRevision = 20
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var olderCoverage = new UserSnapshotCoverageEntry
         {
             OriginDeviceId = coveredDeviceId,
@@ -602,7 +602,7 @@ public sealed class UserSnapshotInboxServiceTests
             HighestStoredSnapshotHash = [],
             HighestMergedRevision = 5
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var localInventory = Inventory(
             user,
@@ -695,7 +695,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.IsEmpty(await database.UserSyncSnapshots.ListPendingForKeyEpochAsync(user.UId, user.KeyEpoch));
         MSTestAssert.IsNull(await database.UserSyncStates.GetAsync(user.UId));
 
-        var unchangedUser = await database.Users.GetByIdAsNoTrackingAsync(user.UId);
+        var unchangedUser = await database.Users.GetDetachedByIdAsync(user.UId);
         MSTestAssert.IsNotNull(unchangedUser);
         CollectionAssert.AreEqual(originalGeneral, unchangedUser.EncryptedGeneralUserDataPayload);
         CollectionAssert.AreEqual(originalPasswords, unchangedUser.EncryptedUserPasswordsDataPayload);
@@ -733,9 +733,9 @@ public sealed class UserSnapshotInboxServiceTests
         var envelope = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 15, originKey, marker: 0x55);
 
         await service.StoreAsync(envelope, relayB);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var secondReceipt = await service.StoreAsync(envelope, relayC);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var row = await database.UserSyncSnapshots.GetAsync(
             user.UId,
@@ -809,7 +809,7 @@ public sealed class UserSnapshotInboxServiceTests
         var originalCanonical = user.EncryptedUserPasswordsDataPayload.ToArray();
         retained.Status = retainedStatus;
         database.UserSyncSnapshots.Update(retained);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         UserSnapshotReceiptResult? receipt = null;
         if (supersededBeforeDelivery && retainedStatus == UserSyncSnapshotStatus.RecoveryCandidate)
@@ -908,7 +908,7 @@ public sealed class UserSnapshotInboxServiceTests
             BackendJsonSerializerContext.Default.UserSnapshotEnvelope)!;
         publication.EnvelopePayload = [0x7B]; // Incomplete JSON in our own persisted evidence.
         database.UserSyncSnapshots.Update(publication);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var inbox = new UserSnapshotInboxService(database.Users, database.UserSyncSnapshots,
             database.UserRevisionKnowledge, identity, database.UnitOfWork, lifecycle,
             new FakeUserMembershipAuthorizationService(), syncFaults: new UserSyncFaultService(database.UserSyncFaults));
@@ -940,7 +940,7 @@ public sealed class UserSnapshotInboxServiceTests
         var envelope = CreateSignedEnvelope(user, localDeviceId, localInstanceId, 2, localKey, marker: 0x66);
 
         var receipt = await service.StoreAsync(envelope, Guid.NewGuid());
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         MSTestAssert.AreEqual(UserSnapshotReceiptState.Quarantined, receipt.State);
         MSTestAssert.HasCount(0, await database.UserSyncSnapshots.ListForUserAsync(user.UId));
@@ -974,7 +974,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.IsNotNull(knowledge);
         knowledge.HighestMergedRevision = 10;
         database.UserRevisionKnowledge.Update(knowledge);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var revisionSix = CreateSignedEnvelope(user, originDeviceId, originInstanceId, 6, originKey, marker: 0x66);
         var receipt = await service.StoreAsync(revisionSix, Guid.NewGuid());
@@ -1028,7 +1028,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(UserSyncSnapshotStatus.IsolatedFork, retained.Status);
         CollectionAssert.AreEqual(first.SnapshotHash, retained.SnapshotHash);
         MSTestAssert.AreEqual(relay, retained.LastReceivedFromDeviceId);
-        CollectionAssert.AreEqual(original, (await new UserRepository(readback).GetByIdAsNoTrackingAsync(user.UId))!.EncryptedPayload);
+        CollectionAssert.AreEqual(original, (await new UserRepository(readback).GetDetachedByIdAsync(user.UId))!.EncryptedPayload);
         MSTestAssert.HasCount(0, await new UserSyncFaultRepository(readback).ListForUserAsync(unaffected.UId));
         MSTestAssert.HasCount(1, scheduler.Calls);
         MSTestAssert.HasCount(0, await database.UserControlOperations.ListForUserAsync(user.UId));
@@ -1063,7 +1063,7 @@ public sealed class UserSnapshotInboxServiceTests
         else retained.EnvelopePayload = [0x7B];
         var originalBytes = retained.EnvelopePayload.ToArray();
         database.UserSyncSnapshots.Update(retained);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var replacement = CreateSignedEnvelope(user, author, origin, 6, key, marker: 0x22);
         MSTestAssert.AreEqual(UserSnapshotReceiptState.Quarantined, (await service.StoreAsync(replacement, Guid.NewGuid())).State);
         var isolated = (await database.UserSyncSnapshots.ListForUserAsync(user.UId)).Single();
@@ -1139,7 +1139,7 @@ public sealed class UserSnapshotInboxServiceTests
         };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         return user;
     }
 

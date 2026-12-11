@@ -467,7 +467,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
         if (validItems.Count == 0)
         {
-            await uow.SaveChangesAsync(ct);
+            await uow.FlushWritesAsync(ct);
             return true;
         }
 
@@ -505,7 +505,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
         if (sendItems.Count == 0)
         {
-            await uow.SaveChangesAsync(ct);
+            await uow.FlushWritesAsync(ct);
             return true;
         }
 
@@ -524,7 +524,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
         if (sendItems.Count == 0)
         {
-            await uow.SaveChangesAsync(ct);
+            await uow.FlushWritesAsync(ct);
             return true;
         }
 
@@ -551,7 +551,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
                 acknowledgedCount++;
         }
 
-        await uow.SaveChangesAsync(ct);
+        await uow.FlushWritesAsync(ct);
 
         foreach (var item in sendItems)
             await CleanupDetachedDeviceIfSyncCompletedAsync(scope.ServiceProvider, item.SyncItem, targetDevice.Id, ct);
@@ -845,7 +845,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
             if (!(bytes[0] == 10 || bytes[0] == 127 ||
                 bytes[0] == 172 && bytes[1] is >= 16 and <= 31 ||
                 bytes[0] == 192 && bytes[1] == 168)) continue;
-            var device = await devices.GetByIdAsNoTrackingAsync(id, ct);
+            var device = await devices.GetDetachedByIdAsync(id, ct);
             if (device is null || !device.IsTrusted || device.IsBlocked ||
                 !string.Equals(FingerprintUtil.NormalizeOrEmpty(device.TlsCertFingerprint),
                     FingerprintUtil.NormalizeOrEmpty(hint.TlsCertFingerprint), StringComparison.OrdinalIgnoreCase)) continue;
@@ -976,7 +976,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
             userDevices.Delete(userDevice);
         }
 
-        await uow.SaveChangesAsync(ct);
+        await uow.FlushWritesAsync(ct);
     }
 
 

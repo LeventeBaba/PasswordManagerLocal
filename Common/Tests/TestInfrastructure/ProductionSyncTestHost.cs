@@ -325,7 +325,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         foreach (var item in pending)
             queue.Delete(item);
 
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(ct);
+        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync(ct);
         return pending.Count;
     }
 

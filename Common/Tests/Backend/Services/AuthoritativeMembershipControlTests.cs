@@ -56,10 +56,10 @@ public sealed class AuthoritativeMembershipControlTests
         await database.UserControlOperations.AddAsync(CreateStoredRow(userId, UserControlOperationType.DeviceRemoval, 1));
 
         var conflict = await MSTestAssert.ThrowsExactlyAsync<StorageWriteException>(
-            () => database.UnitOfWork.SaveChangesAsync());
+            () => database.UnitOfWork.FlushWritesAsync());
         MSTestAssert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, conflict.Kind);
         MSTestAssert.AreEqual(typeof(UserControlOperation), conflict.RowType);
-        database.UnitOfWork.ClearTrackedChanges();
+        database.UnitOfWork.DiscardPendingWrites();
         MSTestAssert.IsEmpty(await database.UserControlOperations.ListForUserAsync(userId));
 
         var first = CreateStoredRow(userId, UserControlOperationType.DeviceAddition, 1);
@@ -68,7 +68,7 @@ public sealed class AuthoritativeMembershipControlTests
         second.Status = UserControlOperationStatus.Quarantined;
         await database.UserControlOperations.AddAsync(first);
         await database.UserControlOperations.AddAsync(second);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         MSTestAssert.HasCount(2, await database.UserControlOperations.ListForUserAsync(userId));
     }
 
@@ -122,7 +122,7 @@ public sealed class AuthoritativeMembershipControlTests
             UserId = user.UId, LocalOriginInstanceId = target.OriginInstanceId, NextOriginSequence = 1,
             AppliedKeyEpoch = 1, AppliedMembershipEpoch = 2
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var removalPayload = new DeviceRemovalPayload
         {

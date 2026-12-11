@@ -58,7 +58,7 @@ public sealed class FaultRecoveryDeviceRemovalTests
                 ConflictingHash = Enumerable.Repeat((byte)0x22, 32).ToArray(),
                 BlocksLogin = true, BlocksMerge = true, BlocksGarbageCollection = true
             });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         using (var scope = source.Services.CreateScope())
         {

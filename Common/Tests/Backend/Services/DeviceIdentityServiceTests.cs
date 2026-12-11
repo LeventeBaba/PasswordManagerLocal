@@ -50,7 +50,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.AreEqual(DeviceType.WindowsPc, first.DeviceType);
         Assert.AreEqual(DeviceType.WindowsPc, repository.Snapshot()!.DeviceType);
         Assert.AreEqual(1, repository.CreateCalls);
-        Assert.AreEqual(1, unitOfWork.SaveCalls);
+        Assert.AreEqual(1, unitOfWork.FlushCalls);
 
         var second = CreateService(provider);
         await second.InitializeAsync();
@@ -61,7 +61,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.AreEqual(first.FingerprintHex, second.FingerprintHex);
         Assert.AreEqual(DeviceType.WindowsPc, second.DeviceType);
         Assert.AreEqual(1, repository.CreateCalls);
-        Assert.AreEqual(1, unitOfWork.SaveCalls);
+        Assert.AreEqual(1, unitOfWork.FlushCalls);
     }
 
     [TestMethod]
@@ -109,7 +109,7 @@ public sealed class DeviceIdentityServiceTests
 
         Assert.IsFalse(service.IsInitialized);
         Assert.AreEqual(0, repository.CreateCalls);
-        Assert.AreEqual(0, unitOfWork.SaveCalls);
+        Assert.AreEqual(0, unitOfWork.FlushCalls);
     }
 
     [TestMethod]
@@ -128,7 +128,7 @@ public sealed class DeviceIdentityServiceTests
 
         Assert.IsTrue(service.IsSyncOn);
         Assert.AreEqual(1, repository.UpdateCalls);
-        Assert.AreEqual(2, unitOfWork.SaveCalls);
+        Assert.AreEqual(2, unitOfWork.FlushCalls);
         Assert.IsTrue(repository.Snapshot()?.IsSyncOn ?? false);
     }
 

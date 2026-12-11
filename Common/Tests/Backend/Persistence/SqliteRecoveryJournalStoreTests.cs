@@ -35,7 +35,7 @@ public sealed class SqliteRecoveryJournalStoreTests
             Assert.IsTrue(journal.HasActiveTransaction);
             journal.Add(row);
             Assert.IsNull(await journal.ReadPersistedAsync(row.Id, default));
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             var persisted = await journal.ReadPersistedAsync(row.Id, default);
             Assert.IsNotNull(persisted);
             Assert.AreNotSame(row, persisted);
@@ -48,7 +48,7 @@ public sealed class SqliteRecoveryJournalStoreTests
         await using (var transaction = await session.BeginTransactionAsync())
         {
             journal.Add(row);
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             await transaction.CommitAsync();
         }
 
@@ -59,12 +59,12 @@ public sealed class SqliteRecoveryJournalStoreTests
             row.EncryptedPayload = [4];
             journal.Update(row);
             Assert.AreEqual(UserRecoveryJournalState.PendingVerification, (await journal.ReadPersistedAsync(row.Id, default))!.State);
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             await transaction.CommitAsync();
         }
 
         otherJournal.Delete(stale);
-        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => otherSession.SaveChangesAsync());
+        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => otherSession.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
         var retained = (await baseline.UnitOfWork.ReadAsync("""
             SELECT "State", "EncryptedPayload" FROM "UserRecoveryJournals" WHERE "Id" = $id;

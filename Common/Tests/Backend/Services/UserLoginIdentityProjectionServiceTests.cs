@@ -331,7 +331,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             RemovalOperationHash = removalHash,
             CreatedAtUtc = DateTimeOffset.UtcNow
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         await service.RecalculateAsync(user.UId);
 
         var inbox = new UserSnapshotInboxService(
@@ -441,7 +441,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             OriginSignPublicKey = Enumerable.Repeat((byte)0x22, 32).ToArray(),
             OriginSignature = Enumerable.Repeat((byte)0x33, 64).ToArray()
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var projection = await service.RecalculateAsync(user.UId);
 
@@ -541,9 +541,9 @@ public sealed class UserLoginIdentityProjectionServiceTests
         user.SetGeneralUserDataVersion(version);
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         await service.SetCanonicalAsync(user, version);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         CryptographicOperations.ZeroMemory(bytes);
         return user;
     }
@@ -628,7 +628,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
                 BackendJsonSerializerContext.Default.UserSnapshotEnvelope),
             Status = status
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
     }
 
     private static SyncVersionStamp Stamp(long physical, long logical, Guid device, Guid instance) => new()

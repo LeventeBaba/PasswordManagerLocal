@@ -120,9 +120,9 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
         var userId = (await _userLookup.GetAndVerifyUserAsync(token, ct)).UId;
         return await _lifecycle.ExecuteAsync(userId, async lifecycleToken =>
         {
-            // Resolving the profile before taking the lifecycle lock may have tracked
-            // an older generation while post-login reconciliation was still running.
-            _uow.ClearTrackedChanges();
+            // Reload the profile under the lifecycle lock in case post-login
+            // reconciliation committed a newer generation.
+            _uow.DiscardPendingWrites();
             var user = await _userLookup.GetAndVerifyUserAsync(token, lifecycleToken);
             if (!_keyVault.TryGetEncryptionKey(token, out var activeKey))
                 throw new InvalidTokenException();
@@ -134,7 +134,7 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
             var forkProof = await EnsureRemovalAuthorityAsync(user, deviceId, lifecycleToken);
 
             await _snapshotMerge.TryMergePendingUnderLifecycleAsync(user.UId, key, UserSyncKeyConfidence.AuthenticatedSession, lifecycleToken);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             user = await _userLookup.GetAndVerifyUserAsync(token, lifecycleToken);
             forkProof = await EnsureRemovalAuthorityAsync(user, deviceId, lifecycleToken);
             var activeAuthorizations = await _membershipAuthorizations.ListActiveForDeviceAsync(user.UId, deviceId, lifecycleToken);
@@ -263,7 +263,7 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
                     ChangedAtTs = localSnapshot.CreatedAtUtc.ToUnixTimeMilliseconds()
                 }, localSnapshot.CreatedAtUtc.ToUnixTimeMilliseconds(), [deviceId], true, false, lifecycleToken);
                 await RemovePendingSyncsForUserToDeviceAsync(user.UId, deviceId, lifecycleToken);
-                await _uow.SaveChangesAsync(lifecycleToken);
+                await _uow.FlushWritesAsync(lifecycleToken);
                 await transaction.CommitAsync(lifecycleToken);
                 if (_garbageCollector is not null)
                 {
@@ -285,7 +285,7 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
             catch
             {
                 await transaction.RollbackAsync(CancellationToken.None);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 throw;
             }
         }, ct);

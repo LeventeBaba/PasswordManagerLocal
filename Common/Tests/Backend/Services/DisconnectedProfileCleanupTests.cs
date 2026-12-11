@@ -58,7 +58,7 @@ public sealed class DisconnectedProfileCleanupTests
                 OriginInstanceId = row.OriginInstanceId, KeyEpoch = row.UserKeyEpoch, OriginRevision = row.OriginRevision,
                 ObservedHash = row.SnapshotHash.ToArray(), ConflictingHash = row.ConflictingSnapshotHash.ToArray(), BlocksLogin = true
             });
-            await scope.ServiceProvider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().FlushWritesAsync();
         }
         using (var scope = target.Services.CreateScope())
         {

@@ -139,7 +139,7 @@ public sealed class DeviceEnrollmentRegistrationService : IDeviceEnrollmentRegis
         var syncIdentities = services.GetRequiredService<ISyncDeviceIdentityService>();
         var syncTasks = services.GetRequiredService<IDeviceSyncTaskService>();
 
-        var device = await devices.GetByIdAsNoTrackingAsync(parsedDeviceId, ct);
+        var device = await devices.GetDetachedByIdAsync(parsedDeviceId, ct);
         if (device is null || !device.IsTrusted || device.IsBlocked)
             return;
 

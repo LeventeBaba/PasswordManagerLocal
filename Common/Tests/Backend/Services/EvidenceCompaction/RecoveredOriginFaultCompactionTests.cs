@@ -123,7 +123,7 @@ public sealed class RecoveredOriginFaultCompactionTests
                 });
                 break;
         }
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         using var session = fixture.Db.OpenSession();
         Assert.AreEqual(0L, await new SqliteSynchronizationEvidenceCompactor(session, fixture.Lifecycle,
             fixture.MembershipFor(session)).CompactAsync());
@@ -148,7 +148,7 @@ public sealed class RecoveredOriginFaultCompactionTests
         var lifecycle = new BeforeFaultEntry(fixture.Lifecycle, async () =>
         {
             fixture.HealthyRow.Status = UserSyncSnapshotStatus.RecoveryCandidate;
-            fixture.Db.UserSyncSnapshots.Update(fixture.HealthyRow); await fixture.Db.UnitOfWork.SaveChangesAsync();
+            fixture.Db.UserSyncSnapshots.Update(fixture.HealthyRow); await fixture.Db.UnitOfWork.FlushWritesAsync();
         });
         Assert.AreEqual(0L, await new SqliteSynchronizationEvidenceCompactor(session, lifecycle, fixture.MembershipFor(session)).CompactAsync());
         Assert.AreEqual(fixture.Fault.DiagnosticCode, (await new UserSyncFaultRepository(session).GetByIdAsync(fixture.Fault.Id, default))!.DiagnosticCode);
@@ -194,8 +194,8 @@ public sealed class RecoveredOriginFaultCompactionTests
             Origin.AgreementPublicKey = new byte[32]; Origin.FingerprintHex = new string('B', 64);
             using var bundle = _material.CreateBundle("fault-compaction", RecoveryTestMaterial.Version(1000, Origin.LocalDeviceId, Origin.OriginInstanceId));
             var user = await _material.EncryptUserAsync(bundle, _key);
-            await Db.Users.AddAsync(user); await Db.UnitOfWork.SaveChangesAsync();
-            await MembershipFor(Db.UnitOfWork).CreateGenesisAsync(user); await Db.UnitOfWork.SaveChangesAsync();
+            await Db.Users.AddAsync(user); await Db.UnitOfWork.FlushWritesAsync();
+            await MembershipFor(Db.UnitOfWork).CreateGenesisAsync(user); await Db.UnitOfWork.FlushWritesAsync();
             OlderEnvelope = await _material.CreateEnvelopeAsync(bundle, _key, Origin, 5);
             HealthyEnvelope = await _material.CreateEnvelopeAsync(bundle, _key, Origin, 6);
             HealthyRow = RecoveryTestMaterial.CreateSnapshotRow(HealthyEnvelope, UserSyncSnapshotStatus.MergedReceipt);
@@ -215,9 +215,9 @@ public sealed class RecoveredOriginFaultCompactionTests
                 KeyEpoch = 1, MembershipEpoch = 1, OriginRevision = 5, ObservedHash = OlderEnvelope.SnapshotHash.ToArray(),
                 ExpectedHash = Hashing.SHA256Hash([7]), AffectedComponent = "Passwords", DiagnosticCode = "helyreállított-hibás-forrás", BlocksMerge = true
             });
-            await Db.UnitOfWork.SaveChangesAsync();
+            await Db.UnitOfWork.FlushWritesAsync();
             await faults.MarkOriginRecoveredAsync(UserId, Origin.LocalDeviceId, Origin.OriginInstanceId, 1, 6);
-            await Db.UnitOfWork.SaveChangesAsync();
+            await Db.UnitOfWork.FlushWritesAsync();
             Fault = (await Db.UserSyncFaults.ListForUserAsync(UserId)).Single();
         }
 

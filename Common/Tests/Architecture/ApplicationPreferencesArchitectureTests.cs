@@ -83,7 +83,6 @@ public sealed class ApplicationPreferencesArchitectureTests
         {
             "Avalonia",
             "System.Windows.Forms",
-            "Microsoft.EntityFrameworkCore",
             "ReactiveUI",
             "using Android.",
             "System.IO",

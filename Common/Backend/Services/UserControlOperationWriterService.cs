@@ -83,7 +83,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
             catch
             {
                 await transaction.RollbackAsync(CancellationToken.None);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 throw;
             }
         }, ct);
@@ -116,7 +116,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
         await PersistAppliedEnvelopeAsync(envelope, state, ct);
         state.AppliedKeyEpoch = user.KeyEpoch;
         _states.Update(state);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
     }
 
@@ -170,7 +170,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
         if (_loginIdentities is not null)
             await _loginIdentities.SetCanonicalAsync(user, user.GetGeneralUserDataVersion(), ct);
         _states.Update(state);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
     }
 
@@ -238,7 +238,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
         _states.Update(state);
         if (_revocationReceipts is not null)
             await _revocationReceipts.StageAppliedAsync(envelope, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
     }
 
@@ -272,7 +272,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
             UserControlOperationEnvelopeUtil.SerializeAccountDeletionPayload(payload));
         await PersistAppliedEnvelopeAsync(envelope, state, ct);
         _states.Update(state);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
     }
 

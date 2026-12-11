@@ -39,25 +39,25 @@ public sealed class SyncRuntimeCommittedTransitionTests
             await using (var rollback = await db.Db.UnitOfWork.BeginTransactionAsync())
             {
                 link.IsSyncOn = false; db.Db.UserDevices.Update(link);
-                await db.Db.UnitOfWork.SaveChangesAsync();
+                await db.Db.UnitOfWork.FlushWritesAsync();
                 await Task.Delay(150);
                 Assert.AreEqual(SyncRuntimeState.Running, runtime.Snapshot.State, "Uncommitted changes must not drive networking.");
                 await rollback.RollbackAsync();
             }
             Assert.AreEqual(1, calls.Count(call => call == "start:network"));
             link = (await db.Db.UserDevices.GetAsync(user.UId, peer.Id))!;
-            link.IsSyncOn = false; db.Db.UserDevices.Update(link); await db.Db.UnitOfWork.SaveChangesAsync();
+            link.IsSyncOn = false; db.Db.UserDevices.Update(link); await db.Db.UnitOfWork.FlushWritesAsync();
             await UntilAsync(() => runtime.Snapshot.State == SyncRuntimeState.Disabled);
-            link.IsSyncOn = true; db.Db.UserDevices.Update(link); await db.Db.UnitOfWork.SaveChangesAsync();
+            link.IsSyncOn = true; db.Db.UserDevices.Update(link); await db.Db.UnitOfWork.FlushWritesAsync();
             await UntilAsync(() => runtime.Snapshot.State == SyncRuntimeState.Running);
             peer = (await db.Db.Devices.GetByIdAsync(peer.Id))!;
-            peer.IsBlocked = true; db.Db.Devices.Update(peer); await db.Db.UnitOfWork.SaveChangesAsync();
+            peer.IsBlocked = true; db.Db.Devices.Update(peer); await db.Db.UnitOfWork.FlushWritesAsync();
             await UntilAsync(() => runtime.Snapshot.State == SyncRuntimeState.Disabled);
-            peer.IsBlocked = false; db.Db.Devices.Update(peer); await db.Db.UnitOfWork.SaveChangesAsync();
+            peer.IsBlocked = false; db.Db.Devices.Update(peer); await db.Db.UnitOfWork.FlushWritesAsync();
             await UntilAsync(() => runtime.Snapshot.State == SyncRuntimeState.Running);
             var member = (await db.Db.UserMembershipAuthorizations.ListActiveForDeviceAsync(user.UId, peer.Id)).Single();
             member.IsActive = false; member.EndedMembershipEpoch = 3;
-            db.Db.UserMembershipAuthorizations.Update(member); await db.Db.UnitOfWork.SaveChangesAsync();
+            db.Db.UserMembershipAuthorizations.Update(member); await db.Db.UnitOfWork.FlushWritesAsync();
             await UntilAsync(() => runtime.Snapshot.State == SyncRuntimeState.Disabled);
             Assert.AreEqual(3, calls.Count(call => call == "start:network"));
         }

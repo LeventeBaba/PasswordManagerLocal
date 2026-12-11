@@ -104,7 +104,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         await database.UserSyncSnapshots.AddAsync(Snapshot(user, quarantinedOriginId, quarantinedInstance, 9, UserSyncSnapshotStatus.IsolatedFork, 0x31, 0x32));
         await database.UserSyncSnapshots.AddAsync(Snapshot(user, historicalOriginId, historicalInstance, 7, UserSyncSnapshotStatus.MergedReceipt, 0x07, membershipEpoch: 1));
         await database.UserSyncSnapshots.AddAsync(Snapshot(user, olderReceiptOriginId, olderReceiptInstance, 15, UserSyncSnapshotStatus.MergedReceipt, 0x15));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var service = new UserSnapshotAntiEntropyService(
             database.Users,

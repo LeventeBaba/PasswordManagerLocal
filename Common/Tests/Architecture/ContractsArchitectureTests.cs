@@ -17,7 +17,7 @@ public sealed class ContractsArchitectureTests
     {
         var forbiddenPrefixes = new[]
         {
-            "Avalonia", "ReactiveUI", "Microsoft.EntityFrameworkCore",
+            "Avalonia", "ReactiveUI",
             "PasswordManagerLocal.Common.Backend", "PasswordManagerLocal.Windows",
             "Mono.Android", "System.Windows.Forms"
         };

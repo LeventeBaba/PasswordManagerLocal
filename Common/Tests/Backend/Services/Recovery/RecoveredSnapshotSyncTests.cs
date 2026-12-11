@@ -78,7 +78,7 @@ public sealed class RecoveredSnapshotSyncTests
                 Assert.AreEqual(UserDataRecoveryState.Recovered, recovered.State);
                 Assert.IsTrue(recovered.RecoveryRevision > evidenceRevision,
                     "Recovery must publish a newer revision of the retained verified data.");
-                var durable = (await users.GetByIdAsNoTrackingAsync(userId))!;
+                var durable = (await users.GetDetachedByIdAsync(userId))!;
                 var checkpoint = (await scope.ServiceProvider.GetRequiredService<IUserCanonicalCheckpointRepository>().GetAsync(userId))!;
                 UserCanonicalCheckpointUtil.Verify(durable, checkpoint, pair.Target.Identity);
                 Assert.AreEqual(UserLoginIdentityStatus.Active,

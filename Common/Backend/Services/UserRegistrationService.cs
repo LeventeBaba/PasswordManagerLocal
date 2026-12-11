@@ -367,13 +367,13 @@ public sealed class UserRegistrationService : IUserRegistrationService
                 LastPublishedContentHash = [],
                 LastUpdatedAtUtc = DateTimeOffset.UtcNow
             }, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
         }
         catch
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
     }

@@ -86,7 +86,7 @@ public sealed class DatabaseGrowthBaselineTests
         using var key = services.GetRequiredService<IUserSessionService>().GetEncryptionKeyFromToken(token);
         var snapshots = services.GetRequiredService<IUserSyncSnapshotRepository>();
         snapshots.DeleteRange(await snapshots.ListForUserAsync(userId));
-        await services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().SaveChangesAsync();
+        await services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().FlushWritesAsync();
         var user = (await services.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!;
         var damaged = user.EncryptedPayload.ToArray();
         damaged[0] ^= 0x5A;
@@ -111,7 +111,7 @@ public sealed class DatabaseGrowthBaselineTests
         after.WriteTo(TestContext, "no-evidence-recovery-after-12");
         before.AssertSameRows(after);
         Assert.AreEqual(0L, after.Rows["UserSyncSnapshots"]);
-        var persisted = (await readback.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId))!;
+        var persisted = (await readback.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(userId))!;
         CollectionAssert.AreEqual(damaged, persisted.EncryptedPayload);
         var retainedFault = (await faultRepository.ListActiveForUserAsync(userId))
             .Single(fault => fault.BlocksPublishing && fault.BlocksLogin);

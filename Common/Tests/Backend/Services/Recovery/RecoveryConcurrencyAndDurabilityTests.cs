@@ -87,7 +87,7 @@ public sealed class RecoveryConcurrencyAndDurabilityTests
         }
         using (var readback = database.OpenSession())
         {
-            var user = await new UserRepository(readback).GetByIdAsNoTrackingAsync(harness.UserId);
+            var user = await new UserRepository(readback).GetDetachedByIdAsync(harness.UserId);
             Assert.IsNotNull(user);
             CollectionAssert.AreEqual(damagedPayload, user.EncryptedPayload);
             var checkpoint = await new UserCanonicalCheckpointRepository(readback).GetAsync(harness.UserId);
@@ -146,7 +146,7 @@ public sealed class RecoveryConcurrencyAndDurabilityTests
             ObservedHash = Enumerable.Repeat((byte)0x55, 32).ToArray()
         };
         await database.UserSyncFaults.AddAsync(fault);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var before = (await database.Users.GetByIdAsync(harness.UserId))!.EncryptedPayload.ToArray();
         for (var attempt = 0; attempt < 12; attempt++)
         {
@@ -180,7 +180,7 @@ public sealed class RecoveryConcurrencyAndDurabilityTests
         Assert.IsFalse(harness.ActivationControl.FailNextActivation, "Recovery must reach the injected activation failure.");
         using var readback = database.OpenSession();
         var users = new UserRepository(readback);
-        var persisted = await users.GetByIdAsNoTrackingAsync(harness.UserId);
+        var persisted = await users.GetDetachedByIdAsync(harness.UserId);
         var checkpoint = await new UserCanonicalCheckpointRepository(readback).GetAsync(harness.UserId);
         Assert.IsNotNull(persisted);
         Assert.IsNotNull(checkpoint);

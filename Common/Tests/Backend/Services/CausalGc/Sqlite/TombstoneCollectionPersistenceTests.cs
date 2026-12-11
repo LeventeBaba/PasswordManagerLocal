@@ -54,7 +54,7 @@ public sealed class TombstoneCollectionPersistenceTests
         await using var restarted = await scenario.SqliteHost.RestartAsync();
         await using var scope = restarted.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
-        var user = (await services.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(scenario.UserId))!;
+        var user = (await services.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(scenario.UserId))!;
         var health = await services.GetRequiredService<IUserCanonicalHealthService>().VerifyAsync(user, scenario.Key,
             UserSyncKeyConfidence.ExplicitlyTrusted, recordFault: false);
         Assert.IsTrue(health.FullyVerified);
@@ -75,7 +75,7 @@ public sealed class TombstoneCollectionPersistenceTests
     {
         await using var scenario = await PendingCausalScenario.CreateSqliteAsync();
         var services = scenario.Services;
-        var old = (await services.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(scenario.UserId))!;
+        var old = (await services.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(scenario.UserId))!;
         // The independent monotonic clock may durably observe verified data outside a
         // user transaction. Establish that floor before measuring rollback accounting.
         using (await services.GetRequiredService<IUserDataReaderService>().GetAndVerifyUserDataBundleAsync(old, scenario.Key)) { }
@@ -167,7 +167,7 @@ public sealed class TombstoneCollectionPersistenceTests
         }
         await using var readback = scenario.SqliteHost.Services.CreateAsyncScope();
         var finalServices = readback.ServiceProvider;
-        var user = await finalServices.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(scenario.UserId);
+        var user = await finalServices.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(scenario.UserId);
         if (operation == "account-deletion")
         {
             Assert.IsNull(user); Assert.IsNotNull(await finalServices.GetRequiredService<IDeletedUserBarrierRepository>().GetAsync(scenario.UserId));
@@ -196,7 +196,7 @@ public sealed class TombstoneCollectionPersistenceTests
         Assert.IsTrue(await services.GetRequiredService<SqliteSynchronizationEvidenceCompactor>().CompactAsync(scenario.UserId) > 0);
         CollectionAssert.AreEqual(source.EnvelopePayload, (await snapshots.GetAsync(scenario.UserId, source.OriginDeviceId,
             source.OriginInstanceId, 2))!.EnvelopePayload);
-        var user = (await services.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(scenario.UserId))!;
+        var user = (await services.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(scenario.UserId))!;
         var corrupt = user.EncryptedPayload.ToArray(); corrupt[0] ^= 0x5A;
         using (var command = await services.GetRequiredService<SqliteSession>().CreateCommandAsync(
             "UPDATE Users SET EncryptedPayload = $payload WHERE UId = $user;"))
@@ -208,7 +208,7 @@ public sealed class TombstoneCollectionPersistenceTests
             scenario.Key, UserSyncKeyConfidence.ExplicitlyTrusted, UserDataRecoveryTrigger.ManualRetry);
         Assert.AreEqual(UserDataRecoveryState.Recovered, recovery.State);
         await using var reopened = scenario.SqliteHost.Services.CreateAsyncScope();
-        var restored = (await reopened.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(scenario.UserId))!;
+        var restored = (await reopened.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(scenario.UserId))!;
         var health = await reopened.ServiceProvider.GetRequiredService<IUserCanonicalHealthService>().VerifyAsync(restored,
             scenario.Key, UserSyncKeyConfidence.ExplicitlyTrusted, recordFault: false);
         Assert.IsTrue(health.FullyVerified);
@@ -227,10 +227,10 @@ public sealed class TombstoneCollectionPersistenceTests
             OriginInstanceId = scenario.PendingRow.OriginInstanceId, KeyEpoch = 2, MembershipEpoch = 2, OriginRevision = 1,
             ObservedHash = Hashing.SHA256Hash([99]), AffectedComponent = "Passwords", DiagnosticCode = "recovered-before-gc"
         });
-        await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         await faults.MarkOriginRecoveredAsync(scenario.UserId, scenario.PendingRow.OriginDeviceId,
             scenario.PendingRow.OriginInstanceId, 2, 2);
-        await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 
     private static async Task ApplyConcurrentControlAsync(PendingCausalScenario scenario, IServiceProvider services, string operation)
@@ -240,7 +240,7 @@ public sealed class TombstoneCollectionPersistenceTests
         // user lock. This control operation is concurrent with GC but must not use stale bytes.
         await lifecycle.ExecuteControlAsync(scenario.UserId, async ct =>
         {
-            var user = (await services.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(scenario.UserId, ct))!;
+            var user = (await services.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(scenario.UserId, ct))!;
             var members = await services.GetRequiredService<IUserMembershipAuthorizationRepository>().ListForUserAsync(scenario.UserId, ct);
             var envelope = new UserControlOperationEnvelope
             {

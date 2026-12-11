@@ -35,7 +35,7 @@ public sealed class BoundedStorageGrowthTests
             for (var index = 0; index < 64; index++)
             {
                 using var beforeScope = host.Services.CreateScope();
-                var before = (await beforeScope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId, ct))!;
+                var before = (await beforeScope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(userId, ct))!;
                 var checkpoint = await host.GetOnlyCanonicalCheckpointAsync(ct);
                 var rows = await SqliteStorageMeasurement.CaptureAsync(host, ct);
                 var passwords = (await host.Endpoints.GetSavedPasswordsAsync(token)).Passwords.Count;
@@ -50,7 +50,7 @@ public sealed class BoundedStorageGrowthTests
                 catch (StorageCapacityExceededException)
                 {
                     using var afterScope = host.Services.CreateScope();
-                    var after = (await afterScope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId, ct))!;
+                    var after = (await afterScope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(userId, ct))!;
                     CollectionAssert.AreEqual(before.EncryptedPayload, after.EncryptedPayload);
                     CollectionAssert.AreEqual(before.EncryptedUserPasswordsDataPayload, after.EncryptedUserPasswordsDataPayload);
                     CollectionAssert.AreEqual(before.IntegrityHash, after.IntegrityHash);

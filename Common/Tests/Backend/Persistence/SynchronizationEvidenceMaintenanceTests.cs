@@ -72,20 +72,20 @@ public sealed class SynchronizationEvidenceMaintenanceTests
         };
         await using (var transaction = await session.BeginTransactionAsync())
         {
-            await repository.AddAsync(snapshot); await session.SaveChangesAsync();
+            await repository.AddAsync(snapshot); await session.FlushWritesAsync();
             state.CapacityPressure(); Assert.IsFalse(state.TryBeginBatch(out _));
             await transaction.RollbackAsync();
         }
         state.CapacityPressure(); Assert.IsFalse(state.TryBeginBatch(out _));
-        await repository.AddAsync(snapshot); await session.SaveChangesAsync();
+        await repository.AddAsync(snapshot); await session.FlushWritesAsync();
         Assert.IsFalse(state.TryBeginBatch(out _));
         state.CapacityPressure(); Assert.IsTrue(state.TryBeginBatch(out _)); state.CompleteBatch(null);
         var retained = (await repository.GetAsync(user, snapshot.OriginDeviceId, snapshot.OriginInstanceId, 1))!;
         retained.ReceivedAtUtc = retained.ReceivedAtUtc.AddMinutes(1);
-        repository.Update(retained); await session.SaveChangesAsync();
+        repository.Update(retained); await session.FlushWritesAsync();
         state.CapacityPressure(); Assert.IsFalse(state.TryBeginBatch(out _));
         retained.Status = UserSyncSnapshotStatus.MergedReceipt;
-        repository.Update(retained); await session.SaveChangesAsync();
+        repository.Update(retained); await session.FlushWritesAsync();
         state.CapacityPressure(); Assert.IsTrue(state.TryBeginBatch(out _)); state.CompleteBatch(null);
     }
 }

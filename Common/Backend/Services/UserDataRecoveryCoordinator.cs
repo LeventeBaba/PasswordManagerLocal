@@ -305,7 +305,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 var code = preparationConflict is RecoveryEvidenceConflictException evidenceConflict
                     ? evidenceConflict.DiagnosticCode : "deterministic-recovery-conflict";
                 await RecordPreparationConflictAsync(userId, code, preparationConflict is DeterministicSyncConflictException, ct);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(UserDataRecoveryState.ControlPlaneConflict, DiagnosticCode: code);
             }
@@ -315,7 +315,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 if (localFaults.Count != 0)
                 {
                     await _faults.MarkLocalCanonicalRecoveredAsync(userId, ct);
-                    await _uow.SaveChangesAsync(ct);
+                    await _uow.FlushWritesAsync(ct);
                     await transaction.CommitAsync(ct);
                 }
                 else await transaction.RollbackAsync(ct);
@@ -330,7 +330,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 {
                     // Envelope/authentication failures are independently attributable and may be
                     // retained, but the supplied password is still not proof of local corruption.
-                    await _uow.SaveChangesAsync(ct);
+                    await _uow.FlushWritesAsync(ct);
                     await transaction.CommitAsync(ct);
                     return new UserDataRecoveryResult(UserDataRecoveryState.KeyNotTrusted, DiagnosticCode: "no-key-confirming-evidence");
                 }
@@ -343,7 +343,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                     localFaults,
                     ct);
                 MarkAttempt(localFaults, now, recovering: false);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(UserDataRecoveryState.AwaitingPeerEvidence, DiagnosticCode: "no-authenticated-recovery-evidence");
             }
@@ -391,7 +391,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
 
             if (!keyConfirmed)
             {
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(
                     UserDataRecoveryState.KeyNotTrusted,
@@ -412,7 +412,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
             if (!reconstruction.Reconstructed)
             {
                 SetAwaitingEvidence(localFaults, now);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(
                     UserDataRecoveryState.NoHealthyCandidate,
@@ -440,7 +440,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
             // fault transitions all remain inside this transaction.
             await _canonicalHealth.UpdateCheckpointAsync(user, ct);
             // Publication reads coverage from storage inside this transaction.
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             var localSnapshot = await _publisher.GetOrCreatePreparedRecoveryAsync(user, prepared, ct);
             await _queueWriter.EnqueueAsync(
                 new SyncItem
@@ -503,7 +503,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
             }
 
             // The projection must see the final snapshot and fault states before commit.
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
             if (await _deletionBarriers.ExistsAsync(userId, ct))
                 throw new AccountDeletedDuringRecoveryException();
@@ -518,7 +518,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
             }
 
             await _membershipAuthorization.VerifyLocalInstallationAsync(user.UId, user.KeyEpoch, user.MembershipEpoch, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
 
             try { _bundleSync.ObserveCommittedRecovery(prepared); }
@@ -539,25 +539,25 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
         catch (AccountDeletedDuringRecoveryException)
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return new UserDataRecoveryResult(UserDataRecoveryState.AccountDeleted, DiagnosticCode: "account-deleted-during-recovery");
         }
         catch (StorageWriteException ex) when (ex.Kind == StorageWriteException.FailureKind.StaleRow)
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return new UserDataRecoveryResult(UserDataRecoveryState.TransactionConflict, DiagnosticCode: "recovery-transaction-conflict");
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
         catch
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             if (await _deletionBarriers.ExistsAsync(userId, ct))
                 return new UserDataRecoveryResult(UserDataRecoveryState.AccountDeleted, DiagnosticCode: "account-deleted-during-recovery");
             await PersistRetryableFailureAsync(userId, ct);
@@ -847,15 +847,15 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 fault.NextRecoveryAttemptAtUtc = now.Add(CalculateBackoff(fault.RecoveryAttemptCount));
                 _faultRepository.Update(fault);
             }
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await retry.CommitAsync(ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
-        catch { _uow.ClearTrackedChanges(); }
+        catch { _uow.DiscardPendingWrites(); }
     }
 
     private byte[] CaptureLocalIdentity() => Hashing.SHA256Hash(hash =>

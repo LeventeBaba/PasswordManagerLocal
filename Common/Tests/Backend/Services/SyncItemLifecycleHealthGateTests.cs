@@ -30,7 +30,7 @@ public sealed class SyncItemLifecycleHealthGateTests
         };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var health = new RejectingCanonicalHealthService();
         var lifecycle = new SyncItemLifecycleService(

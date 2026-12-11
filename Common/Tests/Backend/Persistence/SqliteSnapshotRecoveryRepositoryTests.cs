@@ -28,7 +28,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         await snapshots.AddAsync(pending);
         await snapshots.AddAsync(candidate);
         await snapshots.AddAsync(fork);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         Assert.AreEqual(pending.Id, (await snapshots.ListPendingAsync(user.UId, user.KeyEpoch, user.MembershipEpoch)).Single().Id);
         Assert.AreEqual(2, (await snapshots.ListPendingForKeyEpochAsync(user.UId, user.KeyEpoch)).Count);
@@ -45,11 +45,11 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         replacement.SnapshotHash = [0x39];
         replacement.EnvelopePayload = [0x45];
         other.Update(replacement);
-        await otherSession.SaveChangesAsync();
+        await otherSession.FlushWritesAsync();
 
         stale.Status = UserSyncSnapshotStatus.IsolatedCorrupt;
         snapshots.Update(stale);
-        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.SaveChangesAsync());
+        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(typeof(UserSyncSnapshot), conflict.RowType);
         Assert.IsNull(await snapshots.GetExactAsync(user.UId, pending.OriginDeviceId, pending.OriginInstanceId, user.KeyEpoch, 1));
@@ -80,7 +80,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
             UserId = user.UId, OriginDeviceId = first.OriginDeviceId, OriginInstanceId = first.OriginInstanceId,
             UserKeyEpoch = user.KeyEpoch + 1, HighestStoredRevision = 1, HighestStoredSnapshotHash = [0x41]
         });
-        Assert.AreEqual(2, await session.SaveChangesAsync());
+        Assert.AreEqual(2, await session.FlushWritesAsync());
 
         var epochs = await baseline.UserRevisionKnowledge.ListForOriginAsync(user.UId, first.OriginDeviceId, first.OriginInstanceId);
         CollectionAssert.AreEqual(new[] { user.KeyEpoch, user.KeyEpoch + 1 }, epochs.Select(row => row.UserKeyEpoch).ToArray());
@@ -114,14 +114,14 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         var now = new DateTimeOffset(2026, 11, 7, 20, 0, 0, TimeSpan.Zero);
         recorded.NextRecoveryAttemptAtUtc = now.AddMinutes(1);
         faults.Update(recorded);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
         Assert.AreEqual(0, (await faults.ListRecoverableLocalCanonicalAsync(now)).Count);
         Assert.AreEqual(recorded.Id, (await faults.ListRecoverableLocalCanonicalAsync(now.AddMinutes(1))).Single().Id);
 
         await service.MarkLocalCanonicalRecoveredAsync(user.UId);
         Assert.IsFalse(await faults.HasBlockingPublishingFaultAsync(user.UId));
         Assert.IsNull(await faults.GetActiveAsync(user.UId, descriptor.Scope, descriptor.Kind, null, null, null));
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.AreEqual(UserSyncHealthStatus.Recovered, (await baseline.UserSyncFaults.ListForUserAsync(user.UId)).Single().Status);
     }
 
@@ -137,7 +137,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         await database.UserSyncSnapshots.AddAsync(row);
         Assert.IsTrue(await database.UserSyncSnapshots.HasIsolatedForkAsync(user.UId));
         Assert.IsFalse(await database.UserSyncSnapshots.HasIsolatedForkAsync(unaffected.UId));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         using (var readback = database.OpenSession())
             Assert.IsTrue(await new UserSyncSnapshotRepository(readback).HasIsolatedForkAsync(user.UId));
         await using (var transaction = await database.UnitOfWork.BeginTransactionAsync())
@@ -147,7 +147,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
             Assert.IsFalse(await database.UserSyncSnapshots.HasIsolatedForkAsync(user.UId));
             await transaction.RollbackAsync();
         }
-        database.UnitOfWork.ClearTrackedChanges();
+        database.UnitOfWork.DiscardPendingWrites();
         Assert.IsTrue(await database.UserSyncSnapshots.HasIsolatedForkAsync(user.UId));
         row = (await database.UserSyncSnapshots.ListForUserAsync(user.UId)).Single();
         database.UserSyncSnapshots.Delete(row);
@@ -159,7 +159,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         var user = new User { KeyEpoch = 2, MembershipEpoch = 3 };
         user.GenerateIntegrityHash();
         await baseline.Users.AddAsync(user);
-        await baseline.UnitOfWork.SaveChangesAsync();
+        await baseline.UnitOfWork.FlushWritesAsync();
         return user;
     }
 

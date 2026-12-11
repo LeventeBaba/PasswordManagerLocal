@@ -110,9 +110,9 @@ internal sealed class CoordinatorHarness : IDisposable
         {
             var localUser = await material.EncryptUserAsync(localBundle, key);
             await database.Users.AddAsync(localUser);
-            await database.UnitOfWork.SaveChangesAsync();
+            await database.UnitOfWork.FlushWritesAsync();
             await canonicalHealth.UpdateCheckpointAsync(localUser);
-            await database.UnitOfWork.SaveChangesAsync();
+            await database.UnitOfWork.FlushWritesAsync();
             // Corrupt the ciphertext after committing the signed checkpoint.
             var corruptedPayload = localUser.EncryptedPayload.ToArray();
             corruptedPayload[0] ^= 0x5A;
@@ -133,7 +133,7 @@ internal sealed class CoordinatorHarness : IDisposable
                     0x63)]);
             var envelope = await material.CreateEnvelopeAsync(candidateBundle, key, remoteIdentity, revision: 4);
             await database.UserSyncSnapshots.AddAsync(RecoveryTestMaterial.CreateSnapshotRow(envelope));
-            await database.UnitOfWork.SaveChangesAsync();
+            await database.UnitOfWork.FlushWritesAsync();
         }
 
         IUserMembershipAuthorizationService membership = new FakeUserMembershipAuthorizationService
@@ -150,7 +150,7 @@ internal sealed class CoordinatorHarness : IDisposable
             await real.CreateGenesisAsync(user);
             await new UserMembershipAuthorizationService(database.UserMembershipAuthorizations,
                 database.UserOriginRemovalCutoffs, remoteIdentity, database.UserControlOperations).CreateGenesisAsync(user);
-            await database.UnitOfWork.SaveChangesAsync();
+            await database.UnitOfWork.FlushWritesAsync();
             membership = real;
         }
         var preparation = new ControllableRecoveryPreparationService(new UserSnapshotBatchVerificationService(verification));
@@ -196,7 +196,7 @@ internal sealed class CoordinatorHarness : IDisposable
             };
             target.GenerateIntegrityHash();
             await database.Devices.AddAsync(target);
-            await database.UnitOfWork.SaveChangesAsync();
+            await database.UnitOfWork.FlushWritesAsync();
             var lifecycleItems = new SyncItemLifecycleService(database.SyncItems, database.SyncQueue,
                 database.Users, database.Devices, database.UserDevices, database.Tombstones,
                 new LocalDeviceMatcherService(localIdentity), canonicalHealth);

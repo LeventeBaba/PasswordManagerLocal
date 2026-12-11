@@ -18,7 +18,7 @@ internal static class EnrollmentIntegrationTestSupport
         Assert.AreEqual(expectedState, (await target.Endpoints.GetDeviceEnrollmentStatusAsync()).State);
         using var scope = target.Services.CreateScope();
         var services = scope.ServiceProvider;
-        Assert.IsNull(await services.GetRequiredService<IDeviceRepository>().GetByIdAsNoTrackingAsync(sourceDeviceId));
+        Assert.IsNull(await services.GetRequiredService<IDeviceRepository>().GetDetachedByIdAsync(sourceDeviceId));
         Assert.IsNull(await services.GetRequiredService<IUserCanonicalCheckpointRepository>().GetAsync(userId));
         Assert.AreEqual(0, (await services.GetRequiredService<IUserControlOperationRepository>().ListForUserAsync(userId)).Count);
         Assert.AreEqual(0, (await services.GetRequiredService<IUserMembershipAuthorizationRepository>().ListForUserAsync(userId)).Count);

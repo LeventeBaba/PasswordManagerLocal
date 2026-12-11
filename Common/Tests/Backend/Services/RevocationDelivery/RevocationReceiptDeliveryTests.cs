@@ -317,7 +317,7 @@ public sealed class RevocationReceiptDeliveryTests
         await using var node = RevocationDeliveryNode.Wrap(scenario);
         // Remove the locally retained addition too, to model a terminal-deletion receiver with incomplete public history.
         node.Db.UserControlOperations.DeleteRange(await node.Db.UserControlOperations.ListForUserAsync(scenario.User.UId));
-        await node.Db.UnitOfWork.SaveChangesAsync();
+        await node.Db.UnitOfWork.FlushWritesAsync();
         var completeProofs = scenario.Operation.RevocationHistoryProofs.ToList();
         scenario.Operation.RevocationHistoryProofs.Clear(); // Auxiliary proof loss cannot change immutable operation identity.
         await node.ApplyAsync(scenario.Operation);
@@ -354,18 +354,18 @@ public sealed class RevocationReceiptDeliveryTests
         await using var node = RevocationDeliveryNode.Wrap(scenario);
         await node.ApplyAsync(scenario.Operation);
         var state = (await node.Db.UserControlStates.GetAsync(scenario.User.UId))!;
-        state.HasConflict = true; node.Db.UserControlStates.Update(state); await node.Db.UnitOfWork.SaveChangesAsync();
+        state.HasConflict = true; node.Db.UserControlStates.Update(state); await node.Db.UnitOfWork.FlushWritesAsync();
         Assert.AreEqual(RevocationDeliveryState.Blocked, (await SnapshotAsync(node, scenario.Operation.OperationId)).State);
         await using (var transaction = await node.Db.UnitOfWork.BeginTransactionAsync())
         {
             await node.Delivery.StageHistoryResetAsync(scenario.User.UId);
-            await node.Db.UnitOfWork.SaveChangesAsync(); await transaction.CommitAsync();
+            await node.Db.UnitOfWork.FlushWritesAsync(); await transaction.CommitAsync();
         }
         state = (await node.Db.UserControlStates.GetAsync(scenario.User.UId))!;
         state.HasConflict = false; node.Db.UserControlStates.Update(state);
         node.Db.UserControlOperations.DeleteRange(await node.Db.UserControlOperations.ListForUserAsync(scenario.User.UId));
         node.Db.UserMembershipAuthorizations.DeleteRange(await node.Db.UserMembershipAuthorizations.ListForUserAsync(scenario.User.UId));
-        await node.Db.UnitOfWork.SaveChangesAsync();
+        await node.Db.UnitOfWork.FlushWritesAsync();
         Assert.AreEqual(RevocationDeliveryState.Blocked, (await SnapshotAsync(node, scenario.Operation.OperationId)).State);
         var dormant = await SnapshotAsync(node, scenario.Operation.OperationId);
         Assert.AreEqual(RevocationDeliveryWorkKind.DormantHistoryResetEvidence, dormant.WorkKind);
@@ -385,7 +385,7 @@ public sealed class RevocationReceiptDeliveryTests
         {
             await node.Delivery.StageHistoryResetAsync(scenario.User.UId);
             node.Db.UserControlOperations.DeleteRange(await node.Db.UserControlOperations.ListForUserAsync(scenario.User.UId));
-            await node.Db.UnitOfWork.SaveChangesAsync(); await transaction.CommitAsync();
+            await node.Db.UnitOfWork.FlushWritesAsync(); await transaction.CommitAsync();
         }
         Assert.AreEqual(RevocationDeliveryWorkKind.DormantHistoryResetEvidence,
             (await SnapshotAsync(node, scenario.Operation.OperationId)).WorkKind);
@@ -393,7 +393,7 @@ public sealed class RevocationReceiptDeliveryTests
         await node.Db.UserControlOperations.AddAsync(UserControlOperationMapping.ToStoredOperation(scenario.Operation,
             UserControlOperationEnvelopeUtil.Serialize(scenario.Operation), UserControlOperationStatus.Applied,
             DateTimeOffset.UtcNow, DateTimeOffset.UtcNow));
-        await node.Db.UnitOfWork.SaveChangesAsync();
+        await node.Db.UnitOfWork.FlushWritesAsync();
         var restored = await SnapshotAsync(node, scenario.Operation.OperationId);
         Assert.AreEqual(RevocationDeliveryState.Blocked, restored.State);
         Assert.AreEqual(RevocationDeliveryWorkKind.BlockedHistoryResetEvidence, restored.WorkKind);
@@ -460,7 +460,7 @@ public sealed class RevocationReceiptDeliveryTests
         foreach (var proof in next.Operation.RevocationHistoryProofs)
             await author.Db.UserControlOperations.AddAsync(UserControlOperationMapping.ToStoredOperation(proof,
                 UserControlOperationEnvelopeUtil.Serialize(proof), UserControlOperationStatus.Applied, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow));
-        await author.Db.UnitOfWork.SaveChangesAsync();
+        await author.Db.UnitOfWork.FlushWritesAsync();
         await author.ApplyAsync(next.Operation);
         await runtime.RefreshSyncEnabledAsync(); Assert.IsTrue(author.Identity.IsSyncOn);
         CollectionAssert.AreEqual(new[] { next.User.UId }, (await author.Delivery.ListPendingUserIdsAsync()).ToArray());

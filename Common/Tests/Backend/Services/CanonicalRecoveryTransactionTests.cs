@@ -50,7 +50,7 @@ public sealed class CanonicalRecoveryTransactionTests
             await using (var write = await other.BeginTransactionAsync())
             {
                 await users.AddAsync(unrelated);
-                await other.SaveChangesAsync();
+                await other.FlushWritesAsync();
                 await write.CommitAsync();
             }
             using var read = database.OpenSession();
@@ -82,13 +82,13 @@ public sealed class CanonicalRecoveryTransactionTests
                 new UserSyncFaultService(new UserSyncFaultRepository(writer)), harness.LocalIdentity);
             await using var transaction = await writer.BeginTransactionAsync(ct);
             await health.UpdateCheckpointAsync(current, ct);
-            await writer.SaveChangesAsync(ct);
+            await writer.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             expected = current.EncryptedPayload.ToArray();
         };
         Assert.AreEqual(UserDataRecoveryState.TransactionConflict, (await RecoverAsync(harness)).State);
         using var read = database.OpenSession();
-        var persisted = (await new UserRepository(read).GetByIdAsNoTrackingAsync(harness.UserId))!;
+        var persisted = (await new UserRepository(read).GetDetachedByIdAsync(harness.UserId))!;
         CollectionAssert.AreEqual(expected!, persisted.EncryptedPayload);
         using var verification = await harness.Verification.VerifyCanonicalAsync(persisted, harness.Key,
             UserSyncKeyConfidence.ExplicitlyTrusted);
@@ -122,7 +122,7 @@ public sealed class CanonicalRecoveryTransactionTests
             }, ct);
             var users = new UserRepository(writer);
             users.Delete((await users.GetByIdAsync(harness.UserId, ct))!);
-            await writer.SaveChangesAsync(ct);
+            await writer.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
         };
         Assert.AreEqual(UserDataRecoveryState.AccountDeleted, (await RecoverAsync(harness)).State);
@@ -165,7 +165,7 @@ public sealed class CanonicalRecoveryTransactionTests
             Kind = UserSyncFaultKind.CanonicalRootDecryptFailure, Status = UserSyncHealthStatus.AwaitingEvidence,
             RecoveryAttemptCount = 2, BlocksLogin = true, BlocksPublishing = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         harness.Preparation.AfterPreparationAsync = async ct =>
         {
             Assert.IsFalse(database.UnitOfWork.HasActiveTransaction);
@@ -201,7 +201,7 @@ public sealed class CanonicalRecoveryTransactionTests
         };
         Assert.AreEqual(UserDataRecoveryState.TransactionConflict, (await RecoverAsync(harness)).State, change);
         using var read = database.OpenSession();
-        var user = (await new UserRepository(read).GetByIdAsNoTrackingAsync(harness.UserId))!;
+        var user = (await new UserRepository(read).GetDetachedByIdAsync(harness.UserId))!;
         CollectionAssert.AreEqual(damaged, user.EncryptedPayload);
         var fault = (await new UserSyncFaultRepository(read).ListForUserAsync(harness.UserId)).Single();
         Assert.AreEqual(UserSyncHealthStatus.AwaitingEvidence, fault.Status);
@@ -335,7 +335,7 @@ public sealed class CanonicalRecoveryTransactionTests
         harness.Preparation.AfterPreparationAsync = null;
         Assert.AreEqual(UserDataRecoveryState.Recovered, (await RecoverAsync(harness)).State);
         using var fresh = database.OpenSession();
-        var user = (await new UserRepository(fresh).GetByIdAsNoTrackingAsync(harness.UserId))!;
+        var user = (await new UserRepository(fresh).GetDetachedByIdAsync(harness.UserId))!;
         var checkpoint = (await new UserCanonicalCheckpointRepository(fresh).GetAsync(harness.UserId))!;
         UserCanonicalCheckpointUtil.Verify(user, checkpoint, harness.LocalIdentity);
         Assert.AreEqual(UserLoginIdentityStatus.Active,
@@ -364,7 +364,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.AreEqual(stale ? UserDataRecoveryState.TransactionConflict : UserDataRecoveryState.ControlPlaneConflict,
             (await RecoverAsync(harness)).State);
         using var read = database.OpenSession();
-        CollectionAssert.AreEqual(before, (await new UserRepository(read).GetByIdAsNoTrackingAsync(harness.UserId))!.EncryptedPayload);
+        CollectionAssert.AreEqual(before, (await new UserRepository(read).GetDetachedByIdAsync(harness.UserId))!.EncryptedPayload);
         var faults = await new UserSyncFaultRepository(read).ListForUserAsync(harness.UserId);
         if (stale) Assert.HasCount(0, faults);
         else
@@ -395,7 +395,7 @@ public sealed class CanonicalRecoveryTransactionTests
     private static async Task AssertUncommittedAsync(SqliteRepositoryTestDatabase database, CoordinatorHarness harness, byte[] before)
     {
         using var read = database.OpenSession();
-        var user = (await new UserRepository(read).GetByIdAsNoTrackingAsync(harness.UserId))!;
+        var user = (await new UserRepository(read).GetDetachedByIdAsync(harness.UserId))!;
         CollectionAssert.AreEqual(before, user.EncryptedPayload);
         Assert.AreEqual(1L, (await new UserCanonicalCheckpointRepository(read).GetAsync(harness.UserId))!.CheckpointSequence);
         var snapshots = await new UserSyncSnapshotRepository(read).ListForUserAsync(harness.UserId);

@@ -89,7 +89,7 @@ public sealed class UserLoginIdentityProjectionService : IUserLoginIdentityProje
             async token =>
             {
                 var result = await RecalculateCoreAsync(userId, token);
-                await _uow.SaveChangesAsync(token);
+                await _uow.FlushWritesAsync(token);
                 return result;
             },
             ct);
@@ -106,7 +106,7 @@ public sealed class UserLoginIdentityProjectionService : IUserLoginIdentityProje
         foreach (var id in await _users.ListUserIdsAsync(ct))
         {
             if (_deletionBarriers is not null && await _deletionBarriers.ExistsAsync(id, ct)) continue;
-            var user = await _users.GetByIdAsNoTrackingAsync(id, ct);
+            var user = await _users.GetDetachedByIdAsync(id, ct);
             if (user is null) continue;
             if (_controlStates is not null && (await _controlStates.GetAsync(id, ct))?.HasConflict == true)
                 continue;

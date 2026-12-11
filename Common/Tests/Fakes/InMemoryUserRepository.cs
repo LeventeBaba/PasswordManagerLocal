@@ -97,13 +97,13 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult<User?>(null);
     }
 
-    public Task<User?> GetByIdAsNoTrackingAsync(Guid id, CancellationToken ct = default)
+    public Task<User?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default)
         => GetByIdAsync(id, ct);
 
     public Task<User?> GetByIdWithRelationsAsync(Guid id, CancellationToken ct = default)
         => GetByIdAsync(id, ct);
 
-    public Task<User?> GetByIdAsNoTrackingWithRelationsAsync(Guid id, CancellationToken ct = default)
+    public Task<User?> GetDetachedByIdWithRelationsAsync(Guid id, CancellationToken ct = default)
         => GetByIdAsync(id, ct);
 
 

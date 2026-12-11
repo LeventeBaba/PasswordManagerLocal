@@ -372,7 +372,7 @@ public sealed class DeviceEnrollmentEndToEndTests
                 PreviousMembershipEpoch = 1, ResultingMembershipEpoch = 2,
                 Status = UserControlOperationStatus.Rejected, EnvelopePayload = Encoding.UTF8.GetBytes("{rejected evidence")
             });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         await source.Endpoints.SetLocalUserSyncOnAsync(token, true);
         var code = await target.Endpoints.StartDeviceEnrollmentAsync();
@@ -547,7 +547,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         healthy.QuarantineReason = string.Empty;
         healthy.ConflictingSnapshotHash = [];
         snapshots.Update(healthy);
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 
     private static async Task<UserCanonicalCheckpoint?> GetOnlyCanonicalCheckpointAsync(

@@ -63,7 +63,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(26688, setup.Transport.LastPort);
         MSTestAssert.AreEqual("AABBCC", setup.Transport.LastFingerprint);
         MSTestAssert.AreEqual(1, setup.Transport.LastDeltas.Count);
-        MSTestAssert.AreEqual(1, setup.UnitOfWork.SaveCalls);
+        MSTestAssert.AreEqual(1, setup.UnitOfWork.FlushCalls);
     }
 
     [TestMethod]
@@ -82,7 +82,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.IsTrue(
             setup.EndpointRegistry.TryGetByFingerprint(setup.Endpoint.TlsCertFingerprint, out var retryEndpoint));
         MSTestAssert.AreEqual(1, setup.Queue.Items.Count(item => item.ProcessedAt is null));
-        MSTestAssert.AreEqual(0, setup.UnitOfWork.SaveCalls);
+        MSTestAssert.AreEqual(0, setup.UnitOfWork.FlushCalls);
 
         MSTestAssert.IsNotNull(retryEndpoint);
         setup.Transport.SendResult = true;

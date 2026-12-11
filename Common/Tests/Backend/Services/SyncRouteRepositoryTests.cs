@@ -41,7 +41,7 @@ public sealed class SyncRouteRepositoryTests
         await database.UserDevices.AddAsync(CreateRemoteLink(remoteSyncOffUser.UId, targetDevice.Id, isSyncOn: false, isDeleted: false));
         await database.UserDevices.AddAsync(CreateRemoteLink(deletedLinkUser.UId, targetDevice.Id, isSyncOn: true, isDeleted: true));
         await database.UserDevices.AddAsync(CreateRemoteLink(unrelatedRouteUser.UId, unrelatedDevice.Id, isSyncOn: true, isDeleted: false));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var allUserIds = new[]
         {
@@ -83,7 +83,7 @@ public sealed class SyncRouteRepositoryTests
         await database.Users.AddAsync(user);
         await database.Devices.AddAsync(device);
         await database.UserDevices.AddAsync(link);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var relationshipOnly = await database.UserDevices.GetAsync(user.UId, device.Id);
         MSTestAssert.IsNotNull(relationshipOnly);

@@ -56,13 +56,13 @@ public sealed class SqliteStorageBudgetTests
         using var hub = new BackendChangeEventHub(TimeProvider.System);
         using var session = new SqliteSession(vault.Connections, hub);
         StageWork(session); StageWork(session); StageWork(session);
-        await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.SaveChangesAsync());
+        await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT COUNT(*) FROM SyncItems;"));
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT SUM(UsedBytes) FROM StorageBudgets;"));
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
-        session.ClearTrackedChanges();
+        session.DiscardPendingWrites();
         StageWork(session);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.AreEqual(1L, await ScalarAsync(connection, "SELECT COUNT(*) FROM SyncItems;"));
         Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
     }
@@ -77,12 +77,12 @@ public sealed class SqliteStorageBudgetTests
         using var session = new SqliteSession(vault.Connections);
         await using var transaction = await session.BeginTransactionAsync();
         StageWork(session);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         StageWork(session); StageWork(session);
-        await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.SaveChangesAsync());
+        await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
         using (var count = await session.CreateCommandAsync("SELECT COUNT(*) FROM SyncItems;"))
             Assert.AreEqual(1L, Convert.ToInt64(await count.ExecuteScalarAsync()));
-        session.ClearTrackedChanges();
+        session.DiscardPendingWrites();
         await transaction.RollbackAsync();
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT SUM(UsedBytes) FROM StorageBudgets;"));
     }
@@ -117,19 +117,19 @@ public sealed class SqliteStorageBudgetTests
         var tombstones = new SyncTombstoneRepository(session);
         var id = Guid.NewGuid();
         await tombstones.UpsertAsync(id, SyncModelType.User, 1);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         await using var connection = vault.Connections.CreateConnection();
         await connection.OpenAsync();
         var used = await ScalarAsync(connection, "SELECT UsedBytes FROM StorageBudgets WHERE Category='Work';");
         await SetBudgetAsync(connection, "Work", used);
         await tombstones.UpsertAsync(id, SyncModelType.User, 2);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.AreEqual(used, await ScalarAsync(connection, "SELECT UsedBytes FROM StorageBudgets WHERE Category='Work';"));
         await tombstones.UpsertAsync(Guid.NewGuid(), SyncModelType.User, 1);
-        await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.SaveChangesAsync());
-        session.ClearTrackedChanges();
+        await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
+        session.DiscardPendingWrites();
         tombstones.Delete((await tombstones.GetAsync(id, SyncModelType.User))!);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT UsedBytes FROM StorageBudgets WHERE Category='Work';"));
     }
 

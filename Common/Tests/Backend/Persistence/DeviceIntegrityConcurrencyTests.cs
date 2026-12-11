@@ -27,7 +27,7 @@ public sealed class DeviceIntegrityConcurrencyTests
             LastModifiedAt = new DateTimeOffset(initialTime)
         };
         await database.Devices.AddAsync(seeded);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         using var observationSession = database.OpenSession();
         var observingDevices = new DeviceRepository(observationSession);
@@ -36,13 +36,13 @@ public sealed class DeviceIntegrityConcurrencyTests
         // Simulate another delta changing public metadata after the observation scope read the row.
         seeded.LastModifiedAt = seeded.LastModifiedAt.AddSeconds(1);
         database.Devices.Update(seeded);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var observedAt = initialTime.AddSeconds(2);
         observation.LastSeen = observedAt;
         observation.LastSync = observedAt;
         observingDevices.Update(observation);
-        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => observationSession.SaveChangesAsync());
+        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => observationSession.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(typeof(Device), conflict.RowType);
 
@@ -56,9 +56,9 @@ public sealed class DeviceIntegrityConcurrencyTests
         fresh.LastSeen = observedAt;
         fresh.LastSync = observedAt;
         freshDevices.Update(fresh);
-        await freshSession.SaveChangesAsync();
+        await freshSession.FlushWritesAsync();
 
-        var persisted = (await database.Devices.GetByIdAsNoTrackingAsync(seeded.Id))!;
+        var persisted = (await database.Devices.GetDetachedByIdAsync(seeded.Id))!;
         Assert.IsTrue(persisted.IsIntegrityValid(), "Endpoint hints require a valid device integrity hash.");
         Assert.AreEqual(seeded.LastModifiedAt, persisted.LastModifiedAt);
         Assert.AreEqual(observedAt, persisted.LastSeen);

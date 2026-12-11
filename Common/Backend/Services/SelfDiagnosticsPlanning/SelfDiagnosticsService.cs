@@ -35,7 +35,7 @@ public sealed partial class SelfDiagnosticsService
             // Preserve unresolved evidence. A local history problem must not become
             // a false accusation or automatic penalty against a connected device.
             BackendDebugLog.Warning($"Pending evidence needs recovery review. UserId={user.UId}.", ex, "SelfDiagnostics");
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return false;
         }
     }

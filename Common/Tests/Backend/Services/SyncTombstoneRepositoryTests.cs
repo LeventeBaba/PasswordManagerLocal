@@ -71,7 +71,7 @@ public sealed class SyncTombstoneRepositoryTests
 
         await database.Tombstones.UpsertAsync(modelId, SyncModelType.User, olderTs);
         await database.Tombstones.UpsertAsync(modelId, SyncModelType.User, newerTs);
-        Assert.AreEqual(1, await database.UnitOfWork.SaveChangesAsync());
+        Assert.AreEqual(1, await database.UnitOfWork.FlushWritesAsync());
 
         var tombstone = (await database.Tombstones.GetAsync(modelId, SyncModelType.User))!;
         Assert.AreEqual(modelId, tombstone.ModelId);

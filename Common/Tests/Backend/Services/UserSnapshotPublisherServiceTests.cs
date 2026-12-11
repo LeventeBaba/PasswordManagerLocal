@@ -30,7 +30,7 @@ public sealed class UserSnapshotPublisherServiceTests
         var users = new UserRepository(writes);
         var user = CreateUser();
         await users.AddAsync(user);
-        await writes.SaveChangesAsync();
+        await writes.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
         var service = new UserSnapshotPublisherService(
@@ -96,7 +96,7 @@ public sealed class UserSnapshotPublisherServiceTests
         var users = new UserRepository(writes);
         var user = CreateUser();
         await users.AddAsync(user);
-        await writes.SaveChangesAsync();
+        await writes.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
         var service = new UserSnapshotPublisherService(
@@ -130,7 +130,7 @@ public sealed class UserSnapshotPublisherServiceTests
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = CreateUser();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
         var service = new UserSnapshotPublisherService(
@@ -166,7 +166,7 @@ public sealed class UserSnapshotPublisherServiceTests
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = CreateUser();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
         var lifecycle = new UserLifecycleCoordinator();
@@ -216,7 +216,7 @@ public sealed class UserSnapshotPublisherServiceTests
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = CreateUser();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
         var lifecycle = new UserLifecycleCoordinator();
@@ -232,7 +232,7 @@ public sealed class UserSnapshotPublisherServiceTests
         first.Status = UserSyncSnapshotStatus.IsolatedCorrupt;
         first.QuarantineReason = "canonical-checkpoint-mismatch";
         database.UserSyncSnapshots.Update(first);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var recoveredPublisher = new UserSnapshotPublisherService(
             database.UserSyncSnapshots,

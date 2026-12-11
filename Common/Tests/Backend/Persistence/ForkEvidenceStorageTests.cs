@@ -25,7 +25,7 @@ public sealed class ForkEvidenceStorageTests
             EnvelopePayload = [0x11], SnapshotHash = [0x22], OriginSignPublicKey = [0x33], OriginSignature = [0x44]
         };
         await database.UserSyncSnapshots.AddAsync(snapshot);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         await using var connection = database.Connections.CreateConnection();
         await connection.OpenAsync();
         foreach (var table in new[] { "UserSyncSnapshots", "UserRevisionKnowledge", "UserSyncFaults" })

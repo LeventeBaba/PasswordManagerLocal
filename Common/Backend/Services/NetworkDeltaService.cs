@@ -153,7 +153,7 @@ public sealed class NetworkDeltaService : INetworkDeltaService
                 sourceDevice.Id,
                 ct);
             await _lifecycle.TouchSourceDeviceAsync(sourceDevice, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return new NetworkDeltaApplyResult(delta.Ts, null, receipt);
         }
 
@@ -166,21 +166,21 @@ public sealed class NetworkDeltaService : INetworkDeltaService
         if (await _replay.IsBlockedByNewerTombstoneAsync(payload, delta.Ts, ct))
         {
             await _lifecycle.TouchSourceDeviceAsync(sourceDevice, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return new NetworkDeltaApplyResult(delta.Ts);
         }
 
         if (await _replay.IsAlreadyAppliedAsync(payload, delta.Ts, ct))
         {
             await _lifecycle.TouchSourceDeviceAsync(sourceDevice, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return new NetworkDeltaApplyResult(delta.Ts);
         }
 
         var applied = await _payloadApplier.ApplyAsync(payload, sourceDevice.Id, delta.Ts, ct);
 
         await _lifecycle.BeforeSaveAsync(payload, sourceDevice, applied, delta.Ts, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         await _lifecycle.AfterSaveAsync(payload, sourceDevice, applied, delta.Ts, ct);
 
         return new NetworkDeltaApplyResult(delta.Ts);
@@ -198,7 +198,7 @@ public sealed class NetworkDeltaService : INetworkDeltaService
         var inbox = _snapshotInbox;
         var receipt = await inbox.StoreAsync(envelope, sourceDevice.Id, ct);
         await _lifecycle.TouchSourceDeviceAsync(sourceDevice, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
 
         var durable = receipt.State is
             UserSnapshotReceiptState.StoredPending or
@@ -236,7 +236,7 @@ public sealed class NetworkDeltaService : INetworkDeltaService
             _postLogin.Schedule(envelope.UserId);
             return new NetworkDeltaApplyResult(transportTimestamp, receipt);
         }
-        var user = await users.GetByIdAsNoTrackingAsync(envelope.UserId, ct);
+        var user = await users.GetDetachedByIdAsync(envelope.UserId, ct);
         if (user is null || !keyResolver.TryResolve(user, out var key) || key is null)
             return new NetworkDeltaApplyResult(transportTimestamp, receipt);
 

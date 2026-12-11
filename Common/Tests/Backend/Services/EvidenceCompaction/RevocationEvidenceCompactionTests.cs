@@ -225,7 +225,7 @@ public sealed class RevocationEvidenceCompactionTests
         {
             await using var transaction = await scenario.Db.UnitOfWork.BeginTransactionAsync();
             await scenario.Db.RevocationReceipts.AddDebtAsync(debt);
-            await scenario.Db.UnitOfWork.SaveChangesAsync();
+            await scenario.Db.UnitOfWork.FlushWritesAsync();
             await transaction.CommitAsync();
         }
         await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(AddDebtAsync);
@@ -260,7 +260,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.IsTrue(File.Exists(scenario.Db.DatabasePath));
         using (var independent = scenario.Db.OpenSession())
         {
-            Assert.IsNotNull(await new UserRepository(independent).GetByIdAsNoTrackingAsync(scenario.User.UId));
+            Assert.IsNotNull(await new UserRepository(independent).GetDetachedByIdAsync(scenario.User.UId));
             Assert.IsFalse(await new DeletedUserBarrierRepository(independent).ExistsAsync(scenario.User.UId));
         }
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
@@ -293,7 +293,7 @@ public sealed class RevocationEvidenceCompactionTests
     {
         await using var transaction = await database.UnitOfWork.BeginTransactionAsync();
         database.RevocationReceipts.UpdateEvidence(evidence);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         await transaction.CommitAsync();
     }
 

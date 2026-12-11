@@ -43,7 +43,7 @@ public sealed class LocalUserDeviceLinkManager
         };
         link.GenerateIntegrityHash();
         await _localUserDevices.AddAsync(link, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         try { await _syncRuntime.RefreshSyncEnabledAsync(ct); }
         catch (Exception ex)
         {

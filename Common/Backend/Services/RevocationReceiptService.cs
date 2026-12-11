@@ -208,9 +208,9 @@ public sealed class RevocationReceiptService(
                                     ReceiptHash = row.ReceiptHash.ToArray()
                                 }, token);
                         }
-                        await uow.SaveChangesAsync(token); await transaction.CommitAsync(token);
+                        await uow.FlushWritesAsync(token); await transaction.CommitAsync(token);
                     }
-                    catch { await transaction.RollbackAsync(CancellationToken.None); uow.ClearTrackedChanges(); throw; }
+                    catch { await transaction.RollbackAsync(CancellationToken.None); uow.DiscardPendingWrites(); throw; }
                 }, ct);
             }
         }
@@ -243,16 +243,16 @@ public sealed class RevocationReceiptService(
                     if (receipt.Kind == RevocationReceiptKind.AppliedReceiptStored)
                         ValidateCustody(receipt, retained.Operation, await receipts.ListAsync(receipt.OperationId, token));
                     var conflictDetected = await StageReceiptAsync(receipt, token);
-                    await uow.SaveChangesAsync(token);
+                    await uow.FlushWritesAsync(token);
                     if (!conflictDetected) await StageCustodyAsync(evidence, retained.Operation, retained.Members, token);
-                    await uow.SaveChangesAsync(token);
+                    await uow.FlushWritesAsync(token);
                     await transaction.CommitAsync(token);
                     return conflictDetected;
                 }
                 catch
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    uow.ClearTrackedChanges();
+                    uow.DiscardPendingWrites();
                     throw;
                 }
             }, ct);

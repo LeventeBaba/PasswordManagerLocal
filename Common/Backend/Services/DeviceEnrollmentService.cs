@@ -601,7 +601,7 @@ public sealed class DeviceEnrollmentService : IDeviceEnrollmentService, IDeviceE
                             await commits.AddAsync(commit, lifecycleToken);
                         }
 
-                        await unitOfWork.SaveChangesAsync(lifecycleToken);
+                        await unitOfWork.FlushWritesAsync(lifecycleToken);
                         authoritativeCommitAttempted = true;
                         await transaction.CommitAsync(lifecycleToken);
                         authoritativeCommitCompleted = true;
@@ -611,7 +611,7 @@ public sealed class DeviceEnrollmentService : IDeviceEnrollmentService, IDeviceE
                     catch
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        unitOfWork.ClearTrackedChanges();
+                        unitOfWork.DiscardPendingWrites();
                         throw;
                     }
                 }, ct);
@@ -665,7 +665,7 @@ public sealed class DeviceEnrollmentService : IDeviceEnrollmentService, IDeviceE
                 var devices = completionScope.ServiceProvider.GetRequiredService<IDeviceRepository>();
                 var syncIdentities = completionScope.ServiceProvider.GetRequiredService<ISyncDeviceIdentityService>();
                 var pendingSyncActivation = completionScope.ServiceProvider.GetRequiredService<IPendingSyncActivationService>();
-                var remoteDevice = await devices.GetByIdAsNoTrackingAsync(endpoint.DeviceId, ct);
+                var remoteDevice = await devices.GetDetachedByIdAsync(endpoint.DeviceId, ct);
                 if (remoteDevice is not null)
                 {
                     syncIdentities.TryAdd(remoteDevice);
@@ -803,7 +803,7 @@ public sealed class DeviceEnrollmentService : IDeviceEnrollmentService, IDeviceE
         commit.CompletedAtUtc = succeeded ? DateTimeOffset.UtcNow : null;
         commit.Version = checked(commit.Version + 1);
         commits.Update(commit);
-        await unitOfWork.SaveChangesAsync(ct);
+        await unitOfWork.FlushWritesAsync(ct);
     }
 
 

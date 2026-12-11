@@ -123,7 +123,7 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
         await services.GetRequiredService<IUserRepository>().AddAsync(user);
         await services.GetRequiredService<IUserControlOperationRepository>().AddAsync(UserControlOperationMapping.ToStoredOperation(
             addition, UserControlOperationEnvelopeUtil.Serialize(addition), UserControlOperationStatus.Applied, addition.CreatedAtUtc, addition.CreatedAtUtc));
-        await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         if (_sqliteHost is not null)
         {
             var local = new LocalUserDevice { UserId = UserId, LocalDeviceIdentityId = origin.LocalDeviceId, IsSyncOn = false };
@@ -133,10 +133,10 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
                 UserId = UserId, LocalOriginInstanceId = origin.OriginInstanceId, AppliedKeyEpoch = 1,
                 AppliedMembershipEpoch = 2, NextOriginSequence = 2
             });
-            await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
             await services.GetRequiredService<IUserControlOperationWriterService>().CreateAppliedKeyEpochReplacementAsync(user, 1);
             await services.GetRequiredService<IUserCanonicalHealthService>().UpdateCheckpointAsync(user);
-            await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var snapshots = services.GetRequiredService<IUserSyncSnapshotRepository>();
         PendingRow = RecoveryTestMaterial.CreateSnapshotRow(pending, UserSyncSnapshotStatus.Pending);
@@ -159,7 +159,7 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
         {
             UserId = UserId, LocalOriginInstanceId = origin.OriginInstanceId, NextOriginRevision = 8
         });
-        await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 
     private static UserSnapshotCoverageEntry Coverage(UserSnapshotEnvelope envelope) => new()

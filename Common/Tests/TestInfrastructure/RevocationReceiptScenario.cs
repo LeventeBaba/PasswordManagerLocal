@@ -110,7 +110,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
         }
         await database.Users.AddAsync(user);
         foreach (var member in members) await database.UserMembershipAuthorizations.AddAsync(member);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var payload = UserControlOperationEnvelopeUtil.SerializeAccountDeletionPayload(
             UserControlOperationEnvelopeUtil.CreateAccountDeletionPayload(user, members));
         var operation = new UserControlOperationEnvelope

@@ -30,7 +30,7 @@ public sealed class BackendChangeUnitOfWorkTests
         await using (var transaction = await unitOfWork.BeginTransactionAsync())
         {
             users.Update(user);
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.FlushWritesAsync();
 
             Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
             await transaction.CommitAsync();
@@ -45,7 +45,7 @@ public sealed class BackendChangeUnitOfWorkTests
         user.EncryptedGeneralUserDataPayload = standalonePayload;
         user.GenerateIntegrityHash();
         users.Update(user);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
 
         var standalone = (await ReadExactlyAsync(subscription, 1)).Single().Notification!;
         Assert.AreEqual(3L, standalone.Sequence);
@@ -53,7 +53,7 @@ public sealed class BackendChangeUnitOfWorkTests
         Assert.AreEqual(user.UId, standalone.UserId);
 
         using var reader = new SqliteSession(database.Connections);
-        var persisted = await new UserRepository(reader).GetByIdAsNoTrackingAsync(user.UId);
+        var persisted = await new UserRepository(reader).GetDetachedByIdAsync(user.UId);
         Assert.IsNotNull(persisted);
         CollectionAssert.AreEqual(standalonePayload, persisted.EncryptedGeneralUserDataPayload);
     }
@@ -73,7 +73,7 @@ public sealed class BackendChangeUnitOfWorkTests
         user.LastModifiedAt = user.LastModifiedAt.AddSeconds(1);
         user.GenerateIntegrityHash();
         users.Update(user);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         Assert.AreEqual(committedSequence, hub.CurrentPosition.Sequence);
 
         user.EncryptedUserPasswordsDataPayload = [0x71, 0x72];
@@ -81,7 +81,7 @@ public sealed class BackendChangeUnitOfWorkTests
         await using (var transaction = await unitOfWork.BeginTransactionAsync())
         {
             users.Update(user);
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.FlushWritesAsync();
             Assert.AreEqual(committedSequence, hub.CurrentPosition.Sequence);
             await transaction.RollbackAsync();
         }
@@ -109,19 +109,19 @@ public sealed class BackendChangeUnitOfWorkTests
             ConcurrencyVersion = 1
         };
         await users.AddLoginIdentityStateAsync(identity);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         var sequenceAfterProjection = hub.CurrentPosition.Sequence;
 
         identity.VersionLogicalCounter++;
         identity.ConcurrencyVersion++;
         users.UpdateLoginIdentityState(identity);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         Assert.AreEqual(sequenceAfterProjection, hub.CurrentPosition.Sequence);
 
         identity.UsernameHash = Enumerable.Repeat((byte)0x04, 32).ToArray();
         identity.ConcurrencyVersion++;
         users.UpdateLoginIdentityState(identity);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
 
         Assert.AreEqual(sequenceAfterProjection + 1, hub.CurrentPosition.Sequence);
     }
@@ -155,7 +155,7 @@ public sealed class BackendChangeUnitOfWorkTests
         };
         user.GenerateIntegrityHash();
         await users.AddAsync(user);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         return user;
     }
 

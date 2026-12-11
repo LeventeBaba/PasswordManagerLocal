@@ -68,7 +68,7 @@ public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
                     try
                     {
                         receipt = await StoreCoreAsync(envelope, transportPeerDeviceId, token);
-                        await _uow.SaveChangesAsync(token);
+                        await _uow.FlushWritesAsync(token);
                         if (_loginIdentities is not null &&
                             receipt.State is not UserSnapshotReceiptState.Rejected and
                             not UserSnapshotReceiptState.RejectedAccountDeleted and
@@ -77,14 +77,14 @@ public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
                             not UserSnapshotReceiptState.ObsoleteRevision)
                         {
                             await _loginIdentities.RecalculateUnderLifecycleAsync(envelope.UserId, token);
-                            await _uow.SaveChangesAsync(token);
+                            await _uow.FlushWritesAsync(token);
                         }
                         await transaction.CommitAsync(token);
                     }
                     catch
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        _uow.ClearTrackedChanges();
+                        _uow.DiscardPendingWrites();
                         throw;
                     }
                 }

@@ -161,7 +161,7 @@
       "version": "11.0.1",
       "licenseExpression": "MIT",
       "copyrightNotice": "Copyright (c) .NET Foundation and Contributors.",
-      "sourceUrl": "https://github.com/dotnet/efcore",
+      "sourceUrl": "https://learn.microsoft.com/dotnet/standard/data/sqlite/",
       "platforms": ["Windows", "Android"],
       "packages": [
         { "name": "Microsoft.Data.Sqlite.Core", "version": "11.0.1" }

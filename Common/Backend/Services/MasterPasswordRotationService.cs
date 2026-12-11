@@ -157,14 +157,14 @@ public sealed class MasterPasswordRotationService : IMasterPasswordRotationServi
                 activateTargets: false,
                 ct);
 
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
         }
         catch
         {
             await transaction.RollbackAsync(CancellationToken.None);
             canonicalBackup.Restore(user);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             canonicalBackup.ZeroCopies();
             throw;
         }
@@ -192,7 +192,7 @@ public sealed class MasterPasswordRotationService : IMasterPasswordRotationServi
             if (user.SavedKey is not null)
                 CryptographicOperations.ZeroMemory(user.SavedKey);
             user.SavedKey = null;
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             invalidatedAnySession |= InvalidateToken(request.Token, AuthSessionInvalidationReason.ProfilePasswordChanged);
             postCommitFailure = ex;
         }

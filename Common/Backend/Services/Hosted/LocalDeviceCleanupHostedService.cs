@@ -33,7 +33,7 @@ public sealed class LocalDeviceCleanupHostedService : IBackendHostedService
         foreach (var device in localRows)
             devices.Delete(device);
 
-        await uow.SaveChangesAsync(ct);
+        await uow.FlushWritesAsync(ct);
     }
 
     public Task StopAsync(CancellationToken ct = default) => Task.CompletedTask;

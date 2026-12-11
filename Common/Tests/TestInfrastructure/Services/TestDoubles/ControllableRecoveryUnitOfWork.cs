@@ -7,8 +7,8 @@ internal sealed class ControllableRecoveryUnitOfWork(IUnitOfWork inner) : IUnitO
     public Func<CancellationToken, Task>? BeforeCommitAsync { get; set; }
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
         new Transaction(await inner.BeginTransactionAsync(ct), this);
-    public Task<int> SaveChangesAsync(CancellationToken ct = default) => inner.SaveChangesAsync(ct);
-    public void ClearTrackedChanges() => inner.ClearTrackedChanges();
+    public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
+    public void DiscardPendingWrites() => inner.DiscardPendingWrites();
 
     private sealed class Transaction(IUnitOfWorkTransaction inner, ControllableRecoveryUnitOfWork owner) : IUnitOfWorkTransaction
     {

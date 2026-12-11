@@ -109,7 +109,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         CollectionAssert.AreEqual(new[] { winnerUser }, (await GetUserIdsAsync(target)).ToArray());
         using var scope = target.Services.CreateScope();
         var services = scope.ServiceProvider;
-        Assert.IsNull(await services.GetRequiredService<IDeviceRepository>().GetByIdAsNoTrackingAsync(loser.Identity.LocalDeviceId));
+        Assert.IsNull(await services.GetRequiredService<IDeviceRepository>().GetDetachedByIdAsync(loser.Identity.LocalDeviceId));
         Assert.AreEqual(0, (await services.GetRequiredService<IUserMembershipAuthorizationRepository>().ListForUserAsync(loserUser)).Count);
         Assert.AreEqual(0, (await services.GetRequiredService<IUserControlOperationRepository>().ListForUserAsync(loserUser)).Count);
         Assert.AreEqual(DeviceEnrollmentState.Completed, (await target.Endpoints.GetDeviceEnrollmentStatusAsync()).State);

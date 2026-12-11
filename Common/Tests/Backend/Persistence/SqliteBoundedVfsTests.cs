@@ -58,7 +58,7 @@ public sealed class SqliteBoundedVfsTests
         foreach (var id in devices)
             session.Stage<Device>(SqliteMutation.Operation.Update,
                 "UPDATE Devices SET PublicKey = zeroblob(60000) WHERE Id = $id;", null, null, ("$id", id.ToString()));
-        var failure = await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
         Assert.IsTrue(failure.InnerException is SqliteException { SqliteErrorCode: 13 },
             "The flush must reach native SQLITE_FULL rather than a logical budget or row-contract rejection.");
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);

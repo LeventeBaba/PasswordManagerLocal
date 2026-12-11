@@ -25,14 +25,14 @@ public sealed class SqliteDeviceRepositoryTests
         var identity = CreateIdentity();
         await repository.Create(identity);
         Assert.IsNull(await repository.Get());
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
 
         await using (var transaction = await session.BeginTransactionAsync())
         {
             identity.IsSyncOn = true;
             identity.GenerateIntegrityHash();
             repository.Update(identity);
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             Assert.IsTrue((await repository.Get())!.IsSyncOn);
             await transaction.RollbackAsync();
         }
@@ -40,7 +40,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.IsFalse((await repository.Get())!.IsSyncOn);
         identity.GenerateIntegrityHash();
         repository.Update(identity);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         var persisted = (await database.DeviceIdentity.Get())!;
         Assert.AreEqual(identity.Id, persisted.Id);
@@ -57,7 +57,7 @@ public sealed class SqliteDeviceRepositoryTests
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         var baseline = CreateDevice("AABBCC", [1]);
         await database.Devices.AddAsync(baseline);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         using var firstSession = database.OpenSession();
         using var secondSession = database.OpenSession();
@@ -71,22 +71,22 @@ public sealed class SqliteDeviceRepositoryTests
             left.LastModifiedAt = left.LastModifiedAt.AddSeconds(1);
             Array.Clear(left.IntegrityHash);
             first.Update(left);
-            Assert.AreEqual(1, await firstSession.SaveChangesAsync());
+            Assert.AreEqual(1, await firstSession.FlushWritesAsync());
 
             left.LastSeen = left.LastSeen.AddSeconds(2);
             first.Update(left);
-            Assert.AreEqual(1, await firstSession.SaveChangesAsync());
+            Assert.AreEqual(1, await firstSession.FlushWritesAsync());
             await transaction.CommitAsync();
         }
 
         right.IsBlocked = true;
         second.Update(right);
-        var stale = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => secondSession.SaveChangesAsync());
+        var stale = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => secondSession.FlushWritesAsync());
         Assert.IsTrue(DeviceWriteConflict.IsStaleDevice(stale));
         Assert.IsFalse(DeviceWriteConflict.IsStaleDevice(
             new StorageWriteException(StorageWriteException.FailureKind.StaleRow, typeof(UserDevice))));
 
-        var persisted = (await database.Devices.GetByIdAsNoTrackingAsync(baseline.Id))!;
+        var persisted = (await database.Devices.GetDetachedByIdAsync(baseline.Id))!;
         Assert.AreEqual(left.LastModifiedAt, persisted.LastModifiedAt);
         Assert.AreEqual(left.LastSeen, persisted.LastSeen);
         Assert.IsFalse(persisted.IsBlocked);
@@ -101,7 +101,7 @@ public sealed class SqliteDeviceRepositoryTests
         var collision = CreateDevice("DDEEFF", [9]);
         await database.Devices.AddAsync(match);
         await database.Devices.AddAsync(collision);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var expectedHash = Hashing.SHA256Hash(match.SignPublicKey);
         Assert.AreEqual(1, await database.UnitOfWork.ExecuteFixtureSqlAsync("""
@@ -128,7 +128,7 @@ public sealed class SqliteDeviceRepositoryTests
         disabled.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
         await database.Users.AddAsync(disabled);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         using var session = database.OpenSession();
         var identity = CreateIdentity();
@@ -144,7 +144,7 @@ public sealed class SqliteDeviceRepositoryTests
         await remoteLinks.AddAsync(new UserDevice { UserId = disabled.UId, DeviceId = device.Id });
         await localLinks.AddAsync(new LocalUserDevice { UserId = user.UId, LocalDeviceIdentityId = identity.Id });
         await localLinks.AddAsync(new LocalUserDevice { UserId = disabled.UId, LocalDeviceIdentityId = identity.Id, IsSyncOn = false });
-        Assert.AreEqual(6, await session.SaveChangesAsync());
+        Assert.AreEqual(6, await session.FlushWritesAsync());
 
         var joined = (await devices.GetByIdWithUserDevicesAsync(device.Id))!;
         Assert.HasCount(2, joined.UserDevices);
@@ -164,7 +164,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.AreSame(link, writeTarget);
         writeTarget.LastModifiedAt = writeTarget.LastModifiedAt.AddSeconds(1);
         remoteLinks.Update(writeTarget);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
         Assert.AreEqual(writeTarget.LastModifiedAt, (await database.UserDevices.GetAsync(user.UId, device.Id))!.LastModifiedAt);
 
         Assert.AreEqual(1, await database.UnitOfWork.ExecuteFixtureSqlAsync("""
@@ -174,7 +174,7 @@ public sealed class SqliteDeviceRepositoryTests
         await Assert.ThrowsExactlyAsync<InvalidDataIntegrityException>(() => devices.GetByIdWithUserDevicesAsync(device.Id));
 
         devices.Delete(joined);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
         Assert.IsFalse(await remoteLinks.ExistsAsync(user.UId, device.Id));
         Assert.IsTrue(await localLinks.IsSyncOnAsync(user.UId));
     }

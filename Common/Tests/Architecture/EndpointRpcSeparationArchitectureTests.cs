@@ -117,7 +117,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
     }
 
     [TestMethod]
-    public void FrontendTrimmerRootsContainNoBackendOrEntityFrameworkAssemblies()
+    public void FrontendTrimmerRootsExcludeBackendAndSqliteAssemblies()
     {
         var project = XDocument.Load(Project(
             TestRepository.Root,
@@ -132,7 +132,6 @@ public sealed class EndpointRpcSeparationArchitectureTests
         CollectionAssert.Contains(roots, "PasswordManagerLocal.Windows.EndpointRpc.Contracts");
         Assert.IsFalse(roots.Any(root =>
             root.Contains("Backend", StringComparison.Ordinal) ||
-            root.Contains("EntityFrameworkCore", StringComparison.Ordinal) ||
             root.Contains("Sqlite", StringComparison.Ordinal)));
     }
 

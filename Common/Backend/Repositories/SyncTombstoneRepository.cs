@@ -43,7 +43,7 @@ internal sealed class SyncTombstoneRepository(SqliteSession session, int capacit
             SyncTombstonePolicy.EnsureCapacity(capacity, persisted, pending);
         }
 
-        // A second connection can add rows between the early check and SaveChanges.
+        // A second connection can add rows between the early check and the write flush.
         // Recheck capacity in the insert itself, inside the session's writer transaction.
         var value = new SyncTombstone
         {

@@ -22,16 +22,16 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         var first = KeyTransition(userId, UserControlOperationStatus.Applied);
         var competing = KeyTransition(userId, UserControlOperationStatus.StoredPending);
         await operations.AddAsync(first);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         var state = new UserControlState { UserId = userId, LocalOriginInstanceId = first.OriginInstanceId };
         await states.AddAsync(state);
         await operations.AddAsync(competing);
-        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.SaveChangesAsync());
+        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, conflict.Kind);
         Assert.AreEqual(typeof(UserControlOperation), conflict.RowType);
         Assert.IsNull(await baseline.UserControlStates.GetAsync(userId));
-        session.ClearTrackedChanges();
+        session.DiscardPendingWrites();
 
         await states.AddAsync(state);
         var pending = (await states.GetAsync(userId))!;
@@ -44,7 +44,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         first.ConflictingOperationHash = competing.OperationHash;
         operations.Update(first);
         await operations.AddAsync(competing);
-        Assert.AreEqual(3, await session.SaveChangesAsync());
+        Assert.AreEqual(3, await session.FlushWritesAsync());
 
         var persisted = (await baseline.UserControlStates.GetAsync(userId))!;
         Assert.IsTrue(persisted.HasConflict);
@@ -81,7 +81,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
             TlsCertFingerprint = string.Join(":", Enumerable.Repeat("ab", 32))
         };
         await memberships.AddAsync(first);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.IsTrue(await memberships.HasHistoricalAuthorizationAsync(userId, device.Id));
         var stale = (await otherMemberships.GetByIdAsync(first.AuthorizationId))!;
 
@@ -97,11 +97,11 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         first.Version++;
         memberships.Update(first);
         await memberships.AddAsync(next);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         stale.Version++;
         otherMemberships.Update(stale);
-        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => otherSession.SaveChangesAsync());
+        var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => otherSession.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(first.AuthorizationId,
             (await memberships.GetForSignedEpochAsync(userId, device.Id, first.OriginInstanceId, 1))!.AuthorizationId);
@@ -113,7 +113,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.IsTrue(await memberships.HasHistoricalAuthorizationAsync(userId, device.Id));
         device.SignPublicKey = [0x43];
         devices.Update(device);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         Assert.IsFalse(await memberships.HasHistoricalAuthorizationAsync(userId, device.Id));
         Assert.AreEqual(0, (await memberships.ListUserIdsForDeviceAsync(device.Id)).Count);
@@ -140,7 +140,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         };
         await commits.AddAsync(commit);
         await cutoffs.AddAsync(cutoff);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         Assert.AreEqual(commit.CommitId,
             (await commits.GetRecoverableAsync(commit.UserId, commit.TargetDeviceId, commit.TargetOriginInstanceId))!.CommitId);
@@ -148,7 +148,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         commit.Status = DeviceEnrollmentCommitStatus.Revoked;
         commit.Version++;
         commits.Update(commit);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.IsNull(await commits.GetRecoverableAsync(commit.UserId, commit.TargetDeviceId, commit.TargetOriginInstanceId));
         Assert.AreEqual(DeviceEnrollmentCommitStatus.Revoked, (await baseline.DeviceEnrollmentCommits.GetByIdAsync(commit.CommitId))!.Status);
         var retained = (await cutoffs.GetAsync(cutoff.UserId, cutoff.DeviceId, cutoff.OriginInstanceId, 1))!;
@@ -168,7 +168,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         var user = new User();
         user.GenerateIntegrityHash();
         await users.AddAsync(user);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         var deletion = KeyTransition(user.UId, UserControlOperationStatus.Applied);
         deletion.OperationType = UserControlOperationType.AccountDeletion;
@@ -182,21 +182,21 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         };
         await barriers.AddAsync(barrier);
         users.Update(user);
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.SaveChangesAsync());
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.FlushWritesAsync());
         Assert.IsFalse(await barriers.ExistsAsync(user.UId));
-        session.ClearTrackedChanges();
+        session.DiscardPendingWrites();
 
         await barriers.AddAsync(barrier);
         await operations.AddAsync(deletion);
         users.Delete(user);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.IsNull(await users.GetByIdAsync(user.UId));
         Assert.IsTrue(await barriers.ExistsAsync(user.UId));
         Assert.IsTrue(await operations.HasAppliedAccountDeletionAsync());
         CollectionAssert.AreEqual(new[] { user.UId }, (await operations.ListAppliedRevocationUserIdsAsync()).ToArray());
 
         await users.AddAsync(user);
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.SaveChangesAsync());
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.FlushWritesAsync());
         Assert.AreEqual(deletion.OperationId, (await baseline.DeletedUserBarriers.GetAsync(user.UId))!.DeletionOperationId);
         Assert.IsNull(await users.GetByIdAsync(user.UId));
     }

@@ -98,7 +98,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.IsTrue(await senderQueue.TryAcknowledgeAsync(inFlight.Id, inFlight.EnqueuedAt));
 
         // Saving the enqueue must explicitly reactivate the processed row at its new generation.
-        await writerSession.SaveChangesAsync();
+        await writerSession.FlushWritesAsync();
         var pending = (await database.ReadQueueRowsAsync()).Single(row => row.DeviceId == target.Id);
         MSTestAssert.IsNull(pending.ProcessedAt);
         MSTestAssert.IsTrue(pending.EnqueuedAt > inFlight.EnqueuedAt);
@@ -132,7 +132,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.HasCount(1, queueItems);
         MSTestAssert.AreEqual(seeded.EnabledRemotes.Single().Id, queueItems[0].DeviceId);
         MSTestAssert.AreEqual(syncItem.Id, queueItems[0].SyncItemId);
-        var persisted = (await database.Users.GetByIdAsNoTrackingAsync(seeded.User.UId))!;
+        var persisted = (await database.Users.GetDetachedByIdAsync(seeded.User.UId))!;
         MSTestAssert.IsTrue(persisted.LastModifiedAt > originalModifiedAt);
         persisted.VerifyIntegrity();
     }
@@ -175,7 +175,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
                 IsSyncOn = true,
                 IsDeleted = false
             });
-            await database.UnitOfWork.SaveChangesAsync();
+            await database.UnitOfWork.FlushWritesAsync();
 
             await service.Queue.EnqueueDeferredAsync(new SyncItem
             {
@@ -239,7 +239,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.AreEqual(timestamp, syncItem.ChangedAtTs);
         MSTestAssert.HasCount(1, queueItems);
         MSTestAssert.AreEqual(target.Id, queueItems[0].DeviceId);
-        var persisted = (await database.Users.GetByIdAsNoTrackingAsync(seeded.User.UId))!;
+        var persisted = (await database.Users.GetDetachedByIdAsync(seeded.User.UId))!;
         MSTestAssert.AreEqual(originalModifiedAt, persisted.LastModifiedAt);
     }
 
@@ -257,7 +257,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         link.IsSyncOn = false;
         link.DeletedAt = DateTimeOffset.UtcNow;
         database.UserDevices.Update(link);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var service = CreateService(database, seeded.Identity, new FakeSyncAuthorizationService());
 
         await service.Queue.EnqueueAsync(new SyncItem
@@ -287,7 +287,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         link.IsSyncOn = false;
         link.DeletedAt = DateTimeOffset.UtcNow;
         database.UserDevices.Update(link);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var service = CreateService(database, seeded.Identity, new FakeSyncAuthorizationService());
 
         await service.Queue.EnqueuePropagationAsync(new SyncItem
@@ -530,7 +530,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
             });
         }
 
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var identity = new FakeDeviceIdentityService
         {
             IsInitialized = true,
