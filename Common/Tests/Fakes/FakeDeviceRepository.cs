@@ -71,14 +71,6 @@ public sealed class FakeDeviceRepository : IDeviceRepository
             (signingKeyHash.Length != 0 && Hashing.SHA256Hash(device.SignPublicKey).SequenceEqual(signingKeyHash)) ||
             (fingerprint.Length != 0 && FingerprintUtil.Normalize(device.TlsCertFingerprint) == fingerprint)).ToList());
 
-    public Task<IReadOnlyList<Device>> ListDetachedByIdsWithUserDevicesAsync(
-        IReadOnlyCollection<Guid> deviceIds,
-        Guid excludedDeviceId,
-        CancellationToken ct = default) =>
-        Task.FromResult((IReadOnlyList<Device>)_items.Values
-            .Where(device => device.Id != excludedDeviceId && deviceIds.Contains(device.Id))
-            .ToList());
-
     public Task<IReadOnlyList<Device>> ListTrustedUnblockedAsync(CancellationToken ct = default) =>
         Task.FromResult((IReadOnlyList<Device>)_items.Values
             .Where(device => device.IsTrusted && !device.IsBlocked)

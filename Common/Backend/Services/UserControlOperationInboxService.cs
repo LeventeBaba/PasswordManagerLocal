@@ -1,9 +1,9 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Backend.Utils;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
@@ -13,6 +13,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
     private readonly IUserControlStateRepository _states;
     private readonly IUserRepository _users;
     private readonly IDeviceRepository _devices;
+    private readonly SignedDeviceAdditionProjection _deviceAddition;
     private readonly IUserDeviceRepository _userDevices;
     private readonly IUserSyncSnapshotRepository _snapshots;
     private readonly IUserLifecycleCoordinator _lifecycle;
@@ -67,6 +68,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         _states = states;
         _users = users;
         _devices = devices;
+        _deviceAddition = new SignedDeviceAdditionProjection(devices, userDevices);
         _userDevices = userDevices;
         _snapshots = snapshots;
         _lifecycle = lifecycle;
@@ -820,7 +822,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         }
 
         await _deletionCleanup.DeleteCanonicalAndPendingStateAsync(envelope.UserId, ct);
-        var state = await GetOrCreateStateAsync(envelope.UserId, envelope, ct);
+        var state = await GetOrCreateStateAsync(envelope.UserId, envelope.ResultingKeyEpoch, envelope.ResultingMembershipEpoch, ct);
         MarkApplied(row, state, envelope, resultDetail);
         if (_revocationReceipts is not null)
             await _revocationReceipts.StageAppliedAsync(envelope, ct);
@@ -895,7 +897,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         try
         {
             await _membershipAuthorization.AuthorizeAdditionAsync(payload, envelope.OperationId, envelope.OperationHash, envelope.CreatedAtUtc, ct);
-            await ApplyCurrentAdditionAsync(payload, envelope.CreatedAtUtc, ct);
+            await _deviceAddition.ApplyAsync(payload, envelope.CreatedAtUtc, updateLastSeen: false, ct);
         }
         catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or UnauthorizedAccessException)
         {
@@ -1121,45 +1123,6 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         return Receipt(envelope, UserControlOperationReceiptState.Applied, reason);
     }
 
-    private async Task ApplyCurrentAdditionAsync(DeviceAdditionPayload payload, DateTimeOffset addedAtUtc, CancellationToken ct)
-    {
-        if (addedAtUtc == default)
-            throw new InvalidDataException("The authoritative device-addition timestamp is missing.");
-        addedAtUtc = UtcDateTimeUtil.ToUtc(addedAtUtc);
-
-        var device = await _devices.GetByIdAsync(payload.NewDeviceId, ct);
-        var isNew = device is null;
-        if (device is not null &&
-            (!device.PublicKey.SequenceEqual(payload.AgreementPublicKey) ||
-             !device.SignPublicKey.SequenceEqual(payload.SignPublicKey) ||
-             !string.Equals(SyncIdentityUtil.NormalizeFingerprint(device.TlsCertFingerprint), SyncIdentityUtil.NormalizeFingerprint(payload.TlsCertFingerprint), StringComparison.OrdinalIgnoreCase) ||
-             device.DeviceType != payload.DeviceType) &&
-            await _userDevices.HasAnyActiveLinkForDeviceAsync(payload.NewDeviceId, ct))
-        {
-            throw new InvalidDataException("The signed addition conflicts with an identity still used by an active membership link.");
-        }
-        device ??= new Device { Id = payload.NewDeviceId };
-        device.PublicKey = payload.AgreementPublicKey.ToArray();
-        device.SignPublicKey = payload.SignPublicKey.ToArray();
-        device.TlsCertFingerprint = SyncIdentityUtil.NormalizeFingerprint(payload.TlsCertFingerprint);
-        device.DeviceType = payload.DeviceType;
-        device.IsTrusted = true; device.IsBlocked = false; device.BlockedReason = null; device.BlockedAt = null;
-        // A relayed membership operation proves identity, not network presence. Do not stamp
-        // LastSeen with the receiver's catch-up time or the UI would imply this device was seen
-        // locally when another peer merely told us that it exists.
-        device.LastModifiedAt = addedAtUtc; device.GenerateIntegrityHash();
-        if (isNew) await _devices.AddAsync(device, ct); else _devices.Update(device);
-
-        var link = await _userDevices.GetAsync(payload.UserId, payload.NewDeviceId, ct);
-        if (link is null)
-            await _userDevices.AddAsync(new UserDevice { UserId = payload.UserId, DeviceId = payload.NewDeviceId, IsSyncOn = true, IsDeleted = false, LastModifiedAt = addedAtUtc }, ct);
-        else
-        {
-            link.IsDeleted = false; link.DeletedAt = null; link.IsSyncOn = true; link.LastModifiedAt = addedAtUtc;
-            _userDevices.Update(link);
-        }
-    }
-
     private async Task<UserControlOperationReceiptResult> QuarantineMembershipConflictAsync(UserControlOperation row, UserControlOperationEnvelope envelope, UserControlState state, IReadOnlyList<UserControlOperation> sameBase, Abstractions.Persistence.IUnitOfWorkTransaction transaction, CancellationToken ct)
     {
         const string reason = "Conflicting same-base membership transitions are present; no winner is selected by arrival time.";
@@ -1188,7 +1151,8 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
 
     private async Task<UserControlState> GetOrCreateStateAsync(
         Guid userId,
-        UserControlOperationEnvelope envelope,
+        long keyEpoch,
+        long membershipEpoch,
         CancellationToken ct)
     {
         var state = await _states.GetAsync(userId, ct);
@@ -1200,32 +1164,16 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             UserId = userId,
             LocalOriginInstanceId = Guid.Empty,
             NextOriginSequence = 1,
-            AppliedKeyEpoch = envelope.ResultingKeyEpoch,
-            AppliedMembershipEpoch = envelope.ResultingMembershipEpoch,
+            AppliedKeyEpoch = keyEpoch,
+            AppliedMembershipEpoch = membershipEpoch,
             LastUpdatedAtUtc = DateTimeOffset.UtcNow
         };
         await _states.AddAsync(state, ct);
         return state;
     }
 
-    private async Task<UserControlState> GetOrCreateStateAsync(User user, CancellationToken ct)
-    {
-        var state = await _states.GetAsync(user.UId, ct);
-        if (state is not null)
-            return state;
-
-        state = new UserControlState
-        {
-            UserId = user.UId,
-            LocalOriginInstanceId = Guid.Empty,
-            NextOriginSequence = 1,
-            AppliedKeyEpoch = user.KeyEpoch,
-            AppliedMembershipEpoch = user.MembershipEpoch,
-            LastUpdatedAtUtc = DateTimeOffset.UtcNow
-        };
-        await _states.AddAsync(state, ct);
-        return state;
-    }
+    private Task<UserControlState> GetOrCreateStateAsync(User user, CancellationToken ct) =>
+        GetOrCreateStateAsync(user.UId, user.KeyEpoch, user.MembershipEpoch, ct);
 
     private Task RecordCanonicalVerificationPendingAsync(
         User user,

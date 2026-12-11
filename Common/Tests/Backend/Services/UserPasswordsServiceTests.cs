@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
+using PasswordManagerLocal.Common.Backend.Internal.Vault;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
@@ -303,6 +304,81 @@ public sealed class UserPasswordsServiceTests
             await svc.GetUnsecurePasswordAsync(targetToken, targetPasswords.Passwords[0].Id));
     }
 
+
+    [TestMethod]
+    public async Task Export_SourceCleanupFails_TargetCopyRemainsReadable()
+    {
+        using var host = new BackendTestHost();
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var service = host.Services.GetRequiredService<IUserPasswordsService>();
+        var passwordService = host.Services.GetRequiredService<IPasswordService>();
+        var mutations = new UserVaultMutations(
+            host.Services.GetRequiredService<IUserSessionService>(),
+            host.Services.GetRequiredService<IUserDataReaderService>(),
+            host.Services.GetRequiredService<IUserDataWriterService>());
+        var sourceToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("partial-source"));
+        var targetToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("partial-target"));
+        var secret = Encoding.UTF8.GetBytes("export-secret");
+        await service.AddNewPasswordAsync(sourceToken, new NewPasswordRequest { Name = "Email", Password = secret });
+        var sourceId = (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.Single().Id;
+        var request = new ExportPasswordsToUserRequest { TargetToken = targetToken, PasswordIds = [sourceId], DeleteOriginal = true };
+        var cleanupFailure = new InvalidOperationException("Source cleanup failed.");
+        const string message = "Target committed before source cleanup.";
+
+        var failure = await Assert.ThrowsExactlyAsync<MutationPartiallyCommittedException>(() =>
+            mutations.ExportAsync(
+                sourceToken,
+                targetToken,
+                request.Validate,
+                () => request.PasswordIds!,
+                passwordService.ExportPasswordsAsync,
+                (_, _) => throw cleanupFailure,
+                message,
+                CancellationToken.None));
+
+        Assert.AreSame(cleanupFailure, failure.InnerException);
+        Assert.AreEqual(message, failure.Message);
+        Assert.AreEqual(sourceId, (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.Single().Id);
+        var targetId = (await service.GetSavedPasswordsAsync(targetToken)).Passwords.Single().Id;
+        CollectionAssert.AreEqual(secret, await service.GetUnsecurePasswordAsync(targetToken, targetId));
+    }
+
+    [TestMethod]
+    public async Task ExportMove_UsesTheCopiedSelectionForSourceCleanup()
+    {
+        using var host = new BackendTestHost();
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var service = host.Services.GetRequiredService<IUserPasswordsService>();
+        var passwordService = host.Services.GetRequiredService<IPasswordService>();
+        var mutations = new UserVaultMutations(
+            host.Services.GetRequiredService<IUserSessionService>(),
+            host.Services.GetRequiredService<IUserDataReaderService>(),
+            host.Services.GetRequiredService<IUserDataWriterService>());
+        var sourceToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("selection-source"));
+        var targetToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("selection-target"));
+        await service.AddNewPasswordAsync(sourceToken, new NewPasswordRequest { Name = "Email", Password = [1] });
+        await service.AddNewPasswordAsync(sourceToken, new NewPasswordRequest { Name = "Backup", Password = [2] });
+        var ids = (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.ToDictionary(password => password.Name, password => password.Id);
+        var selectedIds = new List<Guid> { ids["Email"] };
+        var request = new ExportPasswordsToUserRequest { TargetToken = targetToken, PasswordIds = selectedIds, DeleteOriginal = true };
+
+        await mutations.ExportAsync(
+            sourceToken,
+            targetToken,
+            request.Validate,
+            () => request.PasswordIds!,
+            async (selection, source, target) =>
+            {
+                await passwordService.ExportPasswordsAsync(selection, source, target);
+                selectedIds[0] = ids["Backup"];
+            },
+            passwordService.RemovePasswords,
+            "Target committed before source cleanup.",
+            CancellationToken.None);
+
+        Assert.AreEqual("Backup", (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.Single().Name);
+        Assert.AreEqual("Email", (await service.GetSavedPasswordsAsync(targetToken)).Passwords.Single().Name);
+    }
 
     [TestMethod]
     public async Task ExportPasswordsToUser_InvalidRequest_Throws()

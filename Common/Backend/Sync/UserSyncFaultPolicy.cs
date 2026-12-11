@@ -28,4 +28,23 @@ public static class UserSyncFaultPolicy
         fault.Scope == UserSyncFaultScope.SnapshotOrigin && !IsTerminal(fault) &&
         fault.Kind is UserSyncFaultKind.IncomingDecryptFailure or UserSyncFaultKind.IncomingIntegrityFailure or
             UserSyncFaultKind.IncomingMetadataMismatch;
+
+    internal static UserSyncFaultKind ClassifyCanonicalVerificationFailure(UserDataVerificationState state) => state switch
+    {
+        UserDataVerificationState.CheckpointMissing => UserSyncFaultKind.CanonicalCheckpointMissing,
+        UserDataVerificationState.CheckpointFailure => UserSyncFaultKind.CanonicalCheckpointMismatch,
+        UserDataVerificationState.LoginMetadataFailure => UserSyncFaultKind.LoginProjectionConflict,
+        _ => ClassifyCanonicalBlobFailure(state)
+    };
+
+    internal static UserSyncFaultKind ClassifyCanonicalBlobFailure(UserDataVerificationState state) => state switch
+    {
+        UserDataVerificationState.RootDecryptFailure => UserSyncFaultKind.CanonicalRootDecryptFailure,
+        UserDataVerificationState.RootIntegrityFailure => UserSyncFaultKind.CanonicalRootIntegrityFailure,
+        UserDataVerificationState.GeneralBlobFailure => UserSyncFaultKind.CanonicalGeneralBlobFailure,
+        UserDataVerificationState.PasswordsBlobFailure => UserSyncFaultKind.CanonicalPasswordsBlobFailure,
+        UserDataVerificationState.DevicesBlobFailure => UserSyncFaultKind.CanonicalDevicesBlobFailure,
+        UserDataVerificationState.BundleLinkFailure => UserSyncFaultKind.CanonicalBundleLinkFailure,
+        _ => UserSyncFaultKind.CanonicalIntegrityMismatch
+    };
 }

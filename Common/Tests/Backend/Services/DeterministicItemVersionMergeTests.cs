@@ -208,7 +208,7 @@ public sealed class DeterministicItemVersionMergeTests
 
         MSTestAssert.AreEqual(passwordVersion, local.Passwords.Single().Version);
         CollectionAssert.AreEqual(new[] { tagId }, local.Passwords.Single().TagIds);
-        var response = new PasswordService().ConvertToPasswordInfoResponses(local).Single();
+        var response = new PasswordService(new EphemeralSyncVersionClockService()).ConvertToPasswordInfoResponses(local).Single();
         MSTestAssert.IsEmpty(response.TagIds);
     }
 

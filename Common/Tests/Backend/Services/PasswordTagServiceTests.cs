@@ -24,7 +24,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_ValidRequest_NormalizesAndPersists()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -44,7 +44,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_DuplicateName_ThrowsCaseInsensitively()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -70,7 +70,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_InvalidRequest_ThrowsAndDoesNotModifyData()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
         var originalHash = passwords.IntegrityHash.ToArray();
 
@@ -92,7 +92,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_WhenLimitReached_ThrowsAndDoesNotModifyData()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         for (var i = 0; i < MaxNumberOfPasswordTags; i++)
@@ -127,7 +127,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void UpdatePasswordTag_ValidRequest_NormalizesAndPersists()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -154,7 +154,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void UpdatePasswordTag_DuplicateName_ThrowsAndKeepsOriginalValues()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -190,7 +190,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void DeletePasswordTag_RetainsDerivedReferencesAndCreatesTombstone()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -220,7 +220,7 @@ public sealed class PasswordTagServiceTests
         Assert.HasCount(1, passwords.DeletedTags);
         Assert.AreEqual(tagId, passwords.DeletedTags[0].Id);
         CollectionAssert.AreEqual(new[] { tagId }, passwords.Passwords[0].TagIds);
-        Assert.IsEmpty(new PasswordService().ConvertToPasswordInfoResponses(passwords)[0].TagIds);
+        Assert.IsEmpty(new PasswordService(new EphemeralSyncVersionClockService()).ConvertToPasswordInfoResponses(passwords)[0].TagIds);
         passwords.DeletedTags[0].VerifyIntegrity();
         passwords.Passwords[0].VerifyIntegrity();
         passwords.VerifyIntegrity();
@@ -230,7 +230,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void ExportPasswordTags_CopiesSelectedTagsWithNewIds()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -256,7 +256,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void ExportPasswordTags_DuplicateTargetName_ThrowsWithoutModifyingTarget()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -291,7 +291,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void ConvertToPasswordTagInfoResponses_ReturnsStableSortedResponses()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest

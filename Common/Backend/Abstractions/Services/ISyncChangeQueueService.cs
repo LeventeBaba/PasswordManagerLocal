@@ -11,7 +11,6 @@ public interface ISyncChangeQueueService
         Guid sourceDeviceId,
         long changedAtTs,
         CancellationToken ct = default);
-    Task<bool> TryEnqueueAsync(SyncItem item, CancellationToken ct = default);
     Task EnqueueForDeviceAsync(
         SyncItem item,
         Guid targetDeviceId,

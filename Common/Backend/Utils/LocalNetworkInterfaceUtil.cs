@@ -12,6 +12,16 @@ internal static class LocalNetworkInterfaceUtil
         new(IPAddress.Parse("2001:db8::1"), 9)
     ];
 
+    public static bool IsUsableIpv4Unicast(IPAddress address)
+    {
+        if (address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(address) ||
+            address.Equals(IPAddress.Any) || address.Equals(IPAddress.Broadcast))
+            return false;
+
+        var bytes = address.GetAddressBytes();
+        return bytes.Length == 4 && !(bytes[0] == 169 && bytes[1] == 254);
+    }
+
     public static bool IsOperationalForLocalNetwork(NetworkInterface networkInterface)
     {
         var status = networkInterface.OperationalStatus;

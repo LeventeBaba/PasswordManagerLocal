@@ -47,15 +47,15 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
         (nameof(UserControlOperation.UserId), row => row.UserId)
     ], [nameof(UserControlOperation.OperationHash)], trackChanges: true);
 
-    public async Task<UserControlOperation?> GetByIdAsync(Guid operationId, CancellationToken ct = default) =>
-        (await session.ReadAsync($""" {Select} WHERE "OperationId" = $id; """,
-            ReadForWrite, ct, ("$id", operationId))).SingleOrDefault();
+    public Task<UserControlOperation?> GetByIdAsync(Guid operationId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($""" {Select} WHERE "OperationId" = $id; """,
+            ReadForWrite, ct, ("$id", operationId));
 
-    public async Task<UserControlOperation?> GetByOriginSequenceAsync(
+    public Task<UserControlOperation?> GetByOriginSequenceAsync(
         Guid userId, Guid originDeviceId, Guid originInstanceId, long originSequence, CancellationToken ct = default) =>
-        (await session.ReadAsync($""" {Select} WHERE {Origin} AND "OriginSequence" = $sequence; """,
+        session.ReadSingleOrDefaultAsync($""" {Select} WHERE {Origin} AND "OriginSequence" = $sequence; """,
             ReadForWrite, ct, ("$user", userId), ("$device", originDeviceId), ("$instance", originInstanceId),
-            ("$sequence", originSequence))).SingleOrDefault();
+            ("$sequence", originSequence));
 
     public async Task<IReadOnlyList<UserControlOperation>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         (await session.ReadAsync($""" {Select} WHERE "UserId" = $user; """, ReadForWrite, ct, ("$user", userId)))

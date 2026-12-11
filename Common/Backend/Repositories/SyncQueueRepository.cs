@@ -71,19 +71,6 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
             EnqueuedAt = SyncQueueGeneration.Next()
         }], ct);
 
-    public async Task<bool> TryEnqueueAsync(Guid syncItemId, Guid deviceId, CancellationToken ct = default)
-    {
-        try
-        {
-            await EnqueueAsync(syncItemId, deviceId, ct);
-            return true;
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            return false;
-        }
-    }
-
     public Task EnqueueAsync(IEnumerable<SyncQueueItem> items, CancellationToken ct = default)
     {
         foreach (var item in items.DistinctBy(item => (item.SyncItemId, item.DeviceId)))

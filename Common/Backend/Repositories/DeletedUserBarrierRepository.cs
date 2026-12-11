@@ -36,9 +36,9 @@ internal sealed class DeletedUserBarrierRepository(SqliteSession session) : IDel
         (nameof(DeletedUserBarrier.OriginSignature), row => row.OriginSignature)
     ], [nameof(DeletedUserBarrier.OperationHash)], userId: row => row.UserId);
 
-    public async Task<DeletedUserBarrier?> GetAsync(Guid userId, CancellationToken ct = default) =>
-        (await session.ReadAsync($""" {Select} WHERE "UserId" = $user; """,
-            ReadForWrite, ct, ("$user", userId))).SingleOrDefault();
+    public Task<DeletedUserBarrier?> GetAsync(Guid userId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($""" {Select} WHERE "UserId" = $user; """,
+            ReadForWrite, ct, ("$user", userId));
 
     public Task<bool> ExistsAsync(Guid userId, CancellationToken ct = default) =>
         session.ExistsAsync(""" SELECT 1 FROM "DeletedUserBarriers" WHERE "UserId" = $user """, ct, ("$user", userId));

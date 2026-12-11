@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
@@ -179,19 +180,10 @@ internal sealed class DevicePresencePollingHostedService : IInteractiveBackendHo
             .ListByUsersWithDevicesAsync(enabledUserIds, cancellationToken);
 
         return links
-            .Where(link => !link.IsDeleted && link.IsSyncOn && CanProbe(link.Device))
+            .Where(link => !link.IsDeleted && link.IsSyncOn && LanPeerIdentity.IsTrustedPeerCandidate(link.Device))
             .Select(link => link.Device!)
             .GroupBy(device => device.Id)
             .Select(group => group.First())
             .ToArray();
     }
-
-    private static bool CanProbe(Device? device) =>
-        device is not null &&
-        device.Id != Guid.Empty &&
-        device.IsTrusted &&
-        !device.IsBlocked &&
-        device.PublicKey.Length != 0 &&
-        device.SignPublicKey.Length != 0 &&
-        !string.IsNullOrWhiteSpace(device.TlsCertFingerprint);
 }

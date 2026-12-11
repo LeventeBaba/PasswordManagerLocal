@@ -11,7 +11,6 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Security.Cryptography;
 using System.Text;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
@@ -292,26 +291,20 @@ public sealed class UserRegistrationService : IUserRegistrationService
         var usernameHash = Hashing.SHA256Hash(usernameBytes, usernameSalt);
         var userData = bundle.UserData;
 
-        var userDataTask = SerializeCompressEncryptAsync(userData, key, BackendJsonSerializerContext.Default.UserData, ct: ct);
-        var generalTask = EncryptGeneralUserDataAsync(bundle.GeneralUserData, userData.GeneralUserDataKey, ct);
-        var passwordsTask = EncryptUserPasswordsDataAsync(bundle.UserPasswordsData, userData.UserPasswordsDataKey, ct);
-        var devicesTask = EncryptUserDevicesDataAsync(bundle.UserDevicesData, userData.UserDevicesDataKey, ct);
-        var encryptionTasks = new[] { userDataTask, generalTask, passwordsTask, devicesTask };
-
+        UserDataBlobCodec.EncryptedBundle? encrypted = null;
         try
         {
-            await Task.WhenAll(encryptionTasks);
-
+            encrypted = await UserDataBlobCodec.EncryptBundleAsync(bundle, key, UserDataBlobKind.All, ct);
             return new User
             {
                 UId = userData.UId,
                 UsernameSalt = usernameSalt,
                 UsernameHash = usernameHash,
                 PasswordSalt = passwordSalt,
-                EncryptedPayload = await userDataTask,
-                EncryptedGeneralUserDataPayload = await generalTask,
-                EncryptedUserPasswordsDataPayload = await passwordsTask,
-                EncryptedUserDevicesDataPayload = await devicesTask,
+                EncryptedPayload = encrypted.Root,
+                EncryptedGeneralUserDataPayload = encrypted.General!,
+                EncryptedUserPasswordsDataPayload = encrypted.Passwords!,
+                EncryptedUserDevicesDataPayload = encrypted.Devices!,
                 UserDataLastModifiedAt = linkedAt,
                 GeneralUserDataLastModifiedAt = linkedAt,
                 UserPasswordsDataLastModifiedAt = linkedAt,
@@ -326,8 +319,7 @@ public sealed class UserRegistrationService : IUserRegistrationService
         {
             CryptographicOperations.ZeroMemory(usernameSalt);
             CryptographicOperations.ZeroMemory(usernameHash);
-            foreach (var task in encryptionTasks)
-                ZeroCompletedEncryptionTask(task);
+            encrypted?.Clear();
             throw;
         }
     }
@@ -386,29 +378,4 @@ public sealed class UserRegistrationService : IUserRegistrationService
             LocalDeviceIdentityId = _identity.LocalDeviceId,
             IsSyncOn = true
         }, ct);
-
-    private async Task<byte[]> EncryptGeneralUserDataAsync(GeneralUserData data, byte[] rawKey, CancellationToken ct)
-    {
-        using var key = EncryptionKey.FromRaw(rawKey);
-        return await SerializeCompressEncryptAsync(data, key, BackendJsonSerializerContext.Default.GeneralUserData, ct: ct);
-    }
-
-    private async Task<byte[]> EncryptUserPasswordsDataAsync(UserPasswordsData data, byte[] rawKey, CancellationToken ct)
-    {
-        using var key = EncryptionKey.FromRaw(rawKey);
-        return await SerializeCompressEncryptAsync(data, key, BackendJsonSerializerContext.Default.UserPasswordsData, ct: ct);
-    }
-
-    private async Task<byte[]> EncryptUserDevicesDataAsync(UserDevicesData data, byte[] rawKey, CancellationToken ct)
-    {
-        using var key = EncryptionKey.FromRaw(rawKey);
-        return await SerializeCompressEncryptAsync(data, key, BackendJsonSerializerContext.Default.UserDevicesData, ct: ct);
-    }
-
-
-    private void ZeroCompletedEncryptionTask(Task<byte[]> task)
-    {
-        if (task.Status == TaskStatus.RanToCompletion)
-            CryptographicOperations.ZeroMemory(task.Result);
-    }
 }

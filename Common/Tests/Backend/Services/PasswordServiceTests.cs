@@ -23,7 +23,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task AddNewPassword_InvalidInput_Throws()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         var req = new NewPasswordRequest();
@@ -38,7 +38,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task AddNewPassword_DuplicateName_Throws()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         await service.AddNewPassword(new NewPasswordRequest
@@ -62,7 +62,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task AddNewPassword_WhenLimitReached_Throws()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         for (var i = 0; i < MaxNumberOfPasswords; i++)
@@ -92,7 +92,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task ExportPasswordsAsync_WhenTargetLimitWouldBeExceeded_ThrowsAndDoesNotModifyTarget()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -131,7 +131,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task ExportPasswordsAsync_CopiesPasswordWithNewIdAndTargetEncryptionKey()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -163,7 +163,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task UpdatePassword_DuplicateName_Throws()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         await service.AddNewPassword(new NewPasswordRequest
@@ -195,7 +195,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public void RemovePasswords_MultipleItems_RemovesAllAndCreatesTombstones()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         var first = new SecurePassword
@@ -241,7 +241,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public void RemovePasswords_NonExisting_ThrowsWithoutRemovingExistingPasswords()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         var existing = new SecurePassword
@@ -270,7 +270,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task UpdatePassword_AllowsClearingDescription()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         await service.AddNewPassword(new NewPasswordRequest
@@ -297,7 +297,7 @@ public sealed class PasswordServiceTests
     [TestCategory("Security")]
     public async Task GetUnsecurePassword_WhenStoredEntryWasTampered_ThrowsIntegrityException()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         await service.AddNewPassword(new NewPasswordRequest
@@ -317,7 +317,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task AddNewPassword_WithTagIds_PersistsTagIds()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
         var tag = new PasswordTag
         {
@@ -347,7 +347,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task AddNewPassword_WithMissingTag_ThrowsAndDoesNotModifyData()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
         var originalHash = passwords.IntegrityHash.ToArray();
 
@@ -370,7 +370,7 @@ public sealed class PasswordServiceTests
     [TestMethod]
     public async Task UpdatePassword_CanReplaceAndClearTagIds()
     {
-        var service = new PasswordService();
+        var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
         var workTag = new PasswordTag
         {

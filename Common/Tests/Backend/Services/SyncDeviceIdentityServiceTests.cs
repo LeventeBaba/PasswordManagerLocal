@@ -18,6 +18,7 @@ public sealed class SyncDeviceIdentityServiceTests
         var identity = CreateIdentity();
         using var service = new SyncDeviceIdentityService(identity);
         var device = CreateRemoteDevice("AA:BB:CC");
+        device.GenerateIntegrityHash();
 
         MSTestAssert.IsTrue(service.TryAdd(device));
         MSTestAssert.AreEqual(1, service.Count());
@@ -26,14 +27,18 @@ public sealed class SyncDeviceIdentityServiceTests
         MSTestAssert.IsTrue(service.TryGetById(device.Id, out var retrieved));
         MSTestAssert.IsNotNull(retrieved);
         MSTestAssert.AreNotSame(device, retrieved);
+        retrieved.VerifyIntegrity();
+        CollectionAssert.AreEqual(device.SignPublicKeyHash, retrieved.SignPublicKeyHash);
 
         retrieved.IsBlocked = true;
         retrieved.PublicKey[0] = 99;
+        retrieved.SignPublicKeyHash[0] ^= 0xFF;
 
         MSTestAssert.IsTrue(service.TryGetByFingerprint("AA BB CC", out var second));
         MSTestAssert.IsNotNull(second);
         MSTestAssert.IsFalse(second.IsBlocked);
         MSTestAssert.AreEqual((byte)1, second.PublicKey[0]);
+        second.VerifyIntegrity();
     }
 
     [TestMethod]

@@ -163,14 +163,8 @@ public sealed class NetworkDeltaService : INetworkDeltaService
             return await StoreAndOptionallyMergeUserSnapshotAsync(payload, sourceDevice, delta.Ts, ct);
         }
 
-        if (await _replay.IsBlockedByNewerTombstoneAsync(payload, delta.Ts, ct))
-        {
-            await _lifecycle.TouchSourceDeviceAsync(sourceDevice, ct);
-            await _uow.FlushWritesAsync(ct);
-            return new NetworkDeltaApplyResult(delta.Ts);
-        }
-
-        if (await _replay.IsAlreadyAppliedAsync(payload, delta.Ts, ct))
+        if (await _replay.IsBlockedByNewerTombstoneAsync(payload, delta.Ts, ct) ||
+            await _replay.IsAlreadyAppliedAsync(payload, delta.Ts, ct))
         {
             await _lifecycle.TouchSourceDeviceAsync(sourceDevice, ct);
             await _uow.FlushWritesAsync(ct);

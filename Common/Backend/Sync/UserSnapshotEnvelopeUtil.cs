@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using System.Text.Json;
 
 namespace PasswordManagerLocal.Common.Backend.Sync;
 
@@ -31,6 +32,41 @@ public static class UserSnapshotEnvelopeUtil
         var expectedHash = CalculateSnapshotHash(envelope);
         if (!Hashing.Verify(envelope.SnapshotHash, expectedHash))
             throw new InvalidDataException("User snapshot hash is invalid.");
+    }
+
+    internal static UserSnapshotEnvelope ReadStoredEnvelope(
+        byte[] payload,
+        string description = "stored user snapshot envelope")
+    {
+        if (payload.Length == 0 || payload.Length > SyncConstants.MaxUserSnapshotEnvelopeBytes)
+            throw new InvalidDataException($"The {description} size is invalid.");
+
+        return JsonSerializer.Deserialize(payload, BackendJsonSerializerContext.Default.UserSnapshotEnvelope)
+            ?? throw new InvalidDataException($"The {description} is invalid.");
+    }
+
+    internal static bool MatchesStoredIdentity(UserSyncSnapshot row, UserSnapshotEnvelope envelope) =>
+        row.UserId == envelope.UserId &&
+        row.OriginDeviceId == envelope.OriginDeviceId &&
+        row.OriginInstanceId == envelope.OriginInstanceId &&
+        row.OriginRevision == envelope.OriginRevision &&
+        row.UserKeyEpoch == envelope.UserKeyEpoch &&
+        row.MembershipEpoch == envelope.MembershipEpoch;
+
+    internal static UserSnapshotEnvelope ReadRetainedSnapshot(UserSyncSnapshot row, string description)
+    {
+        var envelope = ReadStoredEnvelope(row.EnvelopePayload, description);
+        ValidateStructureAndHash(envelope);
+        if (!MatchesStoredIdentity(row, envelope) ||
+            row.CreatedAtUtc != envelope.CreatedAtUtc ||
+            !Hashing.Verify(row.SnapshotHash, envelope.SnapshotHash) ||
+            !Hashing.Verify(row.OriginSignPublicKey, envelope.OriginSignPublicKey) ||
+            !Hashing.Verify(row.OriginSignature, envelope.OriginSignature))
+        {
+            throw new InvalidDataException($"The {description} row conflicts with its immutable envelope.");
+        }
+
+        return envelope;
     }
 
     public static void VerifyWithSigningKey(UserSnapshotEnvelope envelope, ReadOnlySpan<byte> historicalSigningPublicKey)

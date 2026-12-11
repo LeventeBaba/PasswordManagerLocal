@@ -34,11 +34,11 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
         if (pending.Row is not null)
             return pending.Operation == SqliteMutation.Operation.Delete ? null : pending.Row;
 
-        return (await session.ReadAsync($"""
+        return await session.ReadSingleOrDefaultAsync($"""
             {Select} WHERE "UserId" = $user AND "OriginDeviceId" = $device
               AND "OriginInstanceId" = $instance AND "UserKeyEpoch" = $epoch;
             """, ReadForWrite, ct, ("$user", userId), ("$device", originDeviceId), ("$instance", originInstanceId),
-            ("$epoch", userKeyEpoch))).SingleOrDefault();
+            ("$epoch", userKeyEpoch));
     }
 
     public async Task<IReadOnlyList<UserRevisionKnowledge>> ListAsync(Guid userId, long userKeyEpoch, CancellationToken ct = default) =>

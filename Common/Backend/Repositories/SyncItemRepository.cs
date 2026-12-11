@@ -22,9 +22,9 @@ internal sealed class SyncItemRepository(SqliteSession session) : ISyncItemRepos
     public async Task<IReadOnlyList<SyncItem>> ListAllAsync(CancellationToken ct = default) =>
         await session.ReadAsync(Select, row => ReadRow(row, 0), ct);
 
-    public async Task<SyncItem?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""{Select} WHERE s."Id" = $id;""",
-            row => _rows.Remember(ReadRow(row, 0)), ct, ("$id", id))).SingleOrDefault();
+    public Task<SyncItem?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE s."Id" = $id;""",
+            row => _rows.Remember(ReadRow(row, 0)), ct, ("$id", id));
 
     public async Task<(bool found, SyncItem? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
     {
@@ -35,9 +35,9 @@ internal sealed class SyncItemRepository(SqliteSession session) : ISyncItemRepos
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "SyncItems" WHERE "Id" = $id""", ct, ("$id", id));
 
-    public async Task<SyncItem?> GetAsync(Guid modelId, SyncModelType modelType, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""{Select} WHERE s."ModelId" = $id AND s."ModelType" = $type;""",
-            row => _rows.Remember(ReadRow(row, 0)), ct, ("$id", modelId), ("$type", (byte)modelType))).SingleOrDefault();
+    public Task<SyncItem?> GetAsync(Guid modelId, SyncModelType modelType, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE s."ModelId" = $id AND s."ModelType" = $type;""",
+            row => _rows.Remember(ReadRow(row, 0)), ct, ("$id", modelId), ("$type", (byte)modelType));
 
     public Task AddAsync(SyncItem entity, CancellationToken ct = default)
     {

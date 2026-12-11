@@ -66,7 +66,7 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         var result = new UserControlOperationInventoryExchangeRequest();
         var total = 0;
         var totalReceipts = 0;
-        foreach (var userId in eligibleUserIds.OrderBy(id => id))
+        foreach (var userId in eligibleUserIds)
         {
             var userInventory = new UserControlOperationUserInventory { UserId = userId.ToString("N") };
             if (rowsByUser.TryGetValue(userId, out var group))

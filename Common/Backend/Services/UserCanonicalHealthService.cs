@@ -141,7 +141,9 @@ public sealed class UserCanonicalHealthService : IUserCanonicalHealthService
 
         if (recordFault && IsIndependentlyTrusted(keyConfidence))
         {
-            var kind = MapCanonicalFaultKind(verification.State);
+            var kind = verification.State == UserDataVerificationState.LoginMetadataFailure
+                ? UserSyncFaultKind.CanonicalGeneralBlobFailure
+                : UserSyncFaultPolicy.ClassifyCanonicalBlobFailure(verification.State);
             await RecordCanonicalFaultAsync(user, kind, verification.DiagnosticCode, verification.FailedBlobs, ct);
         }
 
@@ -222,16 +224,4 @@ public sealed class UserCanonicalHealthService : IUserCanonicalHealthService
 
     private bool IsIndependentlyTrusted(UserSyncKeyConfidence confidence) =>
         confidence != UserSyncKeyConfidence.UnconfirmedPassword;
-
-    private UserSyncFaultKind MapCanonicalFaultKind(UserDataVerificationState state) => state switch
-    {
-        UserDataVerificationState.RootDecryptFailure => UserSyncFaultKind.CanonicalRootDecryptFailure,
-        UserDataVerificationState.RootIntegrityFailure => UserSyncFaultKind.CanonicalRootIntegrityFailure,
-        UserDataVerificationState.GeneralBlobFailure => UserSyncFaultKind.CanonicalGeneralBlobFailure,
-        UserDataVerificationState.PasswordsBlobFailure => UserSyncFaultKind.CanonicalPasswordsBlobFailure,
-        UserDataVerificationState.DevicesBlobFailure => UserSyncFaultKind.CanonicalDevicesBlobFailure,
-        UserDataVerificationState.BundleLinkFailure => UserSyncFaultKind.CanonicalBundleLinkFailure,
-        UserDataVerificationState.LoginMetadataFailure => UserSyncFaultKind.CanonicalGeneralBlobFailure,
-        _ => UserSyncFaultKind.CanonicalIntegrityMismatch
-    };
 }

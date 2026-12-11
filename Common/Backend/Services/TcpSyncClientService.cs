@@ -269,35 +269,12 @@ public sealed class TcpSyncClientService : ISyncTransportClientService
         await WriteFrameAsync(connection.Stream, SyncTcpMessageType.UserSnapshotRequestBatch, request, ct);
         await ReadRequiredAsync(connection.Stream, SyncTcpMessageType.UserSnapshotRelayStart, ct);
 
-        var deltas = new List<NetworkDelta>();
-        long totalBytes = 0;
-        while (true)
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromSeconds(SyncConstants.SyncTcpIdleTimeoutSeconds));
-            var frame = await SyncTcpFrameIo.ReadAsync(connection.Stream, timeout.Token)
-                ?? throw new EndOfStreamException();
-            if (frame.Type == SyncTcpMessageType.UserSnapshotRelayEnd)
-                break;
-            if (frame.Type == SyncTcpMessageType.Error)
-            {
-                var error = frame.Parse(SyncError.Parser);
-                throw new InvalidDataException(string.IsNullOrWhiteSpace(error.Message) ? error.Code : error.Message);
-            }
-            if (frame.Type != SyncTcpMessageType.DeltaChunk)
-                throw new InvalidDataException("Unexpected frame in the user snapshot relay stream.");
-
-            if (deltas.Count >= SyncConstants.MaxUserSnapshotRequestsPerCall)
-                throw new InvalidDataException("The remote user snapshot relay stream contains too many deltas.");
-
-            var delta = DeltaMapping.FromProto(frame.Parse(DeltaChunk.Parser));
-            totalBytes += delta.Payload.Length;
-            if (totalBytes > SyncConstants.MaxIncomingDeltaTotalBytesPerCall)
-                throw new InvalidDataException("The remote user snapshot relay stream is too large.");
-            deltas.Add(delta);
-        }
-
-        return deltas;
+        return await SyncDeltaRelayReader.ReadAsync(
+            connection.Stream,
+            SyncTcpMessageType.UserSnapshotRelayEnd,
+            SyncConstants.MaxUserSnapshotRequestsPerCall,
+            "user snapshot",
+            ct);
     }
 
 
@@ -346,34 +323,12 @@ public sealed class TcpSyncClientService : ISyncTransportClientService
         await WriteFrameAsync(connection.Stream, SyncTcpMessageType.UserControlOperationRequestBatch, request, ct);
         await ReadRequiredAsync(connection.Stream, SyncTcpMessageType.UserControlOperationRelayStart, ct);
 
-        var deltas = new List<NetworkDelta>();
-        long totalBytes = 0;
-        while (true)
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromSeconds(SyncConstants.SyncTcpIdleTimeoutSeconds));
-            var frame = await SyncTcpFrameIo.ReadAsync(connection.Stream, timeout.Token)
-                ?? throw new EndOfStreamException();
-            if (frame.Type == SyncTcpMessageType.UserControlOperationRelayEnd)
-                break;
-            if (frame.Type == SyncTcpMessageType.Error)
-            {
-                var error = frame.Parse(SyncError.Parser);
-                throw new InvalidDataException(string.IsNullOrWhiteSpace(error.Message) ? error.Code : error.Message);
-            }
-            if (frame.Type != SyncTcpMessageType.DeltaChunk)
-                throw new InvalidDataException("Unexpected frame in the control-operation relay stream.");
-            if (deltas.Count >= SyncConstants.MaxUserControlRequestsPerCall)
-                throw new InvalidDataException("The remote control-operation relay stream contains too many deltas.");
-
-            var delta = DeltaMapping.FromProto(frame.Parse(DeltaChunk.Parser));
-            totalBytes += delta.Payload.Length;
-            if (totalBytes > SyncConstants.MaxIncomingDeltaTotalBytesPerCall)
-                throw new InvalidDataException("The remote control-operation relay stream is too large.");
-            deltas.Add(delta);
-        }
-
-        return deltas;
+        return await SyncDeltaRelayReader.ReadAsync(
+            connection.Stream,
+            SyncTcpMessageType.UserControlOperationRelayEnd,
+            SyncConstants.MaxUserControlRequestsPerCall,
+            "control-operation",
+            ct);
     }
 
     private async Task<HelloReply> SendHelloAsync(Stream stream, CancellationToken ct,
@@ -670,12 +625,12 @@ public sealed class TcpSyncClientService : ISyncTransportClientService
                 .SelectMany(networkInterface =>
                 {
                     var properties = networkInterface.GetIPProperties();
-                    var hasGateway = properties.GatewayAddresses.Any(gateway => IsUsableIpv4(gateway.Address));
+                    var hasGateway = properties.GatewayAddresses.Any(gateway => LocalNetworkInterfaceUtil.IsUsableIpv4Unicast(gateway.Address));
                     var isVirtual = IsVirtualAdapter(networkInterface);
 
                     return properties.UnicastAddresses
                         .Where(address => address.Address.AddressFamily == AddressFamily.InterNetwork && address.IPv4Mask is not null)
-                        .Where(address => IsUsableIpv4(address.Address))
+                        .Where(address => LocalNetworkInterfaceUtil.IsUsableIpv4Unicast(address.Address))
                         .Select(address => new
                         {
                             Address = address.Address,
@@ -714,16 +669,6 @@ public sealed class TcpSyncClientService : ISyncTransportClientService
         }
 
         return true;
-    }
-
-
-    private bool IsUsableIpv4(IPAddress address)
-    {
-        if (address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(address) || address.Equals(IPAddress.Any) || address.Equals(IPAddress.Broadcast))
-            return false;
-
-        var bytes = address.GetAddressBytes();
-        return bytes.Length == 4 && !(bytes[0] == 169 && bytes[1] == 254);
     }
 
 

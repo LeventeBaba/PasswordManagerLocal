@@ -52,9 +52,9 @@ internal sealed class LoginIdentityStore(SqliteSession session)
     public async Task<IReadOnlyList<UserLoginIdentityState>> ListAsync(CancellationToken ct) =>
         await session.ReadAsync(Select, ReadRow, ct);
 
-    public async Task<UserLoginIdentityState?> GetAsync(Guid userId, CancellationToken ct) =>
-        (await session.ReadAsync($"""{Select} WHERE "UserId" = $id;""", row => _rows.Remember(ReadRow(row)),
-            ct, ("$id", userId))).SingleOrDefault();
+    public Task<UserLoginIdentityState?> GetAsync(Guid userId, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE "UserId" = $id;""", row => _rows.Remember(ReadRow(row)),
+            ct, ("$id", userId));
 
     public void Stage(UserLoginIdentityState state, SqliteMutation.Operation operation) => _rows.Stage(state, operation);
 

@@ -27,6 +27,30 @@ internal static class SqliteQueries
         return rows;
     }
 
+    public static async Task<T?> ReadSingleOrDefaultAsync<T>(
+        this SqliteSession session,
+        string sql,
+        Func<SqliteDataReader, T> read,
+        CancellationToken ct,
+        params (string Name, object? Value)[] parameters) where T : class
+    {
+        using var command = await session.CreateCommandAsync(sql, ct);
+        Bind(command, parameters);
+        using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct))
+            return null;
+
+        ct.ThrowIfCancellationRequested();
+        var result = read(reader);
+        if (await reader.ReadAsync(ct))
+        {
+            ct.ThrowIfCancellationRequested();
+            throw new InvalidOperationException("Sequence contains more than one element");
+        }
+
+        return result;
+    }
+
     public static async Task<bool> ExistsAsync(
         this SqliteSession session,
         string select,

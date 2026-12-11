@@ -138,8 +138,8 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
 
     public void Update(UserSyncFault fault) => _rows.Stage(fault, SqliteMutation.Operation.Update);
 
-    internal async Task<UserSyncFault?> GetByIdAsync(Guid id, CancellationToken ct) =>
-        (await session.ReadAsync($"""{Select} WHERE "Id" = $id;""", ReadForWrite, ct, ("$id", id))).SingleOrDefault();
+    internal Task<UserSyncFault?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE "Id" = $id;""", ReadForWrite, ct, ("$id", id));
 
     internal async Task<RecoveredFaultCompactionPage> ReadCompactionPageAsync(Guid? userId, string? afterKey, CancellationToken ct)
     {

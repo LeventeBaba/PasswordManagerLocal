@@ -24,10 +24,10 @@ internal sealed class UserSyncStateRepository(SqliteSession session) : IUserSync
         if (pending.Row is not null)
             return pending.Row;
 
-        return (await session.ReadAsync("""
+        return await session.ReadSingleOrDefaultAsync("""
             SELECT "UserId", "LastPublishedContentHash", "LastUpdatedAtUtc", "LocalOriginInstanceId", "NextOriginRevision"
             FROM "UserSyncStates" WHERE "UserId" = $user;
-            """, row => _rows.Remember(ReadRow(row)), ct, ("$user", userId))).SingleOrDefault();
+            """, row => _rows.Remember(ReadRow(row)), ct, ("$user", userId));
     }
 
     public Task AddAsync(UserSyncState state, CancellationToken ct = default)

@@ -7,6 +7,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Contracts.Notifications;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
@@ -19,6 +20,23 @@ namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 public sealed class SqliteSessionTests
 {
     static SqliteSessionTests() => SqliteProviderInitializer.EnsureInitialized();
+
+    [TestMethod]
+    public async Task ReadSingleOrDefaultAsync_ReturnsNullOrOneRowAndRejectsADuplicate()
+    {
+        using var fixture = await SessionFixture.CreateAsync();
+        using var session = fixture.OpenSession();
+        var ct = CancellationToken.None;
+
+        Assert.IsNull(await session.ReadSingleOrDefaultAsync(
+            "SELECT 'absent' WHERE 0;", row => row.GetString(0), ct));
+        Assert.AreEqual("present", await session.ReadSingleOrDefaultAsync(
+            "SELECT $value;", row => row.GetString(0), ct, ("$value", "present")));
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+            session.ReadSingleOrDefaultAsync(
+                "SELECT 'first' UNION ALL SELECT 'second';", row => row.GetString(0), ct));
+    }
 
     [TestMethod]
     public async Task DeliveryRefresh_IsPublishedOnlyAfterCommit_EvenWithoutAFrontendPublisher()

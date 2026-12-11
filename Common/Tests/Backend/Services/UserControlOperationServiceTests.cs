@@ -337,7 +337,9 @@ public sealed class UserControlOperationServiceTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
-    public async Task RelayedDeviceAddition_ReactivatesRelayPeerForEndpointHintCatchUp()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task RelayedDeviceAddition_ReactivatesRelayPeerAndPreservesExistingLastSeen(bool deviceAlreadyKnown)
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         using var authorSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
@@ -360,16 +362,26 @@ public sealed class UserControlOperationServiceTests
         await database.UnitOfWork.FlushWritesAsync();
 
         var newDeviceId = Guid.NewGuid();
+        var knownDevice = CreateTrustedDevice(newDeviceId, Enumerable.Repeat((byte)0x74, 32).ToArray());
+        var previousLastSeen = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        knownDevice.LastSeen = previousLastSeen;
+        if (deviceAlreadyKnown)
+        {
+            knownDevice.GenerateIntegrityHash();
+            await database.Devices.AddAsync(knownDevice);
+            await database.UnitOfWork.FlushWritesAsync();
+        }
+
         var payload = UserControlOperationEnvelopeUtil.CreateDeviceAdditionPayload(
             canonical.UId,
             canonical.KeyEpoch,
             canonical.MembershipEpoch,
             newDeviceId,
             Guid.NewGuid(),
-            Enumerable.Repeat((byte)0x63, 32).ToArray(),
-            Enumerable.Repeat((byte)0x74, 32).ToArray(),
-            Convert.ToHexString(newDeviceId.ToByteArray().Concat(newDeviceId.ToByteArray()).ToArray()),
-            DeviceType.WindowsPc);
+            knownDevice.PublicKey,
+            knownDevice.SignPublicKey,
+            knownDevice.TlsCertFingerprint,
+            knownDevice.DeviceType);
         var envelope = new UserControlOperationEnvelope
         {
             OperationId = Guid.NewGuid(),
@@ -408,6 +420,10 @@ public sealed class UserControlOperationServiceTests
         var receipt = await service.StoreAndApplyAsync(envelope, relayDeviceId);
 
         MSTestAssert.AreEqual(UserControlOperationReceiptState.Applied, receipt.State);
+        var updatedDevice = await database.Devices.GetDetachedByIdAsync(newDeviceId);
+        MSTestAssert.IsNotNull(updatedDevice);
+        if (deviceAlreadyKnown)
+            MSTestAssert.AreEqual(previousLastSeen, updatedDevice.LastSeen);
         CollectionAssert.AreEquivalent(
             new[] { newDeviceId, relayDeviceId },
             activation.ActivatedDevices.Select(device => device.Id).Distinct().ToArray());

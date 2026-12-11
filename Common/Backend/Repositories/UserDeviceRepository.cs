@@ -51,13 +51,13 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
             Select + """ WHERE ud."DeviceId" = $device AND ud."UserId" IN ({ids});""",
             row => _rows.Remember(ReadDetached(row)), ct, ("$device", deviceId));
 
-    public async Task<UserDevice?> GetAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""{Select} WHERE {LinkByPair};""",
-            row => _rows.Remember(ReadDetached(row)), ct, ("$user", userId), ("$device", deviceId))).SingleOrDefault();
+    public Task<UserDevice?> GetAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE {LinkByPair};""",
+            row => _rows.Remember(ReadDetached(row)), ct, ("$user", userId), ("$device", deviceId));
 
-    public async Task<UserDevice?> GetWithDeviceAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""{SelectWithDevice} WHERE {LinkByPair};""",
-            row => _rows.Remember(ReadWithDevice(row)), ct, ("$user", userId), ("$device", deviceId))).SingleOrDefault();
+    public Task<UserDevice?> GetWithDeviceAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""{SelectWithDevice} WHERE {LinkByPair};""",
+            row => _rows.Remember(ReadWithDevice(row)), ct, ("$user", userId), ("$device", deviceId));
 
     public async Task<UserDevice?> GetByModelIdAsync(Guid modelId, CancellationToken ct = default)
     {
@@ -69,8 +69,8 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
             return pending.Row;
         }
 
-        return (await session.ReadAsync($"""{Select} WHERE ud."ModelId" = $model;""",
-            row => _rows.Remember(ReadDetached(row)), ct, ("$model", modelId))).SingleOrDefault();
+        return await session.ReadSingleOrDefaultAsync($"""{Select} WHERE ud."ModelId" = $model;""",
+            row => _rows.Remember(ReadDetached(row)), ct, ("$model", modelId));
     }
 
     public Task<bool> ExistsAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>

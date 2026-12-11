@@ -35,12 +35,6 @@ public sealed class FakeSyncQueueService :
         return Task.CompletedTask;
     }
 
-    public Task<bool> TryEnqueueAsync(SyncItem item, CancellationToken ct = default)
-    {
-        EnqueuedItems.Add(item);
-        return Task.FromResult(true);
-    }
-
     public Task EnqueueForDeviceAsync(SyncItem item, Guid targetDeviceId, CancellationToken ct = default)
     {
         EnqueuedItems.Add(item);

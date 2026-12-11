@@ -31,11 +31,11 @@ internal sealed class UserOriginRemovalCutoffRepository(SqliteSession session) :
         (nameof(UserOriginRemovalCutoff.UserKeyEpoch), row => row.UserKeyEpoch)
     ], trackChanges: true);
 
-    public async Task<UserOriginRemovalCutoff?> GetAsync(
+    public Task<UserOriginRemovalCutoff?> GetAsync(
         Guid userId, Guid deviceId, Guid originInstanceId, long userKeyEpoch, CancellationToken ct = default) =>
-        (await session.ReadAsync($""" {Select} WHERE {Origin} AND "UserKeyEpoch" = $epoch; """,
+        session.ReadSingleOrDefaultAsync($""" {Select} WHERE {Origin} AND "UserKeyEpoch" = $epoch; """,
             ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId),
-            ("$epoch", userKeyEpoch))).SingleOrDefault();
+            ("$epoch", userKeyEpoch));
 
     public async Task<IReadOnlyList<UserOriginRemovalCutoff>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""

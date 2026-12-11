@@ -91,11 +91,11 @@ internal sealed class SyncTombstoneRepository(SqliteSession session, int capacit
         return entry;
     }
 
-    private async Task<SyncTombstone?> GetPersistedAsync(Guid modelId, SyncModelType modelType, CancellationToken ct) =>
-        (await session.ReadAsync("""
+    private Task<SyncTombstone?> GetPersistedAsync(Guid modelId, SyncModelType modelType, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync("""
             SELECT "Id", "ModelId", "ModelType", "DeletedAtTs"
             FROM "SyncTombstones" WHERE "ModelId" = $model AND "ModelType" = $type;
-            """, ReadRow, ct, ("$model", modelId), ("$type", (byte)modelType))).SingleOrDefault();
+            """, ReadRow, ct, ("$model", modelId), ("$type", (byte)modelType));
 
     private static SyncTombstone ReadRow(SqliteDataReader row) => new()
     {

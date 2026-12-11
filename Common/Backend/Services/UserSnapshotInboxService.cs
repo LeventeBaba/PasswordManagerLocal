@@ -249,7 +249,7 @@ public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
         {
             try
             {
-                var retainedEnvelope = DeserializeRetainedEnvelope(existing);
+                var retainedEnvelope = UserSnapshotEnvelopeUtil.ReadRetainedSnapshot(existing, "retained merged-coverage receipt");
                 await _membershipAuthorization.VerifySnapshotAuthorAsync(retainedEnvelope, ct);
                 if (!CoverageDominates(envelope, retainedEnvelope))
                 {
@@ -447,7 +447,7 @@ public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
         UserSnapshotEnvelope publication;
         try
         {
-            publication = DeserializeRetainedEnvelope(existing);
+            publication = UserSnapshotEnvelopeUtil.ReadRetainedSnapshot(existing, "retained merged-coverage receipt");
             UserSnapshotEnvelopeUtil.VerifyWithSigningKey(publication, _identity.SignPublicKey);
             await _membershipAuthorization.VerifySnapshotAuthorAsync(publication, ct);
         }
@@ -565,36 +565,6 @@ public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
         if (serialized.Length == 0 || serialized.Length > Constants.SyncConstants.MaxUserSnapshotEnvelopeBytes)
             throw new InvalidDataException("The snapshot envelope size is invalid.");
         return serialized;
-    }
-
-    private UserSnapshotEnvelope DeserializeRetainedEnvelope(UserSyncSnapshot row)
-    {
-        if (row.EnvelopePayload.Length == 0 ||
-            row.EnvelopePayload.Length > Constants.SyncConstants.MaxUserSnapshotEnvelopeBytes)
-        {
-            throw new InvalidDataException("The retained merged-coverage receipt has an invalid envelope size.");
-        }
-
-        var envelope = JsonSerializer.Deserialize(
-                           row.EnvelopePayload,
-                           BackendJsonSerializerContext.Default.UserSnapshotEnvelope)
-                       ?? throw new InvalidDataException("The retained merged-coverage receipt is invalid.");
-        UserSnapshotEnvelopeUtil.ValidateStructureAndHash(envelope);
-        if (row.UserId != envelope.UserId ||
-            row.OriginDeviceId != envelope.OriginDeviceId ||
-            row.OriginInstanceId != envelope.OriginInstanceId ||
-            row.OriginRevision != envelope.OriginRevision ||
-            row.UserKeyEpoch != envelope.UserKeyEpoch ||
-            row.MembershipEpoch != envelope.MembershipEpoch ||
-            row.CreatedAtUtc != envelope.CreatedAtUtc ||
-            !Hashing.Verify(row.SnapshotHash, envelope.SnapshotHash) ||
-            !Hashing.Verify(row.OriginSignPublicKey, envelope.OriginSignPublicKey) ||
-            !Hashing.Verify(row.OriginSignature, envelope.OriginSignature))
-        {
-            throw new InvalidDataException("The retained merged-coverage receipt row conflicts with its immutable envelope.");
-        }
-
-        return envelope;
     }
 
     private bool CoverageDominates(

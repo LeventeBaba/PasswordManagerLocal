@@ -1,9 +1,13 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
+using PasswordManagerLocal.Common.Backend.Constants;
+using PasswordManagerLocal.Common.Backend.Internal.Sync;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 
@@ -87,6 +91,63 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         Assert.AreEqual(4L, epochs[0].HighestMergedRevision);
         Assert.AreEqual(0L, epochs[0].HighestStoredRevision);
         Assert.AreEqual(1L, epochs[1].HighestStoredRevision);
+    }
+
+    [TestMethod]
+    public async Task MergedSnapshotKnowledge_CoverageDoesNotClaimExactSnapshotStorage()
+    {
+        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
+        var user = await AddUserAsync(database);
+        var time = new ManualTimeProvider { UtcNow = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero) };
+        var knowledge = database.UserRevisionKnowledge;
+        var tracker = new MergedSnapshotKnowledge(knowledge, time);
+        var covered = new UserRevisionKnowledge
+        {
+            UserId = user.UId,
+            OriginDeviceId = Guid.NewGuid(),
+            OriginInstanceId = Guid.NewGuid(),
+            UserKeyEpoch = user.KeyEpoch,
+            HighestStoredRevision = 2,
+            HighestStoredSnapshotHash = Enumerable.Repeat((byte)0x22, SyncConstants.SyncDeltaPayloadHashBytes).ToArray(),
+            HighestMergedRevision = 2
+        };
+        await knowledge.AddAsync(covered);
+        await database.UnitOfWork.FlushWritesAsync();
+
+        var envelope = new UserSnapshotEnvelope
+        {
+            UserId = user.UId,
+            OriginDeviceId = Guid.NewGuid(),
+            OriginInstanceId = Guid.NewGuid(),
+            UserKeyEpoch = user.KeyEpoch,
+            OriginRevision = 6,
+            SnapshotHash = Enumerable.Repeat((byte)0x66, SyncConstants.SyncDeltaPayloadHashBytes).ToArray(),
+            Coverage =
+            [
+                new UserSnapshotCoverageEntry
+                {
+                    OriginDeviceId = covered.OriginDeviceId,
+                    OriginInstanceId = covered.OriginInstanceId,
+                    UserKeyEpoch = user.KeyEpoch,
+                    OriginRevision = 5
+                }
+            ]
+        };
+
+        await tracker.RecordAsync(envelope, CancellationToken.None);
+        await database.UnitOfWork.FlushWritesAsync();
+
+        var stored = await knowledge.GetAsync(user.UId, envelope.OriginDeviceId, envelope.OriginInstanceId, user.KeyEpoch);
+        Assert.IsNotNull(stored);
+        Assert.AreEqual(6L, stored.HighestStoredRevision);
+        Assert.AreEqual(6L, stored.HighestMergedRevision);
+        CollectionAssert.AreEqual(envelope.SnapshotHash, stored.HighestStoredSnapshotHash);
+        Assert.AreEqual(time.UtcNow, stored.LastUpdatedAtUtc);
+        var coveredResult = await knowledge.GetAsync(user.UId, covered.OriginDeviceId, covered.OriginInstanceId, user.KeyEpoch);
+        Assert.IsNotNull(coveredResult);
+        Assert.AreEqual(2L, coveredResult.HighestStoredRevision);
+        Assert.AreEqual(5L, coveredResult.HighestMergedRevision);
+        CollectionAssert.AreEqual(covered.HighestStoredSnapshotHash, coveredResult.HighestStoredSnapshotHash);
     }
 
     [TestMethod]

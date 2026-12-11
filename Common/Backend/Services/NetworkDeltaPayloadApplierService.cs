@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Sync;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
@@ -21,7 +22,7 @@ public sealed class NetworkDeltaPayloadApplierService : INetworkDeltaPayloadAppl
     private readonly IUserRepository _users;
     private readonly IDeviceRepository _devices;
     private readonly IUserDeviceRepository _userDevices;
-    private readonly ISyncRouteRepository _syncRoutes;
+    private readonly PendingSyncQueueCleanup _queueCleanup;
     private readonly ISyncTombstoneRepository _tombstones;
     private readonly ISyncQueueRepository _syncQueue;
     private readonly ISyncDeviceIdentityService _syncDeviceIdentities;
@@ -50,7 +51,7 @@ public sealed class NetworkDeltaPayloadApplierService : INetworkDeltaPayloadAppl
         _users = users;
         _devices = devices;
         _userDevices = userDevices;
-        _syncRoutes = syncRoutes;
+        _queueCleanup = new PendingSyncQueueCleanup(syncQueue, userDevices, syncRoutes);
         _tombstones = tombstones;
         _syncQueue = syncQueue;
         _syncDeviceIdentities = syncDeviceIdentities;
@@ -153,7 +154,7 @@ public sealed class NetworkDeltaPayloadApplierService : INetworkDeltaPayloadAppl
 
             await _tombstones.UpsertAsync(delta.ModelId, delta.ModelType, ts, ct);
             if (payload.DeviceId != _identity.LocalDeviceId)
-                await RemovePendingSyncsForUserToDeviceAsync(payload.UserId, payload.DeviceId, ct);
+                await _queueCleanup.RemoveForUserToDeviceAsync(payload.UserId, payload.DeviceId, ct);
             return true;
         }
 
@@ -187,59 +188,6 @@ public sealed class NetworkDeltaPayloadApplierService : INetworkDeltaPayloadAppl
     }
 
 
-    private async Task RemovePendingSyncsForUserToDeviceAsync(Guid userId, Guid targetDeviceId, CancellationToken ct)
-    {
-        var pendingItems = await _syncQueue.ListPendingForDeviceWithItemsAsync(targetDeviceId, ct);
-        foreach (var queueItem in pendingItems)
-        {
-            if (queueItem.SyncItem is not null && await IsSyncItemOnlyForRemovedUserOrRouteAsync(queueItem.SyncItem, userId, targetDeviceId, ct))
-                _syncQueue.Delete(queueItem);
-        }
-    }
-
-
-    private async Task<bool> IsSyncItemOnlyForRemovedUserOrRouteAsync(SyncItem item, Guid removedUserId, Guid targetDeviceId, CancellationToken ct)
-    {
-        if (item.ModelType == SyncModelType.User)
-            return item.ModelId == removedUserId;
-
-        if (item.ModelType == SyncModelType.UserDevice)
-        {
-            var link = await _userDevices.GetByModelIdAsync(item.ModelId, ct);
-            return link?.UserId == removedUserId;
-        }
-
-        if (item.ModelType == SyncModelType.Device)
-        {
-            var links = await _userDevices.ListByDeviceAsync(item.ModelId, ct);
-            if (links.All(link => link.UserId != removedUserId))
-                return false;
-
-            return !await AnyOtherUserCanStillSyncToTargetAsync(
-                links.Where(link => !link.IsDeleted && link.IsSyncOn).Select(link => link.UserId),
-                removedUserId,
-                targetDeviceId,
-                ct);
-        }
-
-        return false;
-    }
-
-
-    private Task<bool> AnyOtherUserCanStillSyncToTargetAsync(
-        IEnumerable<Guid> userIds,
-        Guid removedUserId,
-        Guid targetDeviceId,
-        CancellationToken ct)
-    {
-        var candidateUserIds = userIds
-            .Where(id => id != Guid.Empty && id != removedUserId)
-            .Distinct()
-            .ToArray();
-        return _syncRoutes.HasAnyEligibleAsync(candidateUserIds, targetDeviceId, ct);
-    }
-
-
     private async Task<bool> ApplyLocalUserProfileDisconnectAsync(SyncDeltaPayload delta, long ts, CancellationToken ct)
     {
         if (delta.UserDevice is null)
@@ -258,7 +206,7 @@ public sealed class NetworkDeltaPayloadApplierService : INetworkDeltaPayloadAppl
             .ToList();
 
         foreach (var deviceId in relatedDeviceIds)
-            await RemovePendingSyncsForUserToDeviceAsync(user.UId, deviceId, ct);
+            await _queueCleanup.RemoveForUserToDeviceAsync(user.UId, deviceId, ct);
 
         await _interactiveSessions.LogoutUserAsync(
             user.UId,

@@ -137,10 +137,10 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             Delete(row);
     }
 
-    private async Task<UserSyncSnapshot?> GetOriginAsync(Guid userId, Guid deviceId, Guid instanceId, long epoch,
+    private Task<UserSyncSnapshot?> GetOriginAsync(Guid userId, Guid deviceId, Guid instanceId, long epoch,
         string predicate, CancellationToken ct, params (string Name, object? Value)[] extra) =>
-        (await session.ReadAsync($"{Select} WHERE {predicate};", ReadForWrite, ct,
-            [("$user", userId), ("$device", deviceId), ("$instance", instanceId), ("$epoch", epoch), .. extra])).SingleOrDefault();
+        session.ReadSingleOrDefaultAsync($"{Select} WHERE {predicate};", ReadForWrite, ct,
+            [("$user", userId), ("$device", deviceId), ("$instance", instanceId), ("$epoch", epoch), .. extra]);
 
     private UserSyncSnapshot ReadForWrite(SqliteDataReader row) => _rows.Remember(new UserSyncSnapshot
     {

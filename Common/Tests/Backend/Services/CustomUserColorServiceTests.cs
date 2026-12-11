@@ -23,7 +23,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_ValidRequest_NormalizesAndPersists()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -43,7 +43,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_InvalidRequest_ThrowsAndDoesNotModifyData()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
         var originalHash = passwords.IntegrityHash.ToArray();
 
@@ -65,7 +65,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_DuplicateColorCode_ThrowsCaseInsensitively()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -89,7 +89,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_DuplicateColorName_ThrowsCaseInsensitively()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -116,7 +116,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_MultipleUnnamedColors_AreAllowed()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -137,7 +137,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_WhenLimitReached_ThrowsAndDoesNotModifyData()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         for (var i = 0; i < MaxNumberOfCustomUserColors; i++)
@@ -172,7 +172,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void UpdateCustomUserColor_ValidRequest_CanClearNameAndChangeColorCode()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -202,7 +202,7 @@ public sealed class CustomUserColorServiceTests
     public void UpdateCustomUserColor_DuplicateNameOrCode_ThrowsAndKeepsOriginalValues(
         string? duplicateName, string? duplicateCode, Type expectedExceptionType)
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -240,7 +240,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void UpdateCustomUserColor_InvalidRequest_ThrowsAndDoesNotModifyData()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -271,7 +271,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void DeleteCustomUserColors_MultipleItems_RemovesAllAndCreatesTombstones()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColors(
@@ -301,7 +301,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void DeleteCustomUserColors_NonExistingColor_ThrowsWithoutDeletingExistingColors()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -329,7 +329,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void ExportCustomUserColors_CopiesSelectedColorsWithNewIds()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -355,7 +355,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void ExportCustomUserColors_DuplicateTargetName_ThrowsWithoutModifyingTarget()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -390,7 +390,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void ConvertToCustomUserColorInfoResponses_ReturnsStableSortedResponses()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest

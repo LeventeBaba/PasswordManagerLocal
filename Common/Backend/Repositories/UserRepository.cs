@@ -139,9 +139,9 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
     public async Task<IReadOnlyList<User>> GetAllRememberMeEnabledUsersAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE u."SavedKey" IS NOT NULL;""", ReadRow, ct);
 
-    private async Task<User?> GetAsync(Guid id, bool remember, CancellationToken ct) =>
-        (await session.ReadAsync<User>($"""{Select} WHERE u."UId" = $id;""",
-            remember ? ReadForWrite : ReadRow, ct, ("$id", id))).SingleOrDefault();
+    private Task<User?> GetAsync(Guid id, bool remember, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync<User>($"""{Select} WHERE u."UId" = $id;""",
+            remember ? ReadForWrite : ReadRow, ct, ("$id", id));
 
     private Task<User?> GetWithRelationsAsync(Guid id, bool remember, CancellationToken ct) =>
         session.ReadSnapshotAsync<User?>(async () =>

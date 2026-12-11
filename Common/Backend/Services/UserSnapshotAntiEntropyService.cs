@@ -673,10 +673,7 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
 
     private UserSnapshotEnvelope Deserialize(UserSyncSnapshot snapshot)
     {
-        if (snapshot.EnvelopePayload.Length == 0 || snapshot.EnvelopePayload.Length > SyncConstants.MaxUserSnapshotEnvelopeBytes)
-            throw new InvalidDataException("The stored user snapshot envelope size is invalid.");
-        var envelope = JsonSerializer.Deserialize(snapshot.EnvelopePayload, BackendJsonSerializerContext.Default.UserSnapshotEnvelope)
-            ?? throw new InvalidDataException("The stored user snapshot envelope is invalid.");
+        var envelope = UserSnapshotEnvelopeUtil.ReadStoredEnvelope(snapshot.EnvelopePayload);
         UserSnapshotEnvelopeUtil.ValidateStructureAndHash(envelope);
         if (!Hashing.Verify(envelope.SnapshotHash, snapshot.SnapshotHash))
             throw new InvalidDataException("The stored user snapshot row hash does not match its immutable envelope.");

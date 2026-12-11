@@ -20,12 +20,12 @@ internal sealed class LocalUserDeviceRepository(SqliteSession session) : ILocalU
         (nameof(LocalUserDevice.IsSyncOn), row => row.IsSyncOn)
     ]);
 
-    public async Task<LocalUserDevice?> GetAsync(Guid userId, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""
+    public Task<LocalUserDevice?> GetAsync(Guid userId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""
             SELECT {Projection}, {DeviceIdentityRepository.Projection}
             FROM "LocalUserDevices" lu JOIN "LocalDeviceIdentity" li ON li."Id" = lu."LocalDeviceIdentityId"
             WHERE lu."UserId" = $user;
-            """, row => _rows.Remember(ReadWithIdentity(row)), ct, ("$user", userId))).SingleOrDefault();
+            """, row => _rows.Remember(ReadWithIdentity(row)), ct, ("$user", userId));
 
     public Task<bool> IsSyncOnAsync(Guid userId, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "LocalUserDevices" WHERE "UserId" = $user AND "IsSyncOn" = 1""",
