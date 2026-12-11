@@ -39,6 +39,29 @@ public sealed class SqliteSessionTests
     }
 
     [TestMethod]
+    public async Task ReadMeasurement_CountsCommandsRowsAndEnvelopeBytesWithinItsAsyncScope()
+    {
+        using var fixture = await SessionFixture.CreateAsync();
+        using var session = fixture.OpenSession();
+        var ct = CancellationToken.None;
+
+        var (result, reads) = await SqliteReadMeasurement.CaptureAsync(async () =>
+        {
+            await Task.Yield();
+            await session.ReadAsync("SELECT X'0102' UNION ALL SELECT X'030405';", row => row.EnvelopeBlob(0), ct);
+            await session.ReadSingleOrDefaultAsync("SELECT X'01' WHERE 0;", row => row.EnvelopeBlob(0), ct);
+            await session.ReadSingleOrDefaultAsync("SELECT X'06';", row => row.Blob(0), ct);
+            return await session.ExistsAsync("SELECT 1 WHERE 0", ct);
+        });
+
+        Assert.IsFalse(result);
+        Assert.AreEqual(4L, reads.SqlReadCommands);
+        Assert.AreEqual(4L, reads.SqlRowsReturned);
+        Assert.AreEqual(5L, reads.EnvelopeBytesRead);
+        Assert.IsNull(SqliteReadMeasurement.Current);
+    }
+
+    [TestMethod]
     public async Task DeliveryRefresh_IsPublishedOnlyAfterCommit_EvenWithoutAFrontendPublisher()
     {
         using var fixture = await SessionFixture.CreateAsync();

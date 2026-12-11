@@ -142,7 +142,7 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
         AppliedAtUtc = row.NullableUtcOffset(1),
         ConflictingOperationHash = row.NullableBlob(2),
         CreatedAtUtc = row.UtcOffset(3),
-        EnvelopePayload = row.Blob(4),
+        EnvelopePayload = row.EnvelopeBlob(4),
         LastReceivedFromDeviceId = row.NullableGuid(5),
         OperationHash = row.Blob(6),
         OperationType = (UserControlOperationType)row.GetByte(7),

@@ -25,6 +25,8 @@ dotnet test .\PasswordManagerLocal.sln -c Debug --no-build --no-restore --filter
 
 [Synchronization testing](Testing/MULTI_DEVICE_SYNC_STRESS.md) documents opt-in multi-device scenarios, focused regression filters, storage measurements, fixture ownership, and physical-device coverage.
 
+[Backend profiling](Testing/PROFILING.md) covers repeatable managed and Windows Native AOT workloads and CPU traces.
+
 ## Publishing and maintenance
 
 | Document | Scope |

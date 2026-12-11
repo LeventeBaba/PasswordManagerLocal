@@ -24,6 +24,7 @@ internal static class SqliteQueries
             ct.ThrowIfCancellationRequested();
             rows.Add(read(reader));
         }
+        SqliteReadMeasurement.Current?.RecordRead(rows.Count);
         return rows;
     }
 
@@ -38,7 +39,10 @@ internal static class SqliteQueries
         Bind(command, parameters);
         using var reader = await command.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct))
+        {
+            SqliteReadMeasurement.Current?.RecordRead(0);
             return null;
+        }
 
         ct.ThrowIfCancellationRequested();
         var result = read(reader);
@@ -48,6 +52,7 @@ internal static class SqliteQueries
             throw new InvalidOperationException("Sequence contains more than one element");
         }
 
+        SqliteReadMeasurement.Current?.RecordRead(1);
         return result;
     }
 
@@ -59,7 +64,9 @@ internal static class SqliteQueries
     {
         using var command = await session.CreateCommandAsync($"SELECT EXISTS ({select});", ct);
         Bind(command, parameters);
-        return (long)(await command.ExecuteScalarAsync(ct))! != 0;
+        var exists = (long)(await command.ExecuteScalarAsync(ct))! != 0;
+        SqliteReadMeasurement.Current?.RecordRead(1);
+        return exists;
     }
 
     public static async Task<List<T>> ReadByIdsAsync<T>(
@@ -84,6 +91,13 @@ internal static class SqliteQueries
     }
 
     public static byte[] Blob(this SqliteDataReader row, int ordinal) => row.GetFieldValue<byte[]>(ordinal);
+
+    public static byte[] EnvelopeBlob(this SqliteDataReader row, int ordinal)
+    {
+        var payload = row.Blob(ordinal);
+        SqliteReadMeasurement.Current?.RecordEnvelopeBytes(payload.Length);
+        return payload;
+    }
 
     public static byte[]? NullableBlob(this SqliteDataReader row, int ordinal) =>
         row.IsDBNull(ordinal) ? null : row.Blob(ordinal);

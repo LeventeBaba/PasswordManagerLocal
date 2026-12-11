@@ -147,7 +147,7 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         Id = row.GetGuid(0),
         ConflictingSnapshotHash = row.NullableBlob(1),
         CreatedAtUtc = row.UtcOffset(2),
-        EnvelopePayload = row.Blob(3),
+        EnvelopePayload = row.EnvelopeBlob(3),
         LastReceivedFromDeviceId = row.NullableGuid(4),
         MembershipEpoch = row.GetInt64(5),
         OriginDeviceId = row.GetGuid(6),
@@ -161,6 +161,6 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         Status = (UserSyncSnapshotStatus)row.GetByte(14),
         UserId = row.GetGuid(15),
         UserKeyEpoch = row.GetInt64(16),
-        ConflictingEnvelopePayload = row.NullableBlob(17)
+        ConflictingEnvelopePayload = row.IsDBNull(17) ? null : row.EnvelopeBlob(17)
     });
 }
