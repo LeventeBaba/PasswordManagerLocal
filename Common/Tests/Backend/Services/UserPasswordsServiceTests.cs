@@ -2,11 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
+using PasswordManagerLocal.Common.Backend.Internal.Vault;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
-
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -34,9 +33,9 @@ public sealed class UserPasswordsServiceTests
         cache.InvalidateToken(token);
         var response = await svc.GetSavedPasswordsAsync(token);
 
-        MSTestAssert.HasCount(1, response.Passwords);
-        MSTestAssert.IsEmpty(response.CustomColors);
-        MSTestAssert.AreEqual("Email", response.Passwords[0].Name);
+        Assert.HasCount(1, response.Passwords);
+        Assert.IsEmpty(response.CustomColors);
+        Assert.AreEqual("Email", response.Passwords[0].Name);
         var decrypted = await svc.GetUnsecurePasswordAsync(token, response.Passwords[0].Id);
         CollectionAssert.AreEqual(secret, decrypted);
     }
@@ -58,7 +57,7 @@ public sealed class UserPasswordsServiceTests
             Password = Encoding.UTF8.GetBytes("first")
         });
 
-        await ExpectThrowsAsync<DuplicatePasswordNameException>(async () =>
+        await Assert.ThrowsAsync<DuplicatePasswordNameException>(async () =>
         {
             await svc.AddNewPasswordAsync(token, new NewPasswordRequest
             {
@@ -68,7 +67,7 @@ public sealed class UserPasswordsServiceTests
         });
 
         var response = await svc.GetSavedPasswordsAsync(token);
-        MSTestAssert.HasCount(1, response.Passwords);
+        Assert.HasCount(1, response.Passwords);
     }
 
     [TestMethod]
@@ -102,8 +101,8 @@ public sealed class UserPasswordsServiceTests
         cache.InvalidateToken(token);
         var after = await svc.GetSavedPasswordsAsync(token);
 
-        MSTestAssert.HasCount(1, after.Passwords);
-        MSTestAssert.AreEqual("Bank", after.Passwords[0].Name);
+        Assert.HasCount(1, after.Passwords);
+        Assert.AreEqual("Bank", after.Passwords[0].Name);
     }
 
     [TestMethod]
@@ -137,8 +136,8 @@ public sealed class UserPasswordsServiceTests
         var updated = await svc.GetSavedPasswordsAsync(token);
         var decrypted = await svc.GetUnsecurePasswordAsync(token, id);
 
-        MSTestAssert.HasCount(1, updated.Passwords);
-        MSTestAssert.AreEqual("New", updated.Passwords[0].Name);
+        Assert.HasCount(1, updated.Passwords);
+        Assert.AreEqual("New", updated.Passwords[0].Name);
         CollectionAssert.AreEqual(Encoding.UTF8.GetBytes("newpw"), decrypted);
     }
 
@@ -193,14 +192,14 @@ public sealed class UserPasswordsServiceTests
         var sourceAfter = await svc.GetSavedPasswordsAsync(sourceToken);
         var targetAfter = await svc.GetSavedPasswordsAsync(targetToken);
 
-        MSTestAssert.HasCount(2, sourceAfter.Passwords);
-        MSTestAssert.HasCount(2, targetAfter.Passwords);
+        Assert.HasCount(2, sourceAfter.Passwords);
+        Assert.HasCount(2, targetAfter.Passwords);
 
         var targetEmail = targetAfter.Passwords.Single(password => password.Name == "Email");
         var targetBank = targetAfter.Passwords.Single(password => password.Name == "Bank");
 
-        MSTestAssert.AreEqual("Primary email", targetEmail.Description);
-        MSTestAssert.AreEqual("#FF123456", targetEmail.Color);
+        Assert.AreEqual("Primary email", targetEmail.Description);
+        Assert.AreEqual("#FF123456", targetEmail.Color);
         CollectionAssert.AreEqual(emailPassword, await svc.GetUnsecurePasswordAsync(targetToken, targetEmail.Id));
         CollectionAssert.AreEqual(bankPassword, await svc.GetUnsecurePasswordAsync(targetToken, targetBank.Id));
 
@@ -249,10 +248,10 @@ public sealed class UserPasswordsServiceTests
         var sourceAfter = await svc.GetSavedPasswordsAsync(sourceToken);
         var targetAfter = await svc.GetSavedPasswordsAsync(targetToken);
 
-        MSTestAssert.HasCount(1, sourceAfter.Passwords);
-        MSTestAssert.AreEqual("Bank", sourceAfter.Passwords[0].Name);
-        MSTestAssert.HasCount(1, targetAfter.Passwords);
-        MSTestAssert.AreEqual("Email", targetAfter.Passwords[0].Name);
+        Assert.HasCount(1, sourceAfter.Passwords);
+        Assert.AreEqual("Bank", sourceAfter.Passwords[0].Name);
+        Assert.HasCount(1, targetAfter.Passwords);
+        Assert.AreEqual("Email", targetAfter.Passwords[0].Name);
         CollectionAssert.AreEqual(
             emailPassword,
             await svc.GetUnsecurePasswordAsync(targetToken, targetAfter.Passwords[0].Id));
@@ -284,7 +283,7 @@ public sealed class UserPasswordsServiceTests
 
         var sourcePasswords = await svc.GetSavedPasswordsAsync(sourceToken);
 
-        await ExpectThrowsAsync<DuplicatePasswordNameException>(async () =>
+        await Assert.ThrowsAsync<DuplicatePasswordNameException>(async () =>
         {
             await svc.ExportPasswordsToUserAsync(sourceToken, new ExportPasswordsToUserRequest
             {
@@ -296,15 +295,90 @@ public sealed class UserPasswordsServiceTests
 
         var sourceAfter = await svc.GetSavedPasswordsAsync(sourceToken);
         var targetPasswords = await svc.GetSavedPasswordsAsync(targetToken);
-        MSTestAssert.HasCount(1, sourceAfter.Passwords);
-        MSTestAssert.AreEqual("Email", sourceAfter.Passwords[0].Name);
-        MSTestAssert.HasCount(1, targetPasswords.Passwords);
-        MSTestAssert.AreEqual("email", targetPasswords.Passwords[0].Name);
+        Assert.HasCount(1, sourceAfter.Passwords);
+        Assert.AreEqual("Email", sourceAfter.Passwords[0].Name);
+        Assert.HasCount(1, targetPasswords.Passwords);
+        Assert.AreEqual("email", targetPasswords.Passwords[0].Name);
         CollectionAssert.AreEqual(
             Encoding.UTF8.GetBytes("target-secret"),
             await svc.GetUnsecurePasswordAsync(targetToken, targetPasswords.Passwords[0].Id));
     }
 
+
+    [TestMethod]
+    public async Task Export_SourceCleanupFails_TargetCopyRemainsReadable()
+    {
+        using var host = new BackendTestHost();
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var service = host.Services.GetRequiredService<IUserPasswordsService>();
+        var passwordService = host.Services.GetRequiredService<IPasswordService>();
+        var mutations = new UserVaultMutations(
+            host.Services.GetRequiredService<IUserSessionService>(),
+            host.Services.GetRequiredService<IUserDataReaderService>(),
+            host.Services.GetRequiredService<IUserDataWriterService>());
+        var sourceToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("partial-source"));
+        var targetToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("partial-target"));
+        var secret = Encoding.UTF8.GetBytes("export-secret");
+        await service.AddNewPasswordAsync(sourceToken, new NewPasswordRequest { Name = "Email", Password = secret });
+        var sourceId = (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.Single().Id;
+        var request = new ExportPasswordsToUserRequest { TargetToken = targetToken, PasswordIds = [sourceId], DeleteOriginal = true };
+        var cleanupFailure = new InvalidOperationException("Source cleanup failed.");
+        const string message = "Target committed before source cleanup.";
+
+        var failure = await Assert.ThrowsExactlyAsync<MutationPartiallyCommittedException>(() =>
+            mutations.ExportAsync(
+                sourceToken,
+                targetToken,
+                request.Validate,
+                () => request.PasswordIds!,
+                passwordService.ExportPasswordsAsync,
+                (_, _) => throw cleanupFailure,
+                message,
+                CancellationToken.None));
+
+        Assert.AreSame(cleanupFailure, failure.InnerException);
+        Assert.AreEqual(message, failure.Message);
+        Assert.AreEqual(sourceId, (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.Single().Id);
+        var targetId = (await service.GetSavedPasswordsAsync(targetToken)).Passwords.Single().Id;
+        CollectionAssert.AreEqual(secret, await service.GetUnsecurePasswordAsync(targetToken, targetId));
+    }
+
+    [TestMethod]
+    public async Task ExportMove_UsesTheCopiedSelectionForSourceCleanup()
+    {
+        using var host = new BackendTestHost();
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var service = host.Services.GetRequiredService<IUserPasswordsService>();
+        var passwordService = host.Services.GetRequiredService<IPasswordService>();
+        var mutations = new UserVaultMutations(
+            host.Services.GetRequiredService<IUserSessionService>(),
+            host.Services.GetRequiredService<IUserDataReaderService>(),
+            host.Services.GetRequiredService<IUserDataWriterService>());
+        var sourceToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("selection-source"));
+        var targetToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("selection-target"));
+        await service.AddNewPasswordAsync(sourceToken, new NewPasswordRequest { Name = "Email", Password = [1] });
+        await service.AddNewPasswordAsync(sourceToken, new NewPasswordRequest { Name = "Backup", Password = [2] });
+        var ids = (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.ToDictionary(password => password.Name, password => password.Id);
+        var selectedIds = new List<Guid> { ids["Email"] };
+        var request = new ExportPasswordsToUserRequest { TargetToken = targetToken, PasswordIds = selectedIds, DeleteOriginal = true };
+
+        await mutations.ExportAsync(
+            sourceToken,
+            targetToken,
+            request.Validate,
+            () => request.PasswordIds!,
+            async (selection, source, target) =>
+            {
+                await passwordService.ExportPasswordsAsync(selection, source, target);
+                selectedIds[0] = ids["Backup"];
+            },
+            passwordService.RemovePasswords,
+            "Target committed before source cleanup.",
+            CancellationToken.None);
+
+        Assert.AreEqual("Backup", (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.Single().Name);
+        Assert.AreEqual("Email", (await service.GetSavedPasswordsAsync(targetToken)).Passwords.Single().Name);
+    }
 
     [TestMethod]
     public async Task ExportPasswordsToUser_InvalidRequest_Throws()
@@ -317,7 +391,7 @@ public sealed class UserPasswordsServiceTests
         var sourceToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("export-invalid-source"));
         var targetToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("export-invalid-target"));
 
-        await ExpectThrowsAsync<InvalidInputException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
         {
             await svc.ExportPasswordsToUserAsync(sourceToken, new ExportPasswordsToUserRequest
             {
@@ -334,21 +408,10 @@ public sealed class UserPasswordsServiceTests
         using var host = new BackendTestHost();
         var svc = (IUserPasswordsService)host.Services.GetRequiredService(typeof(IUserPasswordsService));
 
-        await ExpectThrowsAsync<InvalidTokenException>(async () =>
+        await Assert.ThrowsAsync<InvalidTokenException>(async () =>
         {
             await svc.GetSavedPasswordsAsync(Guid.NewGuid());
         });
     }
 
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

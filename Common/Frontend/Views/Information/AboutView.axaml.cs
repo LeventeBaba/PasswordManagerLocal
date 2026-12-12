@@ -7,6 +7,7 @@ public partial class AboutView : UserControl
 {
     public AboutView()
     {
+        DeferredControlThemeResources.EnsureLoaded();
         InitializeComponent();
         ScrollViewerStyleHelper.ApplyComfortableScrollerStyle(PageScrollViewer);
     }

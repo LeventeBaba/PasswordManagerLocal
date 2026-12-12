@@ -37,7 +37,7 @@ public sealed class UserControlOperationServiceTests
         await database.Users.AddAsync(canonical);
         await database.Devices.AddAsync(authorDevice);
         await database.UserDevices.AddAsync(link);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var lifecycle = new UserLifecycleCoordinator();
         var membership = new FakeUserMembershipAuthorizationService();
         var loginIdentities = new UserLoginIdentityProjectionService(
@@ -48,7 +48,7 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             database.DeletedUserBarriers);
         await loginIdentities.SetCanonicalAsync(canonical, canonical.GetGeneralUserDataVersion());
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var replacement = CreateReplacement(canonical, marker: 0x40);
         var envelope = CreateSignedKeyReplacement(replacement, author, originSequence: 1);
@@ -65,7 +65,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             membership,
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService(),
             loginIdentities: loginIdentities);
@@ -112,7 +111,7 @@ public sealed class UserControlOperationServiceTests
         await database.Users.AddAsync(canonical);
         await database.Devices.AddAsync(authorDevice);
         await database.UserDevices.AddAsync(link);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var firstReplacement = CreateReplacement(canonical, marker: 0x40);
         var first = CreateSignedKeyReplacement(firstReplacement, author, originSequence: 1);
@@ -128,7 +127,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
         await service.StoreAndApplyAsync(first, authorDevice.Id);
@@ -176,7 +174,7 @@ public sealed class UserControlOperationServiceTests
         await database.Devices.AddAsync(secondDevice);
         await database.UserDevices.AddAsync(firstLink);
         await database.UserDevices.AddAsync(secondLink);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var firstReplacement = CreateReplacement(canonical, marker: 0x41);
         var secondReplacement = CreateReplacement(canonical, marker: 0x71);
@@ -194,7 +192,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
 
@@ -231,7 +228,7 @@ public sealed class UserControlOperationServiceTests
         await database.Users.AddAsync(canonical);
         await database.Devices.AddAsync(authorDevice);
         await database.UserDevices.AddAsync(link);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var epochTwo = CreateReplacement(canonical, marker: 0x20);
         var epochThree = CreateReplacement(epochTwo, marker: 0x30);
@@ -248,7 +245,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
 
@@ -259,7 +255,7 @@ public sealed class UserControlOperationServiceTests
             UserControlOperationEnvelopeUtil.CreateKeyEpochReplacementPayload(epochTwo, previousKeyEpoch: 1),
             canonical);
         database.Users.Update(canonical);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         using var restartedSession = database.OpenSession();
         var restartedService = new UserControlOperationInboxService(
@@ -274,7 +270,6 @@ public sealed class UserControlOperationServiceTests
             restartedSession,
             new FakeUserMembershipAuthorizationService(),
             new UserMembershipAuthorizationRepository(restartedSession),
-            new LocalUserDeviceRepository(restartedSession),
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
         var applied = await restartedService.TryApplyStoredAsync(envelope.OperationId);
@@ -302,7 +297,7 @@ public sealed class UserControlOperationServiceTests
         await database.Users.AddAsync(canonical);
         await database.Devices.AddAsync(authorDevice);
         await database.UserDevices.AddAsync(link);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var differentReplacement = CreateUser(keyEpoch: 2, marker: 0x77);
         differentReplacement.UId = canonical.UId;
@@ -321,7 +316,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             new FakeDeviceIdentityService(),
             new FakeSyncRuntimeService());
 
@@ -343,7 +337,9 @@ public sealed class UserControlOperationServiceTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
-    public async Task RelayedDeviceAddition_ReactivatesRelayPeerForEndpointHintCatchUp()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task RelayedDeviceAddition_ReactivatesRelayPeerAndPreservesExistingLastSeen(bool deviceAlreadyKnown)
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         using var authorSigningKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
@@ -363,19 +359,29 @@ public sealed class UserControlOperationServiceTests
         await database.Users.AddAsync(canonical);
         await database.Devices.AddAsync(relayDevice);
         await database.UserDevices.AddAsync(relayLink);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var newDeviceId = Guid.NewGuid();
+        var knownDevice = CreateTrustedDevice(newDeviceId, Enumerable.Repeat((byte)0x74, 32).ToArray());
+        var previousLastSeen = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        knownDevice.LastSeen = previousLastSeen;
+        if (deviceAlreadyKnown)
+        {
+            knownDevice.GenerateIntegrityHash();
+            await database.Devices.AddAsync(knownDevice);
+            await database.UnitOfWork.FlushWritesAsync();
+        }
+
         var payload = UserControlOperationEnvelopeUtil.CreateDeviceAdditionPayload(
             canonical.UId,
             canonical.KeyEpoch,
             canonical.MembershipEpoch,
             newDeviceId,
             Guid.NewGuid(),
-            Enumerable.Repeat((byte)0x63, 32).ToArray(),
-            Enumerable.Repeat((byte)0x74, 32).ToArray(),
-            Convert.ToHexString(newDeviceId.ToByteArray().Concat(newDeviceId.ToByteArray()).ToArray()),
-            DeviceType.WindowsPc);
+            knownDevice.PublicKey,
+            knownDevice.SignPublicKey,
+            knownDevice.TlsCertFingerprint,
+            knownDevice.DeviceType);
         var envelope = new UserControlOperationEnvelope
         {
             OperationId = Guid.NewGuid(),
@@ -407,7 +413,6 @@ public sealed class UserControlOperationServiceTests
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
             database.UserMembershipAuthorizations,
-            database.LocalUserDevices,
             localIdentity,
             new FakeSyncRuntimeService(),
             pendingSyncActivation: activation);
@@ -415,6 +420,10 @@ public sealed class UserControlOperationServiceTests
         var receipt = await service.StoreAndApplyAsync(envelope, relayDeviceId);
 
         MSTestAssert.AreEqual(UserControlOperationReceiptState.Applied, receipt.State);
+        var updatedDevice = await database.Devices.GetDetachedByIdAsync(newDeviceId);
+        MSTestAssert.IsNotNull(updatedDevice);
+        if (deviceAlreadyKnown)
+            MSTestAssert.AreEqual(previousLastSeen, updatedDevice.LastSeen);
         CollectionAssert.AreEquivalent(
             new[] { newDeviceId, relayDeviceId },
             activation.ActivatedDevices.Select(device => device.Id).Distinct().ToArray());
@@ -432,7 +441,7 @@ public sealed class UserControlOperationServiceTests
         var authorization = CreateActiveAuthorization(user.UId, identity, minimumKeyEpoch: 1);
         await database.Users.AddAsync(user);
         await database.UserMembershipAuthorizations.AddAsync(authorization);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var writer = new UserControlOperationWriterService(
             database.UserControlOperations,
@@ -448,7 +457,7 @@ public sealed class UserControlOperationServiceTests
         var envelope = await writer.CreateAppliedKeyEpochReplacementAsync(user, previousKeyEpoch: 1);
 
         database.Users.Delete(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         MSTestAssert.IsFalse(await database.Users.ExistsAsync(user.UId));
         var retained = await database.UserControlOperations.GetByIdAsync(envelope.OperationId)

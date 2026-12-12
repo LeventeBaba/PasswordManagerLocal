@@ -1,7 +1,5 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Constants;
-using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery.Protocol;
 using System.Net;
@@ -151,18 +149,29 @@ public sealed class LocalDiscoveryPacketSecurityTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
-    public void PacketCodec_RejectsUnknownVersionAndOversizedPayload()
+    public void EnrollmentQuery_HeaderDispatchAndDecoderRejectInvalidFraming()
     {
         var nonce = new byte[SyncConstants.LocalDiscoveryNonceBytes];
         var authenticatedBytes = LocalDiscoveryPacketCodec.BuildEnrollmentQueryAuthenticatedBytes(123456789, nonce, "ABCDEFG2");
         var mac = new byte[SyncConstants.LocalDiscoveryMacBytes];
         var payload = LocalDiscoveryPacketCodec.AppendAuthenticator(authenticatedBytes, mac, SyncConstants.LocalDiscoveryMacBytes);
 
+        MSTestAssert.IsTrue(LocalDiscoveryPacketCodec.TryReadMessageType(payload, out _), "The valid header must reach the decoder.");
+        MSTestAssert.IsTrue(LocalDiscoveryPacketCodec.TryDecodeEnrollmentQuery(payload, out var query));
+        MSTestAssert.AreEqual("ABCDEFG2", query.SessionId);
+
         var wrongVersion = payload.ToArray();
         wrongVersion[4] = 99;
         MSTestAssert.IsFalse(LocalDiscoveryPacketCodec.TryReadMessageType(wrongVersion, out _));
+        MSTestAssert.IsFalse(LocalDiscoveryPacketCodec.TryDecodeEnrollmentQuery(wrongVersion, out _));
 
         var oversized = new byte[SyncConstants.LocalDiscoveryMaxPacketBytes + 1];
+        payload.CopyTo(oversized, 0);
         MSTestAssert.IsFalse(LocalDiscoveryPacketCodec.TryReadMessageType(oversized, out _));
+        MSTestAssert.IsFalse(LocalDiscoveryPacketCodec.TryDecodeEnrollmentQuery(oversized, out _));
+
+        var incompleteBody = payload[..^1];
+        MSTestAssert.IsTrue(LocalDiscoveryPacketCodec.TryReadMessageType(incompleteBody, out _));
+        MSTestAssert.IsFalse(LocalDiscoveryPacketCodec.TryDecodeEnrollmentQuery(incompleteBody, out _));
     }
 }

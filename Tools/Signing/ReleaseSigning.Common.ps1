@@ -253,13 +253,24 @@ function Assert-AndroidReleaseBundle {
         if (-not $archive.GetEntry('BundleConfig.pb') -or -not $archive.GetEntry('base/manifest/AndroidManifest.xml')) {
             throw 'The package does not contain the required Android App Bundle files.'
         }
+        $expectedAbis = @('armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64')
+        $requiredLibraries = @('libsqlite3mc.so', 'libsodium.so', 'libSkiaSharp.so', 'libHarfBuzzSharp.so')
         $nativeAbis = @(
             foreach ($entry in $archive.Entries) {
-                if ($entry.FullName -cmatch '^[^/]+/lib/([^/]+)/[^/]+\.so$') { $Matches[1] }
+                if ($entry.FullName -cmatch '^base/lib/([^/]+)/[^/]+\.so$') { $Matches[1] }
             }
         )
-        if ($nativeAbis.Count -eq 0 -or @($nativeAbis -cne 'arm64-v8a').Count -ne 0) {
-            throw 'The Android App Bundle must contain ARM64 native libraries only.'
+        $nativeAbis = @($nativeAbis | Sort-Object -Unique)
+        if ($nativeAbis.Count -ne $expectedAbis.Count -or
+            (Compare-Object -ReferenceObject $expectedAbis -DifferenceObject $nativeAbis -CaseSensitive)) {
+            throw "Google Play bundle must contain exactly these ABIs: $($expectedAbis -join ', '). Found: $($nativeAbis -join ', ')."
+        }
+        foreach ($abi in $expectedAbis) {
+            foreach ($library in $requiredLibraries) {
+                if (-not $archive.GetEntry("base/lib/$abi/$library")) {
+                    throw "Google Play bundle is missing $library for $abi."
+                }
+            }
         }
     }
     finally { $archive.Dispose() }
@@ -291,4 +302,5 @@ function Assert-AndroidReleaseBundle {
     }
 
     Write-Host "Verified Google Play bundle signer SHA-256: $ExpectedCertificateSha256"
+    Write-Host "Verified Google Play bundle ABIs: $($nativeAbis -join ', ')"
 }

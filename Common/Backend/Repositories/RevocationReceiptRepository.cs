@@ -126,11 +126,11 @@ internal sealed class RevocationReceiptRepository(SqliteSession session) : IRevo
             ("$authorizations", original.AuthorizationPayload), ("$proofs", original.MembershipProofPayload));
     }
 
-    public async Task<RevocationReceiptEvidence?> GetEvidenceAsync(Guid operationId, CancellationToken ct = default) =>
-        (await session.ReadAsync("""
+    public Task<RevocationReceiptEvidence?> GetEvidenceAsync(Guid operationId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync("""
             SELECT "OperationId", "UserId", "OperationHash", "EnvelopePayload", "AuthorizationPayload", "HistoryResetBlocked", "HasReceiptConflict", "MembershipProofPayload"
             FROM "RevocationReceiptEvidence" WHERE "OperationId" = $id;
-            """, ReadEvidence, ct, ("$id", operationId))).SingleOrDefault();
+            """, ReadEvidence, ct, ("$id", operationId));
 
     public async Task<IReadOnlyList<StoredRevocationReceipt>> ListAsync(Guid operationId, CancellationToken ct = default) =>
         await session.ReadAsync("""

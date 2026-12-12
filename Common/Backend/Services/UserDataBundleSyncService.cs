@@ -169,58 +169,14 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
                 anyVerified = true;
                 verifiedBundles[(snapshot.OriginDeviceId, snapshot.OriginInstanceId, snapshot.OriginRevision)] =
                     (snapshot, incomingBundle);
-                var snapshotChangedBlobs = UserDataBlobKind.None;
-
-                try
-                {
-                    if (GeneralUserDataMergeUtil.Merge(
-                            canonicalBundle.GeneralUserData,
-                            incomingBundle.GeneralUserData,
-                            existing,
-                            snapshot.User))
-                        snapshotChangedBlobs |= UserDataBlobKind.General;
-                    if (_passwordsDataMerge.Merge(canonicalBundle.UserPasswordsData, incomingBundle.UserPasswordsData))
-                        snapshotChangedBlobs |= UserDataBlobKind.Passwords;
-                    if (_devicesDataMerge.Merge(canonicalBundle.UserDevicesData, incomingBundle.UserDevicesData))
-                        snapshotChangedBlobs |= UserDataBlobKind.Devices;
-                }
-                catch (DeterministicSyncConflictException ex) when (!ex.UserId.HasValue)
-                {
-                    throw ex.WithUserId(existing.UId);
-                }
-
+                var snapshotChangedBlobs = MergeFullBundle(existing, canonicalBundle, incomingBundle, snapshot.User);
                 changedBlobs |= snapshotChangedBlobs;
+
                 var snapshotTimestamp = snapshot.CreatedAtUtc.ToUniversalTime();
                 if (snapshotChangedBlobs != UserDataBlobKind.None)
-                {
-                    existing.UserDataLastModifiedAt = MaxDateTimeOffset(
-                        existing.UserDataLastModifiedAt,
-                        snapshot.User.UserDataLastModifiedAt,
-                        snapshotTimestamp);
-                }
-                if (snapshotChangedBlobs.HasFlag(UserDataBlobKind.General))
-                {
-                    existing.GeneralUserDataLastModifiedAt = MaxDateTimeOffset(
-                        existing.GeneralUserDataLastModifiedAt,
-                        snapshot.User.GeneralUserDataLastModifiedAt,
-                        snapshotTimestamp);
-                }
-                if (snapshotChangedBlobs.HasFlag(UserDataBlobKind.Passwords))
-                {
-                    existing.UserPasswordsDataLastModifiedAt = MaxDateTimeOffset(
-                        existing.UserPasswordsDataLastModifiedAt,
-                        snapshot.User.UserPasswordsDataLastModifiedAt,
-                        snapshotTimestamp);
-                }
-                if (snapshotChangedBlobs.HasFlag(UserDataBlobKind.Devices))
-                {
-                    existing.UserDevicesDataLastModifiedAt = MaxDateTimeOffset(
-                        existing.UserDevicesDataLastModifiedAt,
-                        snapshot.User.UserDevicesDataLastModifiedAt,
-                        snapshotTimestamp);
-                }
+                    AdvanceRootTimestamp(existing, snapshot.User, snapshotTimestamp);
 
-                existing.LastModifiedAt = MaxDateTimeOffset(existing.LastModifiedAt, snapshotTimestamp);
+                AdvanceSnapshotTimestamps(existing, snapshot.User, snapshotTimestamp, snapshotChangedBlobs);
                 results.Add(new UserSnapshotMergeEntryResult(
                     snapshot.OriginDeviceId,
                     snapshot.OriginInstanceId,
@@ -557,7 +513,17 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
         UserSyncPayload incomingMetadata,
         DateTimeOffset incomingTimestamp)
     {
+        var changed = MergeFullBundle(existing, target, incoming, incomingMetadata);
+        AdvanceRootTimestamp(existing, incomingMetadata, incomingTimestamp);
+        AdvanceSnapshotTimestamps(existing, incomingMetadata, incomingTimestamp, changed);
+    }
 
+    private UserDataBlobKind MergeFullBundle(
+        User existing,
+        UserDataBundle target,
+        UserDataBundle incoming,
+        UserSyncPayload incomingMetadata)
+    {
         var changed = UserDataBlobKind.None;
         try
         {
@@ -573,10 +539,21 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
             throw ex.WithUserId(existing.UId);
         }
 
+        return changed;
+    }
+
+    private void AdvanceRootTimestamp(User existing, UserSyncPayload incomingMetadata, DateTimeOffset incomingTimestamp) =>
         existing.UserDataLastModifiedAt = MaxDateTimeOffset(
             existing.UserDataLastModifiedAt,
             incomingMetadata.UserDataLastModifiedAt,
             incomingTimestamp);
+
+    private void AdvanceSnapshotTimestamps(
+        User existing,
+        UserSyncPayload incomingMetadata,
+        DateTimeOffset incomingTimestamp,
+        UserDataBlobKind changed)
+    {
         if (changed.HasFlag(UserDataBlobKind.General))
         {
             existing.GeneralUserDataLastModifiedAt = MaxDateTimeOffset(
@@ -769,7 +746,7 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
     {
         try
         {
-            var value = await DecryptAndVerifyEncryptedUserBlobAsync(
+            var value = await UserDataBlobCodec.DecryptAndVerifyChildAsync(
                 encryptedBlob,
                 rawKey,
                 typeInfo,
@@ -895,41 +872,6 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
 
 
 
-    private async Task<T> DecryptEncryptedUserBlobAsync<T>(byte[] encryptedBlob, byte[] rawKey, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo, CancellationToken ct) where T : class
-    {
-        if (encryptedBlob.Length == 0 || rawKey.Length == 0)
-            throw new UnauthorizedAccessException();
-
-        using var key = EncryptionKey.FromRaw(rawKey);
-        var data = await DecryptDecompressDeserializeAsync(encryptedBlob, key, typeInfo, ct: ct);
-        if (data is null)
-            throw new UnauthorizedAccessException();
-
-        return data;
-    }
-
-
-    private async Task<T> DecryptAndVerifyEncryptedUserBlobAsync<T>(
-        byte[] encryptedBlob,
-        byte[] rawKey,
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo,
-        Action<T> verifyIntegrity,
-        CancellationToken ct) where T : class, IDisposable
-    {
-        var data = await DecryptEncryptedUserBlobAsync(encryptedBlob, rawKey, typeInfo, ct);
-        try
-        {
-            verifyIntegrity(data);
-            return data;
-        }
-        catch
-        {
-            data.Dispose();
-            throw;
-        }
-    }
-
-
     private async Task EncryptMergedUserBundleAsync(
         User user,
         UserDataBundle bundle,
@@ -939,75 +881,19 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
     {
         _integrity.RebuildModifiedBlobIntegrity(bundle, changedBlobs);
 
-        Task<byte[]>? generalTask = changedBlobs.HasFlag(UserDataBlobKind.General)
-            ? EncryptUserBlobAsync(bundle.GeneralUserData, bundle.UserData.GeneralUserDataKey, BackendJsonSerializerContext.Default.GeneralUserData, ct)
-            : null;
-        Task<byte[]>? passwordsTask = changedBlobs.HasFlag(UserDataBlobKind.Passwords)
-            ? EncryptUserBlobAsync(bundle.UserPasswordsData, bundle.UserData.UserPasswordsDataKey, BackendJsonSerializerContext.Default.UserPasswordsData, ct)
-            : null;
-        Task<byte[]>? devicesTask = changedBlobs.HasFlag(UserDataBlobKind.Devices)
-            ? EncryptUserBlobAsync(bundle.UserDevicesData, bundle.UserData.UserDevicesDataKey, BackendJsonSerializerContext.Default.UserDevicesData, ct)
-            : null;
-        var userDataTask = SerializeCompressEncryptAsync(bundle.UserData, userKey, BackendJsonSerializerContext.Default.UserData, ct: ct);
-
-        var encryptionTasks = new List<Task<byte[]>> { userDataTask };
-        if (generalTask is not null)
-            encryptionTasks.Add(generalTask);
-        if (passwordsTask is not null)
-            encryptionTasks.Add(passwordsTask);
-        if (devicesTask is not null)
-            encryptionTasks.Add(devicesTask);
-
-        try
-        {
-            await Task.WhenAll(encryptionTasks);
-        }
-        catch
-        {
-            foreach (var task in encryptionTasks)
-                ZeroCompletedEncryptionTask(task);
-            throw;
-        }
-
-        if (generalTask is not null)
-            user.EncryptedGeneralUserDataPayload = await generalTask;
-        if (passwordsTask is not null)
-            user.EncryptedUserPasswordsDataPayload = await passwordsTask;
-        if (devicesTask is not null)
-            user.EncryptedUserDevicesDataPayload = await devicesTask;
-
-        user.EncryptedPayload = await userDataTask;
+        var encrypted = await UserDataBlobCodec.EncryptBundleAsync(bundle, userKey, changedBlobs, ct);
+        user.EncryptedGeneralUserDataPayload = encrypted.General ?? user.EncryptedGeneralUserDataPayload;
+        user.EncryptedUserPasswordsDataPayload = encrypted.Passwords ?? user.EncryptedUserPasswordsDataPayload;
+        user.EncryptedUserDevicesDataPayload = encrypted.Devices ?? user.EncryptedUserDevicesDataPayload;
+        user.EncryptedPayload = encrypted.Root;
     }
 
-
-    private async Task<byte[]> EncryptUserBlobAsync<T>(
-        T data,
-        byte[] rawKey,
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo,
-        CancellationToken ct) where T : class
+    private static DateTimeOffset MaxDateTimeOffset(DateTimeOffset first, DateTimeOffset second)
     {
-        using var key = EncryptionKey.FromRaw(rawKey);
-        return await SerializeCompressEncryptAsync(data, key, typeInfo, ct: ct);
+        var max = second > first ? second : first;
+        return max > DateTimeOffset.MinValue ? max : DateTimeOffset.MinValue;
     }
 
-
-    private void ZeroCompletedEncryptionTask(Task<byte[]> task)
-    {
-        if (task.Status == TaskStatus.RanToCompletion)
-            CryptographicOperations.ZeroMemory(task.Result);
-    }
-
-
-    private DateTimeOffset MaxDateTimeOffset(params DateTimeOffset[] values)
-    {
-        var max = DateTimeOffset.MinValue;
-        foreach (var value in values)
-        {
-            if (value != default && value > max)
-                max = value;
-        }
-
-        return max;
-    }
-
+    private static DateTimeOffset MaxDateTimeOffset(DateTimeOffset first, DateTimeOffset second, DateTimeOffset third) =>
+        MaxDateTimeOffset(MaxDateTimeOffset(first, second), third);
 }

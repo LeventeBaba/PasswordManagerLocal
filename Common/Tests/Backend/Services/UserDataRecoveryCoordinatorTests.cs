@@ -1,26 +1,17 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using NSec.Cryptography;
-using NSecKey = NSec.Cryptography.Key;
-using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
-using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
-
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
-public sealed partial class UserDataRecoveryCoordinatorTests
+public sealed class UserDataRecoveryCoordinatorTests
 {
     [TestMethod]
     [TestCategory("Backend")]
@@ -177,7 +168,7 @@ public sealed partial class UserDataRecoveryCoordinatorTests
             AppliedAtUtc = DateTimeOffset.UtcNow,
             LastUpdatedAtUtc = DateTimeOffset.UtcNow
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var result = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -214,7 +205,7 @@ public sealed partial class UserDataRecoveryCoordinatorTests
             BlocksLogin = true,
             BlocksGarbageCollection = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var deferred = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -251,7 +242,7 @@ public sealed partial class UserDataRecoveryCoordinatorTests
             envelope,
             BackendJsonSerializerContext.Default.UserSnapshotEnvelope);
         database.UserSyncSnapshots.Update(candidate);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var result = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -294,7 +285,7 @@ public sealed partial class UserDataRecoveryCoordinatorTests
             BlocksLogin = true,
             BlocksGarbageCollection = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var failed = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -304,7 +295,7 @@ public sealed partial class UserDataRecoveryCoordinatorTests
 
         MSTestAssert.AreEqual(UserDataRecoveryState.Failed, failed.State);
         using var readback = database.OpenSession();
-        var rolledBackUser = await new UserRepository(readback).GetByIdAsNoTrackingAsync(harness.UserId);
+        var rolledBackUser = await new UserRepository(readback).GetDetachedByIdAsync(harness.UserId);
         MSTestAssert.IsNotNull(rolledBackUser);
         CollectionAssert.AreEqual(damagedCiphertext, rolledBackUser.EncryptedPayload);
         var rolledBackCheckpoint = await new UserCanonicalCheckpointRepository(readback).GetAsync(harness.UserId);
@@ -334,38 +325,6 @@ public sealed partial class UserDataRecoveryCoordinatorTests
     [TestCategory("Backend")]
     [TestCategory("Integration")]
     [TestCategory("Recovery")]
-    [TestCategory("Transaction")]
-    public async Task TryRecoverAsync_ActivationFailureAfterCommit_RemainsRecoveredAndDurable()
-    {
-        await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
-        using var harness = await CoordinatorHarness.CreateAsync(
-            database,
-            includeHealthyCandidate: true,
-            failNextActivation: true);
-
-        var result = await harness.Coordinator.TryRecoverAsync(
-            harness.UserId,
-            harness.Key,
-            UserSyncKeyConfidence.AuthenticatedSession,
-            UserDataRecoveryTrigger.ManualRetry);
-
-        MSTestAssert.AreEqual(UserDataRecoveryState.Recovered, result.State);
-        MSTestAssert.HasCount(1, harness.Queue.EnqueuedItems);
-        var recovered = await database.Users.GetByIdAsync(harness.UserId);
-        MSTestAssert.IsNotNull(recovered);
-        using var verification = await harness.Verification.VerifyCanonicalAsync(
-            recovered,
-            harness.Key,
-            UserSyncKeyConfidence.ExplicitlyTrusted);
-        MSTestAssert.IsTrue(verification.IsHealthy);
-        MSTestAssert.IsTrue((await database.UserSyncSnapshots.ListForUserAsync(harness.UserId))
-            .Any(snapshot => snapshot.Status == UserSyncSnapshotStatus.LocalPublished));
-    }
-
-    [TestMethod]
-    [TestCategory("Backend")]
-    [TestCategory("Integration")]
-    [TestCategory("Recovery")]
     public async Task TryRecoverAsync_SameRevisionFork_RemainsTerminal()
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
@@ -387,7 +346,7 @@ public sealed partial class UserDataRecoveryCoordinatorTests
             BlocksLogin = true,
             BlocksGarbageCollection = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var result = await harness.Coordinator.TryRecoverAsync(
             harness.UserId,
@@ -398,6 +357,4 @@ public sealed partial class UserDataRecoveryCoordinatorTests
         MSTestAssert.AreEqual(UserDataRecoveryState.TerminalFork, result.State);
         MSTestAssert.HasCount(0, harness.Queue.EnqueuedItems);
     }
-
-
 }

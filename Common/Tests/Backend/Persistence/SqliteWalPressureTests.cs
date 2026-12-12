@@ -128,14 +128,14 @@ public sealed class SqliteWalPressureTests
             await PinAsync(reader, snapshot);
             await FillUntilPressureAsync(fixture.Anchor);
             SqliteStorageBudgetTests.StageWork(session);
-            await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.SaveChangesAsync());
+            await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
             Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
             Assert.AreEqual(0L, await ScalarAsync(fixture.Anchor, "SELECT COUNT(*) FROM SyncItems;"));
             using var read = await session.CreateCommandAsync("SELECT COUNT(*) FROM Devices;");
             Assert.AreEqual(1L, Convert.ToInt64(await read.ExecuteScalarAsync()), "Pressure must preserve read availability.");
         }
         time.Advance(StorageCapacityConstants.WalPressureRetryInterval);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
         Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
         Assert.AreEqual(1L, await ScalarAsync(fixture.Anchor, "SELECT COUNT(*) FROM SyncItems;"));
     }
@@ -156,7 +156,7 @@ public sealed class SqliteWalPressureTests
             for (var index = 0; index < 1024; index++)
             {
                 SqliteStorageBudgetTests.StageWork(session);
-                try { await session.SaveChangesAsync(); }
+                try { await session.FlushWritesAsync(); }
                 catch (StorageCapacityExceededException)
                 {
                     rejected = true;
@@ -168,10 +168,10 @@ public sealed class SqliteWalPressureTests
             Assert.IsTrue(highWater >= threshold);
             for (var retry = 0; retry < 16; retry++)
             {
-                await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.SaveChangesAsync());
+                await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
                 Assert.AreEqual(highWater, new FileInfo(fixture.DatabasePath + "-wal").Length);
             }
-            session.ClearTrackedChanges();
+            session.DiscardPendingWrites();
             await transaction.RollbackAsync();
         }
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
@@ -209,7 +209,7 @@ public sealed class SqliteWalPressureTests
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "vault #%.db");
         var time = new CheckpointTimeProvider();
-        var factory = new SqliteConnectionFactory(DatabaseEncryptionMigrator.CreateRuntimeConnectionString(path, "test-key"),
+        var factory = new SqliteConnectionFactory(SqliteConnectionFactory.CreateRuntimeConnectionString(path, "test-key"),
             ReducedThreshold, time);
         try
         {

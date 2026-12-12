@@ -147,7 +147,7 @@ public sealed class ImmediateUsernameLoginProjectionIntegrationTests
             user.UsernameHash = Hashing.SHA256Hash(inconsistentUsername, user.UsernameSalt);
             user.GenerateIntegrityHash();
             users.Update(user);
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.FlushWritesAsync();
         }
         finally
         {

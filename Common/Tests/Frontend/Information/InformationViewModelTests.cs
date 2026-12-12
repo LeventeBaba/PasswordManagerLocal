@@ -1,7 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Preferences;
 using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Information;
 using PasswordManagerLocal.Common.Tests.Fakes;
 
@@ -34,6 +33,36 @@ public sealed class InformationViewModelTests
         Assert.AreEqual("Verzió: 1.2.3", viewModel.VersionText);
         Assert.AreEqual("https://leventebaba.github.io/PasswordManagerLocal/privacy-policy.hu.html",
             viewModel.OnlinePrivacyPolicyUri.AbsoluteUri);
+    }
+
+    [TestMethod]
+    public async Task AboutReleaseNotesFollowSelectionAndLanguage()
+    {
+        await using var preferences = await CreateLocalizedPreferencesAsync();
+        using var viewModel = new AboutViewModel(preferences, "1.1.0", () => { }, () => { }, true);
+
+        Assert.Contains("1.1.0", viewModel.ReleaseVersions);
+        Assert.IsEmpty(viewModel.ReleaseNoteSections);
+
+        viewModel.SelectedReleaseVersion = "1.1.0";
+        Assert.AreEqual("Release notes", viewModel.ReleaseNotesTitle);
+        Assert.AreEqual("Upgrading from 1.0.0", viewModel.ReleaseNoteSections[0].Heading);
+        var englishItems = viewModel.ReleaseNoteSections.SelectMany(section => section.Items).ToArray();
+
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName);
+        Assert.IsTrue((await preferences.SetLanguageAsync(AppLanguage.Hungarian)).IsSuccess);
+
+        Assert.AreEqual("1.1.0", viewModel.SelectedReleaseVersion);
+        Assert.AreEqual("Kiadási megjegyzések", viewModel.ReleaseNotesTitle);
+        Assert.AreEqual("Frissítés az 1.0.0-s verzióról", viewModel.ReleaseNoteSections[0].Heading);
+        Assert.Contains(nameof(AboutViewModel.ReleaseNoteSections), changedProperties);
+        var hungarianItems = viewModel.ReleaseNoteSections.SelectMany(section => section.Items).ToArray();
+        Assert.HasCount(englishItems.Length, hungarianItems);
+        Assert.IsTrue(englishItems.Zip(hungarianItems).All(pair => pair.First != pair.Second));
+
+        viewModel.SelectedReleaseVersion = null;
+        Assert.IsEmpty(viewModel.ReleaseNoteSections);
     }
 
     [TestMethod]
@@ -73,7 +102,7 @@ public sealed class InformationViewModelTests
         Assert.IsTrue(viewModel.SourceUri?.Scheme == Uri.UriSchemeHttps);
         Assert.AreEqual(3, viewModel.PackageLinks.Count);
         Assert.AreEqual(
-            "https://www.nuget.org/packages/SQLite3MC.PCLRaw.bundle/2.6.1",
+            "https://www.nuget.org/packages/SQLite3MC.PCLRaw.bundle/2.8.0",
             viewModel.PackageLinks[0].PackagePageUri.AbsoluteUri);
         Assert.IsTrue(viewModel.PackageLinks.All(item => item.SourceUri.Scheme == Uri.UriSchemeHttps));
     }
@@ -82,17 +111,4 @@ public sealed class InformationViewModelTests
         CreateLocalizedPreferencesAsync() =>
         TestUiPreferencesFactory.CreateAsync(
             resourceLoader: new ShippedLocalizationLoader());
-
-    private sealed class ShippedLocalizationLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(
-            AppLanguage language,
-            CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var fileName = language == AppLanguage.Hungarian ? "hu.json" : "en_us.json";
-            return ValueTask.FromResult<Stream>(File.OpenRead(
-                Path.Combine(AppContext.BaseDirectory, "Localization", fileName)));
-        }
-    }
 }

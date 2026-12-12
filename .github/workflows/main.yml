@@ -198,7 +198,7 @@ jobs:
                   lines.extend(log_lines[-160:])
                   lines.append("```")
           else:
-              totals = {"total": 0, "passed": 0, "failed": 0, "notExecuted": 0}
+              totals = {"total": 0, "passed": 0, "failed": 0, "skipped": 0}
               parse_warnings = []
 
               for trx_file in trx_files:
@@ -211,8 +211,16 @@ jobs:
                           )
                           continue
 
-                      for key in totals:
+                      for key in ("total", "passed", "failed"):
                           totals[key] += int(counters.attrib.get(key, "0"))
+                      results = root.findall("./{*}Results/{*}UnitTestResult")
+                      if results:
+                          totals["skipped"] += sum(
+                              result.get("outcome") in {"NotExecuted", "Skipped"}
+                              for result in results
+                          )
+                      else:
+                          totals["skipped"] += int(counters.attrib.get("notExecuted", "0"))
                   except (ET.ParseError, OSError, ValueError) as error:
                       parse_warnings.append(f"Could not parse {trx_file.name}: {error}")
 
@@ -223,7 +231,7 @@ jobs:
                       f"| Total | {totals['total']} |",
                       f"| Passed | {totals['passed']} |",
                       f"| Failed | {totals['failed']} |",
-                      f"| Skipped | {totals['notExecuted']} |",
+                      f"| Skipped | {totals['skipped']} |",
                   ]
               )
 

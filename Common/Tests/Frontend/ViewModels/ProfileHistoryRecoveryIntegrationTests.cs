@@ -66,7 +66,7 @@ public sealed class ProfileHistoryRecoveryIntegrationTests
             Assert.IsTrue(model.IsHistoryRecoveryDialogOpen);
             long previousKeyEpoch;
             using (var scope = source.Services.CreateScope())
-                previousKeyEpoch = (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId))!.KeyEpoch;
+                previousKeyEpoch = (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(userId))!.KeyEpoch;
 
             model.HistoryRecoveryPassword = "IncorrectPassword!";
             model.IsHistoryRecoveryAcknowledged = true;
@@ -77,7 +77,7 @@ public sealed class ProfileHistoryRecoveryIntegrationTests
             using (var scope = source.Services.CreateScope())
             {
                 var services = scope.ServiceProvider;
-                var user = await services.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId);
+                var user = await services.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(userId);
                 Assert.AreEqual(previousKeyEpoch, user!.KeyEpoch);
                 var journals = services.GetRequiredService<IUserRecoveryJournalStore>();
                 foreach (var id in await journals.ListIdsAsync(default))
@@ -96,7 +96,7 @@ public sealed class ProfileHistoryRecoveryIntegrationTests
             var saved = (await source.Endpoints.GetSavedPasswordsAsync(token)).Passwords.Single();
             CollectionAssert.AreEqual(secret, await source.Endpoints.GetUnsecurePasswordAsync(token, saved.Id));
             using (var scope = source.Services.CreateScope())
-                Assert.IsTrue((await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId))!.KeyEpoch > previousKeyEpoch);
+                Assert.IsTrue((await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(userId))!.KeyEpoch > previousKeyEpoch);
         }
         finally
         {

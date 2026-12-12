@@ -1,0 +1,56 @@
+name: Android package check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Restore Android workload and SDK
+        shell: bash
+        run: |
+          project=Android/Frontend/PasswordManagerLocal.Android.Frontend.csproj
+          dotnet workload restore "$project"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          dotnet restore "$project" --force-evaluate -r android-arm64
+
+      - name: Build ARM64 debug APK
+        shell: bash
+        run: |
+          dotnet build Android/Frontend/PasswordManagerLocal.Android.Frontend.csproj \
+            -c Debug -r android-arm64 --no-restore -t:SignAndroidPackage \
+            -p:AndroidPackageFormats=apk -p:EmbedAssembliesIntoApk=true
+
+      - name: Verify the generated package
+        shell: pwsh
+        run: |
+          $apk = @(Get-ChildItem Android/Frontend/bin/Debug -Recurse -Filter '*-Signed.apk')
+          if ($apk.Count -ne 1) {
+            throw "Expected one signed ARM64 debug APK, found $($apk.Count)."
+          }
+          $aapt2 = Join-Path $env:ANDROID_HOME 'build-tools/36.0.0/aapt2'
+          ./Tools/Android/VerifyAndroidPackage.ps1 -PackagePath $apk[0].FullName -Aapt2Path $aapt2

@@ -49,7 +49,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var store = new UserCanonicalRecoveryStore(database.UnitOfWork);
         using var input = await store.CaptureAsync(user.UId);
         Assert.IsNotNull(input.User);
@@ -65,7 +65,7 @@ public sealed class UserCanonicalRecoveryStoreTests
             await transaction.RollbackAsync();
         }
         // Hashing and disposing temporary BLOB reads must not clear committed data.
-        var persisted = (await database.Users.GetByIdAsNoTrackingAsync(user.UId))!;
+        var persisted = (await database.Users.GetDetachedByIdAsync(user.UId))!;
         CollectionAssert.AreEqual(payload, persisted.EncryptedPayload);
         CollectionAssert.AreEqual(new byte[] { 0x11, 0x22 }, persisted.EncryptedUserPasswordsDataPayload);
     }
@@ -91,7 +91,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         var user = new User { KeyEpoch = 1, MembershipEpoch = 1, EncryptedPayload = [0x11, 0x22, 0x33] };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var store = new UserCanonicalRecoveryStore(database.UnitOfWork);
         using var input = await store.CaptureAsync(user.UId);
         using (var writer = database.OpenSession())
@@ -100,7 +100,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         Assert.IsFalse(await store.IsCurrentAsync(input));
         Assert.IsFalse(database.UnitOfWork.HasPendingChanges);
         await transaction.RollbackAsync();
-        var current = (await database.Users.GetByIdAsNoTrackingAsync(user.UId))!;
+        var current = (await database.Users.GetDetachedByIdAsync(user.UId))!;
         CollectionAssert.AreEqual(user.IntegrityHash, current.IntegrityHash);
         Assert.AreEqual(user.LastModifiedAt.ToUnixTimeMilliseconds(), current.LastModifiedAt.ToUnixTimeMilliseconds());
         CollectionAssert.AreEqual(new byte[] { 0x11, 0x22, 0x44 }, current.EncryptedPayload);

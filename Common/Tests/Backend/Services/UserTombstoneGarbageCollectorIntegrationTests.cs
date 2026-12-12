@@ -1,21 +1,15 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
-
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
+using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
-public sealed partial class UserTombstoneGarbageCollectorIntegrationTests
+public sealed class UserTombstoneGarbageCollectorIntegrationTests
 {
     [TestMethod]
     [TestCategory("Backend")]
@@ -129,35 +123,4 @@ public sealed partial class UserTombstoneGarbageCollectorIntegrationTests
         MSTestAssert.IsNotNull(unchangedLatest);
         MSTestAssert.AreEqual(2L, unchangedLatest.OriginRevision);
     }
-
-    private static IUserSnapshotPublisherService CreateRealPublisher(IServiceProvider services) =>
-        new UserSnapshotPublisherService(
-            services.GetRequiredService<IUserSyncSnapshotRepository>(),
-            services.GetRequiredService<IUserSyncStateRepository>(),
-            services.GetRequiredService<IUserRevisionKnowledgeRepository>(),
-            services.GetRequiredService<IDeviceIdentityService>(),
-            services.GetRequiredService<IUnitOfWork>(),
-            services.GetRequiredService<IUserLifecycleCoordinator>(),
-            services.GetRequiredService<IDeletedUserBarrierRepository>());
-
-    private static IUserTombstoneGarbageCollector CreateCollector(
-        IServiceProvider services,
-        IUserSnapshotPublisherService publisher) =>
-        new UserTombstoneGarbageCollector(
-            services.GetRequiredService<IUserRepository>(),
-            services.GetRequiredService<IDeletedUserBarrierRepository>(),
-            services.GetRequiredService<IUserMembershipAuthorizationRepository>(),
-            services.GetRequiredService<IUserOriginRemovalCutoffRepository>(),
-            services.GetRequiredService<IUserRevisionKnowledgeRepository>(),
-            services.GetRequiredService<IUserSyncSnapshotRepository>(),
-            services.GetRequiredService<IUserMembershipAuthorizationService>(),
-            services,
-            services.GetRequiredService<IUserDataReaderService>(),
-            services.GetRequiredService<IUserDataWriterService>(),
-            publisher,
-            services.GetRequiredService<ISyncQueueWriterService>(),
-            services.GetRequiredService<IPendingSyncActivationService>(),
-            services.GetRequiredService<IUserLifecycleCoordinator>(),
-            services.GetRequiredService<IInteractiveSessionStateService>(),
-            services.GetRequiredService<IUnitOfWork>());
 }

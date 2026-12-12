@@ -184,9 +184,9 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         user.SetGeneralUserDataVersion(version);
         user.GenerateIntegrityHash();
         await users.AddAsync(user);
-        await writes.SaveChangesAsync();
+        await writes.FlushWritesAsync();
         await projection.SetCanonicalAsync(user, version);
-        await writes.SaveChangesAsync();
+        await writes.FlushWritesAsync();
         CryptographicOperations.ZeroMemory(bytes);
         return user;
     }

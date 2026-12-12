@@ -14,9 +14,7 @@ internal sealed class MutableApplicationPreferencesStore : IApplicationPreferenc
     public int ReadCount { get; private set; }
     public int WriteCount { get; private set; }
     public Exception? ReadFailure { get; set; }
-    public Exception? WriteFailure { get; set; }
     public Func<CancellationToken, Task<ApplicationPreferences>>? ReadOverride { get; set; }
-    public ICollection<string>? OperationLog { get; set; }
 
     public ApplicationPreferences Current
     {
@@ -28,7 +26,6 @@ internal sealed class MutableApplicationPreferencesStore : IApplicationPreferenc
     {
         cancellationToken.ThrowIfCancellationRequested();
         ReadCount++;
-        OperationLog?.Add("read");
         if (ReadFailure is not null)
             throw ReadFailure;
         if (ReadOverride is not null)
@@ -43,9 +40,6 @@ internal sealed class MutableApplicationPreferencesStore : IApplicationPreferenc
     {
         cancellationToken.ThrowIfCancellationRequested();
         WriteCount++;
-        OperationLog?.Add("write");
-        if (WriteFailure is not null)
-            return Task.FromException(WriteFailure);
         Current = preferences;
         return Task.CompletedTask;
     }

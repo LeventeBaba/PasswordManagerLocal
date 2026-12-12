@@ -44,7 +44,7 @@ internal sealed class UserCanonicalRecoveryStore(SqliteSession session) : IUserC
             try
             {
                 var commitment = await ReadCommitmentAsync(userId, ct);
-                user = await new UserRepository(session).GetByIdAsNoTrackingWithRelationsAsync(userId, ct);
+                user = await new UserRepository(session).GetDetachedByIdWithRelationsAsync(userId, ct);
                 var checkpoint = await new UserCanonicalCheckpointRepository(session).GetAsync(userId, ct);
                 var control = await new UserControlStateRepository(session).GetAsync(userId, ct);
                 var snapshots = new UserSyncSnapshotRepository(session);

@@ -4,8 +4,6 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
 using System.Buffers.Binary;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.Tcp;
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Tcp;
 
@@ -32,15 +30,15 @@ public sealed class SyncTcpFrameIoTests
         stream.Position = 0;
         var frame = await SyncTcpFrameIo.ReadAsync(stream, CancellationToken.None);
 
-        MSTestAssert.IsNotNull(frame);
-        MSTestAssert.AreEqual(SyncTcpMessageType.HelloRequest, frame.Type);
+        Assert.IsNotNull(frame);
+        Assert.AreEqual(SyncTcpMessageType.HelloRequest, frame.Type);
         var restored = frame.Parse(HelloRequest.Parser);
-        MSTestAssert.AreEqual(message.UserId, restored.UserId);
-        MSTestAssert.AreEqual(message.DeviceId, restored.DeviceId);
+        Assert.AreEqual(message.UserId, restored.UserId);
+        Assert.AreEqual(message.DeviceId, restored.DeviceId);
         CollectionAssert.AreEqual(message.DatasetHash.ToByteArray(), restored.DatasetHash.ToByteArray());
         CollectionAssert.AreEqual(message.SignPub.ToByteArray(), restored.SignPub.ToByteArray());
-        MSTestAssert.AreEqual(DatabaseConstants.CurrentDbVersion, restored.DatabaseVersion);
-        MSTestAssert.AreEqual(SyncConstants.SyncProtocolVersion, restored.ProtocolVersion);
+        Assert.AreEqual(DatabaseConstants.CurrentDbVersion, restored.DatabaseVersion);
+        Assert.AreEqual(SyncConstants.SyncProtocolVersion, restored.ProtocolVersion);
     }
 
     [TestMethod]
@@ -75,15 +73,15 @@ public sealed class SyncTcpFrameIoTests
         stream.Position = 0;
         var frame = await SyncTcpFrameIo.ReadAsync(stream, CancellationToken.None);
 
-        MSTestAssert.IsNotNull(frame);
-        MSTestAssert.AreEqual(SyncTcpMessageType.UserSnapshotInventoryRequest, frame.Type);
+        Assert.IsNotNull(frame);
+        Assert.AreEqual(SyncTcpMessageType.UserSnapshotInventoryRequest, frame.Type);
         var restored = frame.Parse(UserSnapshotInventoryExchangeRequest.Parser);
-        MSTestAssert.HasCount(1, restored.Users);
-        MSTestAssert.AreEqual(userId, Guid.Parse(restored.Users[0].UserId));
-        MSTestAssert.HasCount(1, restored.Users[0].Revisions);
-        MSTestAssert.AreEqual(15L, restored.Users[0].Revisions[0].HighestStoredRevision);
-        MSTestAssert.AreEqual(12L, restored.Users[0].Revisions[0].HighestMergedRevision);
-        MSTestAssert.AreEqual(2L, restored.Users[0].Revisions[0].RetainedMembershipEpoch);
+        Assert.HasCount(1, restored.Users);
+        Assert.AreEqual(userId, Guid.Parse(restored.Users[0].UserId));
+        Assert.HasCount(1, restored.Users[0].Revisions);
+        Assert.AreEqual(15L, restored.Users[0].Revisions[0].HighestStoredRevision);
+        Assert.AreEqual(12L, restored.Users[0].Revisions[0].HighestMergedRevision);
+        Assert.AreEqual(2L, restored.Users[0].Revisions[0].RetainedMembershipEpoch);
     }
 
     [TestMethod]
@@ -98,9 +96,9 @@ public sealed class SyncTcpFrameIoTests
 
         var frame = await SyncTcpFrameIo.ReadAsync(fragmented, CancellationToken.None);
 
-        MSTestAssert.IsNotNull(frame);
-        MSTestAssert.AreEqual(SyncTcpMessageType.Ack, frame.Type);
-        MSTestAssert.AreEqual(123456789L, frame.Parse(Ack.Parser).LastSyncedTs);
+        Assert.IsNotNull(frame);
+        Assert.AreEqual(SyncTcpMessageType.Ack, frame.Type);
+        Assert.AreEqual(123456789L, frame.Parse(Ack.Parser).LastSyncedTs);
     }
 
     [TestMethod]
@@ -112,7 +110,7 @@ public sealed class SyncTcpFrameIoTests
 
         var frame = await SyncTcpFrameIo.ReadAsync(stream, CancellationToken.None);
 
-        MSTestAssert.IsNull(frame);
+        Assert.IsNull(frame);
     }
 
     [TestMethod]
@@ -121,7 +119,7 @@ public sealed class SyncTcpFrameIoTests
     public async Task ReadAsync_PartialHeaderOrPayload_ThrowsEndOfStreamException()
     {
         await using var partialHeader = new MemoryStream(new byte[] { 0, 0 });
-        await ExpectThrowsAsync<EndOfStreamException>(() =>
+        await Assert.ThrowsAsync<EndOfStreamException>(() =>
             SyncTcpFrameIo.ReadAsync(partialHeader, CancellationToken.None));
 
         var bytes = new byte[4 + 2];
@@ -129,7 +127,7 @@ public sealed class SyncTcpFrameIoTests
         bytes[4] = (byte)SyncTcpMessageType.Ack;
         bytes[5] = 1;
         await using var partialPayload = new MemoryStream(bytes);
-        await ExpectThrowsAsync<EndOfStreamException>(() =>
+        await Assert.ThrowsAsync<EndOfStreamException>(() =>
             SyncTcpFrameIo.ReadAsync(partialPayload, CancellationToken.None));
     }
 
@@ -154,9 +152,9 @@ public sealed class SyncTcpFrameIoTests
         stream.Position = 0;
         var frame = await SyncTcpFrameIo.ReadAsync(stream, CancellationToken.None);
 
-        MSTestAssert.IsNotNull(frame);
-        MSTestAssert.AreEqual(SyncTcpMessageType.PushDeltaEnd, frame.Type);
-        MSTestAssert.IsEmpty(frame.Payload);
+        Assert.IsNotNull(frame);
+        Assert.AreEqual(SyncTcpMessageType.PushDeltaEnd, frame.Type);
+        Assert.IsEmpty(frame.Payload);
     }
 
     private static async Task ExpectInvalidLengthAsync(int length)
@@ -164,20 +162,8 @@ public sealed class SyncTcpFrameIoTests
         var bytes = new byte[4];
         BinaryPrimitives.WriteInt32BigEndian(bytes, length);
         await using var stream = new MemoryStream(bytes);
-        await ExpectThrowsAsync<InvalidDataException>(() =>
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
             SyncTcpFrameIo.ReadAsync(stream, CancellationToken.None));
-    }
-
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
     }
 
 }

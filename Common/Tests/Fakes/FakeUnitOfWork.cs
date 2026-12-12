@@ -4,7 +4,7 @@ namespace PasswordManagerLocal.Common.Tests.Fakes;
 
 public sealed class FakeUnitOfWork : IUnitOfWork
 {
-    public int SaveCalls { get; private set; }
+    public int FlushCalls { get; private set; }
     public int TransactionCalls { get; private set; }
 
     public Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default)
@@ -13,14 +13,14 @@ public sealed class FakeUnitOfWork : IUnitOfWork
         return Task.FromResult<IUnitOfWorkTransaction>(new FakeUnitOfWorkTransaction());
     }
 
-    public Task<int> SaveChangesAsync(CancellationToken ct = default)
+    public Task<int> FlushWritesAsync(CancellationToken ct = default)
     {
-        SaveCalls++;
+        FlushCalls++;
         return Task.FromResult(1);
     }
 
 
-    public void ClearTrackedChanges()
+    public void DiscardPendingWrites()
     {
     }
 

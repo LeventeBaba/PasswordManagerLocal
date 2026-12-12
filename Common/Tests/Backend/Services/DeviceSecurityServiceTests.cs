@@ -30,7 +30,7 @@ public sealed class DeviceSecurityServiceTests
         MSTestAssert.IsNotNull(device.LastInvalidSyncAttemptAt);
         MSTestAssert.IsFalse(device.IsBlocked);
         MSTestAssert.AreEqual(1, devices.UpdateCalls);
-        MSTestAssert.AreEqual(1, unitOfWork.SaveCalls);
+        MSTestAssert.AreEqual(1, unitOfWork.FlushCalls);
         MSTestAssert.HasCount(0, queue.EnqueuedItems);
         MSTestAssert.AreEqual(0, identities.RemoveCalls);
         device.VerifyIntegrity();
@@ -107,7 +107,7 @@ public sealed class DeviceSecurityServiceTests
         MSTestAssert.AreEqual(0, device.InvalidSyncAttemptCount);
         MSTestAssert.IsNull(device.LastInvalidSyncAttemptAt);
         MSTestAssert.AreEqual(1, devices.UpdateCalls);
-        MSTestAssert.AreEqual(1, unitOfWork.SaveCalls);
+        MSTestAssert.AreEqual(1, unitOfWork.FlushCalls);
         device.VerifyIntegrity();
     }
 
@@ -127,7 +127,7 @@ public sealed class DeviceSecurityServiceTests
         await service.ResetInvalidIncomingSyncAsync(CreateDevice());
 
         MSTestAssert.AreEqual(0, devices.UpdateCalls);
-        MSTestAssert.AreEqual(0, unitOfWork.SaveCalls);
+        MSTestAssert.AreEqual(0, unitOfWork.FlushCalls);
     }
 
     private static Device CreateDevice()

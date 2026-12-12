@@ -34,9 +34,9 @@ public sealed class SyncRuntimeServiceTests
 
         await service.RefreshSyncEnabledAsync();
 
-        MSTestAssert.IsTrue(identity.IsSyncOn);
-        MSTestAssert.AreEqual(1, identity.SetSyncOnCalls);
-        MSTestAssert.AreEqual(SyncRuntimeState.Running, service.Snapshot.State);
+        Assert.IsTrue(identity.IsSyncOn);
+        Assert.AreEqual(1, identity.SetSyncOnCalls);
+        Assert.AreEqual(SyncRuntimeState.Running, service.Snapshot.State);
         CollectionAssert.AreEqual(new[] { "start:early", "start:late" }, calls);
     }
 
@@ -62,12 +62,12 @@ public sealed class SyncRuntimeServiceTests
 
         await service.RefreshSyncEnabledAsync();
 
-        MSTestAssert.IsFalse(identity.IsSyncOn);
-        MSTestAssert.AreEqual(1, identity.SetSyncOnCalls);
-        MSTestAssert.AreEqual(1, tasks.StopAllCalls);
-        MSTestAssert.IsTrue(syncIdentities.IsEmpty());
-        MSTestAssert.IsFalse(endpoints.TryGetByFingerprint("AABB", out _));
-        MSTestAssert.AreEqual(SyncRuntimeState.Disabled, service.Snapshot.State);
+        Assert.IsFalse(identity.IsSyncOn);
+        Assert.AreEqual(1, identity.SetSyncOnCalls);
+        Assert.AreEqual(1, tasks.StopAllCalls);
+        Assert.IsTrue(syncIdentities.IsEmpty());
+        Assert.IsFalse(endpoints.TryGetByFingerprint("AABB", out _));
+        Assert.AreEqual(SyncRuntimeState.Disabled, service.Snapshot.State);
         CollectionAssert.AreEqual(new[] { "stop:late", "stop:early" }, calls);
     }
 
@@ -86,9 +86,9 @@ public sealed class SyncRuntimeServiceTests
         CollectionAssert.AreEqual(
             new[] { "start:early", "start:late", "stop:late", "stop:early" },
             calls);
-        MSTestAssert.AreEqual(1, tasks.StopAllCalls);
-        MSTestAssert.IsFalse(identity.IsSyncOn);
-        MSTestAssert.AreEqual(SyncRuntimeState.Disabled, service.Snapshot.State);
+        Assert.AreEqual(1, tasks.StopAllCalls);
+        Assert.IsFalse(identity.IsSyncOn);
+        Assert.AreEqual(SyncRuntimeState.Disabled, service.Snapshot.State);
     }
 
     [TestMethod]
@@ -100,11 +100,11 @@ public sealed class SyncRuntimeServiceTests
         var identity = new FakeDeviceIdentityService { IsSyncOn = false };
         var service = CreateService(new FakeLocalUserDeviceRepository(), identity, calls, out _, out _, out _);
 
-        MSTestAssert.AreEqual(SyncRuntimeState.Starting, service.Snapshot.State);
+        Assert.AreEqual(SyncRuntimeState.Starting, service.Snapshot.State);
         await service.StartAsync();
 
-        MSTestAssert.HasCount(0, calls);
-        MSTestAssert.AreEqual(SyncRuntimeState.Disabled, service.Snapshot.State);
+        Assert.HasCount(0, calls);
+        Assert.AreEqual(SyncRuntimeState.Disabled, service.Snapshot.State);
     }
 
 
@@ -140,13 +140,13 @@ public sealed class SyncRuntimeServiceTests
             tasks,
             controlledServices);
 
-        await ExpectThrowsAsync<InvalidOperationException>(() => service.StartAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync());
 
         CollectionAssert.AreEqual(
             new[] { "start:early", "start:failing", "stop:failing", "stop:early" },
             calls);
-        MSTestAssert.AreEqual(1, tasks.StopAllCalls);
-        MSTestAssert.AreEqual(SyncRuntimeState.Degraded, service.Snapshot.State);
+        Assert.AreEqual(1, tasks.StopAllCalls);
+        Assert.AreEqual(SyncRuntimeState.Degraded, service.Snapshot.State);
     }
 
     private static SyncRuntimeService CreateService(
@@ -183,16 +183,4 @@ public sealed class SyncRuntimeServiceTests
             tasks,
             hostedServices);
     }
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected {typeof(TException).Name}.");
-        }
-        catch (TException)
-        {
-        }
-    }
-
 }

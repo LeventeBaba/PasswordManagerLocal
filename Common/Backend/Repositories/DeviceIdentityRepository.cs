@@ -25,13 +25,10 @@ internal sealed class DeviceIdentityRepository(SqliteSession session) : IDeviceI
         (nameof(LocalDeviceIdentity.SignPrivateKeyBlob), row => row.SignPrivateKeyBlob)
     ]);
 
-    public async Task<LocalDeviceIdentity?> Get(CancellationToken ct = default)
-    {
-        var rows = await session.ReadAsync(
+    public Task<LocalDeviceIdentity?> Get(CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync(
             $"""SELECT {Projection} FROM "LocalDeviceIdentity" li WHERE li."SingletonKey" = 1;""",
             row => _rows.Remember(ReadRow(row, 0)), ct);
-        return rows.SingleOrDefault();
-    }
 
     public Task Create(LocalDeviceIdentity identity, CancellationToken ct = default)
     {

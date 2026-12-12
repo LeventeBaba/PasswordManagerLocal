@@ -117,7 +117,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
         await BeginTransactionAsync(discardPendingOnRollback: true, ct);
 
-    public async Task<int> SaveChangesAsync(CancellationToken ct = default)
+    public async Task<int> FlushWritesAsync(CancellationToken ct = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ct.ThrowIfCancellationRequested();
@@ -163,7 +163,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         return count;
     }
 
-    public void ClearTrackedChanges()
+    public void DiscardPendingWrites()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ClearPending();

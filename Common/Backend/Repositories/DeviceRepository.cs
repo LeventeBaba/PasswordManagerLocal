@@ -53,7 +53,7 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
             session.GetPendingOperation(staged) == SqliteMutation.Operation.Update)
             return staged;
 
-        return (await session.ReadAsync($"""{Select} WHERE d."Id" = $id;""", Read, ct, ("$id", id))).SingleOrDefault();
+        return await session.ReadSingleOrDefaultAsync($"""{Select} WHERE d."Id" = $id;""", Read, ct, ("$id", id));
     }
 
     public async Task<(bool found, Device? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
@@ -102,13 +102,13 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
               AND EXISTS (SELECT 1 FROM "SyncQueueItems" q WHERE q."DeviceId" = d."Id" AND q."ProcessedAt" IS NULL);
             """, ReadDetached, ct);
 
-    public async Task<Device?> GetByIdAsNoTrackingAsync(Guid id, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""{Select} WHERE d."Id" = $id;""", ReadDetached, ct, ("$id", id))).SingleOrDefault();
+    public Task<Device?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE d."Id" = $id;""", ReadDetached, ct, ("$id", id));
 
     public async Task<Device?> GetByIdWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
         (await ListWithLinksAsync($"""{SelectWithLinks} WHERE d."Id" = $id;""", true, ct, ("$id", id))).SingleOrDefault();
 
-    public async Task<Device?> GetByIdAsNoTrackingWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
+    public async Task<Device?> GetDetachedByIdWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
         (await ListWithLinksAsync($"""{SelectWithLinks} WHERE d."Id" = $id;""", false, ct, ("$id", id))).SingleOrDefault();
 
     public async Task<IReadOnlyList<Guid>> ListActiveUserIdsAsync(Guid deviceId, CancellationToken ct = default) =>
@@ -120,9 +120,9 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
     public async Task<IReadOnlyList<Device>> ListBySigningKeyHashAsync(byte[] hash, CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE d."SignPublicKeyHash" = $hash;""", Read, ct, ("$hash", hash));
 
-    public async Task<Device?> GetByNormalizedFingerprintAsync(string fingerprint, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""{Select} WHERE d."TlsCertFingerprint" = $fingerprint;""",
-            Read, ct, ("$fingerprint", fingerprint))).SingleOrDefault();
+    public Task<Device?> GetByNormalizedFingerprintAsync(string fingerprint, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE d."TlsCertFingerprint" = $fingerprint;""",
+            Read, ct, ("$fingerprint", fingerprint));
 
     public async Task<Device?> GetByNormalizedFingerprintWithUserDevicesAsync(string fingerprint, CancellationToken ct = default) =>
         (await ListWithLinksAsync($"""{SelectWithLinks} WHERE d."TlsCertFingerprint" = $fingerprint;""",
@@ -137,15 +137,6 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
                OR ($fingerprint IS NOT NULL AND d."TlsCertFingerprint" = $fingerprint);
             """, true, ct, ("$id", localDeviceId), ("$hash", signingKeyHash.Length == 0 ? null : signingKeyHash),
             ("$fingerprint", fingerprint.Length == 0 ? null : fingerprint));
-
-    public async Task<IReadOnlyList<Device>> ListByIdsWithUserDevicesAsNoTrackingAsync(
-        IReadOnlyCollection<Guid> deviceIds, Guid excludedDeviceId, CancellationToken ct = default)
-    {
-        var joined = await session.ReadByIdsAsync(deviceIds,
-            SelectWithLinks + """ WHERE d."Id" <> $excluded AND d."Id" IN ({ids});""",
-            ReadWithLink, ct, ("$excluded", excludedDeviceId));
-        return AttachLinks(joined, remember: false);
-    }
 
     public async Task<IReadOnlyList<Device>> ListTrustedUnblockedAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE d."IsTrusted" = 1 AND d."IsBlocked" = 0;""", ReadDetached, ct);

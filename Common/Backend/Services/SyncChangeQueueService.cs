@@ -46,19 +46,6 @@ public sealed class SyncChangeQueueService : ISyncChangeQueueService
             activateTargets: true,
             ct: ct);
 
-    public async Task<bool> TryEnqueueAsync(SyncItem item, CancellationToken ct = default)
-    {
-        try
-        {
-            await EnqueueAsync(item, ct);
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     public Task EnqueueForDeviceAsync(
         SyncItem item,
         Guid targetDeviceId,

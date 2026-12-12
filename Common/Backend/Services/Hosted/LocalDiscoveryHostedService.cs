@@ -5,6 +5,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.State;
 using PasswordManagerLocal.Common.Backend.Exceptions;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
@@ -516,7 +517,7 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
             using var scope = _scopeFactory.CreateScope();
             var candidate = await scope.ServiceProvider.GetRequiredService<IDeviceRepository>().GetByIdAsync(query.RequesterDeviceId, ct);
             var history = scope.ServiceProvider.GetRequiredService<IUserMembershipAuthorizationRepository>();
-            if (CanUseForAuthenticatedDiscovery(candidate) && (await history.ListUserIdsForDeviceAsync(query.RequesterDeviceId, ct)).Count != 0)
+            if (LanPeerIdentity.IsTrustedPeerCandidate(candidate) && (await history.ListUserIdsForDeviceAsync(query.RequesterDeviceId, ct)).Count != 0)
             {
                 try { candidate!.VerifyIntegrity(); requester = candidate; } catch { return; }
             }
@@ -646,7 +647,7 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
 
         foreach (var link in links)
         {
-            if (link.IsDeleted || !link.IsSyncOn || !CanUseForAuthenticatedDiscovery(link.Device))
+            if (link.IsDeleted || !link.IsSyncOn || !LanPeerIdentity.IsTrustedPeerCandidate(link.Device))
                 continue;
 
             try
@@ -659,7 +660,7 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
                 continue;
             }
 
-            refreshed[link.DeviceId] = CloneDiscoveryDevice(link.Device!);
+            refreshed[link.DeviceId] = DetachedDeviceCopy.Create(link.Device!);
         }
 
         if (membership is not null && revokedUserIds.Length != 0)
@@ -668,40 +669,16 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
             var devices = scope.ServiceProvider.GetRequiredService<IDeviceRepository>();
             foreach (var device in await devices.ListByIdsAsync(historicalIds, ct))
             {
-                if (!CanUseForAuthenticatedDiscovery(device))
+                if (!LanPeerIdentity.IsTrustedPeerCandidate(device))
                     continue;
                 try { device.VerifyIntegrity(); }
                 catch { continue; }
-                refreshed[device.Id] = CloneDiscoveryDevice(device);
+                refreshed[device.Id] = DetachedDeviceCopy.Create(device);
             }
         }
 
         Volatile.Write(ref _eligibleDiscoveryDevices, refreshed);
     }
-
-
-    private bool CanUseForAuthenticatedDiscovery(Device? device) =>
-        device is not null &&
-        device.Id != Guid.Empty &&
-        device.IsTrusted &&
-        !device.IsBlocked &&
-        device.PublicKey.Length != 0 &&
-        device.SignPublicKey.Length != 0 &&
-        !string.IsNullOrWhiteSpace(device.TlsCertFingerprint);
-
-
-    private Device CloneDiscoveryDevice(Device device) =>
-        new()
-        {
-            Id = device.Id,
-            PublicKey = device.PublicKey.ToArray(),
-            SignPublicKey = device.SignPublicKey.ToArray(),
-            SignPublicKeyHash = device.SignPublicKeyHash.ToArray(),
-            TlsCertFingerprint = device.TlsCertFingerprint,
-            IsTrusted = device.IsTrusted,
-            IsBlocked = device.IsBlocked,
-            IntegrityHash = device.IntegrityHash.ToArray()
-        };
 
 
     private async Task HandleEnrollmentQueryAsync(LocalDiscoveryDatagram datagram, CancellationToken ct)

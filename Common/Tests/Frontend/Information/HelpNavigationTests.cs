@@ -5,7 +5,6 @@ using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Contracts.Preferences;
 using PasswordManagerLocal.Common.Contracts.Runtime;
 using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Information;
 using PasswordManagerLocal.Common.Tests.Fakes;
@@ -18,10 +17,8 @@ public sealed class HelpNavigationTests
     [TestMethod]
     public async Task DirectTopicAndFallbackWorkWithoutBackendAndPreserveCallerFields()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         var caller = shell.LoginViewModel;
         caller.Username = "unfinished-local-name";
         caller.Password = "unfinished-form-value";
@@ -56,16 +53,14 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(4, fallback.Cards.Count);
         Assert.IsTrue(await shell.TryNavigateBackAsync());
         Assert.AreSame(registration, shell.CurrentPageViewModel);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task ReturnToAppSkipsDeepHelpHistoryAndPreservesTheOriginalForm()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         ExecuteCommand(shell.ShowRegistrationCommand);
         var caller = shell.RegistrationViewModel;
         caller.Username = "unfinished-registration";
@@ -83,16 +78,14 @@ public sealed class HelpNavigationTests
         shell.OpenHelpTopic(HelpTopicIds.CreateAccount);
         Assert.IsTrue(await shell.TryNavigateBackAsync());
         Assert.AreSame(caller, shell.CurrentPageViewModel, "A new visit must not inherit the previous Back stack.");
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task SearchResultsAndReadingPositionSurviveOpeningATopicAndGoingBack()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         shell.OpenHelpTopic(HelpTopicIds.RememberMe);
         ExecuteCommand(((HelpPageViewModel)shell.CurrentPageViewModel).FindHelpCommand);
         var hub = (HelpPageViewModel)shell.CurrentPageViewModel;
@@ -121,16 +114,14 @@ public sealed class HelpNavigationTests
         Assert.IsFalse(hub.IsSearchActive);
         Assert.AreEqual(4, hub.Cards.Count);
         Assert.AreEqual(0d, hub.ScrollOffset);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task CategoryShortcutAndQuickReturnRemainValidAfterLogout()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         shell.OpenHelpTopic(HelpTopicIds.RememberMe);
         ExecuteCommand(((HelpPageViewModel)shell.CurrentPageViewModel).NavigateToCategoryCommand);
         var category = (HelpPageViewModel)shell.CurrentPageViewModel;
@@ -145,7 +136,7 @@ public sealed class HelpNavigationTests
 
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
         Assert.IsFalse(shell.IsAuthenticated);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
@@ -194,10 +185,8 @@ public sealed class HelpNavigationTests
     [TestMethod]
     public async Task SettingsHelpRelatedTopicsAndAboutKeepTheirBackPaths()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         ExecuteCommand(shell.ShowRegistrationCommand);
         var caller = shell.RegistrationViewModel;
         caller.Username = "unfinished-registration";
@@ -234,16 +223,14 @@ public sealed class HelpNavigationTests
         Assert.AreSame(caller, shell.CurrentPageViewModel);
         Assert.AreEqual("unfinished-registration", caller.Username);
         Assert.AreEqual("unfinished-form-value", caller.Password);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task LogoutCleanupKeepsPublicDocumentationOpen()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         shell.OpenHelpTopic(HelpTopicIds.MasterPassword);
         var topic = shell.CurrentPageViewModel;
 
@@ -253,7 +240,7 @@ public sealed class HelpNavigationTests
         Assert.IsFalse(shell.IsAuthenticated);
         Assert.IsTrue(await shell.TryNavigateBackAsync());
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
@@ -284,10 +271,8 @@ public sealed class HelpNavigationTests
     [TestMethod]
     public async Task SecurityAndTroubleshootingAreReadableWithoutBackendAndReturnToUnfinishedLogin()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         var caller = shell.LoginViewModel;
         caller.Username = "unfinished-local-name";
         caller.Password = "unfinished-form-value";
@@ -312,17 +297,14 @@ public sealed class HelpNavigationTests
             Assert.IsTrue(caller.RememberMe);
         }
 
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task RememberMeWarningsRefreshInAllThreeViewModelsWithoutChangingTheChoice()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync(
-            resourceLoader: new ShippedLocalizationLoader());
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync(resourceLoader: new ShippedLocalizationLoader());
+        var shell = fixture.Shell;
         shell.LoginViewModel.RememberMe = true;
         shell.RegistrationViewModel.RememberMe = true;
         var notifications = new List<(ViewModelBase ViewModel, string? Property)>();
@@ -335,7 +317,7 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(englishAdviceLabel, shell.LoginViewModel.RememberMeWarningLabel);
         Assert.AreEqual(englishAdviceLabel, shell.RegistrationViewModel.RememberMeWarningLabel);
 
-        var result = await preferences.SetLanguageAsync(AppLanguage.Hungarian);
+        var result = await fixture.Preferences.SetLanguageAsync(AppLanguage.Hungarian);
 
         Assert.IsTrue(result.IsSuccess);
         Assert.AreNotEqual(english, shell.RememberMeWarningText);
@@ -349,16 +331,14 @@ public sealed class HelpNavigationTests
         foreach (var viewModel in new ViewModelBase[] { shell, shell.LoginViewModel, shell.RegistrationViewModel })
             foreach (var property in new[] { "RememberMeWarningText", "RememberMeWarningLabel" })
                 Assert.IsTrue(notifications.Contains((viewModel, property)), property);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task RegistrationPrivacyWorksWithoutBackendAndPreservesAllFormValues()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         ExecuteCommand(shell.ShowRegistrationCommand);
         var form = shell.RegistrationViewModel;
         form.Username = "unfinished-registration";
@@ -390,16 +370,14 @@ public sealed class HelpNavigationTests
         Assert.IsTrue(form.RememberMe);
         Assert.AreEqual(canRegister, form.CanRegister, "Reading must not change existing registration availability.");
         Assert.IsTrue(form.RestorePrivacyPolicyFocus);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task SettingsPrivacyBackAndQuickReturnKeepTheOriginalCaller()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         var caller = shell.CurrentPageViewModel;
         ExecuteCommand(shell.ShowSettingsCommand);
         ExecuteCommand(shell.SettingsViewModel.NavigateToPrivacyCommand);
@@ -416,7 +394,7 @@ public sealed class HelpNavigationTests
         shell.OpenPrivacyPolicy();
         Assert.IsTrue(await shell.TryNavigateBackAsync());
         Assert.AreSame(caller, shell.CurrentPageViewModel, "A fresh visit must not inherit Settings history.");
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
@@ -452,36 +430,5 @@ public sealed class HelpNavigationTests
         Assert.IsTrue(changedProperties.Contains(nameof(page.OnlinePrivacyPolicyLabel)));
     }
 
-    public class RejectAllEndpoints : DispatchProxy
-    {
-        public int Calls { get; private set; }
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
-        {
-            Calls++;
-            throw new InvalidOperationException($"Documentation must not call endpoints: {targetMethod?.Name}");
-        }
-    }
-
     private static void ExecuteCommand(ICommand command) => command.Execute(null);
-
-    private sealed class UnavailableRuntime : IBackendRuntimeClient
-    {
-        public BackendRuntimeSnapshot Snapshot { get; } = new(BackendRuntimeState.Failed,
-            BackendRuntimeFailureKind.StartupFailure, null, DateTimeOffset.UtcNow);
-        public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged { add { } remove { } }
-        public Task ConnectAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task WaitUntilReadyAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-    }
-
-    private sealed class ShippedLocalizationLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(AppLanguage language, CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return ValueTask.FromResult<Stream>(File.OpenRead(Path.Combine(AppContext.BaseDirectory,
-                "Localization", language == AppLanguage.Hungarian ? "hu.json" : "en_us.json")));
-        }
-    }
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia.Media.Imaging;
 using PasswordManagerLocal.Common.Frontend.Information;
 using PasswordManagerLocal.Common.Frontend.Services;
 using ReactiveUI;
@@ -9,9 +10,38 @@ namespace PasswordManagerLocal.Common.Frontend.ViewModels.Information;
 public sealed class AboutViewModel : ViewModelBase
 {
     private const string CreatorName = "Levente Baba";
+    private static readonly Uri MicrosoftStoreUri = new("https://apps.microsoft.com/store/detail/9PHD2PXVG4GN?cid=DevShareMCLPCS");
+    private static readonly Uri GooglePlayUri = new("https://play.google.com/store/apps/details?id=com.leventebaba.passwordmanagerlocal.demo");
+    private static readonly Dictionary<string, (string HeadingKey, string[] ItemKeys)[]> ReleaseNotes = new()
+    {
+        ["1.1.0"] =
+        [
+            ("About_ReleaseNotes_1_1_0_Upgrading",
+            [
+                "About_ReleaseNotes_1_1_0_LocalUpgrade",
+                "About_ReleaseNotes_1_1_0_SyncCompatibility"
+            ]),
+            ("About_ReleaseNotes_WhatsNew",
+            [
+                "About_ReleaseNotes_1_1_0_OptionalProfileFields",
+                "About_ReleaseNotes_1_1_0_StoreLinks"
+            ]),
+            ("About_ReleaseNotes_Improvements",
+            [
+                "About_ReleaseNotes_1_1_0_BackgroundSync",
+                "About_ReleaseNotes_1_1_0_DeviceDisconnection",
+                "About_ReleaseNotes_1_1_0_DeletionDelivery",
+                "About_ReleaseNotes_1_1_0_StorageRecovery",
+                "About_ReleaseNotes_1_1_0_ProfileRepair"
+            ])
+        ]
+    };
 
     private readonly string? _applicationVersion;
     private readonly DateTime? _buildTimestampUtc = ApplicationVersionInfo.GetBuildTimestampUtc();
+    private string? _selectedReleaseVersion;
+    private Bitmap? _storeQrCode;
+    private bool _isStoreQrCodeVisible;
 
     public AboutViewModel(
         UiPreferencesService uiPreferences,
@@ -29,10 +59,12 @@ public sealed class AboutViewModel : ViewModelBase
         AreLicensesAvailable = areLicensesAvailable;
         NavigateBackCommand = Own(ReactiveCommand.Create(navigateBack));
         NavigateToLicensesCommand = Own(ReactiveCommand.Create(navigateToLicenses));
+        ToggleStoreQrCodeCommand = Own(ReactiveCommand.Create(ToggleStoreQrCode));
     }
 
     public ReactiveCommand<RxVoid, RxVoid> NavigateBackCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> NavigateToLicensesCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> ToggleStoreQrCodeCommand { get; }
     public bool AreLicensesAvailable { get; }
 
     public Uri SourceCodeUri { get; } = new("https://github.com/LeventeBaba/PasswordManagerLocal");
@@ -41,6 +73,9 @@ public sealed class AboutViewModel : ViewModelBase
     public Uri OnlinePrivacyPolicyUri => PrivacyPolicyLinks.ForLanguage(CurrentLanguage);
     public Uri FeedbackEmailUri { get; } = new($"mailto:{ApplicationBranding.DeveloperEmail}");
     public string FeedbackEmail => ApplicationBranding.DeveloperEmail;
+    public Uri OtherPlatformStoreUri => IsAndroidUi ? MicrosoftStoreUri : GooglePlayUri;
+    public Bitmap? StoreQrCode => _storeQrCode;
+    public bool IsStoreQrCodeVisible => _isStoreQrCodeVisible;
 
     public string Title => GetTranslation("About_Title");
     public string Subtitle => GetTranslation("About_Subtitle");
@@ -60,6 +95,38 @@ public sealed class AboutViewModel : ViewModelBase
             timestamp)
         : GetTranslation("About_BuildTime_Unavailable");
     public string DevelopmentNotice => GetTranslation("About_DevelopmentNotice");
+    public string ReleaseNotesTitle => GetTranslation("About_ReleaseNotes_Title");
+    public string ReleaseVersionPickerLabel => GetTranslation("About_ReleaseNotes_VersionPicker");
+    public IReadOnlyList<string> ReleaseVersions { get; } = [.. ReleaseNotes.Keys.OrderByDescending(Version.Parse)];
+
+    public string? SelectedReleaseVersion
+    {
+        get => _selectedReleaseVersion;
+        set
+        {
+            if (_selectedReleaseVersion == value)
+                return;
+
+            this.RaiseAndSetIfChanged(ref _selectedReleaseVersion, value);
+            this.RaisePropertyChanged(nameof(ReleaseNoteSections));
+        }
+    }
+
+    public IReadOnlyList<ReleaseNoteSection> ReleaseNoteSections =>
+        SelectedReleaseVersion is { } version && ReleaseNotes.TryGetValue(version, out var sections)
+            ? sections.Select(section => new ReleaseNoteSection(
+                GetTranslation(section.HeadingKey), section.ItemKeys.Select(GetTranslation).ToArray())).ToArray()
+            : [];
+
+    public string OtherPlatformTitle => GetTranslation("About_OtherPlatform_Title");
+    public string OtherPlatformStoreLabel => GetTranslation(IsAndroidUi
+        ? "About_OtherPlatform_MicrosoftStore"
+        : "About_OtherPlatform_GooglePlay");
+    public string ToggleStoreQrCodeLabel => GetTranslation(IsStoreQrCodeVisible
+        ? "About_OtherPlatform_HideQrCode"
+        : "About_OtherPlatform_ShowQrCode");
+    public string StoreQrCodeLabel => string.Format(
+        CultureInfo.CurrentCulture, GetTranslation("About_OtherPlatform_QrCode_Format"), OtherPlatformStoreLabel);
     public string SecurityTitle => GetTranslation("About_Security_Title");
     public string SecurityDescription => GetTranslation("About_Security_Description");
     public string OnlinePrivacyPolicyLabel => GetTranslation("Privacy_OpenOnline");
@@ -89,6 +156,13 @@ public sealed class AboutViewModel : ViewModelBase
             nameof(VersionText),
             nameof(BuildTimeText),
             nameof(DevelopmentNotice),
+            nameof(ReleaseNotesTitle),
+            nameof(ReleaseVersionPickerLabel),
+            nameof(ReleaseNoteSections),
+            nameof(OtherPlatformTitle),
+            nameof(OtherPlatformStoreLabel),
+            nameof(ToggleStoreQrCodeLabel),
+            nameof(StoreQrCodeLabel),
             nameof(SecurityTitle),
             nameof(SecurityDescription),
             nameof(DatabaseProtectionDescription),
@@ -107,4 +181,22 @@ public sealed class AboutViewModel : ViewModelBase
             nameof(LicensesTitle),
             nameof(LicensesDescription)
         ]);
+
+    private void ToggleStoreQrCode()
+    {
+        if (_storeQrCode is null)
+        {
+            _storeQrCode = QrCodeBitmapEncoder.Encode(OtherPlatformStoreUri.AbsoluteUri, size: 240, margin: 4);
+            this.RaisePropertyChanged(nameof(StoreQrCode));
+        }
+
+        this.RaiseAndSetIfChanged(ref _isStoreQrCodeVisible, !_isStoreQrCodeVisible, nameof(IsStoreQrCodeVisible));
+        this.RaisePropertyChanged(nameof(ToggleStoreQrCodeLabel));
+    }
+
+    protected override void DisposeManaged()
+    {
+        _storeQrCode?.Dispose();
+        base.DisposeManaged();
+    }
 }

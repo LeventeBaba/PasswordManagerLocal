@@ -35,17 +35,17 @@ internal sealed class DeviceEnrollmentCommitRepository(SqliteSession session) : 
         (nameof(DeviceEnrollmentCommit.Version), row => row.Version)
     ], [nameof(DeviceEnrollmentCommit.Version)]);
 
-    public async Task<DeviceEnrollmentCommit?> GetByIdAsync(Guid commitId, CancellationToken ct = default) =>
-        (await session.ReadAsync($""" {Select} WHERE "CommitId" = $id; """,
-            ReadForWrite, ct, ("$id", commitId))).SingleOrDefault();
+    public Task<DeviceEnrollmentCommit?> GetByIdAsync(Guid commitId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($""" {Select} WHERE "CommitId" = $id; """,
+            ReadForWrite, ct, ("$id", commitId));
 
-    public async Task<DeviceEnrollmentCommit?> GetRecoverableAsync(
+    public Task<DeviceEnrollmentCommit?> GetRecoverableAsync(
         Guid userId, Guid targetDeviceId, Guid targetOriginInstanceId, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""
+        session.ReadSingleOrDefaultAsync($"""
             {Select} WHERE "UserId" = $user AND "TargetDeviceId" = $device
                 AND "TargetOriginInstanceId" = $instance AND "Status" <> $revoked LIMIT 1;
             """, ReadForWrite, ct, ("$user", userId), ("$device", targetDeviceId), ("$instance", targetOriginInstanceId),
-            ("$revoked", (byte)DeviceEnrollmentCommitStatus.Revoked))).SingleOrDefault();
+            ("$revoked", (byte)DeviceEnrollmentCommitStatus.Revoked));
 
     public async Task<IReadOnlyList<DeviceEnrollmentCommit>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         (await session.ReadAsync($""" {Select} WHERE "UserId" = $user; """, ReadForWrite, ct, ("$user", userId)))

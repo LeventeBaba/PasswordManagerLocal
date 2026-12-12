@@ -28,8 +28,8 @@ Commands run from the repository root on Windows x64.
 | `publish.cmd -W` | `PasswordManagerLocal.Windows` | Managed UI and Agent executables |
 | `publish.cmd -W -ReadyToRun` | `PasswordManagerLocal.Windows-ReadyToRun` | ReadyToRun UI and Agent executables |
 | `publish.cmd -W -NativeAOT` | `PasswordManagerLocal.Windows-NativeAot\win-x64` | One executable with separate UI and Agent process roles |
-| `publish.cmd -M` | `MicrosoftStore.PasswordManagerLocal\win-x64` | Unified Native AOT MSIX for Store submission |
-| `publish.cmd -M -StoreTest` | `MicrosoftStoreTest.PasswordManagerLocal\win-x64` | Unified Native AOT MSIX with a local test identity |
+| `publish.cmd -M` | `MicrosoftStore.PasswordManagerLocal\win-x64` and `win-arm64` | Unified Native AOT MSIX for each architecture |
+| `publish.cmd -M -StoreTest` | `MicrosoftStoreTest.PasswordManagerLocal\win-x64` and `win-arm64` | Unified Native AOT MSIX for each architecture with a local test identity |
 
 See [Microsoft Store publishing](MICROSOFT_STORE.md) for MSIX configuration, outputs, and local test signing.
 

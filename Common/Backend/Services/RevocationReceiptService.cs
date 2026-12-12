@@ -150,7 +150,7 @@ public sealed class RevocationReceiptService(
             if (!allowedOperations.Contains(key.Item1))
                 throw new UnauthorizedAccessException("The requested receipt is unavailable for this peer.");
             var inventory = await GetInventoryAsync(key.Item1, ct);
-            if (!inventory.Any(i => Key(i) == key && Hashing.Verify(i.ReceiptHash.ToByteArray(), request.ReceiptHash.ToByteArray())))
+            if (!inventory.Any(i => Key(i) == key && Hashing.Verify(i.ReceiptHash.Span, request.ReceiptHash.Span)))
                 throw new SyncStateUnavailableException("The exact requested receipt is unavailable; refresh inventory.");
             var stored = (await receipts.ListAsync(key.Item1, ct)).Single(r =>
                 r.RecipientDeviceId == key.Item2 && r.RecipientOriginInstanceId == key.Item3 &&
@@ -181,7 +181,7 @@ public sealed class RevocationReceiptService(
                     {
                         var context = await receipts.GetEvidenceAsync(operationId, token);
                         if (context is null || context.UserId != userId || context.HistoryResetBlocked || context.HasReceiptConflict ||
-                            advertisedOperation.Quarantined || !Hashing.Verify(context.OperationHash, advertisedOperation.OperationHash.ToByteArray()))
+                            advertisedOperation.Quarantined || !Hashing.Verify(context.OperationHash, advertisedOperation.OperationHash.Span))
                         { await transaction.RollbackAsync(token); return; }
                         var verified = ReadEvidence(context);
                         var recipient = verified.Members.SingleOrDefault(m => m.DeviceId == peerDeviceId &&
@@ -197,7 +197,7 @@ public sealed class RevocationReceiptService(
                             var signed = VerifyStored(row, verified.Operation, verified.Members);
                             var entry = ToInventory(signed);
                             var alreadyStored = remote.TryGetValue(Key(entry), out var advertised) &&
-                                Hashing.Verify(advertised.ReceiptHash.ToByteArray(), row.ReceiptHash);
+                                Hashing.Verify(advertised.ReceiptHash.Span, row.ReceiptHash);
                             var debt = debts.SingleOrDefault(d => Hashing.Verify(d.ReceiptHash, row.ReceiptHash));
                             if (alreadyStored && debt is not null) receipts.DeleteDebt(debt);
                             else if (!alreadyStored && debt is null)
@@ -208,9 +208,9 @@ public sealed class RevocationReceiptService(
                                     ReceiptHash = row.ReceiptHash.ToArray()
                                 }, token);
                         }
-                        await uow.SaveChangesAsync(token); await transaction.CommitAsync(token);
+                        await uow.FlushWritesAsync(token); await transaction.CommitAsync(token);
                     }
-                    catch { await transaction.RollbackAsync(CancellationToken.None); uow.ClearTrackedChanges(); throw; }
+                    catch { await transaction.RollbackAsync(CancellationToken.None); uow.DiscardPendingWrites(); throw; }
                 }, ct);
             }
         }
@@ -243,16 +243,16 @@ public sealed class RevocationReceiptService(
                     if (receipt.Kind == RevocationReceiptKind.AppliedReceiptStored)
                         ValidateCustody(receipt, retained.Operation, await receipts.ListAsync(receipt.OperationId, token));
                     var conflictDetected = await StageReceiptAsync(receipt, token);
-                    await uow.SaveChangesAsync(token);
+                    await uow.FlushWritesAsync(token);
                     if (!conflictDetected) await StageCustodyAsync(evidence, retained.Operation, retained.Members, token);
-                    await uow.SaveChangesAsync(token);
+                    await uow.FlushWritesAsync(token);
                     await transaction.CommitAsync(token);
                     return conflictDetected;
                 }
                 catch
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    uow.ClearTrackedChanges();
+                    uow.DiscardPendingWrites();
                     throw;
                 }
             }, ct);
@@ -449,6 +449,6 @@ public sealed class RevocationReceiptService(
             (e.Kind == 3 ? e.AttestedReceiptHash.Length != 32 : e.AttestedReceiptHash.Length != 0) ||
             e.ReceiptHash.Length != SyncConstants.SyncDeltaPayloadHashBytes)
             throw new InvalidDataException("The revocation receipt inventory identity is invalid.");
-        return (operation, device, instance, authorization, e.Kind, Convert.ToHexString(e.AttestedReceiptHash.ToByteArray()));
+        return (operation, device, instance, authorization, e.Kind, Convert.ToHexString(e.AttestedReceiptHash.Span));
     }
 }

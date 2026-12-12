@@ -1,17 +1,12 @@
 using Google.Protobuf;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using NSec.Cryptography;
+using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
-using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
-using PasswordManagerLocal.Common.Tests.TestInfrastructure;
-using System.Security.Cryptography;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -19,27 +14,19 @@ namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 [TestCategory("Backend")]
 [TestCategory("Integration")]
 [TestCategory("Security")]
-public sealed partial class RevocationReceiptServiceTests
+public sealed class RevocationReceiptServiceTests
 {
     [TestMethod]
     [TestCategory("StorageBudget")]
     public async Task ExhaustedRevocationReserve_PreservesDeletionBarrierAndPendingOperation_WithoutAppliedReceipt()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await using var connection = scenario.Db.Connections.CreateConnection();
         await connection.OpenAsync();
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection, "Revocation", 1);
         await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Errors.StorageCapacityExceededException>(() =>
             scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
-        using (var readback = scenario.Db.OpenSession())
-        {
-            Assert.IsNotNull(await new UserRepository(readback).GetByIdAsNoTrackingAsync(scenario.User.UId));
-            Assert.IsNotNull(await new DeletedUserBarrierRepository(readback).GetAsync(scenario.User.UId));
-            Assert.AreEqual(UserControlOperationStatus.StoredPending,
-                (await new UserControlOperationRepository(readback).GetByIdAsync(scenario.Operation.OperationId))!.Status);
-            Assert.AreEqual(0, (await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId)).Count);
-            Assert.IsNull(await new RevocationReceiptRepository(readback).GetEvidenceAsync(scenario.Operation.OperationId));
-        }
+        await AssertDeletionRemainsPendingAsync(scenario);
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection,
             "Revocation", StorageCapacityConstants.RevocationBytes);
         var retry = await scenario.Inbox.TryApplyStoredAsync(scenario.Operation.OperationId);
@@ -51,7 +38,7 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task DeletionReceipt_CommitsWithCleanup_AndSurvivesLogoutDuplicateAndReopen()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         var result = await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         Assert.AreEqual(UserControlOperationReceiptState.Applied, result.State);
         Assert.IsNull(await scenario.Db.Users.GetByIdAsync(scenario.User.UId));
@@ -75,7 +62,7 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task FailedDeletion_NeverSignsAppliedReceipt_ThenPendingRetryCreatesIt()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         var signCalls = 0;
         var sign = scenario.Peers[1].SignHandler!;
         scenario.Peers[1].SignHandler = bytes => { signCalls++; return sign(bytes); };
@@ -95,7 +82,7 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task DeletionWhoseSignedSummaryOmitsLocalMember_AppliesWithoutFabricatingReceipt()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         scenario.Operation.OperationPayload = UserControlOperationEnvelopeUtil.SerializeAccountDeletionPayload(
             UserControlOperationEnvelopeUtil.CreateAccountDeletionPayload(scenario.User,
                 scenario.Members.Where(m => m.DeviceId != scenario.Peers[1].LocalDeviceId).ToArray()));
@@ -111,31 +98,42 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task ReceiptWriteFailure_RollsBackCleanupAndReceipt_ThenRetriesSafely()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         using (var command = await scenario.Db.UnitOfWork.CreateCommandAsync("""
             CREATE TRIGGER RejectReceipt BEFORE INSERT ON "RevocationDeliveryReceipts"
             BEGIN SELECT RAISE(ABORT, 'injected-receipt-write-failure'); END;
             """)) await command.ExecuteNonQueryAsync();
-        var failed = false;
-        try { await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId); }
-        catch (Exception) { failed = true; }
-        Assert.IsTrue(failed);
-        Assert.IsNotNull(await scenario.Db.Users.GetByIdAsync(scenario.User.UId));
-        Assert.IsNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
-        Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
-        Assert.AreEqual(UserControlOperationStatus.StoredPending,
-            (await scenario.Db.UserControlOperations.GetByIdAsync(scenario.Operation.OperationId))!.Status);
+        var failure = await Assert.ThrowsExactlyAsync<SqliteException>(() =>
+            scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
+        StringAssert.Contains(failure.Message, "injected-receipt-write-failure");
+        await AssertDeletionRemainsPendingAsync(scenario);
         using (var command = await scenario.Db.UnitOfWork.CreateCommandAsync("DROP TRIGGER RejectReceipt;"))
             await command.ExecuteNonQueryAsync();
-        await scenario.Inbox.TryApplyStoredAsync(scenario.Operation.OperationId);
-        Assert.IsNull(await scenario.Db.Users.GetByIdAsync(scenario.User.UId));
-        Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
+        var retry = await scenario.Inbox.TryApplyStoredAsync(scenario.Operation.OperationId);
+        Assert.AreEqual(UserControlOperationReceiptState.Applied, retry.State);
+        using var readback = scenario.Db.OpenSession();
+        Assert.IsNull(await new UserRepository(readback).GetDetachedByIdAsync(scenario.User.UId));
+        Assert.HasCount(1, await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId));
+    }
+
+    private static async Task AssertDeletionRemainsPendingAsync(RevocationReceiptScenario scenario)
+    {
+        using var readback = scenario.Db.OpenSession();
+        var receipts = new RevocationReceiptRepository(readback);
+        var operation = await new UserControlOperationRepository(readback).GetByIdAsync(scenario.Operation.OperationId);
+
+        Assert.IsNotNull(await new UserRepository(readback).GetDetachedByIdAsync(scenario.User.UId));
+        Assert.IsNotNull(await new DeletedUserBarrierRepository(readback).GetAsync(scenario.User.UId));
+        Assert.IsNotNull(operation);
+        Assert.AreEqual(UserControlOperationStatus.StoredPending, operation.Status);
+        Assert.IsEmpty(await receipts.ListAsync(scenario.Operation.OperationId));
+        Assert.IsNull(await receipts.GetEvidenceAsync(scenario.Operation.OperationId));
     }
 
     [TestMethod]
     public async Task ThreeDeviceRelay_VerifiesOriginalRecipient_AndDoesNotInventOfflineReceipts()
     {
-        await using var scenario = await Scenario.CreateAsync(peerCount: 5);
+        await using var scenario = await RevocationReceiptScenario.CreateAsync(peerCount: 5);
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         var allowed = new HashSet<Guid> { scenario.Operation.OperationId };
         // C signs; B forwards unchanged. Transport identity is deliberately absent from the receipt.
@@ -166,7 +164,7 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task Import_RejectsForgedAndReplayedReceiptsWithoutChangingProgress()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         var allowed = new HashSet<Guid> { scenario.Operation.OperationId };
         var original = RevocationDeliveryReceiptUtil.Create(scenario.Operation, scenario.Members[0],
@@ -196,7 +194,7 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task StoredReceipt_RemainsDistinctFromApplied_AndUnknownOperationWaitsForApplication()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         var receipt = RevocationDeliveryReceiptUtil.Create(scenario.Operation, scenario.Members[0],
             RevocationReceiptKind.DurablyStored, scenario.Peers[0]);
         var allowed = new HashSet<Guid> { scenario.Operation.OperationId };
@@ -216,13 +214,13 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task HistoryReplacement_PreservesEvidence_WithoutAdvertisingOldNamespaceOrReassigningReceipts()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         var before = (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Single();
         // Exercise the same live-table deletion boundary used by confirmed history reset.
         scenario.Db.UserControlOperations.DeleteRange(await scenario.Db.UserControlOperations.ListForUserAsync(scenario.User.UId));
         scenario.Db.UserMembershipAuthorizations.DeleteRange(await scenario.Db.UserMembershipAuthorizations.ListForUserAsync(scenario.User.UId));
-        await scenario.Db.UnitOfWork.SaveChangesAsync();
+        await scenario.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsNotNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
         CollectionAssert.AreEqual(before.Payload, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Single().Payload);
         Assert.AreEqual(0, (await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId)).Count);
@@ -246,14 +244,14 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task InstallationRetiredBeforeRevocation_CannotProduceAnApplicationReceipt()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         var retired = (await scenario.Db.UserMembershipAuthorizations.GetByIdAsync(scenario.Members[1].AuthorizationId))!;
         retired.IsActive = false; retired.EndedMembershipEpoch = 3; retired.MaximumKeyEpoch = 1;
         scenario.Db.UserMembershipAuthorizations.Update(retired);
         scenario.Members[1] = retired;
         scenario.User.MembershipEpoch = 3; scenario.User.GenerateIntegrityHash();
         scenario.Db.Users.Update(scenario.User);
-        await scenario.Db.UnitOfWork.SaveChangesAsync();
+        await scenario.Db.UnitOfWork.FlushWritesAsync();
         scenario.Operation.PreviousMembershipEpoch = 3; scenario.Operation.ResultingMembershipEpoch = 3;
         scenario.Operation.OperationPayload = UserControlOperationEnvelopeUtil.SerializeAccountDeletionPayload(
             UserControlOperationEnvelopeUtil.CreateAccountDeletionPayload(scenario.User, scenario.Members));
@@ -268,12 +266,12 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task Quarantine_DoesNotAdvertisePreviouslyAppliedReceipts()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         var row = (await scenario.Db.UserControlOperations.GetByIdAsync(scenario.Operation.OperationId))!;
         row.Status = UserControlOperationStatus.Quarantined;
         scenario.Db.UserControlOperations.Update(row);
-        await scenario.Db.UnitOfWork.SaveChangesAsync();
+        await scenario.Db.UnitOfWork.FlushWritesAsync();
         Assert.AreEqual(0, (await scenario.Receipts.GetInventoryAsync(row.OperationId)).Count);
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(row.OperationId)).Count);
     }
@@ -281,7 +279,7 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task RemovedTarget_CanSignOnlyForItsExactHistoricalInstallation()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         var recipient = scenario.Members[1];
         var removed = scenario.Peers[1];
         var payload = new DeviceRemovalPayload
@@ -323,7 +321,7 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task ReceiptExchange_RequestsOnlyUnknownEvidence_AndConvergesWithoutResendingKnownPayloads()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         var fromA = RevocationDeliveryReceiptUtil.Create(scenario.Operation, scenario.Members[0], RevocationReceiptKind.Applied, scenario.Peers[0]);
         var inventory = await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId);
@@ -348,10 +346,10 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task ReceiptExchange_BoundsBatches_AndRejectsUnsolicitedOrMissingResponses()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId);
         var receipts = await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId);
-        var anti = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!);
+        var anti = new UserControlOperationAntiEntropyService(null!, null!, null!, null!, null!, null!);
         var request = new UserControlOperationInventoryExchangeRequest();
         request.RequestedReceipts.Add(receipts[0]);
         await Assert.ThrowsExactlyAsync<SyncStateUnavailableException>(() => anti.AcceptReceiptReplyAsync(
@@ -378,12 +376,12 @@ public sealed partial class RevocationReceiptServiceTests
     [TestMethod]
     public async Task EvidenceStagingRequiresTransaction_AndRollbackNeverLeaksReceipt()
     {
-        await using var scenario = await Scenario.CreateAsync();
+        await using var scenario = await RevocationReceiptScenario.CreateAsync();
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => scenario.Receipts.StageAppliedAsync(scenario.Operation));
         await using (var transaction = await scenario.Db.UnitOfWork.BeginTransactionAsync())
         {
             await scenario.Receipts.StageAppliedAsync(scenario.Operation);
-            await scenario.Db.UnitOfWork.SaveChangesAsync();
+            await scenario.Db.UnitOfWork.FlushWritesAsync();
             Assert.IsNotNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
             Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
             await transaction.RollbackAsync();
@@ -398,7 +396,7 @@ public sealed partial class RevocationReceiptServiceTests
         Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
 
-    private static UserControlOperationUserInventory UserInventory(Scenario scenario, IEnumerable<RevocationReceiptInventoryEntry> receipts)
+    private static UserControlOperationUserInventory UserInventory(RevocationReceiptScenario scenario, IEnumerable<RevocationReceiptInventoryEntry> receipts)
     {
         var user = new UserControlOperationUserInventory { UserId = scenario.User.UId.ToString("N") };
         user.Operations.Add(new UserControlOperationInventoryEntry { OperationId = scenario.Operation.OperationId.ToString("N") });
@@ -410,126 +408,8 @@ public sealed partial class RevocationReceiptServiceTests
     {
         public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
             throw new InvalidOperationException("injected-cleanup-failure");
-    }
 
-    private sealed class Scenario : IAsyncDisposable
-    {
-        public required SqliteRepositoryTestDatabase Db { get; init; }
-        public required Key[] Keys { get; init; }
-        public required FakeDeviceIdentityService[] Peers { get; init; }
-        public required UserMembershipAuthorization[] Members { get; init; }
-        public required User User { get; init; }
-        public required UserControlOperationEnvelope Operation { get; init; }
-        public required byte[] DeletionPayload { get; init; }
-        public UserLifecycleCoordinator Lifecycle { get; } = new();
-        public RevocationReceiptService Receipts => ReceiptsFor(Db.UnitOfWork, Peers[1]);
-        public UserMembershipAuthorizationService Membership => new(Db.UserMembershipAuthorizations, Db.UserOriginRemovalCutoffs, Peers[1]);
-        public UserControlOperationInboxService Inbox => CreateInbox();
-
-        public RevocationReceiptService ReceiptsFor(PasswordManagerLocal.Common.Backend.Persistence.SqliteSession session,
-            FakeDeviceIdentityService identity) => new(new RevocationReceiptRepository(session),
-                new UserMembershipAuthorizationRepository(session), new UserControlOperationRepository(session), identity, Lifecycle, session);
-
-        public UserControlOperationInboxService CreateInbox(IUserAccountDeletionCleanupService? cleanup = null,
-            PasswordManagerLocal.Common.Backend.Abstractions.Persistence.ICriticalControlIngressStore? ingress = null,
-            IUserLifecycleCoordinator? lifecycle = null, IUserMembershipAuthorizationService? membership = null) => new(
-            Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices, Db.UserSyncSnapshots,
-            lifecycle ?? Lifecycle, new FakeInteractiveSessionStateService(new FakeAuthService()), Db.UnitOfWork, membership ?? Membership,
-            Db.UserMembershipAuthorizations, Db.LocalUserDevices, Peers[1], new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
-            cleanup ?? new UserAccountDeletionCleanupService(new UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
-            revocationReceipts: Receipts, criticalIngress: ingress);
-
-        public static async Task<Scenario> CreateAsync(int peerCount = 3, bool authenticatedHistory = false,
-            bool fileBacked = false)
-        {
-            var database = fileBacked
-                ? await SqliteRepositoryTestDatabase.CreateFileBackedAsync()
-                : await SqliteRepositoryTestDatabase.CreateAsync();
-            var keys = Enumerable.Range(0, peerCount).Select(_ => Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters())).ToArray();
-            var peers = keys.Select(key => new FakeDeviceIdentityService
-            {
-                LocalDeviceId = Guid.NewGuid(), OriginInstanceId = Guid.NewGuid(),
-                SignPublicKey = key.PublicKey.Export(KeyBlobFormat.RawPublicKey), AgreementPublicKey = RandomNumberGenerator.GetBytes(32),
-                FingerprintHex = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)),
-                SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(key, bytes)
-            }).ToArray();
-            var user = new User
-            {
-                UId = Guid.NewGuid(), UsernameHash = RandomNumberGenerator.GetBytes(32), UsernameSalt = RandomNumberGenerator.GetBytes(32),
-                PasswordSalt = [1], EncryptedPayload = [2], EncryptedGeneralUserDataPayload = [3],
-                EncryptedUserPasswordsDataPayload = [4], EncryptedUserDevicesDataPayload = [5], SavedKey = RandomNumberGenerator.GetBytes(32),
-                KeyEpoch = 1, MembershipEpoch = authenticatedHistory ? peerCount : 2, GeneralDataVersionPhysicalTimeUnixMilliseconds = 1000,
-                GeneralDataVersionOriginDeviceId = peers[0].LocalDeviceId, GeneralDataVersionOriginInstanceId = peers[0].OriginInstanceId,
-                LastModifiedAt = DateTimeOffset.UtcNow, UserDataLastModifiedAt = DateTimeOffset.UtcNow,
-                GeneralUserDataLastModifiedAt = DateTimeOffset.UtcNow, UserPasswordsDataLastModifiedAt = DateTimeOffset.UtcNow,
-                UserDevicesDataLastModifiedAt = DateTimeOffset.UtcNow
-            };
-            user.GenerateIntegrityHash();
-            var members = peers.Select((peer, index) =>
-            {
-                var id = Guid.NewGuid();
-                return new UserMembershipAuthorization
-                {
-                    AuthorizationId = id, UserId = user.UId, DeviceId = peer.LocalDeviceId, OriginInstanceId = peer.OriginInstanceId,
-                    SignPublicKey = peer.SignPublicKey, SignPublicKeyHash = Hashing.SHA256Hash(peer.SignPublicKey),
-                    AgreementPublicKeyHash = Hashing.SHA256Hash(peer.AgreementPublicKey), TlsCertFingerprint = peer.FingerprintHex,
-                    DeviceType = peer.DeviceType, StartedMembershipEpoch = authenticatedHistory ? index + 1 : index == 0 ? 1 : 2, MinimumKeyEpoch = 1,
-                    IsActive = true, IsGenesis = index == 0, AdditionOperationId = index == 0 ? null : id,
-                    AdditionOperationHash = index == 0 ? null : RandomNumberGenerator.GetBytes(32)
-                };
-            }).ToArray();
-            var historicalOperations = new List<UserControlOperationEnvelope>();
-            if (authenticatedHistory)
-            {
-                for (var index = 1; index < peerCount; index++)
-                {
-                    var peer = peers[index];
-                    var addition = new UserControlOperationEnvelope
-                    {
-                        OperationId = members[index].AuthorizationId, UserId = user.UId, OperationType = UserControlOperationType.DeviceAddition,
-                        OriginDeviceId = peers[0].LocalDeviceId, OriginInstanceId = peers[0].OriginInstanceId, OriginSequence = index,
-                        PreviousKeyEpoch = 1, ResultingKeyEpoch = 1, PreviousMembershipEpoch = index, ResultingMembershipEpoch = index + 1,
-                        CreatedAtUtc = DateTimeOffset.UtcNow,
-                        OperationPayload = UserControlOperationEnvelopeUtil.SerializeDeviceAdditionPayload(
-                            UserControlOperationEnvelopeUtil.CreateDeviceAdditionPayload(user.UId, 1, index, peer.LocalDeviceId,
-                                peer.OriginInstanceId, peer.SignPublicKey, peer.AgreementPublicKey, peer.FingerprintHex, peer.DeviceType))
-                    };
-                    UserControlOperationEnvelopeUtil.FillOriginAuthentication(addition, peers[0]);
-                    members[index].AdditionOperationHash = addition.OperationHash.ToArray();
-                    historicalOperations.Add(addition);
-                    await database.UserControlOperations.AddAsync(UserControlOperationMapping.ToStoredOperation(addition,
-                        UserControlOperationEnvelopeUtil.Serialize(addition), UserControlOperationStatus.Applied, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow));
-                }
-                foreach (var peer in peers)
-                {
-                    var device = new Device { Id = peer.LocalDeviceId, SignPublicKey = peer.SignPublicKey, PublicKey = peer.AgreementPublicKey,
-                        TlsCertFingerprint = peer.FingerprintHex, DeviceType = peer.DeviceType, IsTrusted = true };
-                    device.GenerateIntegrityHash();
-                    await database.Devices.AddAsync(device);
-                }
-            }
-            await database.Users.AddAsync(user);
-            foreach (var member in members) await database.UserMembershipAuthorizations.AddAsync(member);
-            await database.UnitOfWork.SaveChangesAsync();
-            var payload = UserControlOperationEnvelopeUtil.SerializeAccountDeletionPayload(
-                UserControlOperationEnvelopeUtil.CreateAccountDeletionPayload(user, members));
-            var operation = new UserControlOperationEnvelope
-            {
-                OperationId = Guid.NewGuid(), UserId = user.UId, OperationType = UserControlOperationType.AccountDeletion,
-                OriginDeviceId = peers[0].LocalDeviceId, OriginInstanceId = peers[0].OriginInstanceId, OriginSequence = authenticatedHistory ? peerCount : 1,
-                PreviousKeyEpoch = 1, ResultingKeyEpoch = 1, PreviousMembershipEpoch = user.MembershipEpoch, ResultingMembershipEpoch = user.MembershipEpoch,
-                RevocationMembers = authenticatedHistory ? UserControlOperationEnvelopeUtil.CreateMembershipSummary(members) : [],
-                RevocationHistoryProofs = historicalOperations,
-                CreatedAtUtc = DateTimeOffset.UtcNow, OperationPayload = payload
-            };
-            UserControlOperationEnvelopeUtil.FillOriginAuthentication(operation, peers[0]);
-            return new Scenario { Db = database, Keys = keys, Peers = peers, Members = members, User = user, Operation = operation, DeletionPayload = payload };
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            foreach (var key in Keys) key.Dispose();
-            await Db.DisposeAsync();
-        }
+        public Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default) =>
+            throw new InvalidOperationException("injected-cleanup-failure");
     }
 }

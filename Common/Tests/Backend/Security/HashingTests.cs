@@ -4,8 +4,6 @@ using PasswordManagerLocal.Common.Backend.Security;
 using System.Security.Cryptography;
 using System.Text;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Security;
 
 [TestClass]
@@ -63,7 +61,7 @@ public sealed class HashingTests
         var reversed = Hashing.SHA256Hash(salt, data);
 
         CollectionAssert.AreEqual(expected, actual);
-        MSTestAssert.IsFalse(actual.SequenceEqual(reversed));
+        Assert.IsFalse(actual.SequenceEqual(reversed));
     }
 
     [TestMethod]
@@ -74,9 +72,9 @@ public sealed class HashingTests
         var expected = Hashing.SHA256Hash(Encoding.UTF8.GetBytes("original"));
         var changed = Hashing.SHA256Hash(Encoding.UTF8.GetBytes("changed"));
 
-        MSTestAssert.IsTrue(Hashing.Verify(expected, expected.ToArray()));
-        MSTestAssert.IsFalse(Hashing.Verify(expected, changed));
-        MSTestAssert.IsFalse(Hashing.Verify(expected, expected[..^1]));
+        Assert.IsTrue(Hashing.Verify(expected, expected.ToArray()));
+        Assert.IsFalse(Hashing.Verify(expected, changed));
+        Assert.IsFalse(Hashing.Verify(expected, expected[..^1]));
     }
 
     [TestMethod]
@@ -87,11 +85,11 @@ public sealed class HashingTests
         var first = Hashing.GenerateSalt(48);
         var second = Hashing.GenerateSalt(48);
 
-        MSTestAssert.HasCount(48, first);
-        MSTestAssert.HasCount(48, second);
-        MSTestAssert.IsFalse(first.SequenceEqual(second));
-        ExpectThrows<ArgumentOutOfRangeException>(() => Hashing.GenerateSalt(0));
-        ExpectThrows<ArgumentOutOfRangeException>(() => Hashing.GenerateSalt(-1));
+        Assert.HasCount(48, first);
+        Assert.HasCount(48, second);
+        Assert.IsFalse(first.SequenceEqual(second));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Hashing.GenerateSalt(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Hashing.GenerateSalt(-1));
     }
 
 
@@ -122,15 +120,4 @@ public sealed class HashingTests
         }
     }
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

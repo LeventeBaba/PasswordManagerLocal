@@ -1,15 +1,12 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Exceptions;
-using PasswordManagerLocal.Common.Backend.Models.Encrypted;
+using PasswordManagerLocal.Common.Backend.Internal.Vault;
 using PasswordManagerLocal.Common.Contracts.Requests;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
 public sealed class UserCustomColorService : IUserCustomColorService
 {
-    private readonly IUserSessionService _sessions;
-    private readonly IUserDataReaderService _reader;
-    private readonly IUserDataWriterService _writer;
+    private readonly UserVaultMutations _mutations;
     private readonly ICustomUserColorService _customUserColorService;
 
     public UserCustomColorService(
@@ -18,117 +15,40 @@ public sealed class UserCustomColorService : IUserCustomColorService
         IUserDataWriterService writer,
         ICustomUserColorService customUserColorService)
     {
-        _sessions = sessions;
-        _reader = reader;
-        _writer = writer;
+        _mutations = new UserVaultMutations(sessions, reader, writer);
         _customUserColorService = customUserColorService;
     }
-
 
     public Task AddCustomUserColorsAsync(
         Guid token,
         IReadOnlyList<NewCustomUserColorRequest> requests,
-        CancellationToken ct = default)
-    {
-        return _writer.ExecuteMutationAsync(token, async ct =>
-        {
-            using var bundle = await _reader.GetLoadAndVerifyUserDataBundleAsync(token, ct);
-            _customUserColorService.AddCustomUserColors(requests, bundle.UserPasswordsData);
-            await _writer.UpdateUserDataBundleAsync(bundle, token, UserDataBlobKind.Passwords, true, ct);
-
-        }, ct);
-    }
-
+        CancellationToken ct = default) =>
+        _mutations.EditAsync(token, data => _customUserColorService.AddCustomUserColors(requests, data), ct);
 
     public Task DeleteCustomUserColorsAsync(
         Guid token,
         IReadOnlyList<Guid> customUserColorIds,
-        CancellationToken ct = default)
-    {
-        return _writer.ExecuteMutationAsync(token, async ct =>
-        {
-            ArgumentNullException.ThrowIfNull(customUserColorIds);
-
-            using var bundle = await _reader.GetLoadAndVerifyUserDataBundleAsync(token, ct);
-
-            if (customUserColorIds.Count == 0)
-                return;
-
-            _customUserColorService.DeleteCustomUserColors(customUserColorIds, bundle.UserPasswordsData);
-            await _writer.UpdateUserDataBundleAsync(bundle, token, UserDataBlobKind.Passwords, true, ct);
-
-        }, ct);
-    }
-
+        CancellationToken ct = default) =>
+        _mutations.DeleteAsync(token, customUserColorIds, _customUserColorService.DeleteCustomUserColors, ct);
 
     public Task ExportCustomUserColorsToUserAsync(
         Guid sourceToken,
         ExportCustomUserColorsToUserRequest request,
-        CancellationToken ct = default)
-    {
-        return _writer.ExecuteMutationsAsync(sourceToken, request.TargetToken, async ct =>
-        {
-            if (!request.Validate(out var errors))
-                throw new InvalidInputException(errors);
-
-            var sourceUid = _sessions.GetUidFromToken(sourceToken);
-            var targetUid = _sessions.GetUidFromToken(request.TargetToken);
-            if (sourceUid == targetUid)
-                throw new InvalidInputException(["TargetToken"]);
-
-            using var sourceBundle = await _reader.GetLoadAndVerifyUserDataBundleAsync(sourceToken, ct);
-            using var targetBundle = await _reader.GetLoadAndVerifyUserDataBundleAsync(request.TargetToken, ct);
-
-            _customUserColorService.ExportCustomUserColors(
-                request.CustomUserColorIds!,
-                sourceBundle.UserPasswordsData,
-                targetBundle.UserPasswordsData);
-
-            await _writer.UpdateUserDataBundleAsync(
-                targetBundle,
-                request.TargetToken,
-                UserDataBlobKind.Passwords,
-                true,
-                ct);
-
-            if (!request.DeleteOriginal)
-                return;
-
-            try
+        CancellationToken ct = default) =>
+        _mutations.ExportAsync(
+            sourceToken,
+            request.TargetToken,
+            request.Validate,
+            () => request.CustomUserColorIds!,
+            (colorIds, source, target) =>
             {
-                _customUserColorService.DeleteCustomUserColors(
-                    request.CustomUserColorIds!,
-                    sourceBundle.UserPasswordsData);
-                await _writer.UpdateUserDataBundleAsync(
-                    sourceBundle,
-                    sourceToken,
-                    UserDataBlobKind.Passwords,
-                    true,
-                    ct);
-            }
-            catch (MutationPartiallyCommittedException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw new MutationPartiallyCommittedException(
-                    "The custom-color export was committed to the target profile, but source cleanup did not complete.",
-                    innerException: ex);
-            }
+                _customUserColorService.ExportCustomUserColors(colorIds, source, target);
+                return Task.CompletedTask;
+            },
+            request.DeleteOriginal ? _customUserColorService.DeleteCustomUserColors : null,
+            "The custom-color export was committed to the target profile, but source cleanup did not complete.",
+            ct);
 
-        }, ct);
-    }
-
-
-    public Task UpdateCustomUserColorAsync(Guid token, UpdateCustomUserColorRequest request, CancellationToken ct = default)
-    {
-        return _writer.ExecuteMutationAsync(token, async ct =>
-        {
-            using var bundle = await _reader.GetLoadAndVerifyUserDataBundleAsync(token, ct);
-            _customUserColorService.UpdateCustomUserColor(request, bundle.UserPasswordsData);
-            await _writer.UpdateUserDataBundleAsync(bundle, token, UserDataBlobKind.Passwords, true, ct);
-
-        }, ct);
-    }
+    public Task UpdateCustomUserColorAsync(Guid token, UpdateCustomUserColorRequest request, CancellationToken ct = default) =>
+        _mutations.EditAsync(token, data => _customUserColorService.UpdateCustomUserColor(request, data), ct);
 }

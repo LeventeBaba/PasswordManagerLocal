@@ -1,5 +1,5 @@
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -8,7 +8,6 @@ using PasswordManagerLocal.Common.Contracts.Preferences;
 using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Contracts.Runtime;
 using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
@@ -22,10 +21,8 @@ public sealed class ContextHelpTests
     [TestMethod]
     public async Task EveryContextOpensOfflineWithoutReplacingOrResettingTheRegistrationForm()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         Execute(shell.ShowRegistrationCommand);
         var form = shell.RegistrationViewModel;
         form.Username = "unfinished-profile";
@@ -64,16 +61,14 @@ public sealed class ContextHelpTests
         Assert.AreEqual("unfinished-master-password", form.Password);
         Assert.AreEqual(form.Password, form.ConfirmPassword);
         Assert.IsTrue(form.RememberMe);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task RelatedTopicsHaveIndependentBackHistoryAndQuickReturnDoesNotNavigateTheTask()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         Execute(shell.ShowSettingsCommand);
         shell.OpenContextHelp(HelpTopicIds.AddDevice);
         var original = shell.ContextHelpPage!;
@@ -97,16 +92,14 @@ public sealed class ContextHelpTests
         Assert.IsTrue(await shell.TryNavigateBackAsync());
         Assert.IsFalse(shell.IsContextHelpOpen);
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task ExportConfirmationCannotRunThroughHelpAndRetainsItsTargetItemsAndMoveChoice()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         var passwords = shell.PasswordsViewModel;
         var target = Guid.NewGuid();
         var item = Guid.NewGuid();
@@ -124,7 +117,7 @@ public sealed class ContextHelpTests
         shell.OpenContextHelp(HelpTopicIds.MoveVsCopy);
         Assert.IsFalse(shell.HasConfirmableDialogOpen);
         await shell.ConfirmOpenDialogAsync();
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
         Assert.IsTrue(passwords.IsExportConfirmationOpen);
         Assert.IsTrue(passwords.DeleteOriginalOnExport);
         Assert.IsTrue(await shell.TryNavigateBackAsync());
@@ -141,10 +134,8 @@ public sealed class ContextHelpTests
     [TestMethod]
     public async Task DeleteDisconnectAndAddDeviceHelpDoNotClearSensitiveOrUnsubmittedValues()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync();
+        var shell = fixture.Shell;
         var profile = shell.ProfileViewModel;
         SetProperty(shell, nameof(shell.CurrentPageViewModel), profile);
         Execute(profile.BeginDeleteAccountCommand);
@@ -173,17 +164,17 @@ public sealed class ContextHelpTests
         shell.OpenContextHelp(HelpTopicIds.AddDevice);
         Execute(shell.ContextHelpPage!.ReturnToAppCommand);
         Assert.AreEqual("unfinished-enrollment-input", profile.DeviceEnrollmentCodeInput);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task EnrollmentCodeAndDeadlineRemainActiveWhileHelpIsOpen()
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
+        var endpoints = DispatchProxy.Create<IEndpoints, RejectingHelpEndpoints>();
         var scheduler = new ManualFrontendDeadlineScheduler();
         scheduler.AdvanceTo(DateTimeOffset.UtcNow);
-        await using var runtime = new UnavailableRuntime();
+        await using var runtime = new OfflineHelpRuntime();
         using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences,
             deadlineScheduler: scheduler);
         var login = shell.LoginViewModel;
@@ -201,22 +192,20 @@ public sealed class ContextHelpTests
         Assert.IsTrue(await shell.TryNavigateBackAsync());
         Assert.IsTrue(login.IsDeviceTransferCodeVisible);
         Assert.AreEqual(1, scheduler.ActiveCount);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, ((RejectingHelpEndpoints)(object)endpoints).Calls);
     }
 
     [TestMethod]
     public async Task LanguageRefreshAndLogoutKeepThePublicOverlayIndependentOfSessionState()
     {
-        await using var preferences = await TestUiPreferencesFactory.CreateAsync(resourceLoader: new ShippedLocalizationLoader());
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
-        await using var runtime = new UnavailableRuntime();
-        using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
+        await using var fixture = await OfflineHelpFixture.CreateAsync(resourceLoader: new ShippedLocalizationLoader());
+        var shell = fixture.Shell;
         shell.OpenContextHelp(HelpTopicIds.CreateAccount);
         var page = shell.ContextHelpPage!;
         var english = page.Title;
         var englishLabel = shell.RegistrationViewModel.RegistrationHelpLabel;
         page.ScrollOffset = 220;
-        Assert.IsTrue((await preferences.SetLanguageAsync(AppLanguage.Hungarian)).IsSuccess);
+        Assert.IsTrue((await fixture.Preferences.SetLanguageAsync(AppLanguage.Hungarian)).IsSuccess);
         Assert.AreSame(page, shell.ContextHelpPage);
         Assert.AreNotEqual(english, page.Title);
         Assert.AreNotEqual(englishLabel, shell.RegistrationViewModel.RegistrationHelpLabel);
@@ -226,14 +215,14 @@ public sealed class ContextHelpTests
         Execute(page.ReturnToAppCommand);
         Assert.IsFalse(shell.IsContextHelpOpen);
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
-        Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
+        Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
     [TestMethod]
     public async Task DeviceProblemShortcutFollowsExistingNonSensitiveStatusAndSyncToggleChanges()
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
+        var endpoints = DispatchProxy.Create<IEndpoints, RejectingHelpEndpoints>();
         using var owner = new ProfileViewModel(preferences, endpoints, () => Task.FromResult(true), () => Task.CompletedTask);
         var response = new UserDeviceInfoResponse { IsOnline = true, IsTrusted = true, IsSyncOn = true };
         var healthy = CreateDevice(owner, response);
@@ -257,7 +246,7 @@ public sealed class ContextHelpTests
     [TestMethod]
     public void AllNineScreensUseRealNamedTopicsAndHelpActionsCannotSubmitCommands()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         XNamespace controls = "clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls";
         var expected = new Dictionary<string, string[]>
         {
@@ -303,37 +292,4 @@ public sealed class ContextHelpTests
     private static void SetField(object target, string name, object value) =>
         target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(target, value);
 
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", "..", ".."));
-
-    public class RejectAllEndpoints : DispatchProxy
-    {
-        public int Calls { get; private set; }
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
-        {
-            Calls++;
-            throw new InvalidOperationException($"Help must not call endpoints: {targetMethod?.Name}");
-        }
-    }
-
-    private sealed class UnavailableRuntime : IBackendRuntimeClient
-    {
-        public BackendRuntimeSnapshot Snapshot { get; } = new(BackendRuntimeState.Failed,
-            BackendRuntimeFailureKind.StartupFailure, null, DateTimeOffset.UtcNow);
-        public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged { add { } remove { } }
-        public Task ConnectAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task WaitUntilReadyAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-    }
-
-    private sealed class ShippedLocalizationLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(AppLanguage language, CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return ValueTask.FromResult<Stream>(File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Localization",
-                language == AppLanguage.Hungarian ? "hu.json" : "en_us.json")));
-        }
-    }
 }

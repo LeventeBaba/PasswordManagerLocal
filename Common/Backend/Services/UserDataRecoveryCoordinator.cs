@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
+using PasswordManagerLocal.Common.Backend.Internal.Sync;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
@@ -24,7 +25,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
     private readonly IUserRepository _users;
     private readonly IUserCanonicalRecoveryStore _recoveryStore;
     private readonly IUserSyncSnapshotRepository _snapshots;
-    private readonly IUserRevisionKnowledgeRepository _knowledge;
+    private readonly MergedSnapshotKnowledge _mergedKnowledge;
     private readonly IUserSyncFaultRepository _faultRepository;
     private readonly IUserSyncFaultService _faults;
     private readonly IUserMembershipAuthorizationService _membershipAuthorization;
@@ -73,7 +74,6 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
         _users = users;
         _recoveryStore = recoveryStore;
         _snapshots = snapshots;
-        _knowledge = knowledge;
         _faultRepository = faultRepository;
         _faults = faults;
         _membershipAuthorization = membershipAuthorization;
@@ -93,6 +93,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
         _databaseHealth = databaseHealth;
         _garbageCollector = garbageCollector;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _mergedKnowledge = new MergedSnapshotKnowledge(knowledge, _timeProvider);
     }
 
     public Task<UserDataRecoveryResult> TryRecoverAsync(
@@ -160,7 +161,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
 
             try
             {
-                var envelope = DeserializeAndValidateRow(row);
+                var envelope = UserSnapshotEnvelopeUtil.ReadRetainedSnapshot(row, "retained recovery envelope");
                 if (envelope.UserKeyEpoch != epochs.KeyEpoch ||
                     envelope.MembershipEpoch <= 0 ||
                     envelope.MembershipEpoch > epochs.MembershipEpoch ||
@@ -251,7 +252,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                         continue;
                     try
                     {
-                        var envelope = DeserializeAndValidateRow(row);
+                        var envelope = UserSnapshotEnvelopeUtil.ReadRetainedSnapshot(row, "retained recovery envelope");
                         if (envelope.UserKeyEpoch != epochResolution.KeyEpoch || envelope.MembershipEpoch > epochResolution.MembershipEpoch)
                         {
                             isolations.Add(new(row, UserSyncFaultKind.InvalidEpoch, "recovery-candidate-epoch-invalid", UserDataBlobKind.All));
@@ -305,7 +306,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 var code = preparationConflict is RecoveryEvidenceConflictException evidenceConflict
                     ? evidenceConflict.DiagnosticCode : "deterministic-recovery-conflict";
                 await RecordPreparationConflictAsync(userId, code, preparationConflict is DeterministicSyncConflictException, ct);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(UserDataRecoveryState.ControlPlaneConflict, DiagnosticCode: code);
             }
@@ -315,7 +316,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 if (localFaults.Count != 0)
                 {
                     await _faults.MarkLocalCanonicalRecoveredAsync(userId, ct);
-                    await _uow.SaveChangesAsync(ct);
+                    await _uow.FlushWritesAsync(ct);
                     await transaction.CommitAsync(ct);
                 }
                 else await transaction.RollbackAsync(ct);
@@ -330,7 +331,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 {
                     // Envelope/authentication failures are independently attributable and may be
                     // retained, but the supplied password is still not proof of local corruption.
-                    await _uow.SaveChangesAsync(ct);
+                    await _uow.FlushWritesAsync(ct);
                     await transaction.CommitAsync(ct);
                     return new UserDataRecoveryResult(UserDataRecoveryState.KeyNotTrusted, DiagnosticCode: "no-key-confirming-evidence");
                 }
@@ -343,7 +344,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                     localFaults,
                     ct);
                 MarkAttempt(localFaults, now, recovering: false);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(UserDataRecoveryState.AwaitingPeerEvidence, DiagnosticCode: "no-authenticated-recovery-evidence");
             }
@@ -391,7 +392,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
 
             if (!keyConfirmed)
             {
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(
                     UserDataRecoveryState.KeyNotTrusted,
@@ -412,7 +413,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
             if (!reconstruction.Reconstructed)
             {
                 SetAwaitingEvidence(localFaults, now);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return new UserDataRecoveryResult(
                     UserDataRecoveryState.NoHealthyCandidate,
@@ -433,14 +434,14 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                                  candidate.Row.SnapshotHash),
                              out var result) && result.IsHealthy))
             {
-                await RecordMergedKnowledgeAsync(candidate.Envelope, ct);
+                await _mergedKnowledge.RecordAsync(candidate.Envelope, ct);
             }
 
             // Canonical replacement, checkpoint, local revision, coverage, queue, projection and
             // fault transitions all remain inside this transaction.
             await _canonicalHealth.UpdateCheckpointAsync(user, ct);
             // Publication reads coverage from storage inside this transaction.
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             var localSnapshot = await _publisher.GetOrCreatePreparedRecoveryAsync(user, prepared, ct);
             await _queueWriter.EnqueueAsync(
                 new SyncItem
@@ -503,7 +504,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
             }
 
             // The projection must see the final snapshot and fault states before commit.
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
             if (await _deletionBarriers.ExistsAsync(userId, ct))
                 throw new AccountDeletedDuringRecoveryException();
@@ -518,7 +519,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
             }
 
             await _membershipAuthorization.VerifyLocalInstallationAsync(user.UId, user.KeyEpoch, user.MembershipEpoch, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
 
             try { _bundleSync.ObserveCommittedRecovery(prepared); }
@@ -539,25 +540,25 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
         catch (AccountDeletedDuringRecoveryException)
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return new UserDataRecoveryResult(UserDataRecoveryState.AccountDeleted, DiagnosticCode: "account-deleted-during-recovery");
         }
         catch (StorageWriteException ex) when (ex.Kind == StorageWriteException.FailureKind.StaleRow)
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return new UserDataRecoveryResult(UserDataRecoveryState.TransactionConflict, DiagnosticCode: "recovery-transaction-conflict");
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
         catch
         {
             if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             if (await _deletionBarriers.ExistsAsync(userId, ct))
                 return new UserDataRecoveryResult(UserDataRecoveryState.AccountDeleted, DiagnosticCode: "account-deleted-during-recovery");
             await PersistRetryableFailureAsync(userId, ct);
@@ -660,7 +661,7 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
         {
             UserId = user.UId,
             Scope = UserSyncFaultScope.LocalCanonical,
-            Kind = CanonicalFaultKind(canonicalHealth.State),
+            Kind = UserSyncFaultPolicy.ClassifyCanonicalVerificationFailure(canonicalHealth.State),
             Status = UserSyncHealthStatus.AwaitingEvidence,
             AffectedComponent = canonicalHealth.FailedBlobs.ToString(),
             KeyEpoch = keyEpoch,
@@ -769,67 +770,6 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
         }, ct);
     }
 
-    private async Task RecordMergedKnowledgeAsync(UserSnapshotEnvelope envelope, CancellationToken ct)
-    {
-        await UpsertMergedAsync(
-            envelope.UserId,
-            envelope.OriginDeviceId,
-            envelope.OriginInstanceId,
-            envelope.UserKeyEpoch,
-            envelope.OriginRevision,
-            envelope.SnapshotHash,
-            ct);
-
-        foreach (var covered in envelope.Coverage
-                     .Where(item => item.UserKeyEpoch <= envelope.UserKeyEpoch && item.OriginRevision > 0)
-                     .OrderBy(item => item.OriginDeviceId)
-                     .ThenBy(item => item.OriginInstanceId)
-                     .ThenBy(item => item.UserKeyEpoch))
-        {
-            await UpsertMergedAsync(
-                envelope.UserId,
-                covered.OriginDeviceId,
-                covered.OriginInstanceId,
-                covered.UserKeyEpoch,
-                covered.OriginRevision,
-                [],
-                ct);
-        }
-    }
-
-    private async Task UpsertMergedAsync(
-        Guid userId,
-        Guid originDeviceId,
-        Guid originInstanceId,
-        long keyEpoch,
-        long revision,
-        byte[] snapshotHash,
-        CancellationToken ct)
-    {
-        var item = await _knowledge.GetAsync(userId, originDeviceId, originInstanceId, keyEpoch, ct);
-        var isNew = item is null;
-        item ??= new UserRevisionKnowledge
-        {
-            UserId = userId,
-            OriginDeviceId = originDeviceId,
-            OriginInstanceId = originInstanceId,
-            UserKeyEpoch = keyEpoch
-        };
-
-        if (snapshotHash.Length == Constants.SyncConstants.SyncDeltaPayloadHashBytes &&
-            revision > item.HighestStoredRevision)
-        {
-            item.HighestStoredRevision = revision;
-            item.HighestStoredSnapshotHash = snapshotHash.ToArray();
-        }
-        item.HighestMergedRevision = Math.Max(item.HighestMergedRevision, revision);
-        item.LastUpdatedAtUtc = _timeProvider.GetUtcNow();
-        if (isNew)
-            await _knowledge.AddAsync(item, ct);
-        else
-            _knowledge.Update(item);
-    }
-
     private async Task PersistRetryableFailureAsync(Guid userId, CancellationToken ct)
     {
         try
@@ -847,15 +787,15 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
                 fault.NextRecoveryAttemptAtUtc = now.Add(CalculateBackoff(fault.RecoveryAttemptCount));
                 _faultRepository.Update(fault);
             }
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await retry.CommitAsync(ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
-        catch { _uow.ClearTrackedChanges(); }
+        catch { _uow.DiscardPendingWrites(); }
     }
 
     private byte[] CaptureLocalIdentity() => Hashing.SHA256Hash(hash =>
@@ -926,21 +866,6 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
     private bool IsControlPlaneConflict(UserSyncFault fault) =>
         UserSyncFaultPolicy.IsTerminal(fault) && !IsTerminalFork(fault);
 
-    private UserSyncFaultKind CanonicalFaultKind(UserDataVerificationState state) => state switch
-    {
-        UserDataVerificationState.RowIntegrityFailure => UserSyncFaultKind.CanonicalIntegrityMismatch,
-        UserDataVerificationState.CheckpointMissing => UserSyncFaultKind.CanonicalCheckpointMissing,
-        UserDataVerificationState.CheckpointFailure => UserSyncFaultKind.CanonicalCheckpointMismatch,
-        UserDataVerificationState.RootDecryptFailure => UserSyncFaultKind.CanonicalRootDecryptFailure,
-        UserDataVerificationState.RootIntegrityFailure => UserSyncFaultKind.CanonicalRootIntegrityFailure,
-        UserDataVerificationState.GeneralBlobFailure => UserSyncFaultKind.CanonicalGeneralBlobFailure,
-        UserDataVerificationState.PasswordsBlobFailure => UserSyncFaultKind.CanonicalPasswordsBlobFailure,
-        UserDataVerificationState.DevicesBlobFailure => UserSyncFaultKind.CanonicalDevicesBlobFailure,
-        UserDataVerificationState.BundleLinkFailure => UserSyncFaultKind.CanonicalBundleLinkFailure,
-        UserDataVerificationState.LoginMetadataFailure => UserSyncFaultKind.CanonicalGeneralBlobFailure,
-        _ => UserSyncFaultKind.CanonicalIntegrityMismatch
-    };
-
     private UserSyncFaultKind MapCandidateFault(RecoveryCandidateState state) => state switch
     {
         RecoveryCandidateState.DecryptFailed => UserSyncFaultKind.IncomingDecryptFailure,
@@ -954,32 +879,6 @@ public sealed class UserDataRecoveryCoordinator : IUserDataRecoveryCoordinator
 
     private string CandidateIdentity(Guid deviceId, Guid instanceId, long revision, byte[] snapshotHash) =>
         $"{deviceId:N}:{instanceId:N}:{revision}:{Convert.ToHexString(snapshotHash)}";
-
-    private UserSnapshotEnvelope DeserializeAndValidateRow(UserSyncSnapshot row)
-    {
-        if (row.EnvelopePayload.Length == 0 || row.EnvelopePayload.Length > Constants.SyncConstants.MaxUserSnapshotEnvelopeBytes)
-            throw new InvalidDataException("The retained recovery envelope size is invalid.");
-
-        var envelope = JsonSerializer.Deserialize(
-                           row.EnvelopePayload,
-                           BackendJsonSerializerContext.Default.UserSnapshotEnvelope)
-                       ?? throw new InvalidDataException("The retained recovery envelope is invalid.");
-        UserSnapshotEnvelopeUtil.ValidateStructureAndHash(envelope);
-        if (row.UserId != envelope.UserId ||
-            row.OriginDeviceId != envelope.OriginDeviceId ||
-            row.OriginInstanceId != envelope.OriginInstanceId ||
-            row.OriginRevision != envelope.OriginRevision ||
-            row.UserKeyEpoch != envelope.UserKeyEpoch ||
-            row.MembershipEpoch != envelope.MembershipEpoch ||
-            row.CreatedAtUtc != envelope.CreatedAtUtc ||
-            !Hashing.Verify(row.SnapshotHash, envelope.SnapshotHash) ||
-            !Hashing.Verify(row.OriginSignPublicKey, envelope.OriginSignPublicKey) ||
-            !Hashing.Verify(row.OriginSignature, envelope.OriginSignature))
-        {
-            throw new InvalidDataException("The retained recovery row conflicts with its immutable envelope.");
-        }
-        return envelope;
-    }
 
     private bool IsCandidateFailure(Exception ex) =>
         ex is InvalidDataException or

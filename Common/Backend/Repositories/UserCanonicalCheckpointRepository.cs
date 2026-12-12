@@ -31,11 +31,11 @@ internal sealed class UserCanonicalCheckpointRepository(SqliteSession session) :
         if (pending.Row is not null)
             return pending.Operation == SqliteMutation.Operation.Delete ? null : pending.Row;
 
-        return (await session.ReadAsync("""
+        return await session.ReadSingleOrDefaultAsync("""
             SELECT "UserId", "CanonicalContentHash", "CheckpointSequence", "CreatedAtUtc", "KeyEpoch", "LocalDeviceId",
                    "LocalOriginInstanceId", "MembershipEpoch", "SignPublicKey", "Signature", "UserIntegrityHash"
             FROM "UserCanonicalCheckpoints" WHERE "UserId" = $user;
-            """, row => _rows.Remember(ReadRow(row)), ct, ("$user", userId))).SingleOrDefault();
+            """, row => _rows.Remember(ReadRow(row)), ct, ("$user", userId));
     }
 
     public Task AddAsync(UserCanonicalCheckpoint checkpoint, CancellationToken ct = default)

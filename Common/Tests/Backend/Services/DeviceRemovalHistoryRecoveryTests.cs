@@ -37,7 +37,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
             device.BlockedReason = blocked ? "invalid device removal history" : null;
             device.BlockedAt = blocked ? DateTimeOffset.UtcNow : null;
             devices.Update(device);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
 
         await DisconnectAsync(source, removed, token);
@@ -182,7 +182,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
             var link = (await links.GetAsync(before.UId, device.Id))!;
             link.IsSyncOn = false;
             links.Update(link);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
 
         var result = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
@@ -242,7 +242,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
             var knowledge = (await revisions.ListForUserAsync(before.UId)).First();
             knowledge.HighestStoredRevision = knowledge.HighestMergedRevision + 1;
             revisions.Update(knowledge);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var result = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         Assert.IsFalse(result.Healthy);
@@ -304,7 +304,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
                 UserKeyEpoch = before.KeyEpoch, ResultingMembershipEpoch = before.MembershipEpoch + 1,
                 RemovalOperationId = Guid.NewGuid(), RemovalOperationHash = new byte[32]
             });
-            await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
             var payload = new DeviceRemovalPayload
             {
                 UserId = before.UId, RemovedDeviceId = authorization.DeviceId, KeyEpoch = before.KeyEpoch,
@@ -320,7 +320,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
             UserControlOperationEnvelopeUtil.FinalizeDeviceRemovalPayload(payload);
             await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => scope.ServiceProvider
                 .GetRequiredService<IUserControlOperationWriterService>().CreateAppliedDeviceRemovalAsync(before, payload));
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
             using var verification = source.Services.CreateScope();
             var durable = verification.ServiceProvider;
             Assert.AreEqual(nextSequence, (await durable.GetRequiredService<IUserControlStateRepository>().GetAsync(before.UId))!.NextOriginSequence);
@@ -351,7 +351,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
     {
         using var scope = host.Services.CreateScope();
         var user = await scope.ServiceProvider.GetRequiredService<IUserLookupService>().GetAndVerifyUserAsync(token);
-        return (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(user.UId))!;
+        return (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(user.UId))!;
     }
 
     private static async Task CorruptRemovalAsync(ProductionSyncTestHost host, Guid userId)
@@ -361,7 +361,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         var operation = (await operations.ListForUserAsync(userId)).Single(row => row.OperationType == UserControlOperationType.DeviceRemoval);
         operation.EnvelopePayload = Encoding.UTF8.GetBytes("{malformed history");
         operations.Update(operation);
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 
     private static Task AddSecretAsync(ProductionSyncTestHost host, Guid token, string name) =>
@@ -382,8 +382,8 @@ public sealed class DeviceRemovalHistoryRecoveryTests
     {
         public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
             new FailCommitTransaction(await inner.BeginTransactionAsync(ct));
-        public Task<int> SaveChangesAsync(CancellationToken ct = default) => inner.SaveChangesAsync(ct);
-        public void ClearTrackedChanges() => inner.ClearTrackedChanges();
+        public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
+        public void DiscardPendingWrites() => inner.DiscardPendingWrites();
     }
 
     private sealed class FailCommitTransaction(IUnitOfWorkTransaction inner) : IUnitOfWorkTransaction

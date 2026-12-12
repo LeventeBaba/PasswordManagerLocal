@@ -129,14 +129,14 @@ public class UserProfileService : IUserProfileService
 
             using var bundle = await _reader.GetLoadAndVerifyUserDataBundleAsync(request.Token, ct);
 
-            if (request.NewEamil is not null)
-                bundle.GeneralUserData.Email = request.NewEamil;
+            if (request.NewEamil is { } email)
+                bundle.GeneralUserData.Email = string.IsNullOrWhiteSpace(email) ? string.Empty : email;
 
             if (request.newFirstName is not null)
                 bundle.GeneralUserData.FirstName = request.newFirstName;
 
-            if (request.NewLastName is not null)
-                bundle.GeneralUserData.LastName = request.NewLastName;
+            if (request.NewLastName is { } lastName)
+                bundle.GeneralUserData.LastName = string.IsNullOrWhiteSpace(lastName) ? string.Empty : lastName;
 
             bundle.GeneralUserData.LastUpdatedAt = DateTime.UtcNow;
             bundle.GeneralUserData.Version = _versionClock.Next();

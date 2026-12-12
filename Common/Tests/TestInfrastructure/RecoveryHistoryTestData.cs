@@ -30,6 +30,6 @@ internal static class RecoveryHistoryTestData
         var commit = (await commits.ListForUserAsync(userId)).Single();
         commit.Status = DeviceEnrollmentCommitStatus.TransferFailed;
         commits.Update(commit);
-        await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 }

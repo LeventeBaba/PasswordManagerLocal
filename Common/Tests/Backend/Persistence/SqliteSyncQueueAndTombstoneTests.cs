@@ -63,7 +63,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         await database.Tombstones.UpsertAsync(retiredItem.ModelId, retiredItem.ModelType, 1);
         await database.UserSyncSnapshots.AddAsync(activeSnapshot);
         await database.UserSyncSnapshots.AddAsync(retiredSnapshot);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         using (var seed = connection.CreateCommand())
         {
@@ -117,15 +117,15 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         await baseline.SyncItems.AddAsync(second);
         await baseline.Devices.AddAsync(left);
         await baseline.Devices.AddAsync(right);
-        await baseline.UnitOfWork.SaveChangesAsync();
+        await baseline.UnitOfWork.FlushWritesAsync();
         await queue.EnqueueAsync([Pair(first, left), Pair(first, right), Pair(second, left), Pair(second, right)]);
-        await writes.SaveChangesAsync();
+        await writes.FlushWritesAsync();
 
         var before = (await baseline.ReadQueueRowsAsync()).ToDictionary(row => (row.SyncItemId, row.DeviceId));
         var unrelated = before[(first.Id, right.Id)];
         Assert.IsTrue(await queue.TryAcknowledgeAsync(unrelated.Id, unrelated.EnqueuedAt));
         await queue.EnqueueAsync([Pair(first, left), Pair(second, right), Pair(first, left)]);
-        await writes.SaveChangesAsync();
+        await writes.FlushWritesAsync();
 
         var after = (await baseline.ReadQueueRowsAsync()).ToDictionary(row => (row.SyncItemId, row.DeviceId));
         Assert.HasCount(4, after);
@@ -155,7 +155,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         await items.AddAsync(second);
         await items.AddAsync(unreferenced);
         await queue.EnqueueAsync([Pair(first, device), Pair(second, device)]);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         Assert.HasCount(0, await sender.GetNextPendingBatchForDeviceAsync(device.Id, 0));
         var inFlight = (await sender.GetNextPendingForDeviceAsync(device.Id))!;
@@ -164,7 +164,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
 
         await queue.EnqueueAsync(first.Id, device.Id);
         Assert.IsTrue(await sender.TryAcknowledgeAsync(inFlight.Id, inFlight.EnqueuedAt));
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.IsFalse(await sender.TryAcknowledgeAsync(inFlight.Id, inFlight.EnqueuedAt));
 
         var pending = await sender.GetNextPendingBatchForDeviceAsync(device.Id, 2);
@@ -178,7 +178,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         Assert.AreEqual(0, await items.ClearSyncItemsAsync());
 
         devices.Delete(device);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.IsFalse(await queue.HasPendingForDeviceAsync(device.Id));
         Assert.AreEqual(2, await items.ClearSyncItemsAsync());
     }
@@ -199,18 +199,18 @@ public sealed class SqliteSyncQueueAndTombstoneTests
             () => first.UpsertAsync(Guid.NewGuid(), SyncModelType.Device, 4));
 
         await other.UpsertAsync(retained, SyncModelType.Device, 5);
-        await otherSession.SaveChangesAsync();
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.SaveChangesAsync());
-        session.ClearTrackedChanges();
+        await otherSession.FlushWritesAsync();
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.FlushWritesAsync());
+        session.DiscardPendingWrites();
         Assert.IsNull(await first.GetAsync(abandoned, SyncModelType.Device));
 
         var stale = (await first.GetAsync(retained, SyncModelType.Device))!;
         await other.UpsertAsync(retained, SyncModelType.Device, 8);
         await other.UpsertAsync(retained, SyncModelType.Device, 6);
         Assert.AreEqual(8L, (await other.GetAsync(retained, SyncModelType.Device))!.DeletedAtTs);
-        await otherSession.SaveChangesAsync();
+        await otherSession.FlushWritesAsync();
         first.Delete(stale);
-        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
         var persisted = (await baseline.Tombstones.GetAsync(retained, SyncModelType.Device))!;
         Assert.AreEqual(stale.Id, persisted.Id);
@@ -225,21 +225,21 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         var devices = new DeviceRepository(session);
         var seeded = NewDevice("AABB");
         await devices.AddAsync(seeded);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         var source = (await devices.GetByIdAsync(seeded.Id))!;
         var target = (await devices.GetByIdWithUserDevicesAsync(seeded.Id))!;
         target.IsBlocked = true;
         devices.Update(target);
         Assert.AreSame(target, await devices.GetByIdAsync(seeded.Id));
-        Assert.IsFalse((await devices.GetByIdAsNoTrackingAsync(seeded.Id))!.IsBlocked);
+        Assert.IsFalse((await devices.GetDetachedByIdAsync(seeded.Id))!.IsBlocked);
         var observation = devices.GetObservationWriteTarget(source)!;
         Assert.AreSame(target, observation);
         observation.LastSeen = observation.LastSeen.AddSeconds(1);
         devices.Update(observation);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
 
-        var stored = (await baseline.Devices.GetByIdAsNoTrackingAsync(seeded.Id))!;
+        var stored = (await baseline.Devices.GetDetachedByIdAsync(seeded.Id))!;
         Assert.IsTrue(stored.IsBlocked);
         Assert.AreEqual(observation.LastSeen, stored.LastSeen);
         Assert.IsTrue(stored.IsIntegrityValid());

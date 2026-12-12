@@ -13,13 +13,13 @@ using PasswordManagerLocal.Common.Backend.Utils;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
+using static PasswordManagerLocal.Common.Backend.Internal.Vault.VaultItemRules;
+
 namespace PasswordManagerLocal.Common.Backend.Services;
 
 public sealed class PasswordService : IPasswordService
 {
     private readonly ISyncVersionClockService _versionClock;
-
-    public PasswordService() : this(new EphemeralSyncVersionClockService()) { }
 
     public PasswordService(ISyncVersionClockService versionClock)
     {
@@ -182,7 +182,8 @@ public sealed class PasswordService : IPasswordService
 
         ValidatePasswordExportRequest(passwordIds, targetPasswords);
 
-        var selectedPasswords = GetPasswordsToExport(passwordIds, sourcePasswords);
+        var selectedPasswords = SelectForExport(
+            passwordIds, sourcePasswords.Passwords, item => item.Id, static id => new PasswordNotFoundException(id));
         EnsureTargetPasswordNamesAreAvailable(selectedPasswords, targetPasswords);
 
         var copiedPasswords = await CopyPasswordsForExportAsync(selectedPasswords, sourcePasswords, targetPasswords);
@@ -201,33 +202,10 @@ public sealed class PasswordService : IPasswordService
 
     private void ValidatePasswordExportRequest(IReadOnlyList<Guid> passwordIds, UserPasswordsData targetPasswords)
     {
-        var hasInvalidInput = passwordIds.Count == 0
-            || passwordIds.Count > MaxNumberOfPasswords
-            || passwordIds.Any(id => id == Guid.Empty)
-            || passwordIds.Distinct().Count() != passwordIds.Count;
-
-        if (hasInvalidInput)
-            throw new InvalidInputException(["PasswordIds"]);
+        ValidateExportIds(passwordIds, MaxNumberOfPasswords, "PasswordIds");
 
         if (targetPasswords.Passwords.Count + passwordIds.Count > MaxNumberOfPasswords)
             throw new LimitReachedException(MaxNumberOfPasswords, "password");
-    }
-
-
-    private List<SecurePassword> GetPasswordsToExport(IReadOnlyList<Guid> passwordIds, UserPasswordsData sourcePasswords)
-    {
-        var selectedPasswords = new List<SecurePassword>(passwordIds.Count);
-        foreach (var passwordId in passwordIds)
-        {
-            var password = sourcePasswords.Passwords.FirstOrDefault(pw => pw.Id == passwordId);
-            if (password is null)
-                throw new PasswordNotFoundException(passwordId);
-
-            password.VerifyIntegrity();
-            selectedPasswords.Add(password);
-        }
-
-        return selectedPasswords;
     }
 
 
@@ -369,9 +347,6 @@ public sealed class PasswordService : IPasswordService
 
 
     private string NormalizePasswordName(string name) => name.Trim();
-
-
-    private string NormalizeColorCode(string colorCode) => colorCode.Trim().ToUpperInvariant();
 
 
     private List<Guid> NormalizeTagIds(IReadOnlyList<Guid>? tagIds) =>

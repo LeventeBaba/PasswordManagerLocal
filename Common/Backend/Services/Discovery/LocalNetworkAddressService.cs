@@ -309,29 +309,12 @@ internal sealed class LocalNetworkAddressService : ILocalNetworkAddressService
 
     private bool IsUsableUnicastAddress(IPAddress address)
     {
-        if (IPAddress.IsLoopback(address) ||
-            address.Equals(IPAddress.Any) ||
-            address.Equals(IPAddress.Broadcast) ||
-            address.Equals(IPAddress.IPv6Any))
-            return false;
-
         if (address.AddressFamily == AddressFamily.InterNetwork)
-            return !IsApipaIpv4(address);
+            return LocalNetworkInterfaceUtil.IsUsableIpv4Unicast(address);
 
-        if (address.AddressFamily != AddressFamily.InterNetworkV6)
-            return false;
-
-        return !address.IsIPv6LinkLocal && !address.IsIPv6Multicast && !address.IsIPv6SiteLocal;
-    }
-
-
-    private bool IsApipaIpv4(IPAddress address)
-    {
-        if (address.AddressFamily != AddressFamily.InterNetwork)
-            return false;
-
-        var bytes = address.GetAddressBytes();
-        return bytes.Length == 4 && bytes[0] == 169 && bytes[1] == 254;
+        return address.AddressFamily == AddressFamily.InterNetworkV6 &&
+            !IPAddress.IsLoopback(address) && !address.Equals(IPAddress.IPv6Any) &&
+            !address.IsIPv6LinkLocal && !address.IsIPv6Multicast && !address.IsIPv6SiteLocal;
     }
 
 

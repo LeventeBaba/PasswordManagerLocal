@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Constants;
@@ -123,9 +124,9 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
                     return false;
 
                 if (!discoveryOnly || !_pendingStarts.TryGetValue(device.Id, out var existing) || existing.DiscoveryOnly)
-                    _pendingStarts[device.Id] = new PendingDeviceSyncStart(CloneEndpoint(endpoint), CloneDevice(device), discoveryOnly);
+                    _pendingStarts[device.Id] = new PendingDeviceSyncStart(CloneEndpoint(endpoint), DetachedDeviceCopy.Create(device), discoveryOnly);
                 else
-                    _pendingStarts[device.Id] = new PendingDeviceSyncStart(CloneEndpoint(endpoint), CloneDevice(device));
+                    _pendingStarts[device.Id] = new PendingDeviceSyncStart(CloneEndpoint(endpoint), DetachedDeviceCopy.Create(device));
                 return false;
             }
 
@@ -139,7 +140,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
             runtime = _runtimeCancellation;
             token = runtime.Token;
-            targetDevice = CloneDevice(device);
+            targetDevice = DetachedDeviceCopy.Create(device);
             var task = PasswordManagerLocal.Common.Backend.Utils.IndependentBackgroundWork.Run(() => RunAsync(CloneEndpoint(endpoint), targetDevice, discoveryOnly, token, runtime), CancellationToken.None);
             _runningTasks[device.Id] = task;
         }
@@ -467,7 +468,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
         if (validItems.Count == 0)
         {
-            await uow.SaveChangesAsync(ct);
+            await uow.FlushWritesAsync(ct);
             return true;
         }
 
@@ -505,7 +506,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
         if (sendItems.Count == 0)
         {
-            await uow.SaveChangesAsync(ct);
+            await uow.FlushWritesAsync(ct);
             return true;
         }
 
@@ -524,7 +525,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
         if (sendItems.Count == 0)
         {
-            await uow.SaveChangesAsync(ct);
+            await uow.FlushWritesAsync(ct);
             return true;
         }
 
@@ -551,7 +552,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
                 acknowledgedCount++;
         }
 
-        await uow.SaveChangesAsync(ct);
+        await uow.FlushWritesAsync(ct);
 
         foreach (var item in sendItems)
             await CleanupDetachedDeviceIfSyncCompletedAsync(scope.ServiceProvider, item.SyncItem, targetDevice.Id, ct);
@@ -845,7 +846,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
             if (!(bytes[0] == 10 || bytes[0] == 127 ||
                 bytes[0] == 172 && bytes[1] is >= 16 and <= 31 ||
                 bytes[0] == 192 && bytes[1] == 168)) continue;
-            var device = await devices.GetByIdAsNoTrackingAsync(id, ct);
+            var device = await devices.GetDetachedByIdAsync(id, ct);
             if (device is null || !device.IsTrusted || device.IsBlocked ||
                 !string.Equals(FingerprintUtil.NormalizeOrEmpty(device.TlsCertFingerprint),
                     FingerprintUtil.NormalizeOrEmpty(hint.TlsCertFingerprint), StringComparison.OrdinalIgnoreCase)) continue;
@@ -923,21 +924,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
         }
 
 
-        targetDevice.PublicKey = freshDevice.PublicKey.ToArray();
-        targetDevice.SignPublicKey = freshDevice.SignPublicKey.ToArray();
-        targetDevice.TlsCertFingerprint = freshDevice.TlsCertFingerprint;
-        targetDevice.LastKnownHash = freshDevice.LastKnownHash.ToArray();
-        targetDevice.LastSync = UtcDateTimeUtil.ToUtc(freshDevice.LastSync);
-        targetDevice.LastSeen = UtcDateTimeUtil.ToUtc(freshDevice.LastSeen);
-        targetDevice.IsTrusted = freshDevice.IsTrusted;
-        targetDevice.IsBlocked = freshDevice.IsBlocked;
-        targetDevice.BlockedReason = freshDevice.BlockedReason;
-        targetDevice.BlockedAt = UtcDateTimeUtil.ToUtc(freshDevice.BlockedAt);
-        targetDevice.InvalidSyncAttemptCount = freshDevice.InvalidSyncAttemptCount;
-        targetDevice.LastInvalidSyncAttemptAt = UtcDateTimeUtil.ToUtc(freshDevice.LastInvalidSyncAttemptAt);
-        targetDevice.LastModifiedAt = UtcDateTimeUtil.ToUtc(freshDevice.LastModifiedAt);
-        targetDevice.IntegrityHash = freshDevice.IntegrityHash.ToArray();
-
+        DetachedDeviceCopy.CopyFields(freshDevice, targetDevice);
         return true;
     }
 
@@ -976,7 +963,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
             userDevices.Delete(userDevice);
         }
 
-        await uow.SaveChangesAsync(ct);
+        await uow.FlushWritesAsync(ct);
     }
 
 
@@ -1042,28 +1029,6 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
 
         return string.Equals(FingerprintUtil.NormalizeOrEmpty(device.TlsCertFingerprint), FingerprintUtil.NormalizeOrEmpty(_identity.FingerprintHex), StringComparison.OrdinalIgnoreCase);
     }
-
-
-    private Device CloneDevice(Device source) =>
-        new()
-        {
-            Id = source.Id,
-            PublicKey = source.PublicKey.ToArray(),
-            SignPublicKey = source.SignPublicKey.ToArray(),
-            TlsCertFingerprint = source.TlsCertFingerprint,
-            DeviceType = source.DeviceType,
-            LastKnownHash = source.LastKnownHash.ToArray(),
-            LastSync = UtcDateTimeUtil.ToUtc(source.LastSync),
-            LastSeen = UtcDateTimeUtil.ToUtc(source.LastSeen),
-            IsTrusted = source.IsTrusted,
-            IsBlocked = source.IsBlocked,
-            BlockedReason = source.BlockedReason,
-            BlockedAt = UtcDateTimeUtil.ToUtc(source.BlockedAt),
-            InvalidSyncAttemptCount = source.InvalidSyncAttemptCount,
-            LastInvalidSyncAttemptAt = UtcDateTimeUtil.ToUtc(source.LastInvalidSyncAttemptAt),
-            IntegrityHash = source.IntegrityHash.ToArray(),
-            LastModifiedAt = UtcDateTimeUtil.ToUtc(source.LastModifiedAt)
-        };
 
 
     private DiscoveredDeviceEndpoint CloneEndpoint(DiscoveredDeviceEndpoint source) =>

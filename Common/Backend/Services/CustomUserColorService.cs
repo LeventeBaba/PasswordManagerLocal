@@ -11,13 +11,13 @@ using PasswordManagerLocal.Common.Backend.Utils;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
+using static PasswordManagerLocal.Common.Backend.Internal.Vault.VaultItemRules;
+
 namespace PasswordManagerLocal.Common.Backend.Services;
 
 public sealed class CustomUserColorService : ICustomUserColorService
 {
     private readonly ISyncVersionClockService _versionClock;
-
-    public CustomUserColorService() : this(new EphemeralSyncVersionClockService()) { }
 
     public CustomUserColorService(ISyncVersionClockService versionClock)
     {
@@ -116,7 +116,8 @@ public sealed class CustomUserColorService : ICustomUserColorService
 
         ValidateCustomUserColorExportRequest(customUserColorIds, targetPasswords);
 
-        var selectedColors = GetCustomUserColorsToExport(customUserColorIds, sourcePasswords);
+        var selectedColors = SelectForExport(
+            customUserColorIds, sourcePasswords.CustomColors, item => item.Id, static id => new CustomUserColorNotFoundException(id));
         EnsureTargetCustomUserColorsAreAvailable(selectedColors, targetPasswords);
 
         var now = DateTime.UtcNow;
@@ -205,35 +206,10 @@ public sealed class CustomUserColorService : ICustomUserColorService
         IReadOnlyList<Guid> customUserColorIds,
         UserPasswordsData targetPasswords)
     {
-        var hasInvalidInput = customUserColorIds.Count == 0
-            || customUserColorIds.Count > MaxNumberOfCustomUserColors
-            || customUserColorIds.Any(id => id == Guid.Empty)
-            || customUserColorIds.Distinct().Count() != customUserColorIds.Count;
-
-        if (hasInvalidInput)
-            throw new InvalidInputException(["CustomUserColorIds"]);
+        ValidateExportIds(customUserColorIds, MaxNumberOfCustomUserColors, "CustomUserColorIds");
 
         if (targetPasswords.CustomColors.Count + customUserColorIds.Count > MaxNumberOfCustomUserColors)
             throw new LimitReachedException(MaxNumberOfCustomUserColors, "customUserColor");
-    }
-
-
-    private List<CustomUserColor> GetCustomUserColorsToExport(
-        IReadOnlyList<Guid> customUserColorIds,
-        UserPasswordsData sourcePasswords)
-    {
-        var selectedColors = new List<CustomUserColor>(customUserColorIds.Count);
-        foreach (var customUserColorId in customUserColorIds)
-        {
-            var color = sourcePasswords.CustomColors.FirstOrDefault(color => color.Id == customUserColorId);
-            if (color is null)
-                throw new CustomUserColorNotFoundException(customUserColorId);
-
-            color.VerifyIntegrity();
-            selectedColors.Add(color);
-        }
-
-        return selectedColors;
     }
 
 
@@ -295,9 +271,6 @@ public sealed class CustomUserColorService : ICustomUserColorService
 
         return normalizedColors;
     }
-
-
-    private string NormalizeColorCode(string colorCode) => colorCode.Trim().ToUpperInvariant();
 
 
     private string? NormalizeOptionalColorName(string? colorName)

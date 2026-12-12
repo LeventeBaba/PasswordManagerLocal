@@ -15,7 +15,7 @@ public sealed class BackendChangeUnitOfWorkTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
-    public async Task CommittedMutation_PublishesCombinedUserScopesOnlyAfterCommit()
+    public async Task ExplicitAndStandaloneCommits_PublishOnlyCommittedUserScopes()
     {
         await using var database = await SqliteTestVault.CreateAsync();
         using var hub = new BackendChangeEventHub(TimeProvider.System);
@@ -27,19 +27,35 @@ public sealed class BackendChangeUnitOfWorkTests
         user.EncryptedUserPasswordsDataPayload = [0x51, 0x52];
         user.EncryptedGeneralUserDataPayload = [0x61, 0x62];
         user.GenerateIntegrityHash();
-        await using var transaction = await unitOfWork.BeginTransactionAsync();
+        await using (var transaction = await unitOfWork.BeginTransactionAsync())
+        {
+            users.Update(user);
+            await unitOfWork.FlushWritesAsync();
+
+            Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
+            await transaction.CommitAsync();
+        }
+
+        var combined = (await ReadExactlyAsync(subscription, 1)).Single().Notification!;
+        Assert.AreEqual(2L, combined.Sequence);
+        Assert.AreEqual(FrontendChangeScope.UserProfile | FrontendChangeScope.Passwords, combined.Scope);
+        Assert.AreEqual(user.UId, combined.UserId);
+
+        byte[] standalonePayload = [0x73, 0x74];
+        user.EncryptedGeneralUserDataPayload = standalonePayload;
+        user.GenerateIntegrityHash();
         users.Update(user);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
 
-        Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
-        await transaction.CommitAsync();
+        var standalone = (await ReadExactlyAsync(subscription, 1)).Single().Notification!;
+        Assert.AreEqual(3L, standalone.Sequence);
+        Assert.AreEqual(FrontendChangeScope.UserProfile, standalone.Scope);
+        Assert.AreEqual(user.UId, standalone.UserId);
 
-        var delivery = (await ReadExactlyAsync(subscription, 1)).Single();
-        Assert.AreEqual(2L, delivery.Sequence);
-        Assert.AreEqual(
-            FrontendChangeScope.UserProfile | FrontendChangeScope.Passwords,
-            delivery.Notification!.Scope);
-        Assert.AreEqual(user.UId, delivery.Notification.UserId);
+        using var reader = new SqliteSession(database.Connections);
+        var persisted = await new UserRepository(reader).GetDetachedByIdAsync(user.UId);
+        Assert.IsNotNull(persisted);
+        CollectionAssert.AreEqual(standalonePayload, persisted.EncryptedGeneralUserDataPayload);
     }
 
     [TestMethod]
@@ -57,7 +73,7 @@ public sealed class BackendChangeUnitOfWorkTests
         user.LastModifiedAt = user.LastModifiedAt.AddSeconds(1);
         user.GenerateIntegrityHash();
         users.Update(user);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         Assert.AreEqual(committedSequence, hub.CurrentPosition.Sequence);
 
         user.EncryptedUserPasswordsDataPayload = [0x71, 0x72];
@@ -65,43 +81,12 @@ public sealed class BackendChangeUnitOfWorkTests
         await using (var transaction = await unitOfWork.BeginTransactionAsync())
         {
             users.Update(user);
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.FlushWritesAsync();
             Assert.AreEqual(committedSequence, hub.CurrentPosition.Sequence);
             await transaction.RollbackAsync();
         }
 
         Assert.AreEqual(committedSequence, hub.CurrentPosition.Sequence);
-    }
-
-    [TestMethod]
-    [TestCategory("Backend")]
-    [TestCategory("Integration")]
-    public async Task DurablePartialCommit_IsPublishedEvenWhenLaterWorkFails()
-    {
-        await using var database = await SqliteTestVault.CreateAsync();
-        using var hub = new BackendChangeEventHub(TimeProvider.System);
-        using var unitOfWork = new SqliteSession(database.Connections, hub);
-        var users = new UserRepository(unitOfWork);
-        var user = await AddUserAsync(users, unitOfWork);
-        await using var subscription = hub.Subscribe(user.UId, capacity: 8);
-        var startSequence = hub.CurrentPosition.Sequence;
-
-        user.EncryptedGeneralUserDataPayload = [0x73, 0x74];
-        user.GenerateIntegrityHash();
-        users.Update(user);
-        await unitOfWork.SaveChangesAsync();
-        try
-        {
-            throw new InvalidOperationException("Simulated follow-up failure after a durable save.");
-        }
-        catch (InvalidOperationException)
-        {
-            // The persisted profile change remains authoritative and must still be announced.
-        }
-
-        var delivery = (await ReadExactlyAsync(subscription, 1)).Single();
-        Assert.AreEqual(startSequence + 1, delivery.Sequence);
-        Assert.AreEqual(FrontendChangeScope.UserProfile, delivery.Notification!.Scope);
     }
 
     [TestMethod]
@@ -124,19 +109,19 @@ public sealed class BackendChangeUnitOfWorkTests
             ConcurrencyVersion = 1
         };
         await users.AddLoginIdentityStateAsync(identity);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         var sequenceAfterProjection = hub.CurrentPosition.Sequence;
 
         identity.VersionLogicalCounter++;
         identity.ConcurrencyVersion++;
         users.UpdateLoginIdentityState(identity);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         Assert.AreEqual(sequenceAfterProjection, hub.CurrentPosition.Sequence);
 
         identity.UsernameHash = Enumerable.Repeat((byte)0x04, 32).ToArray();
         identity.ConcurrencyVersion++;
         users.UpdateLoginIdentityState(identity);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
 
         Assert.AreEqual(sequenceAfterProjection + 1, hub.CurrentPosition.Sequence);
     }
@@ -170,7 +155,7 @@ public sealed class BackendChangeUnitOfWorkTests
         };
         user.GenerateIntegrityHash();
         await users.AddAsync(user);
-        await unitOfWork.SaveChangesAsync();
+        await unitOfWork.FlushWritesAsync();
         return user;
     }
 

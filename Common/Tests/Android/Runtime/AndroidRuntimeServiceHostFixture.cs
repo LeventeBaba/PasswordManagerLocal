@@ -1,5 +1,5 @@
+using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Android.Runtime;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
@@ -44,4 +44,39 @@ public sealed class AndroidRuntimeServiceHostFixture : IDisposable
     public IEndpoints Endpoints { get; }
 
     public void Dispose() => BackendTestHost.Dispose();
+
+    internal static AndroidRuntimeServiceHostFixture Create(
+        bool backgroundEnabled,
+        bool secureStorageAvailable = true,
+        IEndpoints? endpointOverride = null,
+        FakeBackendChangeSource? changeSourceOverride = null)
+    {
+        var backendTestHost = new BackendTestHost();
+        var endpoints = backendTestHost.Services.GetRequiredService<IEndpoints>();
+        var runtime = new FakeBackendRuntime(endpointOverride ?? endpoints);
+        runtime.SetSyncSnapshot(new SyncRuntimeSnapshot(SyncRuntimeState.Running, null)); // The ordinary fixture models active synchronization work.
+        var changeSource = changeSourceOverride ?? new FakeBackendChangeSource();
+        runtime.ChangeSource = changeSource;
+        var coordinator = new BackendRuntimeLifetimeCoordinator(runtime);
+        var composition = new BackendRuntimeComposition(runtime, coordinator, "test-data");
+        var factory = new FakeAndroidRuntimeCompositionFactory(() => composition);
+        var settings = new FakeBackgroundSyncSettingsStore(backgroundEnabled);
+        var platform = new FakeAndroidForegroundServiceController();
+        var secureStorage = new FakeAndroidSecureStorageAvailability
+        {
+            IsAvailable = secureStorageAvailable
+        };
+        var host = new AndroidRuntimeServiceHost(factory, settings, platform, secureStorage);
+        return new AndroidRuntimeServiceHostFixture(
+            backendTestHost,
+            host,
+            runtime,
+            changeSource,
+            coordinator,
+            factory,
+            settings,
+            platform,
+            secureStorage,
+            endpoints);
+    }
 }

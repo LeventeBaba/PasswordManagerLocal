@@ -7,13 +7,18 @@ namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 public sealed class NetworkSignatureChangeTrackerTests
 {
     [TestMethod]
-    public void DuplicateNetworkEvent_WithSameConfiguration_DoesNotRequireRestart()
+    [DataRow(null)]
+    [DataRow(true)]
+    public void DuplicateNetworkEvent_WithUnchangedConfiguration_DoesNotRequireRestart(bool? reportedAvailability)
     {
         var tracker = new NetworkSignatureChangeTracker("True:interface-a", initialAvailability: true);
 
-        Assert.IsFalse(tracker.Observe("True:interface-a", isNetworkEvent: true));
+        var initialObservationVersion = tracker.ObservationVersion;
+
+        Assert.IsFalse(tracker.Observe("True:interface-a", isNetworkEvent: true, reportedAvailability));
         Assert.IsFalse(tracker.RequiresRefresh("True:interface-a"));
         Assert.IsFalse(tracker.HasUnappliedTransition);
+        Assert.AreEqual(initialObservationVersion, tracker.ObservationVersion);
     }
 
     [TestMethod]
@@ -54,16 +59,6 @@ public sealed class NetworkSignatureChangeTrackerTests
         Assert.IsTrue(tracker.Observe(
             "True:interface-a", isNetworkEvent: true, reportedAvailability: false));
         Assert.IsTrue(tracker.RequiresRefresh("True:interface-a"));
-    }
-
-    [TestMethod]
-    public void RepeatedIdenticalAvailabilityEvent_DoesNotRequireRestart()
-    {
-        var tracker = new NetworkSignatureChangeTracker("True:interface-a", initialAvailability: true);
-
-        Assert.IsFalse(tracker.Observe(
-            "True:interface-a", isNetworkEvent: true, reportedAvailability: true));
-        Assert.IsFalse(tracker.RequiresRefresh("True:interface-a"));
     }
 
     [TestMethod]

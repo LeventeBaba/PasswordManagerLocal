@@ -19,7 +19,7 @@ public sealed class RegistrationRequest
     {
         errors = new List<string>();
 
-        if (!IsValidEmail(Email))
+        if (!IsValidOptionalEmail(Email))
             errors.Add("Email");
 
         if (!IsValidUsername(Username))
@@ -28,7 +28,7 @@ public sealed class RegistrationRequest
         if (!IsValidFirstName(FirstName))
             errors.Add($"FirstName");
 
-        if (!IsValidLastName(LastName))
+        if (!IsValidOptionalLastName(LastName))
             errors.Add($"LastName");
 
         if (Password is null || !IsValidPassword(Password))

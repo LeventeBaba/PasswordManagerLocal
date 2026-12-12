@@ -14,8 +14,6 @@ using System.Security.Cryptography;
 using System.Text;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -45,19 +43,19 @@ public sealed class DeviceServiceTests
 
         await service.SetLocalUserSyncOnAsync(token, false);
 
-        MSTestAssert.IsFalse(await localUsers.IsSyncOnAsync(userId));
-        MSTestAssert.AreEqual(baselineRefreshCalls + 1, runtime.RefreshSyncEnabledCalls);
+        Assert.IsFalse(await localUsers.IsSyncOnAsync(userId));
+        Assert.AreEqual(baselineRefreshCalls + 1, runtime.RefreshSyncEnabledCalls);
 
         await service.SetLocalUserSyncOnAsync(token, true);
 
-        MSTestAssert.IsTrue(await localUsers.IsSyncOnAsync(userId));
-        MSTestAssert.AreEqual(baselineRefreshCalls + 2, runtime.RefreshSyncEnabledCalls);
-        MSTestAssert.IsTrue(queue.UserCatchUpRequests.Contains((userId, activeDevice.Id)));
-        MSTestAssert.IsTrue(queue.EnqueuedForDevices.Any(entry =>
+        Assert.IsTrue(await localUsers.IsSyncOnAsync(userId));
+        Assert.AreEqual(baselineRefreshCalls + 2, runtime.RefreshSyncEnabledCalls);
+        Assert.IsTrue(queue.UserCatchUpRequests.Contains((userId, activeDevice.Id)));
+        Assert.IsTrue(queue.EnqueuedForDevices.Any(entry =>
             entry.TargetDeviceId == deletedDevice.Id &&
             entry.Item.ModelType == SyncModelType.UserDevice &&
             entry.Item.ChangeType == SyncChangeType.Deleted));
-        MSTestAssert.AreNotEqual(identity.LocalDeviceId, activeDevice.Id);
+        Assert.AreNotEqual(identity.LocalDeviceId, activeDevice.Id);
     }
 
     [TestMethod]
@@ -83,28 +81,28 @@ public sealed class DeviceServiceTests
         var generation = before.CanonicalGeneration?.ToArray();
         var result = await service.GetUserDevicesAsync(token);
 
-        MSTestAssert.HasCount(2, result);
-        MSTestAssert.IsTrue(result[0].IsCurrentDevice);
+        Assert.HasCount(2, result);
+        Assert.IsTrue(result[0].IsCurrentDevice);
         var remoteResponse = result.Single(item => item.DeviceId == remote.Id);
-        MSTestAssert.IsFalse(remoteResponse.IsCurrentDevice);
-        MSTestAssert.IsTrue(remoteResponse.IsSyncOn);
-        MSTestAssert.IsFalse(remoteResponse.IsOnline);
-        MSTestAssert.AreEqual(remote.TlsCertFingerprint, remoteResponse.TlsCertFingerprint);
-        MSTestAssert.IsFalse(string.IsNullOrWhiteSpace(remoteResponse.Name));
-        MSTestAssert.IsNotNull(remoteResponse.LastSync);
-        MSTestAssert.IsNotNull(remoteResponse.LastSeen);
-        MSTestAssert.IsNull(remoteResponse.LastLoginDate);
-        MSTestAssert.IsNull(remoteResponse.PreviousLoginDate);
+        Assert.IsFalse(remoteResponse.IsCurrentDevice);
+        Assert.IsTrue(remoteResponse.IsSyncOn);
+        Assert.IsFalse(remoteResponse.IsOnline);
+        Assert.AreEqual(remote.TlsCertFingerprint, remoteResponse.TlsCertFingerprint);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(remoteResponse.Name));
+        Assert.IsNotNull(remoteResponse.LastSync);
+        Assert.IsNotNull(remoteResponse.LastSeen);
+        Assert.IsNull(remoteResponse.LastLoginDate);
+        Assert.IsNull(remoteResponse.PreviousLoginDate);
 
         var localResponse = result.Single(item => item.IsCurrentDevice);
-        MSTestAssert.IsNull(localResponse.LastSync);
-        MSTestAssert.IsNull(localResponse.LastSeen);
-        MSTestAssert.IsNotNull(localResponse.LastLoginDate);
-        MSTestAssert.IsNull(localResponse.PreviousLoginDate);
-        MSTestAssert.IsTrue(localResponse.IsOnline);
+        Assert.IsNull(localResponse.LastSync);
+        Assert.IsNull(localResponse.LastSeen);
+        Assert.IsNotNull(localResponse.LastLoginDate);
+        Assert.IsNull(localResponse.PreviousLoginDate);
+        Assert.IsTrue(localResponse.IsOnline);
 
         using var bundle = await userDataReader.GetLoadAndVerifyUserDataBundleAsync(token);
-        MSTestAssert.IsFalse(bundle.UserDevicesData.Devices.Any(device => device.Id == remote.Id));
+        Assert.IsFalse(bundle.UserDevicesData.Devices.Any(device => device.Id == remote.Id));
         CollectionAssert.AreEqual(generation!, bundle.CanonicalGeneration!);
     }
 
@@ -136,8 +134,8 @@ public sealed class DeviceServiceTests
         });
 
         var beforeProbe = await service.GetUserDevicesAsync(token);
-        MSTestAssert.IsFalse(beforeProbe.Single(item => item.DeviceId == remote.Id).IsOnline);
-        MSTestAssert.AreEqual(0, transport.ProbeCalls);
+        Assert.IsFalse(beforeProbe.Single(item => item.DeviceId == remote.Id).IsOnline);
+        Assert.AreEqual(0, transport.ProbeCalls);
 
         presence.RefreshAuthenticated(
             remote.TlsCertFingerprint,
@@ -149,19 +147,19 @@ public sealed class DeviceServiceTests
             },
             PasswordManagerLocal.Common.Backend.Sync.Presence.DevicePresenceObservationSource.DirectProbe);
         var cachedOnline = await service.GetUserDevicesAsync(token);
-        MSTestAssert.IsTrue(cachedOnline.Single(item => item.DeviceId == remote.Id).IsOnline);
-        MSTestAssert.AreEqual(0, transport.ProbeCalls);
+        Assert.IsTrue(cachedOnline.Single(item => item.DeviceId == remote.Id).IsOnline);
+        Assert.AreEqual(0, transport.ProbeCalls);
 
         presence.InvalidateAll("Arrange stale cached presence.");
         var cachedOffline = await service.GetUserDevicesAsync(token);
-        MSTestAssert.IsFalse(cachedOffline.Single(item => item.DeviceId == remote.Id).IsOnline);
-        MSTestAssert.AreEqual(0, transport.ProbeCalls);
+        Assert.IsFalse(cachedOffline.Single(item => item.DeviceId == remote.Id).IsOnline);
+        Assert.AreEqual(0, transport.ProbeCalls);
 
         await service.SetUserDeviceSyncOnAsync(token, remote.Id, false);
 
         var syncDisabled = await service.GetUserDevicesAsync(token);
-        MSTestAssert.IsFalse(syncDisabled.Single(item => item.DeviceId == remote.Id).IsOnline);
-        MSTestAssert.AreEqual(0, transport.ProbeCalls);
+        Assert.IsFalse(syncDisabled.Single(item => item.DeviceId == remote.Id).IsOnline);
+        Assert.AreEqual(0, transport.ProbeCalls);
     }
 
     [TestMethod]
@@ -184,12 +182,12 @@ public sealed class DeviceServiceTests
         await service.GetUserDevicesAsync(token);
 
         await service.SetLocalDeviceNameAsync(token, "  Main PC  ");
-        await ExpectThrowsAsync<InvalidInputException>(() => service.SetUserDeviceNameAsync(token, remote.Id, "main pc"));
+        await Assert.ThrowsAsync<InvalidInputException>(() => service.SetUserDeviceNameAsync(token, remote.Id, "main pc"));
         await service.SetUserDeviceNameAsync(token, remote.Id, "Phone");
 
         var result = await service.GetUserDevicesAsync(token);
-        MSTestAssert.AreEqual("Main PC", result.Single(item => item.DeviceId == identity.LocalDeviceId).Name);
-        MSTestAssert.AreEqual("Phone", result.Single(item => item.DeviceId == remote.Id).Name);
+        Assert.AreEqual("Main PC", result.Single(item => item.DeviceId == identity.LocalDeviceId).Name);
+        Assert.AreEqual("Phone", result.Single(item => item.DeviceId == remote.Id).Name);
     }
 
     [TestMethod]
@@ -228,7 +226,7 @@ public sealed class DeviceServiceTests
         await service.SetLocalDeviceNameAsync(token, "Reusable device name");
 
         var result = await service.GetUserDevicesAsync(token);
-        MSTestAssert.AreEqual("Reusable device name", result.Single(item => item.IsCurrentDevice).Name);
+        Assert.AreEqual("Reusable device name", result.Single(item => item.IsCurrentDevice).Name);
     }
 
     [TestMethod]
@@ -254,17 +252,17 @@ public sealed class DeviceServiceTests
         await service.SetUserDeviceSyncOnAsync(token, remote.Id, false);
 
         var disabled = await userDevices.GetAsync(userId, remote.Id);
-        MSTestAssert.IsNotNull(disabled);
-        MSTestAssert.IsFalse(disabled.IsSyncOn);
-        MSTestAssert.IsFalse(syncIdentities.ContainsId(remote.Id));
-        MSTestAssert.IsTrue(queue.EnqueuedItems.Any(item => item.ModelType == SyncModelType.UserDevice));
+        Assert.IsNotNull(disabled);
+        Assert.IsFalse(disabled.IsSyncOn);
+        Assert.IsFalse(syncIdentities.ContainsId(remote.Id));
+        Assert.IsTrue(queue.EnqueuedItems.Any(item => item.ModelType == SyncModelType.UserDevice));
 
         await service.SetUserDeviceSyncOnAsync(token, remote.Id, true);
 
         var enabled = await userDevices.GetAsync(userId, remote.Id);
-        MSTestAssert.IsNotNull(enabled);
-        MSTestAssert.IsTrue(enabled.IsSyncOn);
-        MSTestAssert.IsTrue(queue.UserCatchUpRequests.Contains((userId, remote.Id)));
+        Assert.IsNotNull(enabled);
+        Assert.IsTrue(enabled.IsSyncOn);
+        Assert.IsTrue(queue.UserCatchUpRequests.Contains((userId, remote.Id)));
     }
 
     [TestMethod]
@@ -293,12 +291,12 @@ public sealed class DeviceServiceTests
 
         await service.UnblockUserDeviceAsync(token, remote.Id);
 
-        MSTestAssert.IsFalse(remote.IsBlocked);
-        MSTestAssert.IsNull(remote.BlockedReason);
-        MSTestAssert.IsNull(remote.BlockedAt);
-        MSTestAssert.AreEqual(0, remote.InvalidSyncAttemptCount);
-        MSTestAssert.IsNull(remote.LastInvalidSyncAttemptAt);
-        MSTestAssert.IsTrue(queue.EnqueuedItems.Any(item =>
+        Assert.IsFalse(remote.IsBlocked);
+        Assert.IsNull(remote.BlockedReason);
+        Assert.IsNull(remote.BlockedAt);
+        Assert.AreEqual(0, remote.InvalidSyncAttemptCount);
+        Assert.IsNull(remote.LastInvalidSyncAttemptAt);
+        Assert.IsTrue(queue.EnqueuedItems.Any(item =>
             item.ModelId == remote.Id &&
             item.ModelType == SyncModelType.Device &&
             item.ChangeType == SyncChangeType.Updated));
@@ -341,33 +339,33 @@ public sealed class DeviceServiceTests
         controlStates.Update(control);
         await service.GetUserDevicesAsync(token);
 
-        await ExpectThrowsAsync<InvalidInputException>(() =>
+        await Assert.ThrowsAsync<InvalidInputException>(() =>
             service.DisconnectUserDeviceAsync(token, remote.Id, Encoding.UTF8.GetBytes("WrongPassword123!")));
 
         var unchanged = await userDevices.GetAsync(userId, remote.Id);
-        MSTestAssert.IsNotNull(unchanged);
-        MSTestAssert.IsFalse(unchanged.IsDeleted);
+        Assert.IsNotNull(unchanged);
+        Assert.IsFalse(unchanged.IsDeleted);
 
         var removal = await service.DisconnectUserDeviceAsync(token, remote.Id, Encoding.UTF8.GetBytes("P@ssw0rd12345678"));
 
         var deleted = await userDevices.GetAsync(userId, remote.Id);
-        MSTestAssert.IsNotNull(deleted);
-        MSTestAssert.IsTrue(deleted.IsDeleted);
-        MSTestAssert.IsFalse(deleted.IsSyncOn);
-        MSTestAssert.IsNotNull(deleted.DeletedAt);
-        MSTestAssert.IsTrue(removal.Removed);
-        MSTestAssert.IsTrue(removal.MayContainUnobservedChanges);
-        MSTestAssert.AreNotEqual(Guid.Empty, removal.OperationId);
-        MSTestAssert.AreEqual(3L, removal.ResultingMembershipEpoch);
+        Assert.IsNotNull(deleted);
+        Assert.IsTrue(deleted.IsDeleted);
+        Assert.IsFalse(deleted.IsSyncOn);
+        Assert.IsNotNull(deleted.DeletedAt);
+        Assert.IsTrue(removal.Removed);
+        Assert.IsTrue(removal.MayContainUnobservedChanges);
+        Assert.AreNotEqual(Guid.Empty, removal.OperationId);
+        Assert.AreEqual(3L, removal.ResultingMembershipEpoch);
         var endedAuthorization = (await membershipRows.ListForUserAsync(userId)).Single(row => row.DeviceId == remote.Id && row.OriginInstanceId == remoteOrigin);
-        MSTestAssert.IsFalse(endedAuthorization.IsActive);
-        MSTestAssert.IsNotNull(endedAuthorization.RemovalOperationId);
-        MSTestAssert.IsNotEmpty(await cutoffs.ListForOriginAsync(userId, remote.Id, remoteOrigin));
+        Assert.IsFalse(endedAuthorization.IsActive);
+        Assert.IsNotNull(endedAuthorization.RemovalOperationId);
+        Assert.IsNotEmpty(await cutoffs.ListForOriginAsync(userId, remote.Id, remoteOrigin));
         var bundle = await userDataReader.GetLoadAndVerifyUserDataBundleAsync(token);
-        MSTestAssert.IsFalse(bundle.UserDevicesData.Devices.Any(device => device.Id == remote.Id));
-        MSTestAssert.IsTrue(bundle.UserDevicesData.DeletedDevices.Any(device => device.Id == remote.Id));
+        Assert.IsFalse(bundle.UserDevicesData.Devices.Any(device => device.Id == remote.Id));
+        Assert.IsTrue(bundle.UserDevicesData.DeletedDevices.Any(device => device.Id == remote.Id));
         var remaining = await service.GetUserDevicesAsync(token);
-        MSTestAssert.IsFalse(remaining.Any(item => item.DeviceId == remote.Id));
+        Assert.IsFalse(remaining.Any(item => item.DeviceId == remote.Id));
     }
 
     private static Device CreateRemoteDevice()
@@ -403,15 +401,4 @@ public sealed class DeviceServiceTests
         return link;
     }
 
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

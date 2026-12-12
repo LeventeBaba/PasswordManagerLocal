@@ -4,8 +4,6 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Models;
 
 [TestClass]
@@ -19,13 +17,13 @@ public sealed class IntegrityProtectionTests
         using var password = CreateSecurePassword();
         password.GenerateIntegrityHash();
 
-        MSTestAssert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, password.IntegrityHash);
-        MSTestAssert.IsTrue(password.IsIntegrityValid());
+        Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, password.IntegrityHash);
+        Assert.IsTrue(password.IsIntegrityValid());
 
         password.Password[0] ^= 0x01;
 
-        MSTestAssert.IsFalse(password.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(password.VerifyIntegrity);
+        Assert.IsFalse(password.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(password.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -49,14 +47,14 @@ public sealed class IntegrityProtectionTests
 
         device.GenerateIntegrityHash();
 
-        MSTestAssert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, device.SignPublicKeyHash);
-        MSTestAssert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, device.IntegrityHash);
-        MSTestAssert.IsTrue(device.IsIntegrityValid());
+        Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, device.SignPublicKeyHash);
+        Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, device.IntegrityHash);
+        Assert.IsTrue(device.IsIntegrityValid());
 
         device.SignPublicKey[0] ^= 0x01;
 
-        MSTestAssert.IsFalse(device.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(device.VerifyIntegrity);
+        Assert.IsFalse(device.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(device.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -75,13 +73,13 @@ public sealed class IntegrityProtectionTests
         link.GenerateIntegrityHash();
         var generatedModelId = link.ModelId;
 
-        MSTestAssert.AreNotEqual(Guid.Empty, generatedModelId);
-        MSTestAssert.IsTrue(link.IsIntegrityValid());
+        Assert.AreNotEqual(Guid.Empty, generatedModelId);
+        Assert.IsTrue(link.IsIntegrityValid());
 
         link.UserId = Guid.NewGuid();
 
-        MSTestAssert.IsFalse(link.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(link.VerifyIntegrity);
+        Assert.IsFalse(link.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(link.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -95,12 +93,12 @@ public sealed class IntegrityProtectionTests
         var previousLogin = device.PreviousLoginDate!.Value;
         device.PreviousLoginDate = hadPreviousLogin ? previousLogin : null;
         device.GenerateIntegrityHash();
-        MSTestAssert.IsTrue(device.IsIntegrityValid());
+        Assert.IsTrue(device.IsIntegrityValid());
 
         device.PreviousLoginDate = hadPreviousLogin ? previousLogin.AddMinutes(-1) : previousLogin;
 
-        MSTestAssert.IsFalse(device.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(device.VerifyIntegrity);
+        Assert.IsFalse(device.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(device.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -110,18 +108,18 @@ public sealed class IntegrityProtectionTests
     {
         using var timeZoneTampered = CreateGeneralUserData();
         timeZoneTampered.GenerateIntegrityHash();
-        MSTestAssert.IsTrue(timeZoneTampered.IsIntegrityValid());
+        Assert.IsTrue(timeZoneTampered.IsIntegrityValid());
 
         timeZoneTampered.RegistrationTimeZoneId = "America/New_York";
-        MSTestAssert.IsFalse(timeZoneTampered.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(timeZoneTampered.VerifyIntegrity);
+        Assert.IsFalse(timeZoneTampered.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(timeZoneTampered.VerifyIntegrity);
 
         using var deviceTypeTampered = CreateGeneralUserData();
         deviceTypeTampered.GenerateIntegrityHash();
-        MSTestAssert.IsTrue(deviceTypeTampered.IsIntegrityValid());
+        Assert.IsTrue(deviceTypeTampered.IsIntegrityValid());
         deviceTypeTampered.RegistrationDeviceType = DeviceType.AndroidMobile;
-        MSTestAssert.IsFalse(deviceTypeTampered.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(deviceTypeTampered.VerifyIntegrity);
+        Assert.IsFalse(deviceTypeTampered.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(deviceTypeTampered.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -143,8 +141,8 @@ public sealed class IntegrityProtectionTests
 
         identity.AgreementPrivateKeyBlob[10] ^= 0x40;
 
-        MSTestAssert.IsFalse(identity.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(identity.VerifyIntegrity);
+        Assert.IsFalse(identity.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(identity.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -154,12 +152,12 @@ public sealed class IntegrityProtectionTests
     {
         using var data = CreateUserData();
         data.GenerateIntegrityHash();
-        MSTestAssert.IsTrue(data.IsIntegrityValid());
+        Assert.IsTrue(data.IsIntegrityValid());
 
         data.UserPasswordsDataIntegrityHash[0] ^= 0x20;
 
-        MSTestAssert.IsFalse(data.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(data.VerifyIntegrity);
+        Assert.IsFalse(data.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(data.VerifyIntegrity);
     }
 
 
@@ -193,8 +191,8 @@ public sealed class IntegrityProtectionTests
 
         tombstone.CausalReference = tombstone.CausalReference with { OriginRevision = 5 };
 
-        MSTestAssert.IsFalse(tombstone.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(tombstone.VerifyIntegrity);
+        Assert.IsFalse(tombstone.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(tombstone.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -209,10 +207,10 @@ public sealed class IntegrityProtectionTests
 
         password.Dispose();
 
-        MSTestAssert.IsTrue(passwordBuffer.All(value => value == 0));
-        MSTestAssert.IsTrue(integrityBuffer.All(value => value == 0));
-        MSTestAssert.AreEqual(Guid.Empty, password.Id);
-        MSTestAssert.AreEqual(string.Empty, password.Name);
+        Assert.IsTrue(passwordBuffer.All(value => value == 0));
+        Assert.IsTrue(integrityBuffer.All(value => value == 0));
+        Assert.AreEqual(Guid.Empty, password.Id);
+        Assert.AreEqual(string.Empty, password.Name);
     }
 
     [TestMethod]
@@ -224,11 +222,11 @@ public sealed class IntegrityProtectionTests
 
         data.GenerateIntegrityHash();
 
-        MSTestAssert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.PasswordsIntegrityHash);
-        MSTestAssert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.CustomColorsIntegrityHash);
-        MSTestAssert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.PasswordTagsIntegrityHash);
-        MSTestAssert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.IntegrityHash);
-        MSTestAssert.IsTrue(data.IsIntegrityValid());
+        Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.PasswordsIntegrityHash);
+        Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.CustomColorsIntegrityHash);
+        Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.PasswordTagsIntegrityHash);
+        Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.IntegrityHash);
+        Assert.IsTrue(data.IsIntegrityValid());
     }
 
     [TestMethod]
@@ -249,9 +247,9 @@ public sealed class IntegrityProtectionTests
 
         CollectionAssert.AreEqual(originalPasswordsHash, data.PasswordsIntegrityHash);
         CollectionAssert.AreEqual(originalCustomColorsHash, data.CustomColorsIntegrityHash);
-        MSTestAssert.IsFalse(originalPasswordTagsHash.SequenceEqual(data.PasswordTagsIntegrityHash));
-        MSTestAssert.IsFalse(originalRootHash.SequenceEqual(data.IntegrityHash));
-        MSTestAssert.IsTrue(data.IsIntegrityValid());
+        Assert.IsFalse(originalPasswordTagsHash.SequenceEqual(data.PasswordTagsIntegrityHash));
+        Assert.IsFalse(originalRootHash.SequenceEqual(data.IntegrityHash));
+        Assert.IsTrue(data.IsIntegrityValid());
     }
 
     [TestMethod]
@@ -264,8 +262,8 @@ public sealed class IntegrityProtectionTests
 
         data.PasswordTagsIntegrityHash[0] ^= 0x10;
 
-        MSTestAssert.IsFalse(data.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(data.VerifyIntegrity);
+        Assert.IsFalse(data.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(data.VerifyIntegrity);
     }
 
     [TestMethod]
@@ -278,8 +276,8 @@ public sealed class IntegrityProtectionTests
 
         data.CustomColors[0].IntegrityHash[0] ^= 0x10;
 
-        MSTestAssert.IsFalse(data.IsIntegrityValid());
-        ExpectThrows<InvalidDataIntegrityException>(data.VerifyIntegrity);
+        Assert.IsFalse(data.IsIntegrityValid());
+        Assert.Throws<InvalidDataIntegrityException>(data.VerifyIntegrity);
     }
 
     private static SecurePassword CreateSecurePassword() =>
@@ -401,15 +399,4 @@ public sealed class IntegrityProtectionTests
         };
     }
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

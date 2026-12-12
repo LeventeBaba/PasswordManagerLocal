@@ -87,8 +87,8 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
         var blockedUsers = new HashSet<Guid>();
         foreach (var userId in due.Select(row => row.UserId).Distinct())
         {
-            // Public fault metadata can outlive explicit local profile erasure.
-            // Such retained evidence must not schedule futile canonical recovery.
+            // Fault evidence can outlive a disconnected profile.
+            // Canonical recovery requires a local profile record.
             if (!await session.ExistsAsync("""SELECT 1 FROM "Users" WHERE "UId" = $user""", ct, ("$user", userId)))
             {
                 blockedUsers.Add(userId);
@@ -138,8 +138,8 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
 
     public void Update(UserSyncFault fault) => _rows.Stage(fault, SqliteMutation.Operation.Update);
 
-    internal async Task<UserSyncFault?> GetByIdAsync(Guid id, CancellationToken ct) =>
-        (await session.ReadAsync($"""{Select} WHERE "Id" = $id;""", ReadForWrite, ct, ("$id", id))).SingleOrDefault();
+    internal Task<UserSyncFault?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync($"""{Select} WHERE "Id" = $id;""", ReadForWrite, ct, ("$id", id));
 
     internal async Task<RecoveredFaultCompactionPage> ReadCompactionPageAsync(Guid? userId, string? afterKey, CancellationToken ct)
     {

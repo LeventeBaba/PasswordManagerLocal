@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
@@ -9,7 +9,7 @@ public sealed class FrontendStatusPollingArchitectureTests
     [TestMethod]
     public void AuthenticationAndEnrollmentStatusHaveNoRecurringFrontendLoops()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var mainViewModel = File.ReadAllText(Path.Combine(
             root, "Common", "Frontend", "ViewModels", "MainViewModel.cs"));
         var loginViewModel = File.ReadAllText(Path.Combine(
@@ -23,30 +23,5 @@ public sealed class FrontendStatusPollingArchitectureTests
         Assert.IsFalse(loginViewModel.Contains("Task.Delay(TimeSpan.FromSeconds(2)", StringComparison.Ordinal));
         StringAssert.Contains(mainViewModel, "IFrontendDeadlineScheduler");
         StringAssert.Contains(loginViewModel, "IFrontendDeadlineScheduler");
-    }
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "")
-    {
-        var startPaths = new[]
-        {
-            Path.GetDirectoryName(sourcePath),
-            AppContext.BaseDirectory,
-            Directory.GetCurrentDirectory()
-        };
-
-        foreach (var startPath in startPaths.Where(path => !string.IsNullOrWhiteSpace(path)))
-        {
-            for (var directory = new DirectoryInfo(startPath!); directory is not null; directory = directory.Parent)
-            {
-                if (File.Exists(Path.Combine(directory.FullName, "PasswordManagerLocal.sln")) &&
-                    File.Exists(Path.Combine(directory.FullName, "Common", "Tests", "PasswordManagerLocal.Common.Tests.csproj")))
-                {
-                    return directory.FullName;
-                }
-            }
-        }
-
-        throw new DirectoryNotFoundException(
-            $"Could not locate the repository root from source path '{sourcePath}'.");
     }
 }

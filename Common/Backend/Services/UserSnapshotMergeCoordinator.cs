@@ -2,11 +2,11 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
+using PasswordManagerLocal.Common.Backend.Internal.Sync;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Backend.Utils;
 using System.Text.Json;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
@@ -16,7 +16,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
     private readonly IUserRepository _users;
     private readonly IUserMembershipAuthorizationService _membershipAuthorization;
     private readonly IUserSyncSnapshotRepository _snapshots;
-    private readonly IUserRevisionKnowledgeRepository _knowledge;
+    private readonly MergedSnapshotKnowledge _mergedKnowledge;
     private readonly IUserDataBundleSyncService _bundleSync;
     private readonly IUserSnapshotPublisherService _publisher;
     private readonly ISyncQueueWriterService _queueWriter;
@@ -47,7 +47,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         _users = users;
         _membershipAuthorization = membershipAuthorization;
         _snapshots = snapshots;
-        _knowledge = knowledge;
+        _mergedKnowledge = new MergedSnapshotKnowledge(knowledge, TimeProvider.System);
         _bundleSync = bundleSync;
         _publisher = publisher;
         _queueWriter = queueWriter;
@@ -133,7 +133,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         {
             try
             {
-                var envelope = Deserialize(row);
+                var envelope = UserSnapshotEnvelopeUtil.ReadStoredEnvelope(row.EnvelopePayload);
                 await _membershipAuthorization.VerifySnapshotAuthorAsync(envelope, ct);
                 if (envelope.UserKeyEpoch != user.KeyEpoch || envelope.MembershipEpoch > user.MembershipEpoch)
                 {
@@ -190,14 +190,14 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         catch (DeterministicSyncConflictException ex)
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             await RecordDeterministicConflictAsync(userId, candidates, ex, ct);
             throw;
         }
         catch (Exception ex) when (IsCandidateFailure(ex))
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return false;
         }
 
@@ -214,7 +214,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                 // remote snapshot remains an ordinary authentication failure. Do not persist a
                 // corruption conclusion from ambiguous evidence.
                 await transaction.RollbackAsync(CancellationToken.None);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 return false;
             }
 
@@ -224,7 +224,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                 {
                     UserId = userId,
                     Scope = UserSyncFaultScope.LocalCanonical,
-                    Kind = CanonicalFaultKind(mergeResult.CanonicalState),
+                    Kind = UserSyncFaultPolicy.ClassifyCanonicalVerificationFailure(mergeResult.CanonicalState),
                     Status = healthyRemoteExists
                         ? UserSyncHealthStatus.AwaitingEvidence
                         : UserSyncHealthStatus.Isolated,
@@ -262,11 +262,11 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                     ct);
             }
 
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             if (_loginIdentities is not null)
             {
                 await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
             }
             await transaction.CommitAsync(ct);
             return false;
@@ -293,7 +293,7 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                 continue;
             }
 
-            await RecordMergedKnowledgeAsync(candidate.Envelope, ct);
+            await _mergedKnowledge.RecordAsync(candidate.Envelope, ct);
             mergedRows.Add(candidate.Row);
         }
 
@@ -303,12 +303,12 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
             return false;
         }
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
 
         if (_deletionBarriers is not null && await _deletionBarriers.ExistsAsync(userId, ct))
         {
             await transaction.RollbackAsync(ct);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return false;
         }
 
@@ -367,14 +367,14 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         if (_deletionBarriers is not null && await _deletionBarriers.ExistsAsync(userId, ct))
         {
             await transaction.RollbackAsync(ct);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return false;
         }
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         if (_loginIdentities is not null)
         {
             await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
         }
         await transaction.CommitAsync(ct);
 
@@ -404,11 +404,11 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         Guid userId,
         CancellationToken ct)
     {
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         if (_loginIdentities is not null)
         {
             await _loginIdentities.RecalculateUnderLifecycleAsync(userId, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
         }
         await transaction.CommitAsync(ct);
     }
@@ -474,24 +474,9 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
                 BlocksGarbageCollection = true
             }, ct);
         }
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         await transaction.CommitAsync(ct);
     }
-
-    private UserSyncFaultKind CanonicalFaultKind(UserDataVerificationState state) => state switch
-    {
-        UserDataVerificationState.RowIntegrityFailure => UserSyncFaultKind.CanonicalIntegrityMismatch,
-        UserDataVerificationState.CheckpointMissing => UserSyncFaultKind.CanonicalCheckpointMissing,
-        UserDataVerificationState.CheckpointFailure => UserSyncFaultKind.CanonicalCheckpointMismatch,
-        UserDataVerificationState.RootDecryptFailure => UserSyncFaultKind.CanonicalRootDecryptFailure,
-        UserDataVerificationState.RootIntegrityFailure => UserSyncFaultKind.CanonicalRootIntegrityFailure,
-        UserDataVerificationState.GeneralBlobFailure => UserSyncFaultKind.CanonicalGeneralBlobFailure,
-        UserDataVerificationState.PasswordsBlobFailure => UserSyncFaultKind.CanonicalPasswordsBlobFailure,
-        UserDataVerificationState.DevicesBlobFailure => UserSyncFaultKind.CanonicalDevicesBlobFailure,
-        UserDataVerificationState.BundleLinkFailure => UserSyncFaultKind.CanonicalBundleLinkFailure,
-        UserDataVerificationState.LoginMetadataFailure => UserSyncFaultKind.LoginProjectionConflict,
-        _ => UserSyncFaultKind.CanonicalIntegrityMismatch
-    };
 
     private UserSyncFaultKind CandidateFaultKind(UserDataVerificationState state) => state switch
     {
@@ -507,70 +492,6 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
         _ => UserSyncFaultKind.IncomingIntegrityFailure
     };
 
-    private async Task RecordMergedKnowledgeAsync(UserSnapshotEnvelope envelope, CancellationToken ct)
-    {
-        await UpsertMergedAsync(
-            envelope.UserId,
-            envelope.OriginDeviceId,
-            envelope.OriginInstanceId,
-            envelope.UserKeyEpoch,
-            envelope.OriginRevision,
-            envelope.SnapshotHash,
-            ct);
-
-        foreach (var covered in envelope.Coverage
-                     .Where(item => item.UserKeyEpoch <= envelope.UserKeyEpoch && item.OriginRevision > 0)
-                     .OrderBy(item => item.OriginDeviceId)
-                     .ThenBy(item => item.OriginInstanceId))
-        {
-            await UpsertMergedAsync(
-                envelope.UserId,
-                covered.OriginDeviceId,
-                covered.OriginInstanceId,
-                covered.UserKeyEpoch,
-                covered.OriginRevision,
-                [],
-                ct);
-        }
-    }
-
-    private async Task UpsertMergedAsync(
-        Guid userId,
-        Guid originDeviceId,
-        Guid originInstanceId,
-        long keyEpoch,
-        long revision,
-        byte[] snapshotHash,
-        CancellationToken ct)
-    {
-        var item = await _knowledge.GetAsync(userId, originDeviceId, originInstanceId, keyEpoch, ct);
-        var isNew = item is null;
-        item ??= new UserRevisionKnowledge
-        {
-            UserId = userId,
-            OriginDeviceId = originDeviceId,
-            OriginInstanceId = originInstanceId,
-            UserKeyEpoch = keyEpoch
-        };
-
-        // Stored knowledge is advanced only when this exact immutable envelope and hash were
-        // durably present. Coverage can advance merged knowledge without claiming that the
-        // covered envelope itself is retained locally.
-        if (snapshotHash.Length == Constants.SyncConstants.SyncDeltaPayloadHashBytes &&
-            revision > item.HighestStoredRevision)
-        {
-            item.HighestStoredRevision = revision;
-            item.HighestStoredSnapshotHash = snapshotHash.ToArray();
-        }
-        item.HighestMergedRevision = Math.Max(item.HighestMergedRevision, revision);
-        item.LastUpdatedAtUtc = DateTimeOffset.UtcNow;
-
-        if (isNew)
-            await _knowledge.AddAsync(item, ct);
-        else
-            _knowledge.Update(item);
-    }
-
     private void IsolateCorrupt(UserSyncSnapshot row, string reason)
     {
         row.Status = UserSyncSnapshotStatus.IsolatedCorrupt;
@@ -585,16 +506,4 @@ public sealed class UserSnapshotMergeCoordinator : IUserSnapshotMergeCoordinator
             System.Security.Cryptography.CryptographicException or
             InvalidDataIntegrityException or
             JsonException;
-
-
-    private UserSnapshotEnvelope Deserialize(UserSyncSnapshot row)
-    {
-        if (row.EnvelopePayload.Length == 0 || row.EnvelopePayload.Length > Constants.SyncConstants.MaxUserSnapshotEnvelopeBytes)
-            throw new InvalidDataException("The stored user snapshot envelope size is invalid.");
-
-        return JsonSerializer.Deserialize(
-                   row.EnvelopePayload,
-                   BackendJsonSerializerContext.Default.UserSnapshotEnvelope)
-               ?? throw new InvalidDataException("The stored user snapshot envelope is invalid.");
-    }
 }

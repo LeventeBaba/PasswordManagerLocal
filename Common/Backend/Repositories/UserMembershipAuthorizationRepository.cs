@@ -51,22 +51,22 @@ internal sealed class UserMembershipAuthorizationRepository(SqliteSession sessio
         (nameof(UserMembershipAuthorization.Version), row => row.Version)
     ], [nameof(UserMembershipAuthorization.Version)]);
 
-    public async Task<UserMembershipAuthorization?> GetByIdAsync(Guid authorizationId, CancellationToken ct = default) =>
-        (await session.ReadAsync($""" {Select} WHERE "AuthorizationId" = $id; """,
-            ReadForWrite, ct, ("$id", authorizationId))).SingleOrDefault();
+    public Task<UserMembershipAuthorization?> GetByIdAsync(Guid authorizationId, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($""" {Select} WHERE "AuthorizationId" = $id; """,
+            ReadForWrite, ct, ("$id", authorizationId));
 
-    public async Task<UserMembershipAuthorization?> GetForSignedEpochAsync(
+    public Task<UserMembershipAuthorization?> GetForSignedEpochAsync(
         Guid userId, Guid deviceId, Guid originInstanceId, long membershipEpoch, CancellationToken ct = default) =>
-        (await session.ReadAsync($"""
+        session.ReadSingleOrDefaultAsync($"""
             {Select} WHERE {Installation} AND "StartedMembershipEpoch" <= $epoch
                 AND ("EndedMembershipEpoch" IS NULL OR $epoch < "EndedMembershipEpoch") LIMIT 1;
             """, ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId),
-            ("$epoch", membershipEpoch))).SingleOrDefault();
+            ("$epoch", membershipEpoch));
 
-    public async Task<UserMembershipAuthorization?> GetActiveAsync(
+    public Task<UserMembershipAuthorization?> GetActiveAsync(
         Guid userId, Guid deviceId, Guid originInstanceId, CancellationToken ct = default) =>
-        (await session.ReadAsync($""" {Select} WHERE {Installation} AND "IsActive" = 1; """,
-            ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId))).SingleOrDefault();
+        session.ReadSingleOrDefaultAsync($""" {Select} WHERE {Installation} AND "IsActive" = 1; """,
+            ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId));
 
     public async Task<IReadOnlyList<UserMembershipAuthorization>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""

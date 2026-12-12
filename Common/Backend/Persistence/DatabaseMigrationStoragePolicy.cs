@@ -3,7 +3,7 @@ using PasswordManagerLocal.Common.Contracts.Errors;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 
-/// <summary>Finite copy admission and a conservative free-space check before legacy conversion.</summary>
+/// <summary>Finite copy admission and a conservative free-space check for schema upgrades.</summary>
 internal sealed class DatabaseMigrationStoragePolicy
 {
     private readonly Func<string, long> _availableSpace;

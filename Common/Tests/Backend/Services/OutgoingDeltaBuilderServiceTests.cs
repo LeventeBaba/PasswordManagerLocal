@@ -14,8 +14,6 @@ using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -83,10 +81,10 @@ public sealed class OutgoingDeltaBuilderServiceTests
             ChangedAtTs = changedAt
         }, target);
 
-        MSTestAssert.AreEqual(target.Id.ToString("N"), delta.RecipientDeviceId);
-        MSTestAssert.AreEqual(sender.DeviceIdHex, delta.DeviceId);
-        MSTestAssert.AreEqual(changedAt, delta.Ts);
-        MSTestAssert.IsTrue(NetDeltaSigner.VerifySignature(delta));
+        Assert.AreEqual(target.Id.ToString("N"), delta.RecipientDeviceId);
+        Assert.AreEqual(sender.DeviceIdHex, delta.DeviceId);
+        Assert.AreEqual(changedAt, delta.Ts);
+        Assert.IsTrue(NetDeltaSigner.VerifySignature(delta));
         var plaintext = recipient.DecryptFromDevice(
             delta.Payload,
             delta.EphemeralPublicKey,
@@ -95,18 +93,18 @@ public sealed class OutgoingDeltaBuilderServiceTests
             SyncCryptoUtil.BuildAssociatedData(delta));
         CollectionAssert.AreEqual(Hashing.SHA256Hash(plaintext), delta.PayloadHash);
         var payload = JsonSerializer.Deserialize<SyncDeltaPayload>(plaintext);
-        MSTestAssert.IsNotNull(payload);
+        Assert.IsNotNull(payload);
         SyncCryptoUtil.ValidatePayloadIntegrity(payload, delta.Ts);
-        MSTestAssert.AreEqual(user.UId, payload.ModelId);
-        MSTestAssert.AreEqual(SyncModelType.User, payload.ModelType);
-        MSTestAssert.AreEqual(SyncChangeType.Updated, payload.ChangeType);
-        MSTestAssert.IsNotNull(payload.UserSnapshot);
+        Assert.AreEqual(user.UId, payload.ModelId);
+        Assert.AreEqual(SyncModelType.User, payload.ModelType);
+        Assert.AreEqual(SyncChangeType.Updated, payload.ChangeType);
+        Assert.IsNotNull(payload.UserSnapshot);
         CollectionAssert.AreEqual(user.EncryptedPayload, payload.UserSnapshot.User.EncryptedPayload);
-        MSTestAssert.AreEqual(sender.LocalDeviceId, payload.UserSnapshot.OriginDeviceId);
-        MSTestAssert.AreEqual(sender.OriginInstanceId, payload.UserSnapshot.OriginInstanceId);
-        MSTestAssert.AreEqual(1L, payload.UserSnapshot.OriginRevision);
-        MSTestAssert.IsTrue(payload.UserSnapshot.User.DeviceIds.Contains(sender.LocalDeviceId));
-        MSTestAssert.IsTrue(payload.UserSnapshot.User.DeviceIds.Contains(target.Id));
+        Assert.AreEqual(sender.LocalDeviceId, payload.UserSnapshot.OriginDeviceId);
+        Assert.AreEqual(sender.OriginInstanceId, payload.UserSnapshot.OriginInstanceId);
+        Assert.AreEqual(1L, payload.UserSnapshot.OriginRevision);
+        Assert.IsTrue(payload.UserSnapshot.User.DeviceIds.Contains(sender.LocalDeviceId));
+        Assert.IsTrue(payload.UserSnapshot.User.DeviceIds.Contains(target.Id));
     }
 
     [TestMethod]
@@ -148,11 +146,11 @@ public sealed class OutgoingDeltaBuilderServiceTests
             delta.Tag,
             SyncCryptoUtil.BuildAssociatedData(delta));
         var payload = JsonSerializer.Deserialize<SyncDeltaPayload>(plaintext);
-        MSTestAssert.IsNotNull(payload);
-        MSTestAssert.AreEqual(deletedId, payload.ModelId);
-        MSTestAssert.AreEqual(SyncModelType.Device, payload.ModelType);
-        MSTestAssert.AreEqual(SyncChangeType.Deleted, payload.ChangeType);
-        MSTestAssert.IsNull(payload.Device);
+        Assert.IsNotNull(payload);
+        Assert.AreEqual(deletedId, payload.ModelId);
+        Assert.AreEqual(SyncModelType.Device, payload.ModelType);
+        Assert.AreEqual(SyncChangeType.Deleted, payload.ChangeType);
+        Assert.IsNull(payload.Device);
         SyncCryptoUtil.ValidatePayloadIntegrity(payload, delta.Ts);
     }
 
@@ -209,14 +207,14 @@ public sealed class OutgoingDeltaBuilderServiceTests
             SyncCryptoUtil.BuildAssociatedData(delta));
         var payload = JsonSerializer.Deserialize<SyncDeltaPayload>(plaintext);
 
-        MSTestAssert.IsNotNull(payload?.UserDevice);
-        MSTestAssert.AreEqual(userDevice.ModelId, payload.ModelId);
-        MSTestAssert.AreEqual(SyncModelType.UserDevice, payload.ModelType);
-        MSTestAssert.AreEqual(SyncChangeType.Deleted, payload.ChangeType);
-        MSTestAssert.AreEqual(userDevice.UserId, payload.UserDevice.UserId);
-        MSTestAssert.AreEqual(target.Id, payload.UserDevice.DeviceId);
-        MSTestAssert.IsTrue(payload.UserDevice.IsDeleted);
-        MSTestAssert.IsFalse(payload.UserDevice.IsSyncOn);
+        Assert.IsNotNull(payload?.UserDevice);
+        Assert.AreEqual(userDevice.ModelId, payload.ModelId);
+        Assert.AreEqual(SyncModelType.UserDevice, payload.ModelType);
+        Assert.AreEqual(SyncChangeType.Deleted, payload.ChangeType);
+        Assert.AreEqual(userDevice.UserId, payload.UserDevice.UserId);
+        Assert.AreEqual(target.Id, payload.UserDevice.DeviceId);
+        Assert.IsTrue(payload.UserDevice.IsDeleted);
+        Assert.IsFalse(payload.UserDevice.IsSyncOn);
         SyncCryptoUtil.ValidatePayloadIntegrity(payload, delta.Ts);
     }
 
@@ -292,7 +290,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
             SyncCryptoUtil.BuildAssociatedData(delta));
         var payload = JsonSerializer.Deserialize<SyncDeltaPayload>(plaintext);
 
-        MSTestAssert.IsNotNull(payload?.Device);
+        Assert.IsNotNull(payload?.Device);
         CollectionAssert.AreEquivalent(new[] { eligibleUserId }, payload.Device.UserIds);
     }
 
@@ -357,13 +355,13 @@ public sealed class OutgoingDeltaBuilderServiceTests
 
         var delta = await builder.BuildUserSnapshotRelayAsync(stored, target);
 
-        MSTestAssert.AreEqual(relay.DeviceIdHex, delta.DeviceId);
-        MSTestAssert.AreEqual(target.Id.ToString("N"), delta.RecipientDeviceId);
-        MSTestAssert.AreEqual(originDeviceId, delta.SnapshotOriginDeviceId);
-        MSTestAssert.AreEqual(originInstanceId, delta.SnapshotOriginInstanceId);
-        MSTestAssert.AreEqual(envelope.OriginRevision, delta.SnapshotOriginRevision);
+        Assert.AreEqual(relay.DeviceIdHex, delta.DeviceId);
+        Assert.AreEqual(target.Id.ToString("N"), delta.RecipientDeviceId);
+        Assert.AreEqual(originDeviceId, delta.SnapshotOriginDeviceId);
+        Assert.AreEqual(originInstanceId, delta.SnapshotOriginInstanceId);
+        Assert.AreEqual(envelope.OriginRevision, delta.SnapshotOriginRevision);
         CollectionAssert.AreEqual(envelope.SnapshotHash, delta.SnapshotHash);
-        MSTestAssert.IsTrue(NetDeltaSigner.VerifySignature(delta));
+        Assert.IsTrue(NetDeltaSigner.VerifySignature(delta));
 
         var plaintext = recipient.DecryptFromDevice(
             delta.Payload,
@@ -374,12 +372,12 @@ public sealed class OutgoingDeltaBuilderServiceTests
         var payload = JsonSerializer.Deserialize(
             plaintext,
             BackendJsonSerializerContext.Default.SyncDeltaPayload);
-        MSTestAssert.IsNotNull(payload?.UserSnapshot);
+        Assert.IsNotNull(payload?.UserSnapshot);
         var relayed = payload!.UserSnapshot!;
-        MSTestAssert.AreEqual(envelope.UserId, relayed.UserId);
-        MSTestAssert.AreEqual(envelope.OriginDeviceId, relayed.OriginDeviceId);
-        MSTestAssert.AreEqual(envelope.OriginInstanceId, relayed.OriginInstanceId);
-        MSTestAssert.AreEqual(envelope.OriginRevision, relayed.OriginRevision);
+        Assert.AreEqual(envelope.UserId, relayed.UserId);
+        Assert.AreEqual(envelope.OriginDeviceId, relayed.OriginDeviceId);
+        Assert.AreEqual(envelope.OriginInstanceId, relayed.OriginInstanceId);
+        Assert.AreEqual(envelope.OriginRevision, relayed.OriginRevision);
         CollectionAssert.AreEqual(envelope.SnapshotHash, relayed.SnapshotHash);
         CollectionAssert.AreEqual(envelope.OriginSignature, relayed.OriginSignature);
         CollectionAssert.AreEqual(envelope.OriginSignPublicKey, relayed.OriginSignPublicKey);
@@ -461,13 +459,13 @@ public sealed class OutgoingDeltaBuilderServiceTests
 
         var delta = await builder.BuildUserControlOperationRelayAsync(stored, target);
 
-        MSTestAssert.AreEqual(relay.DeviceIdHex, delta.DeviceId);
-        MSTestAssert.AreEqual(envelope.OperationId, delta.ControlOperationId);
-        MSTestAssert.AreEqual(originDeviceId, delta.ControlOperationOriginDeviceId);
-        MSTestAssert.AreEqual(originInstanceId, delta.ControlOperationOriginInstanceId);
-        MSTestAssert.AreEqual(envelope.OriginSequence, delta.ControlOperationOriginSequence);
+        Assert.AreEqual(relay.DeviceIdHex, delta.DeviceId);
+        Assert.AreEqual(envelope.OperationId, delta.ControlOperationId);
+        Assert.AreEqual(originDeviceId, delta.ControlOperationOriginDeviceId);
+        Assert.AreEqual(originInstanceId, delta.ControlOperationOriginInstanceId);
+        Assert.AreEqual(envelope.OriginSequence, delta.ControlOperationOriginSequence);
         CollectionAssert.AreEqual(envelope.OperationHash, delta.ControlOperationHash);
-        MSTestAssert.IsTrue(NetDeltaSigner.VerifySignature(delta));
+        Assert.IsTrue(NetDeltaSigner.VerifySignature(delta));
 
         var plaintext = recipient.DecryptFromDevice(
             delta.Payload,
@@ -478,12 +476,12 @@ public sealed class OutgoingDeltaBuilderServiceTests
         var payload = JsonSerializer.Deserialize(
             plaintext,
             BackendJsonSerializerContext.Default.SyncDeltaPayload);
-        MSTestAssert.IsNotNull(payload?.UserControlOperation);
+        Assert.IsNotNull(payload?.UserControlOperation);
         var relayed = payload!.UserControlOperation!;
-        MSTestAssert.AreEqual(envelope.OperationId, relayed.OperationId);
-        MSTestAssert.AreEqual(envelope.OriginDeviceId, relayed.OriginDeviceId);
-        MSTestAssert.AreEqual(envelope.OriginInstanceId, relayed.OriginInstanceId);
-        MSTestAssert.AreEqual(envelope.OriginSequence, relayed.OriginSequence);
+        Assert.AreEqual(envelope.OperationId, relayed.OperationId);
+        Assert.AreEqual(envelope.OriginDeviceId, relayed.OriginDeviceId);
+        Assert.AreEqual(envelope.OriginInstanceId, relayed.OriginInstanceId);
+        Assert.AreEqual(envelope.OriginSequence, relayed.OriginSequence);
         CollectionAssert.AreEqual(envelope.OperationHash, relayed.OperationHash);
         CollectionAssert.AreEqual(envelope.OriginSignature, relayed.OriginSignature);
         CollectionAssert.AreEqual(envelope.OriginSignPublicKey, relayed.OriginSignPublicKey);
@@ -531,9 +529,9 @@ public sealed class OutgoingDeltaBuilderServiceTests
             IsTrusted = true
         };
 
-        await ExpectThrowsAsync<InvalidOperationException>(() => builder.BuildAsync(item, blocked));
-        await ExpectThrowsAsync<InvalidOperationException>(() => builder.BuildAsync(item, untrusted));
-        await ExpectThrowsAsync<InvalidOperationException>(() => builder.BuildAsync(item, local));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.BuildAsync(item, blocked));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.BuildAsync(item, untrusted));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => builder.BuildAsync(item, local));
     }
 
 
@@ -673,15 +671,4 @@ public sealed class OutgoingDeltaBuilderServiceTests
             IsBlocked = false
         };
 
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

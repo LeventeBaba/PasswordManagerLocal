@@ -4,6 +4,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
+    xmlns:info="clr-namespace:PasswordManagerLocal.Common.Frontend.Information"
     xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Information"
     x:DataType="vm:AboutViewModel">
 
@@ -34,6 +35,7 @@
             <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
               <TextBlock Text="{Binding Title}"
                          Classes="pageTitle"
+                         AutomationProperties.HeadingLevel="1"
                          TextWrapping="Wrap" />
               <TextBlock Text="{Binding Subtitle}"
                          Classes="subtleText"
@@ -65,6 +67,76 @@
               <TextBlock Text="{Binding DevelopmentNotice}" TextWrapping="Wrap" />
             </StackPanel>
           </Grid>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{Binding ReleaseNotesTitle}"
+                       Classes="sectionTitle"
+                       AutomationProperties.HeadingLevel="2"
+                       TextWrapping="Wrap" />
+            <ComboBox MinHeight="44" MinWidth="0" MaxDropDownHeight="320"
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding ReleaseVersions}"
+                      SelectedItem="{Binding SelectedReleaseVersion, Mode=TwoWay}"
+                      PlaceholderText="{Binding ReleaseVersionPickerLabel}"
+                      AutomationProperties.Name="{Binding ReleaseVersionPickerLabel}" />
+            <ItemsControl ItemsSource="{Binding ReleaseNoteSections}"
+                          IsVisible="{Binding SelectedReleaseVersion, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="16" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="info:ReleaseNoteSection">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Heading}"
+                               FontWeight="SemiBold"
+                               AutomationProperties.HeadingLevel="3"
+                               TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="6" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Text="•" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding OtherPlatformTitle}" Classes="sectionTitle" TextWrapping="Wrap" />
+            <controls:ExternalLinkButton Classes="secondary" MinHeight="44"
+                                         ExternalUri="{Binding OtherPlatformStoreUri}"
+                                         AutomationProperties.Name="{Binding OtherPlatformStoreLabel}">
+              <TextBlock Text="{Binding OtherPlatformStoreLabel}" Classes="descriptionLink" TextWrapping="Wrap" />
+            </controls:ExternalLinkButton>
+            <Button Classes="secondary" MinHeight="44"
+                    Command="{Binding ToggleStoreQrCodeCommand}"
+                    AutomationProperties.Name="{Binding ToggleStoreQrCodeLabel}">
+              <TextBlock Text="{Binding ToggleStoreQrCodeLabel}" TextWrapping="Wrap" />
+            </Button>
+            <Image Source="{Binding StoreQrCode}"
+                   IsVisible="{Binding IsStoreQrCodeVisible}"
+                   MaxWidth="240"
+                   MaxHeight="240"
+                   Stretch="Uniform"
+                   AutomationProperties.Name="{Binding StoreQrCodeLabel}" />
+          </StackPanel>
         </Border>
 
         <Border Classes="card">

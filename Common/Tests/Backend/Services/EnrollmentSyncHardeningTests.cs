@@ -31,7 +31,7 @@ public sealed class EnrollmentSyncHardeningTests
         using var stale = await before.ServiceProvider.GetRequiredService<IUserDataReaderService>()
             .GetLoadAndVerifyUserDataBundleAsync(token);
         var oldUser = await before.ServiceProvider.GetRequiredService<IUserRepository>()
-            .GetByIdAsNoTrackingAsync(stale.UserData.UId);
+            .GetDetachedByIdAsync(stale.UserData.UId);
 
         // Commit a newer canonical password while keeping the old decrypted generation alive.
         // This deterministic boundary models a merge whose session-refresh continuation is held.
@@ -76,7 +76,7 @@ public sealed class EnrollmentSyncHardeningTests
         });
         using var write = host.Services.CreateScope();
         var users = write.ServiceProvider.GetRequiredService<IUserRepository>();
-        var current = await users.GetByIdAsNoTrackingAsync(stale.UserData.UId);
+        var current = await users.GetDetachedByIdAsync(stale.UserData.UId);
         Assert.IsNotNull(current);
         var generationBefore = UserDataGeneration.Capture(current!);
         var writer = write.ServiceProvider.GetRequiredService<IUserDataWriterService>();
@@ -86,7 +86,7 @@ public sealed class EnrollmentSyncHardeningTests
         await Assert.ThrowsExactlyAsync<InvalidDataIntegrityException>(() => writer.UpdateUserDataBundleAsync(stale, token, UserDataBlobKind.Devices));
         using var verify = host.Services.CreateScope();
         var persisted = await verify.ServiceProvider.GetRequiredService<IUserRepository>()
-            .GetByIdAsNoTrackingAsync(stale.UserData.UId);
+            .GetDetachedByIdAsync(stale.UserData.UId);
         Assert.IsNotNull(persisted);
         CollectionAssert.AreEqual(generationBefore, UserDataGeneration.Capture(persisted!));
         using var disk = await verify.ServiceProvider.GetRequiredService<IUserDataReaderService>()
@@ -237,7 +237,7 @@ public sealed class EnrollmentSyncHardeningTests
         }
         using (var scope = source.Services.CreateScope())
         {
-            var device = await scope.ServiceProvider.GetRequiredService<IDeviceRepository>().GetByIdAsNoTrackingAsync(peer.Identity.LocalDeviceId);
+            var device = await scope.ServiceProvider.GetRequiredService<IDeviceRepository>().GetDetachedByIdAsync(peer.Identity.LocalDeviceId);
             Assert.AreEqual(0, device!.InvalidSyncAttemptCount);
             Assert.IsFalse(device.IsBlocked);
         }
@@ -249,7 +249,7 @@ public sealed class EnrollmentSyncHardeningTests
         }
         using (var scope = source.Services.CreateScope())
         {
-            var device = await scope.ServiceProvider.GetRequiredService<IDeviceRepository>().GetByIdAsNoTrackingAsync(peer.Identity.LocalDeviceId);
+            var device = await scope.ServiceProvider.GetRequiredService<IDeviceRepository>().GetDetachedByIdAsync(peer.Identity.LocalDeviceId);
             Assert.AreEqual(SyncConstants.MaxInvalidIncomingSyncAttempts, device!.InvalidSyncAttemptCount);
             Assert.IsTrue(device.IsBlocked);
         }
@@ -277,7 +277,7 @@ public sealed class EnrollmentSyncHardeningTests
             user.UsernameSalt = Enumerable.Repeat((byte)0x71, 32).ToArray();
             user.GenerateIntegrityHash();
             users.Update(user);
-            await corrupt.ServiceProvider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().SaveChangesAsync();
+            await corrupt.ServiceProvider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().FlushWritesAsync();
         }
         var login = await host.Endpoints.LoginAsync(host.CreateLoginRequest(username));
         Assert.AreEqual("Recovery evidence", (await host.Endpoints.GetSavedPasswordsAsync(login)).Passwords.Single().Name);

@@ -48,7 +48,7 @@ public sealed class UserLoginSecurityPrerequisiteIntegrationTests
             stored.Status = UserControlOperationStatus.StoredPending;
             stored.AppliedAtUtc = null;
             operations.Update(stored);
-            await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
             Assert.AreEqual(2L, user.MembershipEpoch);
             Assert.AreEqual(operationId, (await services.GetRequiredService<IUserMembershipAuthorizationRepository>()
                 .GetActiveAsync(userId, target.LocalDeviceId, target.OriginInstanceId))!.AdditionOperationId);

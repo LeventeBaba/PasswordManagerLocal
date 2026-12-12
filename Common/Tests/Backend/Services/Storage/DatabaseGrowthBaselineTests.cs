@@ -1,9 +1,6 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using System.Text;
@@ -74,7 +71,7 @@ public sealed class DatabaseGrowthBaselineTests
         }
         var after = await SqliteStorageMeasurement.CaptureAsync(host);
         after.WriteTo(TestContext, "failed-auth-after-6");
-        before.AssertSameRows(after);
+        before.AssertSamePersistentFootprint(after);
     }
 
     [TestMethod]
@@ -89,7 +86,7 @@ public sealed class DatabaseGrowthBaselineTests
         using var key = services.GetRequiredService<IUserSessionService>().GetEncryptionKeyFromToken(token);
         var snapshots = services.GetRequiredService<IUserSyncSnapshotRepository>();
         snapshots.DeleteRange(await snapshots.ListForUserAsync(userId));
-        await services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().SaveChangesAsync();
+        await services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Persistence.IUnitOfWork>().FlushWritesAsync();
         var user = (await services.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!;
         var damaged = user.EncryptedPayload.ToArray();
         damaged[0] ^= 0x5A;
@@ -100,6 +97,11 @@ public sealed class DatabaseGrowthBaselineTests
             UserSyncKeyConfidence.AuthenticatedSession, UserDataRecoveryTrigger.ManualRetry)).State);
         var before = await SqliteStorageMeasurement.CaptureAsync(host);
         before.WriteTo(TestContext, "no-evidence-recovery-before");
+        using var readback = host.Services.CreateScope();
+        var faultRepository = readback.ServiceProvider.GetRequiredService<IUserSyncFaultRepository>();
+        var originalFault = (await faultRepository.ListActiveForUserAsync(userId))
+            .Single(fault => fault.BlocksPublishing && fault.BlocksLogin);
+
         for (var index = 0; index < 12; index++)
         {
             Assert.AreEqual(UserDataRecoveryState.AwaitingPeerEvidence, (await recovery.TryRecoverAsync(userId, key,
@@ -109,11 +111,11 @@ public sealed class DatabaseGrowthBaselineTests
         after.WriteTo(TestContext, "no-evidence-recovery-after-12");
         before.AssertSameRows(after);
         Assert.AreEqual(0L, after.Rows["UserSyncSnapshots"]);
-        using var readback = host.Services.CreateScope();
-        var persisted = (await readback.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(userId))!;
+        var persisted = (await readback.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(userId))!;
         CollectionAssert.AreEqual(damaged, persisted.EncryptedPayload);
-        var faults = await readback.ServiceProvider.GetRequiredService<IUserSyncFaultRepository>().ListActiveForUserAsync(userId);
-        Assert.IsTrue(faults.Any(fault => fault.BlocksPublishing && fault.BlocksLogin));
+        var retainedFault = (await faultRepository.ListActiveForUserAsync(userId))
+            .Single(fault => fault.BlocksPublishing && fault.BlocksLogin);
+        Assert.AreEqual(originalFault.Id, retainedFault.Id);
     }
 
     [TestMethod]
@@ -144,14 +146,14 @@ public sealed class DatabaseGrowthBaselineTests
         }
         var after = await SqliteStorageMeasurement.CaptureAsync(host);
         after.WriteTo(TestContext, "unchanged-after-24");
-        before.AssertSameRows(after);
+        before.AssertSamePersistentFootprint(after);
         var checkpoint = await SqliteStorageMeasurement.CheckpointAsync(host);
         Assert.AreEqual(0L, checkpoint.Busy);
         (await SqliteStorageMeasurement.CaptureAsync(host)).WriteTo(TestContext, "unchanged-after-passive-checkpoint");
     }
 
     [TestMethod]
-    public async Task BoundedLiveContent_EditDeleteAndCausalCollection_RecordsStorageWithoutAnArtificialSizeLimit()
+    public async Task RepeatedEditDeleteAndCollection_LeavesNoPasswordsOrTombstonesAndBoundsSnapshots()
     {
         await using var host = await ProductionSyncTestHost.CreateAsync();
         var token = await host.Endpoints.RegisterAsync(host.CreateRegistrationRequest("growth-churn"));
@@ -180,10 +182,9 @@ public sealed class DatabaseGrowthBaselineTests
                 Assert.AreEqual(0, bundle.UserPasswordsData.DeletedPasswords.Count,
                     "This local-only workload must collect stable password tombstones through the causal proof path.");
             Assert.AreEqual(0, (await host.Endpoints.GetSavedPasswordsAsync(token)).Passwords.Count);
-            if (round % 4 == 3)
-                (await SqliteStorageMeasurement.CaptureAsync(host)).WriteTo(TestContext, $"churn-after-{round + 1}");
         }
         var final = await SqliteStorageMeasurement.CaptureAsync(host);
+        final.WriteTo(TestContext, "churn-before-passive-checkpoint");
         Assert.AreEqual(1L, final.Rows["Users"]);
         Assert.IsTrue(final.Rows["UserSyncSnapshots"] <= 1, "One unchanged installation retains one latest local snapshot row.");
         var checkpoint = await SqliteStorageMeasurement.CheckpointAsync(host);

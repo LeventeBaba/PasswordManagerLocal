@@ -7,8 +7,6 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using System.Security.Cryptography;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
@@ -104,7 +102,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
         await _users.AddAsync(user, ct);
         if (_canonicalHealth is not null)
             await _canonicalHealth.UpdateCheckpointAsync(user, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
     public Task UpdateUserAsync(User user, CancellationToken ct = default) =>
@@ -130,7 +128,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
             return;
         }
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
     public Task UpdateSavedKeyOnlyAsync(User user, CancellationToken ct = default) =>
@@ -165,7 +163,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
         CancellationToken ct)
     {
         await EnsureWritableAsync(user.UId, ct);
-        var persisted = await _users.GetByIdAsNoTrackingAsync(user.UId, ct)
+        var persisted = await _users.GetDetachedByIdAsync(user.UId, ct)
             ?? throw new UserNotFoundException();
         if (bundle.CanonicalGeneration is not null &&
             !Hashing.Verify(bundle.CanonicalGeneration, UserDataGeneration.Capture(persisted)))
@@ -325,89 +323,50 @@ public sealed class UserDataWriterService : IUserDataWriterService
         _integrity.UpdateModifiedBlobIntegrity(bundle, modifiedBlobs);
         _validator.EnsureUserDataBundleCanBePersisted(bundle, user);
 
-        var rewriteGeneral = forceRewriteAllBlobs || modifiedBlobs.HasFlag(UserDataBlobKind.General);
-        var rewritePasswords = forceRewriteAllBlobs || modifiedBlobs.HasFlag(UserDataBlobKind.Passwords);
-        var rewriteDevices = forceRewriteAllBlobs || modifiedBlobs.HasFlag(UserDataBlobKind.Devices);
+        var rewrittenChildren = forceRewriteAllBlobs ? UserDataBlobKind.All : modifiedBlobs;
+        var encrypted = await UserDataBlobCodec.EncryptBundleAsync(bundle, userKey, rewrittenChildren, ct);
 
-        Task<byte[]>? generalTask = rewriteGeneral
-            ? EncryptBlobAsync(
-                bundle.GeneralUserData,
-                bundle.UserData.GeneralUserDataKey,
-                BackendJsonSerializerContext.Default.GeneralUserData,
-                ct)
-            : null;
-        Task<byte[]>? passwordsTask = rewritePasswords
-            ? EncryptBlobAsync(
-                bundle.UserPasswordsData,
-                bundle.UserData.UserPasswordsDataKey,
-                BackendJsonSerializerContext.Default.UserPasswordsData,
-                ct)
-            : null;
-        Task<byte[]>? devicesTask = rewriteDevices
-            ? EncryptBlobAsync(
-                bundle.UserDevicesData,
-                bundle.UserData.UserDevicesDataKey,
-                BackendJsonSerializerContext.Default.UserDevicesData,
-                ct)
-            : null;
-        var userDataTask = SerializeCompressEncryptAsync(
-            bundle.UserData,
-            userKey,
-            BackendJsonSerializerContext.Default.UserData,
-            ct: ct);
-
-        var encryptionTasks = new List<Task<byte[]>> { userDataTask };
-        if (generalTask is not null)
-            encryptionTasks.Add(generalTask);
-        if (passwordsTask is not null)
-            encryptionTasks.Add(passwordsTask);
-        if (devicesTask is not null)
-            encryptionTasks.Add(devicesTask);
-
-        try
-        {
-            await Task.WhenAll(encryptionTasks);
-        }
-        catch
-        {
-            foreach (var task in encryptionTasks)
-                ZeroCompletedEncryptionTask(task);
-            throw;
-        }
-
-        // Verify the actual candidate ciphertext set BEFORE changing tracked state, signing,
+        // Verify the candidate ciphertext before updating the canonical user, signing,
         // or enqueueing. This also checks every child retained by a partial update.
         var candidate = new User
         {
             UId = user.UId,
             KeyEpoch = user.KeyEpoch,
             MembershipEpoch = user.MembershipEpoch,
-            EncryptedPayload = await userDataTask,
-            EncryptedGeneralUserDataPayload = generalTask is null ? user.EncryptedGeneralUserDataPayload : await generalTask,
-            EncryptedUserPasswordsDataPayload = passwordsTask is null ? user.EncryptedUserPasswordsDataPayload : await passwordsTask,
-            EncryptedUserDevicesDataPayload = devicesTask is null ? user.EncryptedUserDevicesDataPayload : await devicesTask
+            EncryptedPayload = encrypted.Root,
+            EncryptedGeneralUserDataPayload = encrypted.General ?? user.EncryptedGeneralUserDataPayload,
+            EncryptedUserPasswordsDataPayload = encrypted.Passwords ?? user.EncryptedUserPasswordsDataPayload,
+            EncryptedUserDevicesDataPayload = encrypted.Devices ?? user.EncryptedUserDevicesDataPayload
         };
-        using (var verified = await _reader.GetAndVerifyUserDataBundleAsync(candidate, userKey, ct)) { }
+        try
+        {
+            using var verified = await _reader.GetAndVerifyUserDataBundleAsync(candidate, userKey, ct);
+        }
+        catch
+        {
+            encrypted.Clear();
+            throw;
+        }
 
         var now = DateTimeOffset.UtcNow;
         if (!preserveLogicalTimestamps && (modifiedBlobs != UserDataBlobKind.None || forceRewriteAllBlobs))
             user.UserDataLastModifiedAt = now;
 
-        if (generalTask is not null)
+        if (encrypted.General is not null)
         {
             if (!preserveLogicalTimestamps)
                 user.GeneralUserDataLastModifiedAt = now;
             user.EncryptedGeneralUserDataPayload = candidate.EncryptedGeneralUserDataPayload;
         }
 
-        if (passwordsTask is not null)
+        if (encrypted.Passwords is not null)
         {
             if (!preserveLogicalTimestamps)
                 user.UserPasswordsDataLastModifiedAt = now;
             user.EncryptedUserPasswordsDataPayload = candidate.EncryptedUserPasswordsDataPayload;
         }
 
-        if (devicesTask is not null)
+        if (encrypted.Devices is not null)
         {
             if (!preserveLogicalTimestamps)
                 user.UserDevicesDataLastModifiedAt = now;
@@ -416,7 +375,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
 
         user.EncryptedPayload = candidate.EncryptedPayload;
 
-        if (rewriteGeneral)
+        if (encrypted.General is not null)
         {
             user.SetGeneralUserDataVersion(bundle.GeneralUserData.Version);
             await _loginIdentities.SetCanonicalAsync(user, bundle.GeneralUserData.Version, ct);
@@ -428,7 +387,7 @@ public sealed class UserDataWriterService : IUserDataWriterService
             _users.Update(user);
             if (_canonicalHealth is not null)
                 await _canonicalHealth.UpdateCheckpointAsync(user, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
         }
         else
         {
@@ -436,22 +395,6 @@ public sealed class UserDataWriterService : IUserDataWriterService
         }
         // Capture after metadata, integrity and persistence have reached the committed generation.
         bundle.CanonicalGeneration = UserDataGeneration.Capture(user);
-    }
-
-    private async Task<byte[]> EncryptBlobAsync<T>(
-        T data,
-        byte[] rawKey,
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo,
-        CancellationToken ct) where T : class
-    {
-        using var key = EncryptionKey.FromRaw(rawKey);
-        return await SerializeCompressEncryptAsync(data, key, typeInfo, ct: ct);
-    }
-
-    private void ZeroCompletedEncryptionTask(Task<byte[]> task)
-    {
-        if (task.Status == TaskStatus.RanToCompletion)
-            CryptographicOperations.ZeroMemory(task.Result);
     }
 
     private void EnsureBlobTimestamps(User user, DateTimeOffset value)

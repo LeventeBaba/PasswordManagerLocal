@@ -197,7 +197,8 @@ function Get-WindowsStorePorts {
 }
 
 function New-WindowsStoreManifest {
-    param([string]$RepositoryRoot, [object]$Identity, [string]$PackageVersion, [string]$Destination)
+    param([string]$RepositoryRoot, [object]$Identity, [string]$PackageVersion, [string]$Destination,
+          [Parameter(Mandatory = $true)][ValidateSet('x64', 'arm64')][string]$Architecture)
     [xml]$document = [IO.File]::ReadAllText((Join-Path $RepositoryRoot 'Windows\MicrosoftStore\AppxManifest.template.xml'))
     $ns = [Xml.XmlNamespaceManager]::new($document.NameTable)
     $ns.AddNamespace('p', $document.DocumentElement.NamespaceURI)
@@ -208,6 +209,7 @@ function New-WindowsStoreManifest {
     $element.SetAttribute('Name', $Identity.PackageName)
     $element.SetAttribute('Publisher', $Identity.Publisher)
     $element.SetAttribute('Version', $PackageVersion)
+    $element.SetAttribute('ProcessorArchitecture', $Architecture)
     foreach ($name in @('DisplayName', 'PublisherDisplayName', 'Description')) {
         $document.SelectSingleNode('/p:Package/p:Properties/p:' + $name, $ns).InnerText = $Identity.$name
     }

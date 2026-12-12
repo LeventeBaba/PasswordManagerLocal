@@ -96,7 +96,7 @@ public sealed class UserLoginPreparationService(
         var state = await controlStates.GetAsync(userId, ct);
         if (requireCanonicalGeneration)
         {
-            var current = await users.GetByIdAsNoTrackingAsync(userId, ct)
+            var current = await users.GetDetachedByIdAsync(userId, ct)
                 ?? throw new UnauthorizedAccessException("The account is no longer available.");
             current.VerifyIntegrity();
             if (state is not null &&

@@ -5,7 +5,6 @@ namespace PasswordManagerLocal.Windows.Packaging;
 
 public sealed class WindowsProductValidator
 {
-    private const string EntityFrameworkPrefix = "Microsoft.EntityFrameworkCore";
     private const string RemovedHostingAssembly = "PasswordManagerLocal.Common.Backend.Hosting";
 
     private static readonly string[] FrontendRequiredFiles =
@@ -54,7 +53,6 @@ public sealed class WindowsProductValidator
         "PasswordManagerLocal.Common.Backend",
         "PasswordManagerLocal.Windows.Backend",
         "PasswordManagerLocal.Windows.EndpointRpc.Server",
-        EntityFrameworkPrefix,
         "Microsoft.Data.Sqlite",
         "SQLitePCLRaw",
         "SQLite3MC.PCLRaw"
@@ -71,7 +69,6 @@ public sealed class WindowsProductValidator
     private static readonly string[] AgentForbiddenDependencies =
     [
         RemovedHostingAssembly,
-        EntityFrameworkPrefix,
         "PasswordManagerLocal.Common.Frontend",
         "Avalonia",
         "ReactiveUI",
@@ -242,7 +239,6 @@ public sealed class WindowsProductValidator
             {
                 var name = Path.GetFileName(path);
                 return name.Equals(RemovedHostingAssembly + ".dll", StringComparison.OrdinalIgnoreCase) ||
-                       name.StartsWith(EntityFrameworkPrefix, StringComparison.OrdinalIgnoreCase) ||
                        name.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase) ||
                        name.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) ||
                        name.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) ||

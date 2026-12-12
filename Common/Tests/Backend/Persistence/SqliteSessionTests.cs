@@ -7,6 +7,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Contracts.Notifications;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
@@ -21,6 +22,46 @@ public sealed class SqliteSessionTests
     static SqliteSessionTests() => SqliteProviderInitializer.EnsureInitialized();
 
     [TestMethod]
+    public async Task ReadSingleOrDefaultAsync_ReturnsNullOrOneRowAndRejectsADuplicate()
+    {
+        using var fixture = await SessionFixture.CreateAsync();
+        using var session = fixture.OpenSession();
+        var ct = CancellationToken.None;
+
+        Assert.IsNull(await session.ReadSingleOrDefaultAsync(
+            "SELECT 'absent' WHERE 0;", row => row.GetString(0), ct));
+        Assert.AreEqual("present", await session.ReadSingleOrDefaultAsync(
+            "SELECT $value;", row => row.GetString(0), ct, ("$value", "present")));
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+            session.ReadSingleOrDefaultAsync(
+                "SELECT 'first' UNION ALL SELECT 'second';", row => row.GetString(0), ct));
+    }
+
+    [TestMethod]
+    public async Task ReadMeasurement_CountsCommandsRowsAndEnvelopeBytesWithinItsAsyncScope()
+    {
+        using var fixture = await SessionFixture.CreateAsync();
+        using var session = fixture.OpenSession();
+        var ct = CancellationToken.None;
+
+        var (result, reads) = await SqliteReadMeasurement.CaptureAsync(async () =>
+        {
+            await Task.Yield();
+            await session.ReadAsync("SELECT X'0102' UNION ALL SELECT X'030405';", row => row.EnvelopeBlob(0), ct);
+            await session.ReadSingleOrDefaultAsync("SELECT X'01' WHERE 0;", row => row.EnvelopeBlob(0), ct);
+            await session.ReadSingleOrDefaultAsync("SELECT X'06';", row => row.Blob(0), ct);
+            return await session.ExistsAsync("SELECT 1 WHERE 0", ct);
+        });
+
+        Assert.IsFalse(result);
+        Assert.AreEqual(4L, reads.SqlReadCommands);
+        Assert.AreEqual(4L, reads.SqlRowsReturned);
+        Assert.AreEqual(5L, reads.EnvelopeBytesRead);
+        Assert.IsNull(SqliteReadMeasurement.Current);
+    }
+
+    [TestMethod]
     public async Task DeliveryRefresh_IsPublishedOnlyAfterCommit_EvenWithoutAFrontendPublisher()
     {
         using var fixture = await SessionFixture.CreateAsync();
@@ -33,7 +74,7 @@ public sealed class SqliteSessionTests
         {
             session.Stage<TestRow>(SqliteMutation.Operation.Insert,
                 """INSERT INTO "SessionRows" ("Id", "Value") VALUES ($id, X'01');""", null, changes, ("$id", id));
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             Assert.AreEqual(0, activity.Refreshes);
             await transaction.RollbackAsync();
         }
@@ -42,12 +83,12 @@ public sealed class SqliteSessionTests
         {
             session.Stage<TestRow>(SqliteMutation.Operation.Insert,
                 """INSERT INTO "SessionRows" ("Id", "Value") VALUES ($id, X'02');""", null, changes, ("$id", id));
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             Assert.AreEqual(0, activity.Refreshes);
             await transaction.CommitAsync();
         }
         Assert.AreEqual(1, activity.Refreshes);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.AreEqual(1, activity.Refreshes, "An idle flush must not schedule another runtime reconciliation.");
     }
 
@@ -70,20 +111,20 @@ public sealed class SqliteSessionTests
         StageInsert(session, id, [1]);
         StageInsert(session, id, [2]);
 
-        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
 
         Assert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, failure.Kind);
         Assert.AreEqual(typeof(TestRow), failure.RowType);
         Assert.IsNull(await ReadValueAsync(session, id));
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
 
-        session.ClearTrackedChanges();
+        session.DiscardPendingWrites();
         StageInsert(session, id, [3]);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
         CollectionAssert.AreEqual(new byte[] { 3 }, await ReadValueAsync(session, id));
         Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
 
-        session.ClearTrackedChanges();
+        session.DiscardPendingWrites();
         CollectionAssert.AreEqual(new byte[] { 3 }, await ReadValueAsync(session, id));
         Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
     }
@@ -103,19 +144,19 @@ public sealed class SqliteSessionTests
 
         StageInsert(session, id, [1]);
         Assert.IsNull(await ReadValueAsync(session, id));
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
         CollectionAssert.AreEqual(new byte[] { 1 }, await ReadValueAsync(session, id));
         Assert.IsNull(await ReadValueAsync(reader, id));
 
         StageInsert(session, failedId, [2]);
         StageInsert(session, id, [3]);
-        await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.SaveChangesAsync());
+        await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
         Assert.IsNull(await ReadValueAsync(session, failedId));
         CollectionAssert.AreEqual(new byte[] { 1 }, await ReadValueAsync(session, id));
-        session.ClearTrackedChanges();
+        session.DiscardPendingWrites();
 
         StageUpdate(session, id, [1], [4]);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
+        Assert.AreEqual(1, await session.FlushWritesAsync());
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
         await transaction.CommitAsync();
 
@@ -138,15 +179,15 @@ public sealed class SqliteSessionTests
         using var second = fixture.OpenSession();
         var id = Guid.NewGuid();
         StageInsert(first, id, [1]);
-        await first.SaveChangesAsync();
+        await first.FlushWritesAsync();
         var original = (await ReadValueAsync(first, id))!;
 
         StageUpdate(first, id, original, [2]);
         StageUpdate(second, id, original, [3]);
         CryptographicOperations.ZeroMemory(original);
-        await first.SaveChangesAsync();
+        await first.FlushWritesAsync();
 
-        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => second.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => second.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(TestRow), failure.RowType);
         CollectionAssert.AreEqual(new byte[] { 2 }, await ReadValueAsync(second, id));
@@ -163,12 +204,12 @@ public sealed class SqliteSessionTests
         await using var transaction = await first.BeginTransactionAsync();
         StageInsert(second, id, [1]);
 
-        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => second.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => second.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.Busy, failure.Kind);
 
         await transaction.RollbackAsync();
         Assert.IsFalse(AppDatabaseTransactionRegistry.HasActiveTransaction(fixture.DatabaseKey));
-        Assert.AreEqual(1, await second.SaveChangesAsync());
+        Assert.AreEqual(1, await second.FlushWritesAsync());
     }
 
     [TestMethod]
@@ -185,14 +226,14 @@ public sealed class SqliteSessionTests
         await using (var transaction = await session.BeginTransactionAsync())
         {
             StageInsert(session, id, [1]);
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             StageInsert(session, stagedId, [2]);
             await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => transaction.CommitAsync(canceled));
             Assert.IsTrue(AppDatabaseTransactionRegistry.HasActiveTransaction(fixture.DatabaseKey));
         }
 
         Assert.IsFalse(AppDatabaseTransactionRegistry.HasActiveTransaction(fixture.DatabaseKey));
-        Assert.AreEqual(0, await session.SaveChangesAsync());
+        Assert.AreEqual(0, await session.FlushWritesAsync());
         Assert.IsNull(await ReadValueAsync(reader, id));
         Assert.IsNull(await ReadValueAsync(reader, stagedId));
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
@@ -215,12 +256,12 @@ public sealed class SqliteSessionTests
             VALUES ($id, $now, $now, $id, $id, 0, 1, $now, 1, X'00', $id, $id, 1, X'00', X'00');
             """, userId, null, ("$id", userId), ("$now", DateTimeOffset.UtcNow));
         if (flushBarrier)
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
 
         session.Stage<UserLoginIdentityState>(SqliteMutation.Operation.Update, """
             UPDATE "UserLoginIdentityStates" SET "ConcurrencyVersion" = 2 WHERE "UserId" = $id;
             """, userId, null, ("$id", userId));
-        var failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.FlushWritesAsync());
         StringAssert.Contains(failure.Message, "account-deletion barrier");
     }
 
@@ -232,14 +273,14 @@ public sealed class SqliteSessionTests
         using var session = fixture.OpenSession(hub);
         var id = Guid.NewGuid();
         StageInsert(session, id, [1]);
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         var heartbeat = new BackendChangeSet();
         heartbeat.AddEntityMutation(new Device(), addedOrDeleted: false, name => name == nameof(Device.LastSeen));
         session.Stage<TestRow>(SqliteMutation.Operation.Update,
             """UPDATE "SessionRows" SET "Value" = X'02' WHERE "Id" = $id;""",
             null, heartbeat, ("$id", id));
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
 
         var loginChange = new BackendChangeSet();
@@ -249,7 +290,7 @@ public sealed class SqliteSessionTests
         session.Stage<TestRow>(SqliteMutation.Operation.Update,
             """UPDATE "SessionRows" SET "Value" = X'03' WHERE "Id" = $id;""",
             null, loginChange, ("$id", id));
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await using var deliveries = subscription.ReadAllAsync(timeout.Token).GetAsyncEnumerator();

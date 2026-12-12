@@ -26,7 +26,7 @@ public static class ApplicationVersionInfo
 
         return version.Revision > 0
             ? version.ToString(4)
-            : version.Build > 0
+            : version.Build >= 0
                 ? version.ToString(3)
                 : version.ToString(2);
     }

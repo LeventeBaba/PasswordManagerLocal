@@ -11,8 +11,6 @@ using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -26,10 +24,10 @@ public sealed class DeviceIdentityServiceTests
         using var provider = CreateProvider(new FakeDeviceIdentityRepository(), new FakeUnitOfWork());
         var service = CreateService(provider);
 
-        ExpectThrows<DeviceIdentityNotInitilaizedException>(() => _ = service.LocalDeviceId);
-        ExpectThrows<DeviceIdentityNotInitilaizedException>(() => _ = service.AgreementPublicKey);
-        ExpectThrows<DeviceIdentityNotInitilaizedException>(() => _ = service.SignPublicKey);
-        ExpectThrows<DeviceIdentityNotInitilaizedException>(() => _ = service.Certificate);
+        Assert.Throws<DeviceIdentityNotInitilaizedException>(() => _ = service.LocalDeviceId);
+        Assert.Throws<DeviceIdentityNotInitilaizedException>(() => _ = service.AgreementPublicKey);
+        Assert.Throws<DeviceIdentityNotInitilaizedException>(() => _ = service.SignPublicKey);
+        Assert.Throws<DeviceIdentityNotInitilaizedException>(() => _ = service.Certificate);
     }
 
     [TestMethod]
@@ -44,26 +42,26 @@ public sealed class DeviceIdentityServiceTests
 
         await first.InitializeAsync();
 
-        MSTestAssert.IsTrue(first.IsInitialized);
-        MSTestAssert.AreNotEqual(Guid.Empty, first.LocalDeviceId);
-        MSTestAssert.AreEqual(32, first.AgreementPublicKey.Length);
-        MSTestAssert.AreEqual(32, first.SignPublicKey.Length);
-        MSTestAssert.IsFalse(string.IsNullOrWhiteSpace(first.FingerprintHex));
-        MSTestAssert.AreEqual(DeviceType.WindowsPc, first.DeviceType);
-        MSTestAssert.AreEqual(DeviceType.WindowsPc, repository.Snapshot()!.DeviceType);
-        MSTestAssert.AreEqual(1, repository.CreateCalls);
-        MSTestAssert.AreEqual(1, unitOfWork.SaveCalls);
+        Assert.IsTrue(first.IsInitialized);
+        Assert.AreNotEqual(Guid.Empty, first.LocalDeviceId);
+        Assert.AreEqual(32, first.AgreementPublicKey.Length);
+        Assert.AreEqual(32, first.SignPublicKey.Length);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(first.FingerprintHex));
+        Assert.AreEqual(DeviceType.WindowsPc, first.DeviceType);
+        Assert.AreEqual(DeviceType.WindowsPc, repository.Snapshot()!.DeviceType);
+        Assert.AreEqual(1, repository.CreateCalls);
+        Assert.AreEqual(1, unitOfWork.FlushCalls);
 
         var second = CreateService(provider);
         await second.InitializeAsync();
 
-        MSTestAssert.AreEqual(first.LocalDeviceId, second.LocalDeviceId);
+        Assert.AreEqual(first.LocalDeviceId, second.LocalDeviceId);
         CollectionAssert.AreEqual(first.AgreementPublicKey, second.AgreementPublicKey);
         CollectionAssert.AreEqual(first.SignPublicKey, second.SignPublicKey);
-        MSTestAssert.AreEqual(first.FingerprintHex, second.FingerprintHex);
-        MSTestAssert.AreEqual(DeviceType.WindowsPc, second.DeviceType);
-        MSTestAssert.AreEqual(1, repository.CreateCalls);
-        MSTestAssert.AreEqual(1, unitOfWork.SaveCalls);
+        Assert.AreEqual(first.FingerprintHex, second.FingerprintHex);
+        Assert.AreEqual(DeviceType.WindowsPc, second.DeviceType);
+        Assert.AreEqual(1, repository.CreateCalls);
+        Assert.AreEqual(1, unitOfWork.FlushCalls);
     }
 
     [TestMethod]
@@ -91,9 +89,9 @@ public sealed class DeviceIdentityServiceTests
         var decrypted = recipient.DecryptFromDevice(ciphertext, ephemeralPublicKey, nonce, tag, associatedData);
 
         CollectionAssert.AreEqual(plaintext, decrypted);
-        MSTestAssert.IsFalse(ciphertext.SequenceEqual(plaintext));
+        Assert.IsFalse(ciphertext.SequenceEqual(plaintext));
 
-        ExpectThrows<CryptographicException>(() =>
+        Assert.Throws<CryptographicException>(() =>
             recipient.DecryptFromDevice(ciphertext, ephemeralPublicKey, nonce, tag, "different"u8.ToArray()));
     }
 
@@ -107,11 +105,11 @@ public sealed class DeviceIdentityServiceTests
         using var provider = CreateProvider(repository, unitOfWork);
         var service = CreateService(provider, DeviceType.Unknown);
 
-        await ExpectThrowsAsync<PlatformNotSupportedException>(() => service.InitializeAsync());
+        await Assert.ThrowsAsync<PlatformNotSupportedException>(() => service.InitializeAsync());
 
-        MSTestAssert.IsFalse(service.IsInitialized);
-        MSTestAssert.AreEqual(0, repository.CreateCalls);
-        MSTestAssert.AreEqual(0, unitOfWork.SaveCalls);
+        Assert.IsFalse(service.IsInitialized);
+        Assert.AreEqual(0, repository.CreateCalls);
+        Assert.AreEqual(0, unitOfWork.FlushCalls);
     }
 
     [TestMethod]
@@ -128,10 +126,10 @@ public sealed class DeviceIdentityServiceTests
         await service.SetSyncOnAsync(true);
         await service.SetSyncOnAsync(true);
 
-        MSTestAssert.IsTrue(service.IsSyncOn);
-        MSTestAssert.AreEqual(1, repository.UpdateCalls);
-        MSTestAssert.AreEqual(2, unitOfWork.SaveCalls);
-        MSTestAssert.IsTrue(repository.Snapshot()?.IsSyncOn ?? false);
+        Assert.IsTrue(service.IsSyncOn);
+        Assert.AreEqual(1, repository.UpdateCalls);
+        Assert.AreEqual(2, unitOfWork.FlushCalls);
+        Assert.IsTrue(repository.Snapshot()?.IsSyncOn ?? false);
     }
 
     private static ServiceProvider CreateProvider(
@@ -156,27 +154,4 @@ public sealed class DeviceIdentityServiceTests
             provider.GetRequiredService<IServiceScopeFactory>(),
             () => deviceType);
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
-
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

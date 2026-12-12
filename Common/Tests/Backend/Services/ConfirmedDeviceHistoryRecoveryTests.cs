@@ -47,7 +47,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
             link.DeletedAt = null;
             link.IsSyncOn = true;
             links.Update(link);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var assessment = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         Assert.IsFalse(assessment.Healthy);
@@ -86,7 +86,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
                 Assert.IsFalse(lifecycle.IsExecuting, "Runtime shutdown must not wait for workers while holding their profile lock.");
                 using var read = source.Services.CreateScope();
                 var local = await read.ServiceProvider.GetRequiredService<ILocalUserDeviceRepository>().GetAsync(before.UId);
-                var user = await read.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(before.UId);
+                var user = await read.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(before.UId);
                 Assert.IsFalse(local!.IsSyncOn);
                 Assert.IsTrue(user!.KeyEpoch > before.KeyEpoch,
                     "A separate scope must see the committed recovery before runtime reconciliation.");
@@ -132,7 +132,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
             snapshot.QuarantineReason = null;
             snapshot.ConflictingSnapshotHash = null;
             snapshots.Update(snapshot);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         Assert.IsTrue((await source.Endpoints.GetUserDevicesAsync(token)).All(device => device.IsCurrentDevice));
         var assessment = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
@@ -203,7 +203,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
                 KeyEpoch = before.KeyEpoch, MembershipEpoch = before.MembershipEpoch,
                 DiagnosticCode = "checkpoint-verification-pending", BlocksPublishing = true
             });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var assessment = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         Assert.IsNotNull(assessment.RecoveryPlanId);
@@ -304,7 +304,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         {
             var authorizations = scope.ServiceProvider.GetRequiredService<IUserMembershipAuthorizationRepository>();
             authorizations.DeleteRange(await authorizations.ListForUserAsync(before.UId));
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var assessment = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         Assert.IsNull(assessment.RecoveryPlanId);
@@ -352,7 +352,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         using (var scope = source.Services.CreateScope())
         {
             await scope.ServiceProvider.GetRequiredService<IUserSyncFaultService>().RecordAsync(descriptor);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var result = await source.Endpoints.ConfirmSelfDiagnosticsRepairAsync(token, assessment.RecoveryPlanId!, Password());
         Assert.IsFalse(result.Healthy);
@@ -391,7 +391,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
             row.Status = UserSyncSnapshotStatus.IsolatedFork;
             row.ConflictingSnapshotHash = Enumerable.Repeat((byte)0x55, 32).ToArray();
             snapshots.Update(row);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var denied = await source.Endpoints.ConfirmSelfDiagnosticsRepairAsync(token, assessment.RecoveryPlanId!, Password());
         Assert.IsNull(denied.RecoveryPlanId);
@@ -417,7 +417,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         {
             var checkpoints = scope.ServiceProvider.GetRequiredService<IUserCanonicalCheckpointRepository>();
             checkpoints.Delete((await checkpoints.GetAsync(before.UId))!);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var assessment = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         CollectionAssert.Contains(assessment.RecoveryRisks.ToArray(), "RecoveryRiskCheckpoint");
@@ -470,7 +470,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
                 PreviousMembershipEpoch = before.MembershipEpoch, ResultingMembershipEpoch = before.MembershipEpoch,
                 Status = status, EnvelopePayload = [1]
             });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var result = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         Assert.IsNull(result.RecoveryPlanId);
@@ -585,7 +585,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
                 UserId = before.UId, Scope = scopeKind, Kind = UserSyncFaultKind.CanonicalCheckpointMismatch,
                 Status = UserSyncHealthStatus.AwaitingEvidence, BlocksPublishing = true, DiagnosticCode = "test-stale-fault"
             });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var assessment = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         Assert.IsFalse(assessment.Healthy);
@@ -734,7 +734,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
                 Id = Guid.NewGuid(), UserId = before.UId, State = UserRecoveryJournalState.UnresolvedEvidence,
                 CreatedAtUtc = DateTimeOffset.UtcNow, ProtectedKey = [1], EncryptedPayload = [2], PayloadHash = new byte[32]
             });
-            await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
             var retainedUsage = await SqliteStorageTestCommands.ScalarAsync(connection,
                 "SELECT UsedBytes FROM StorageUsage WHERE TableName = 'UserRecoveryJournals';");
             await AppDatabaseInitializer.InitializeAsync(connection);
@@ -768,7 +768,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
                     Id = Guid.NewGuid(), UserId = id, CreatedAtUtc = DateTimeOffset.UtcNow,
                     State = UserRecoveryJournalState.UnresolvedEvidence, ProtectedKey = [1], EncryptedPayload = [2], PayloadHash = new byte[32]
                 });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         await source.Endpoints.DeleteUserAccountAsync(token, Password());
         var rows = await JournalsAsync(source);
@@ -793,7 +793,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
             retained = (await snapshots.ListForUserAsync(user.UId)).First();
             retained.Status = UserSyncSnapshotStatus.Pending;
             snapshots.Update(retained);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
         }
         var assessment = await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token);
         var repaired = await source.Endpoints.ConfirmSelfDiagnosticsRepairAsync(token, assessment.RecoveryPlanId!, Password());
@@ -813,7 +813,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
                 HighestMergedRevision = retained.OriginRevision, HighestStoredSnapshotHash = retained.SnapshotHash.ToArray(),
                 LastUpdatedAtUtc = DateTimeOffset.UtcNow
             });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
             await scope.ServiceProvider.GetRequiredService<IUserRecoveryJournalService>().MaintainAsync();
         }
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
@@ -865,7 +865,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
     {
         using var scope = host.Services.CreateScope();
         var user = await scope.ServiceProvider.GetRequiredService<IUserLookupService>().GetAndVerifyUserAsync(token);
-        return (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsNoTrackingAsync(user.UId))!;
+        return (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(user.UId))!;
     }
     private static string RecoveryDirectory(ProductionSyncTestHost host) => Path.Combine(host.Services.GetRequiredService<BackendStoragePaths>().RootDirectory, "Recovery");
     private static async Task<List<UserRecoveryJournal>> JournalsAsync(ProductionSyncTestHost host)
@@ -883,8 +883,8 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
     {
         public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
             new FailCommitTransaction(await inner.BeginTransactionAsync(ct));
-        public Task<int> SaveChangesAsync(CancellationToken ct = default) => inner.SaveChangesAsync(ct);
-        public void ClearTrackedChanges() => inner.ClearTrackedChanges();
+        public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
+        public void DiscardPendingWrites() => inner.DiscardPendingWrites();
     }
     private sealed class FailCommitTransaction(IUnitOfWorkTransaction inner) : IUnitOfWorkTransaction
     {

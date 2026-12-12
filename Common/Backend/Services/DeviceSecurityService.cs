@@ -60,7 +60,7 @@ public sealed class DeviceSecurityService : IDeviceSecurityService
 
         device.GenerateIntegrityHash();
         _devices.Update(device);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
 
@@ -76,7 +76,7 @@ public sealed class DeviceSecurityService : IDeviceSecurityService
         device.LastInvalidSyncAttemptAt = null;
         device.GenerateIntegrityHash();
         _devices.Update(device);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
 

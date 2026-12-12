@@ -51,6 +51,16 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         GetOriginAsync(userId, originDeviceId, originInstanceId, userKeyEpoch,
             $"""{OriginKey} AND "OriginRevision" = $revision""", ct, ("$revision", originRevision));
 
+    public Task<byte[]?> ReadInventoryEnvelopeAsync(UserSnapshotInventoryMetadata selected, CancellationToken ct = default) =>
+        session.ReadSingleOrDefaultAsync($"""
+            SELECT "EnvelopePayload" FROM "UserSyncSnapshots"
+            WHERE {OriginKey} AND "OriginRevision" = $revision AND "MembershipEpoch" = $membership
+              AND "Status" = $status AND "SnapshotHash" = $hash AND "OriginSignPublicKey" = $signKey;
+            """, row => row.EnvelopeBlob(0), ct, ("$user", selected.UserId), ("$device", selected.OriginDeviceId),
+            ("$instance", selected.OriginInstanceId), ("$epoch", selected.UserKeyEpoch), ("$revision", selected.OriginRevision),
+            ("$membership", selected.MembershipEpoch), ("$status", (byte)selected.Status), ("$hash", selected.SnapshotHash),
+            ("$signKey", selected.OriginSignPublicKey));
+
     public Task<UserSyncSnapshot?> GetLatestLocalAsync(Guid userId, Guid originDeviceId, Guid originInstanceId, long userKeyEpoch,
         CancellationToken ct = default) =>
         GetOriginAsync(userId, originDeviceId, originInstanceId, userKeyEpoch,
@@ -137,17 +147,17 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             Delete(row);
     }
 
-    private async Task<UserSyncSnapshot?> GetOriginAsync(Guid userId, Guid deviceId, Guid instanceId, long epoch,
+    private Task<UserSyncSnapshot?> GetOriginAsync(Guid userId, Guid deviceId, Guid instanceId, long epoch,
         string predicate, CancellationToken ct, params (string Name, object? Value)[] extra) =>
-        (await session.ReadAsync($"{Select} WHERE {predicate};", ReadForWrite, ct,
-            [("$user", userId), ("$device", deviceId), ("$instance", instanceId), ("$epoch", epoch), .. extra])).SingleOrDefault();
+        session.ReadSingleOrDefaultAsync($"{Select} WHERE {predicate};", ReadForWrite, ct,
+            [("$user", userId), ("$device", deviceId), ("$instance", instanceId), ("$epoch", epoch), .. extra]);
 
     private UserSyncSnapshot ReadForWrite(SqliteDataReader row) => _rows.Remember(new UserSyncSnapshot
     {
         Id = row.GetGuid(0),
         ConflictingSnapshotHash = row.NullableBlob(1),
         CreatedAtUtc = row.UtcOffset(2),
-        EnvelopePayload = row.Blob(3),
+        EnvelopePayload = row.EnvelopeBlob(3),
         LastReceivedFromDeviceId = row.NullableGuid(4),
         MembershipEpoch = row.GetInt64(5),
         OriginDeviceId = row.GetGuid(6),
@@ -161,6 +171,6 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         Status = (UserSyncSnapshotStatus)row.GetByte(14),
         UserId = row.GetGuid(15),
         UserKeyEpoch = row.GetInt64(16),
-        ConflictingEnvelopePayload = row.NullableBlob(17)
+        ConflictingEnvelopePayload = row.IsDBNull(17) ? null : row.EnvelopeBlob(17)
     });
 }

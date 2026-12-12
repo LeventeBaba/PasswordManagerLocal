@@ -88,7 +88,7 @@ public sealed class SyncRuntimeEligibilityTests
             case "deleted-account":
                 await fixture.Db.DeletedUserBarriers.AddAsync(new DeletedUserBarrier { UserId = user.UId }); break;
         }
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         var result = await fixture.EvaluateAsync();
         Assert.AreEqual(expected, result.IsEligible, scenario);
         Assert.AreEqual(expected ? SyncRuntimeEligibilityReason.Eligible : scenario == "local-disabled"
@@ -106,21 +106,21 @@ public sealed class SyncRuntimeEligibilityTests
         var (firstUser, firstDevice) = await fixture.AddProfileAsync();
         firstDevice!.IsBlocked = true; fixture.Db.Devices.Update(firstDevice);
         var (secondUser, secondDevice) = await fixture.AddProfileAsync();
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsTrue((await fixture.EvaluateAsync()).IsEligible);
         var secondLink = (await fixture.Db.UserDevices.GetAsync(secondUser.UId, secondDevice!.Id))!;
         secondLink.IsSyncOn = false; fixture.Db.UserDevices.Update(secondLink);
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsFalse((await fixture.EvaluateAsync()).IsEligible);
         firstDevice.IsBlocked = false; fixture.Db.Devices.Update(firstDevice);
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsTrue((await fixture.EvaluateAsync()).IsEligible);
         fixture.Db.UserDevices.Delete((await fixture.Db.UserDevices.GetAsync(firstUser.UId, firstDevice.Id))!);
         var localDevice = new Device { Id = fixture.Identity.LocalDeviceId, PublicKey = [1], SignPublicKey = [2],
             TlsCertFingerprint = fixture.Identity.FingerprintHex, IsTrusted = true };
         await fixture.Db.Devices.AddAsync(localDevice);
         await fixture.Db.UserDevices.AddAsync(new UserDevice { UserId = firstUser.UId, DeviceId = localDevice.Id, IsSyncOn = true });
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsFalse((await fixture.EvaluateAsync()).IsEligible);
     }
 
@@ -132,18 +132,18 @@ public sealed class SyncRuntimeEligibilityTests
         Assert.IsTrue((await fixture.EvaluateAsync()).IsEligible);
         var link = (await fixture.Db.UserDevices.GetAsync(user.UId, device!.Id))!;
         link.IsSyncOn = false; fixture.Db.UserDevices.Update(link);
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsFalse((await fixture.EvaluateAsync()).IsEligible);
         link.IsSyncOn = true; fixture.Db.UserDevices.Update(link);
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         using var restartedSession = fixture.Db.OpenSession();
         Assert.IsTrue((await new SyncRuntimeEligibilityRepository(restartedSession, fixture.Identity).EvaluateAsync()).IsEligible);
         device = (await fixture.Db.Devices.GetByIdAsync(device.Id))!;
         device.IsBlocked = true; fixture.Db.Devices.Update(device);
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsFalse((await fixture.EvaluateAsync()).IsEligible);
         device.IsBlocked = false; fixture.Db.Devices.Update(device);
-        await fixture.Db.UnitOfWork.SaveChangesAsync();
+        await fixture.Db.UnitOfWork.FlushWritesAsync();
         Assert.IsTrue((await fixture.EvaluateAsync()).IsEligible);
     }
 
@@ -173,7 +173,7 @@ public sealed class SyncRuntimeEligibilityTests
         {
             var db = await SqliteRepositoryTestDatabase.CreateAsync(activity: activity);
             var local = new LocalDeviceIdentity();
-            await db.DeviceIdentity.Create(local); await db.UnitOfWork.SaveChangesAsync();
+            await db.DeviceIdentity.Create(local); await db.UnitOfWork.FlushWritesAsync();
             return new(db, new FakeDeviceIdentityService { LocalDeviceId = local.Id, OriginInstanceId = local.OriginInstanceId,
                 IsSyncOn = false, SignPublicKey = [2], AgreementPublicKey = [1], FingerprintHex = new string('A', 64) });
         }
@@ -201,7 +201,7 @@ public sealed class SyncRuntimeEligibilityTests
                 await Db.UserDevices.AddAsync(new UserDevice { UserId = user.UId, DeviceId = remote.Id, IsSyncOn = true });
                 await Db.UserMembershipAuthorizations.AddAsync(Member(user.UId, remote.Id, Guid.NewGuid(), remote.SignPublicKey, remote.PublicKey, remote.TlsCertFingerprint));
             }
-            await Db.UnitOfWork.SaveChangesAsync();
+            await Db.UnitOfWork.FlushWritesAsync();
             return (user, remote);
         }
         private static UserMembershipAuthorization Member(Guid userId, Guid deviceId, Guid origin, byte[] signKey, byte[] agreementKey, string fingerprint) => new()

@@ -65,12 +65,12 @@ public sealed class SyncQueueWriterService : ISyncQueueWriterService
 
         // Exclusions prevent new queue entries. An existing row may already belong to an
         // in-flight sender in another scope, which still owns its acknowledgement/removal.
-        // Deleting that row here can make the sender's later SaveChanges fail and abort its
+        // Deleting that row here can make the sender's later write flush fail and abort its
         // anti-entropy/reconciliation pass. Preserve existing work even if one final return
         // is redundant; a content match is not a claim on a transport worker's queue row.
         await EnqueueMissingTargetsAsync(syncItem, targetDevices, ct);
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
 
         if (activateTargets)
         {
@@ -101,7 +101,7 @@ public sealed class SyncQueueWriterService : ISyncQueueWriterService
 
         if (!await _authorization.CanSendAsync(syncItem, targetDeviceId, ct))
         {
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return;
         }
 
@@ -111,7 +111,7 @@ public sealed class SyncQueueWriterService : ISyncQueueWriterService
             [new SyncQueueItem { SyncItemId = syncItem.Id, DeviceId = targetDeviceId, EnqueuedAt = SyncQueueGeneration.Next() }],
             ct);
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
 
         try
         {

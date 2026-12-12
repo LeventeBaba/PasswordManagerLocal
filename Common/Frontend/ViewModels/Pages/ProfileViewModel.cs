@@ -63,6 +63,10 @@ public sealed class ProfileViewModel : ViewModelBase
         nameof(FirstNameLabel),
         nameof(LastNameLabel),
         nameof(EmailLabel),
+        nameof(OptionalLastNameLabel),
+        nameof(OptionalEmailLabel),
+        nameof(LastNameText),
+        nameof(EmailText),
         nameof(RegistrationDateLabel),
         nameof(RegistrationDateInOriginalTimeZoneLabel),
         nameof(RegistrationTimeZoneLabel),
@@ -331,6 +335,7 @@ public sealed class ProfileViewModel : ViewModelBase
         private set
         {
             this.RaiseAndSetIfChanged(ref _lastName, value);
+            this.RaisePropertyChanged(nameof(LastNameText));
             RefreshNewPasswordStrength();
         }
     }
@@ -341,6 +346,7 @@ public sealed class ProfileViewModel : ViewModelBase
         private set
         {
             this.RaiseAndSetIfChanged(ref _email, value);
+            this.RaisePropertyChanged(nameof(EmailText));
             RefreshNewPasswordStrength();
         }
     }
@@ -382,19 +388,19 @@ public sealed class ProfileViewModel : ViewModelBase
     public string EditFirstName
     {
         get => _editFirstName;
-        set => this.RaiseAndSetIfChanged(ref _editFirstName, value);
+        set => this.RaiseAndSetIfChanged(ref _editFirstName, value ?? string.Empty);
     }
 
     public string EditLastName
     {
         get => _editLastName;
-        set => this.RaiseAndSetIfChanged(ref _editLastName, value);
+        set => this.RaiseAndSetIfChanged(ref _editLastName, value ?? string.Empty);
     }
 
     public string EditEmail
     {
         get => _editEmail;
-        set => this.RaiseAndSetIfChanged(ref _editEmail, value);
+        set => this.RaiseAndSetIfChanged(ref _editEmail, value ?? string.Empty);
     }
 
     public string EditUsername
@@ -985,6 +991,14 @@ public sealed class ProfileViewModel : ViewModelBase
     public string LastNameLabel => GetTranslation("Register_LastName_Label");
 
     public string EmailLabel => GetTranslation("Register_Email_Label");
+
+    public string OptionalLastNameLabel => GetTranslation("Register_LastName_OptionalLabel");
+
+    public string OptionalEmailLabel => GetTranslation("Register_Email_OptionalLabel");
+
+    public string LastNameText => string.IsNullOrWhiteSpace(LastName) ? GetTranslation("Profile_NotProvided") : LastName;
+
+    public string EmailText => string.IsNullOrWhiteSpace(Email) ? GetTranslation("Profile_NotProvided") : Email;
 
     public string RegistrationDateLabel => GetTranslation("Profile_RegistrationDate");
 

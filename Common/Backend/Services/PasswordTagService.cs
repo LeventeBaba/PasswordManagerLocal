@@ -11,13 +11,13 @@ using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
+using static PasswordManagerLocal.Common.Backend.Internal.Vault.VaultItemRules;
+
 namespace PasswordManagerLocal.Common.Backend.Services;
 
 public sealed class PasswordTagService : IPasswordTagService
 {
     private readonly ISyncVersionClockService _versionClock;
-
-    public PasswordTagService() : this(new EphemeralSyncVersionClockService()) { }
 
     public PasswordTagService(ISyncVersionClockService versionClock)
     {
@@ -87,7 +87,8 @@ public sealed class PasswordTagService : IPasswordTagService
 
         ValidatePasswordTagExportRequest(passwordTagIds, targetPasswords);
 
-        var selectedTags = GetPasswordTagsToExport(passwordTagIds, sourcePasswords);
+        var selectedTags = SelectForExport(
+            passwordTagIds, sourcePasswords.Tags, item => item.Id, static id => new PasswordTagNotFoundException(id));
         EnsureTargetPasswordTagNamesAreAvailable(selectedTags, targetPasswords);
 
         var now = DateTime.UtcNow;
@@ -171,35 +172,10 @@ public sealed class PasswordTagService : IPasswordTagService
         IReadOnlyList<Guid> passwordTagIds,
         UserPasswordsData targetPasswords)
     {
-        var hasInvalidInput = passwordTagIds.Count == 0
-            || passwordTagIds.Count > MaxNumberOfPasswordTags
-            || passwordTagIds.Any(id => id == Guid.Empty)
-            || passwordTagIds.Distinct().Count() != passwordTagIds.Count;
-
-        if (hasInvalidInput)
-            throw new InvalidInputException(["PasswordTagIds"]);
+        ValidateExportIds(passwordTagIds, MaxNumberOfPasswordTags, "PasswordTagIds");
 
         if (targetPasswords.Tags.Count + passwordTagIds.Count > MaxNumberOfPasswordTags)
             throw new LimitReachedException(MaxNumberOfPasswordTags, "passwordTag");
-    }
-
-
-    private List<PasswordTag> GetPasswordTagsToExport(
-        IReadOnlyList<Guid> passwordTagIds,
-        UserPasswordsData sourcePasswords)
-    {
-        var selectedTags = new List<PasswordTag>(passwordTagIds.Count);
-        foreach (var passwordTagId in passwordTagIds)
-        {
-            var tag = sourcePasswords.Tags.FirstOrDefault(tag => tag.Id == passwordTagId);
-            if (tag is null)
-                throw new PasswordTagNotFoundException(passwordTagId);
-
-            tag.VerifyIntegrity();
-            selectedTags.Add(tag);
-        }
-
-        return selectedTags;
     }
 
 
@@ -221,9 +197,6 @@ public sealed class PasswordTagService : IPasswordTagService
 
 
     private string NormalizeTagName(string name) => name.Trim();
-
-
-    private string NormalizeColorCode(string colorCode) => colorCode.Trim().ToUpperInvariant();
 
 
     private void ThrowIfPasswordTagNameExists(

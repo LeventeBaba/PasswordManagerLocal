@@ -36,13 +36,13 @@ public sealed class FakeDeviceRepository : IDeviceRepository
     public Task<Device?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         Task.FromResult(_items.GetValueOrDefault(id));
 
-    public Task<Device?> GetByIdAsNoTrackingAsync(Guid id, CancellationToken ct = default) =>
+    public Task<Device?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default) =>
         GetByIdAsync(id, ct);
 
     public Task<Device?> GetByIdWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
         GetByIdAsync(id, ct);
 
-    public Task<Device?> GetByIdAsNoTrackingWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
+    public Task<Device?> GetDetachedByIdWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
         GetByIdAsync(id, ct);
 
     public Task<IReadOnlyList<Guid>> ListActiveUserIdsAsync(Guid deviceId, CancellationToken ct = default) =>
@@ -70,14 +70,6 @@ public sealed class FakeDeviceRepository : IDeviceRepository
             device.Id == localDeviceId ||
             (signingKeyHash.Length != 0 && Hashing.SHA256Hash(device.SignPublicKey).SequenceEqual(signingKeyHash)) ||
             (fingerprint.Length != 0 && FingerprintUtil.Normalize(device.TlsCertFingerprint) == fingerprint)).ToList());
-
-    public Task<IReadOnlyList<Device>> ListByIdsWithUserDevicesAsNoTrackingAsync(
-        IReadOnlyCollection<Guid> deviceIds,
-        Guid excludedDeviceId,
-        CancellationToken ct = default) =>
-        Task.FromResult((IReadOnlyList<Device>)_items.Values
-            .Where(device => device.Id != excludedDeviceId && deviceIds.Contains(device.Id))
-            .ToList());
 
     public Task<IReadOnlyList<Device>> ListTrustedUnblockedAsync(CancellationToken ct = default) =>
         Task.FromResult((IReadOnlyList<Device>)_items.Values

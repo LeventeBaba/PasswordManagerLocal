@@ -98,7 +98,7 @@ public sealed class UserDeletionService : IUserDeletionService
                         // A previous committed deletion may have crashed before finishing an older
                         // cleanup implementation. Re-running cleanup is deliberately idempotent.
                         await _cleanup.DeleteCanonicalAndPendingStateAsync(userId, token);
-                        await _uow.SaveChangesAsync(token);
+                        await _uow.FlushWritesAsync(token);
                         await transaction.CommitAsync(token);
                     }
                     else
@@ -122,14 +122,14 @@ public sealed class UserDeletionService : IUserDeletionService
                         await _cleanup.DeleteCanonicalAndPendingStateAsync(userId, token);
                         if (_revocationReceipts is not null)
                             await _revocationReceipts.StageAppliedAsync(envelope, token);
-                        await _uow.SaveChangesAsync(token);
+                        await _uow.FlushWritesAsync(token);
                         await transaction.CommitAsync(token);
                     }
                 }
                 catch
                 {
                     await transaction.RollbackAsync(token);
-                    _uow.ClearTrackedChanges();
+                    _uow.DiscardPendingWrites();
                     throw;
                 }
             },

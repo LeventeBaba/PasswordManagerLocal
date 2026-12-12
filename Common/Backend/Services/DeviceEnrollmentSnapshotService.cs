@@ -152,7 +152,7 @@ public sealed class DeviceEnrollmentSnapshotService : IDeviceEnrollmentSnapshotS
                 throw new InvalidDataException("Enrollment export requires a fully verified signed canonical checkpoint.");
         }
 
-        var user = await users.GetByIdAsNoTrackingWithRelationsAsync(userId, ct) ?? throw new UserNotFoundException();
+        var user = await users.GetDetachedByIdWithRelationsAsync(userId, ct) ?? throw new UserNotFoundException();
         if (user.KeyEpoch <= 0 || user.MembershipEpoch <= 0)
             throw new InvalidDataException("The canonical enrollment epochs are invalid.");
         user.VerifyIntegrity();

@@ -1,10 +1,10 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
-using PasswordManagerLocal.Common.Backend.Utils;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
@@ -13,7 +13,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
     private readonly IUserControlOperationRepository _operations;
     private readonly IUserControlStateRepository _states;
     private readonly IUserRepository _users;
-    private readonly IDeviceRepository _devices;
+    private readonly SignedDeviceAdditionProjection _deviceAddition;
     private readonly IUserDeviceRepository _userDevices;
     private readonly IUserMembershipAuthorizationRepository _authorizationRows;
     private readonly IUserMembershipAuthorizationService _membershipAuthorization;
@@ -46,7 +46,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
         _operations = operations;
         _states = states;
         _users = users;
-        _devices = devices;
+        _deviceAddition = new SignedDeviceAdditionProjection(devices, userDevices);
         _userDevices = userDevices;
         _authorizationRows = authorizationRows;
         _membershipAuthorization = membershipAuthorization;
@@ -83,7 +83,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
             catch
             {
                 await transaction.RollbackAsync(CancellationToken.None);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 throw;
             }
         }, ct);
@@ -116,7 +116,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
         await PersistAppliedEnvelopeAsync(envelope, state, ct);
         state.AppliedKeyEpoch = user.KeyEpoch;
         _states.Update(state);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
     }
 
@@ -159,7 +159,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
 
         await PersistAppliedEnvelopeAsync(envelope, state, ct);
         await _membershipAuthorization.AuthorizeAdditionAsync(payload, envelope.OperationId, envelope.OperationHash, envelope.CreatedAtUtc, ct);
-        await ApplyCurrentAdditionAsync(payload, envelope.CreatedAtUtc, ct);
+        await _deviceAddition.ApplyAsync(payload, envelope.CreatedAtUtc, updateLastSeen: true, ct);
         user.MembershipEpoch = payload.ResultingMembershipEpoch;
         user.GenerateIntegrityHash();
         _users.Update(user);
@@ -170,7 +170,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
         if (_loginIdentities is not null)
             await _loginIdentities.SetCanonicalAsync(user, user.GetGeneralUserDataVersion(), ct);
         _states.Update(state);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
     }
 
@@ -238,7 +238,7 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
         _states.Update(state);
         if (_revocationReceipts is not null)
             await _revocationReceipts.StageAppliedAsync(envelope, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
     }
 
@@ -272,65 +272,8 @@ public sealed class UserControlOperationWriterService : IUserControlOperationWri
             UserControlOperationEnvelopeUtil.SerializeAccountDeletionPayload(payload));
         await PersistAppliedEnvelopeAsync(envelope, state, ct);
         _states.Update(state);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return envelope;
-    }
-
-    private async Task ApplyCurrentAdditionAsync(DeviceAdditionPayload payload, DateTimeOffset addedAtUtc, CancellationToken ct)
-    {
-        if (addedAtUtc == default)
-            throw new InvalidDataException("The authoritative device-addition timestamp is missing.");
-        addedAtUtc = UtcDateTimeUtil.ToUtc(addedAtUtc);
-
-        var device = await _devices.GetByIdAsync(payload.NewDeviceId, ct);
-        var isNew = device is null;
-        if (device is not null &&
-            (!device.PublicKey.SequenceEqual(payload.AgreementPublicKey) ||
-             !device.SignPublicKey.SequenceEqual(payload.SignPublicKey) ||
-             !string.Equals(SyncIdentityUtil.NormalizeFingerprint(device.TlsCertFingerprint), SyncIdentityUtil.NormalizeFingerprint(payload.TlsCertFingerprint), StringComparison.OrdinalIgnoreCase) ||
-             device.DeviceType != payload.DeviceType) &&
-            await _userDevices.HasAnyActiveLinkForDeviceAsync(payload.NewDeviceId, ct))
-        {
-            throw new InvalidDataException("The signed addition conflicts with an identity still used by an active membership link.");
-        }
-        device ??= new Device { Id = payload.NewDeviceId };
-        device.PublicKey = payload.AgreementPublicKey.ToArray();
-        device.SignPublicKey = payload.SignPublicKey.ToArray();
-        device.TlsCertFingerprint = SyncIdentityUtil.NormalizeFingerprint(payload.TlsCertFingerprint);
-        device.DeviceType = payload.DeviceType;
-        device.IsTrusted = true;
-        device.IsBlocked = false;
-        device.BlockedReason = null;
-        device.BlockedAt = null;
-        device.LastSeen = DateTime.UtcNow;
-        device.LastModifiedAt = addedAtUtc;
-        device.GenerateIntegrityHash();
-        if (isNew)
-            await _devices.AddAsync(device, ct);
-        else
-            _devices.Update(device);
-
-        var link = await _userDevices.GetAsync(payload.UserId, payload.NewDeviceId, ct);
-        if (link is null)
-        {
-            link = new UserDevice
-            {
-                UserId = payload.UserId,
-                DeviceId = payload.NewDeviceId,
-                IsSyncOn = true,
-                IsDeleted = false,
-                LastModifiedAt = addedAtUtc
-            };
-            await _userDevices.AddAsync(link, ct);
-        }
-        else
-        {
-            link.IsDeleted = false;
-            link.DeletedAt = null;
-            link.IsSyncOn = true;
-            link.LastModifiedAt = addedAtUtc;
-            _userDevices.Update(link);
-        }
     }
 
     private async Task RequireLocalAuthorActiveAsync(User user, long keyEpoch, long membershipEpoch, CancellationToken ct)

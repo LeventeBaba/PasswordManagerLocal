@@ -11,6 +11,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence.Migration;
 
 [TestClass]
+[TestCategory("MigrationStorage")]
 public sealed class DatabaseSchemaMigratorTests
 {
     private static readonly DatabaseMigrationStoragePolicy AvailableSpace = new(availableSpace: _ => long.MaxValue);
@@ -22,6 +23,8 @@ public sealed class DatabaseSchemaMigratorTests
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new TestKeyProtector();
         var (password, sourceConfig) = await CreateLegacyVaultAsync(paths, protector);
+        var retiredCopy = $"{paths.DatabasePath}.sqlcipher-migration.bak";
+        await File.WriteAllTextAsync(retiredCopy, "retained recovery file");
 
         await DatabaseSchemaMigrator.MigrateIfRequiredAsync(paths, protector, CancellationToken.None, AvailableSpace);
         await DatabaseSchemaMigrator.MigrateIfRequiredAsync(paths, protector, CancellationToken.None, AvailableSpace);
@@ -34,8 +37,9 @@ public sealed class DatabaseSchemaMigratorTests
         Assert.IsFalse(File.Exists(paths.SchemaMigrationIntentPath));
         Assert.IsTrue(File.Exists(paths.SchemaMigrationBackupPath));
         CollectionAssert.AreEqual(sourceConfig, File.ReadAllBytes(paths.SchemaMigrationConfigBackupPath));
+        Assert.AreEqual("retained recovery file", await File.ReadAllTextAsync(retiredCopy));
 
-        await using var connection = DatabaseEncryptionMigrator.CreateSchemaMigrationConnection(paths.DatabasePath, password, AvailableSpace);
+        await using var connection = SqliteConnectionFactory.CreateSchemaMigrationConnection(paths.DatabasePath, password, AvailableSpace);
         await connection.OpenAsync();
         Assert.AreEqual(13L, await ScalarAsync(connection, "PRAGMA user_version;"));
         Assert.AreEqual("AABB", await ScalarAsync(connection, "SELECT hex(EncryptedUserPasswordsDataPayload) FROM Users;"));
@@ -58,7 +62,7 @@ public sealed class DatabaseSchemaMigratorTests
                 new DatabaseMigrationStoragePolicy(availableSpace: _ => 0)));
         CollectionAssert.AreEqual(sourceConfig, File.ReadAllBytes(paths.DatabaseConfigPath));
         Assert.IsFalse(File.Exists(paths.SchemaMigrationIntentPath));
-        await using (var original = DatabaseEncryptionMigrator.CreateSchemaMigrationConnection(paths.DatabasePath, password, AvailableSpace))
+        await using (var original = SqliteConnectionFactory.CreateSchemaMigrationConnection(paths.DatabasePath, password, AvailableSpace))
         {
             await original.OpenAsync();
             Assert.AreEqual(0L, await ScalarAsync(original, "PRAGMA user_version;"));
@@ -92,7 +96,7 @@ public sealed class DatabaseSchemaMigratorTests
         Assert.IsFalse(File.Exists(paths.SchemaMigrationIntentPath));
         Assert.AreEqual(password, DbConfigManager.GetOrCreateDatabasePassword(paths, protector));
         CollectionAssert.AreEqual(original, File.ReadAllBytes(paths.SchemaMigrationBackupPath));
-        await using var connection = DatabaseEncryptionMigrator.CreateSchemaMigrationConnection(paths.DatabasePath, password, AvailableSpace);
+        await using var connection = SqliteConnectionFactory.CreateSchemaMigrationConnection(paths.DatabasePath, password, AvailableSpace);
         await connection.OpenAsync();
         Assert.AreEqual(13L, await ScalarAsync(connection, "PRAGMA user_version;"));
         Assert.AreEqual("CCDD", await ScalarAsync(connection, "SELECT hex(EnvelopePayload) FROM UserSyncSnapshots;"));
@@ -105,7 +109,7 @@ public sealed class DatabaseSchemaMigratorTests
     {
         var password = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
         var options = new SqliteConnectionStringBuilder(
-            DatabaseEncryptionMigrator.CreateRuntimeConnectionString(paths.DatabasePath, password)) { Pooling = false };
+            SqliteConnectionFactory.CreateRuntimeConnectionString(paths.DatabasePath, password)) { Pooling = false };
         await using (var connection = new SqliteConnectionFactory(options.ToString()).CreateConnection())
         {
             await connection.OpenAsync();

@@ -6,8 +6,6 @@ using PasswordManagerLocal.Common.Backend.Services;
 using System.Security.Cryptography;
 using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -25,7 +23,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_ValidRequest_NormalizesAndPersists()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -34,9 +32,9 @@ public sealed class CustomUserColorServiceTests
             ColorCode = "#ffabcdef"
         }, passwords);
 
-        MSTestAssert.HasCount(1, passwords.CustomColors);
-        MSTestAssert.AreEqual("Personal", passwords.CustomColors[0].ColorName);
-        MSTestAssert.AreEqual("#FFABCDEF", passwords.CustomColors[0].ColorCode);
+        Assert.HasCount(1, passwords.CustomColors);
+        Assert.AreEqual("Personal", passwords.CustomColors[0].ColorName);
+        Assert.AreEqual("#FFABCDEF", passwords.CustomColors[0].ColorCode);
         passwords.CustomColors[0].VerifyIntegrity();
         passwords.VerifyIntegrity();
     }
@@ -45,11 +43,11 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_InvalidRequest_ThrowsAndDoesNotModifyData()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        ExpectThrows<InvalidInputException>(() =>
+        Assert.Throws<InvalidInputException>(() =>
         {
             service.AddCustomUserColor(new NewCustomUserColorRequest
             {
@@ -58,7 +56,7 @@ public sealed class CustomUserColorServiceTests
             }, passwords);
         });
 
-        MSTestAssert.IsEmpty(passwords.CustomColors);
+        Assert.IsEmpty(passwords.CustomColors);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
@@ -67,7 +65,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_DuplicateColorCode_ThrowsCaseInsensitively()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -75,7 +73,7 @@ public sealed class CustomUserColorServiceTests
             ColorCode = "#FF000001"
         }, passwords);
 
-        ExpectThrows<DuplicateCustomUserColorCodeException>(() =>
+        Assert.Throws<DuplicateCustomUserColorCodeException>(() =>
         {
             service.AddCustomUserColor(new NewCustomUserColorRequest
             {
@@ -83,7 +81,7 @@ public sealed class CustomUserColorServiceTests
             }, passwords);
         });
 
-        MSTestAssert.HasCount(1, passwords.CustomColors);
+        Assert.HasCount(1, passwords.CustomColors);
         passwords.VerifyIntegrity();
     }
 
@@ -91,7 +89,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_DuplicateColorName_ThrowsCaseInsensitively()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -100,7 +98,7 @@ public sealed class CustomUserColorServiceTests
             ColorCode = "#FF000001"
         }, passwords);
 
-        ExpectThrows<DuplicateCustomUserColorNameException>(() =>
+        Assert.Throws<DuplicateCustomUserColorNameException>(() =>
         {
             service.AddCustomUserColor(new NewCustomUserColorRequest
             {
@@ -109,8 +107,8 @@ public sealed class CustomUserColorServiceTests
             }, passwords);
         });
 
-        MSTestAssert.HasCount(1, passwords.CustomColors);
-        MSTestAssert.AreEqual("Personal", passwords.CustomColors[0].ColorName);
+        Assert.HasCount(1, passwords.CustomColors);
+        Assert.AreEqual("Personal", passwords.CustomColors[0].ColorName);
         passwords.VerifyIntegrity();
     }
 
@@ -118,7 +116,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_MultipleUnnamedColors_AreAllowed()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -130,8 +128,8 @@ public sealed class CustomUserColorServiceTests
             ColorCode = "#FF000002"
         }, passwords);
 
-        MSTestAssert.HasCount(2, passwords.CustomColors);
-        MSTestAssert.IsTrue(passwords.CustomColors.All(color => color.ColorName is null));
+        Assert.HasCount(2, passwords.CustomColors);
+        Assert.IsTrue(passwords.CustomColors.All(color => color.ColorName is null));
         passwords.VerifyIntegrity();
     }
 
@@ -139,7 +137,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void AddCustomUserColor_WhenLimitReached_ThrowsAndDoesNotModifyData()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         for (var i = 0; i < MaxNumberOfCustomUserColors; i++)
@@ -156,7 +154,7 @@ public sealed class CustomUserColorServiceTests
         }
         passwords.GenerateIntegrityHash();
 
-        ExpectThrows<LimitReachedException>(() =>
+        Assert.Throws<LimitReachedException>(() =>
         {
             service.AddCustomUserColor(new NewCustomUserColorRequest
             {
@@ -165,8 +163,8 @@ public sealed class CustomUserColorServiceTests
             }, passwords);
         });
 
-        MSTestAssert.HasCount(MaxNumberOfCustomUserColors, passwords.CustomColors);
-        MSTestAssert.IsFalse(passwords.CustomColors.Any(color => color.ColorName == "Overflow"));
+        Assert.HasCount(MaxNumberOfCustomUserColors, passwords.CustomColors);
+        Assert.IsFalse(passwords.CustomColors.Any(color => color.ColorName == "Overflow"));
         passwords.VerifyIntegrity();
     }
 
@@ -174,7 +172,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void UpdateCustomUserColor_ValidRequest_CanClearNameAndChangeColorCode()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -191,17 +189,20 @@ public sealed class CustomUserColorServiceTests
             ColorCode = "#ff445566"
         }, passwords);
 
-        MSTestAssert.IsNull(passwords.CustomColors[0].ColorName);
-        MSTestAssert.AreEqual("#FF445566", passwords.CustomColors[0].ColorCode);
+        Assert.IsNull(passwords.CustomColors[0].ColorName);
+        Assert.AreEqual("#FF445566", passwords.CustomColors[0].ColorCode);
         passwords.CustomColors[0].VerifyIntegrity();
         passwords.VerifyIntegrity();
     }
 
 
     [TestMethod]
-    public void UpdateCustomUserColor_DuplicateColorCode_ThrowsAndKeepsOriginalValues()
+    [DataRow(null, "#ff000001", typeof(DuplicateCustomUserColorCodeException))]
+    [DataRow("  primary  ", null, typeof(DuplicateCustomUserColorNameException))]
+    public void UpdateCustomUserColor_DuplicateNameOrCode_ThrowsAndKeepsOriginalValues(
+        string? duplicateName, string? duplicateCode, Type expectedExceptionType)
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -218,62 +219,28 @@ public sealed class CustomUserColorServiceTests
         var secondary = passwords.CustomColors.Single(color => color.ColorName == "Secondary");
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        ExpectThrows<DuplicateCustomUserColorCodeException>(() =>
+        var request = new UpdateCustomUserColorRequest
         {
-            service.UpdateCustomUserColor(new UpdateCustomUserColorRequest
-            {
-                Id = secondary.Id,
-                ColorCode = "#ff000001"
-            }, passwords);
-        });
+            Id = secondary.Id,
+            ColorName = duplicateName,
+            ColorCode = duplicateCode
+        };
+        var failure = Assert.Throws<Exception>(() => service.UpdateCustomUserColor(request, passwords));
+        Assert.AreEqual(expectedExceptionType, failure.GetType());
 
-        MSTestAssert.AreEqual("Secondary", secondary.ColorName);
-        MSTestAssert.AreEqual("#FF000002", secondary.ColorCode);
+        var retained = passwords.CustomColors.Single(color => color.Id == secondary.Id);
+        Assert.AreEqual("Secondary", retained.ColorName);
+        Assert.AreEqual("#FF000002", retained.ColorCode);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
 
-
-    [TestMethod]
-    public void UpdateCustomUserColor_DuplicateColorName_ThrowsAndKeepsOriginalValues()
-    {
-        var service = new CustomUserColorService();
-        var passwords = CreateEmptyPasswords();
-
-        service.AddCustomUserColor(new NewCustomUserColorRequest
-        {
-            ColorName = "Primary",
-            ColorCode = "#FF000001"
-        }, passwords);
-        service.AddCustomUserColor(new NewCustomUserColorRequest
-        {
-            ColorName = "Secondary",
-            ColorCode = "#FF000002"
-        }, passwords);
-
-        var secondary = passwords.CustomColors.Single(color => color.ColorName == "Secondary");
-        var originalHash = passwords.IntegrityHash.ToArray();
-
-        ExpectThrows<DuplicateCustomUserColorNameException>(() =>
-        {
-            service.UpdateCustomUserColor(new UpdateCustomUserColorRequest
-            {
-                Id = secondary.Id,
-                ColorName = "  primary  "
-            }, passwords);
-        });
-
-        MSTestAssert.AreEqual("Secondary", secondary.ColorName);
-        MSTestAssert.AreEqual("#FF000002", secondary.ColorCode);
-        CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
-        passwords.VerifyIntegrity();
-    }
 
 
     [TestMethod]
     public void UpdateCustomUserColor_InvalidRequest_ThrowsAndDoesNotModifyData()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -285,7 +252,7 @@ public sealed class CustomUserColorServiceTests
         var color = passwords.CustomColors[0];
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        ExpectThrows<InvalidInputException>(() =>
+        Assert.Throws<InvalidInputException>(() =>
         {
             service.UpdateCustomUserColor(new UpdateCustomUserColorRequest
             {
@@ -294,8 +261,8 @@ public sealed class CustomUserColorServiceTests
             }, passwords);
         });
 
-        MSTestAssert.AreEqual("Accent", color.ColorName);
-        MSTestAssert.AreEqual("#FFABCDEF", color.ColorCode);
+        Assert.AreEqual("Accent", color.ColorName);
+        Assert.AreEqual("#FFABCDEF", color.ColorCode);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
@@ -304,7 +271,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void DeleteCustomUserColors_MultipleItems_RemovesAllAndCreatesTombstones()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColors(
@@ -320,8 +287,8 @@ public sealed class CustomUserColorServiceTests
 
         service.DeleteCustomUserColors([blueId, redId], passwords);
 
-        MSTestAssert.HasCount(1, passwords.CustomColors);
-        MSTestAssert.AreEqual(greenId, passwords.CustomColors[0].Id);
+        Assert.HasCount(1, passwords.CustomColors);
+        Assert.AreEqual(greenId, passwords.CustomColors[0].Id);
         CollectionAssert.AreEquivalent(
             new[] { blueId, redId },
             passwords.DeletedCustomColors.Select(deleted => deleted.Id).ToArray());
@@ -334,7 +301,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void DeleteCustomUserColors_NonExistingColor_ThrowsWithoutDeletingExistingColors()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -346,14 +313,14 @@ public sealed class CustomUserColorServiceTests
         var existingColorId = passwords.CustomColors[0].Id;
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        ExpectThrows<CustomUserColorNotFoundException>(() =>
+        Assert.Throws<CustomUserColorNotFoundException>(() =>
         {
             service.DeleteCustomUserColors([existingColorId, Guid.NewGuid()], passwords);
         });
 
-        MSTestAssert.HasCount(1, passwords.CustomColors);
-        MSTestAssert.AreEqual(existingColorId, passwords.CustomColors[0].Id);
-        MSTestAssert.IsEmpty(passwords.DeletedCustomColors);
+        Assert.HasCount(1, passwords.CustomColors);
+        Assert.AreEqual(existingColorId, passwords.CustomColors[0].Id);
+        Assert.IsEmpty(passwords.DeletedCustomColors);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
@@ -362,7 +329,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void ExportCustomUserColors_CopiesSelectedColorsWithNewIds()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -375,11 +342,11 @@ public sealed class CustomUserColorServiceTests
         var sourceColor = sourcePasswords.CustomColors[0];
         service.ExportCustomUserColors([sourceColor.Id], sourcePasswords, targetPasswords);
 
-        MSTestAssert.HasCount(1, sourcePasswords.CustomColors);
-        MSTestAssert.HasCount(1, targetPasswords.CustomColors);
-        MSTestAssert.AreNotEqual(sourceColor.Id, targetPasswords.CustomColors[0].Id);
-        MSTestAssert.AreEqual("Work", targetPasswords.CustomColors[0].ColorName);
-        MSTestAssert.AreEqual("#FF123456", targetPasswords.CustomColors[0].ColorCode);
+        Assert.HasCount(1, sourcePasswords.CustomColors);
+        Assert.HasCount(1, targetPasswords.CustomColors);
+        Assert.AreNotEqual(sourceColor.Id, targetPasswords.CustomColors[0].Id);
+        Assert.AreEqual("Work", targetPasswords.CustomColors[0].ColorName);
+        Assert.AreEqual("#FF123456", targetPasswords.CustomColors[0].ColorCode);
         sourcePasswords.VerifyIntegrity();
         targetPasswords.VerifyIntegrity();
     }
@@ -388,7 +355,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void ExportCustomUserColors_DuplicateTargetName_ThrowsWithoutModifyingTarget()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -404,7 +371,7 @@ public sealed class CustomUserColorServiceTests
         }, targetPasswords);
 
         var targetHash = targetPasswords.IntegrityHash.ToArray();
-        ExpectThrows<DuplicateCustomUserColorNameException>(() =>
+        Assert.Throws<DuplicateCustomUserColorNameException>(() =>
         {
             service.ExportCustomUserColors(
                 [sourcePasswords.CustomColors[0].Id],
@@ -412,8 +379,8 @@ public sealed class CustomUserColorServiceTests
                 targetPasswords);
         });
 
-        MSTestAssert.HasCount(1, targetPasswords.CustomColors);
-        MSTestAssert.AreEqual("work", targetPasswords.CustomColors[0].ColorName);
+        Assert.HasCount(1, targetPasswords.CustomColors);
+        Assert.AreEqual("work", targetPasswords.CustomColors[0].ColorName);
         CollectionAssert.AreEqual(targetHash, targetPasswords.IntegrityHash);
         sourcePasswords.VerifyIntegrity();
         targetPasswords.VerifyIntegrity();
@@ -423,7 +390,7 @@ public sealed class CustomUserColorServiceTests
     [TestMethod]
     public void ConvertToCustomUserColorInfoResponses_ReturnsStableSortedResponses()
     {
-        var service = new CustomUserColorService();
+        var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddCustomUserColor(new NewCustomUserColorRequest
@@ -439,21 +406,10 @@ public sealed class CustomUserColorServiceTests
 
         var response = service.ConvertToCustomUserColorInfoResponses(passwords);
 
-        MSTestAssert.HasCount(2, response);
-        MSTestAssert.AreEqual("Personal", response[0].ColorName);
-        MSTestAssert.AreEqual("Work", response[1].ColorName);
+        Assert.HasCount(2, response);
+        Assert.AreEqual("Personal", response[0].ColorName);
+        Assert.AreEqual("Work", response[1].ColorName);
     }
 
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

@@ -247,7 +247,7 @@ public sealed class UserSnapshotPublisherService : IUserSnapshotPublisherService
             _knowledge.Update(localKnowledge);
         if (_deletionBarriers is not null && await _deletionBarriers.ExistsAsync(user.UId, ct))
             throw new InvalidOperationException("Account deletion won the lifecycle race before snapshot publication committed.");
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         return row;
     }
 
@@ -309,7 +309,7 @@ public sealed class UserSnapshotPublisherService : IUserSnapshotPublisherService
                     _snapshots.Update(stale);
                 }
 
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 _recoveryScheduler?.Schedule(user.UId, UserDataRecoveryTrigger.PublisherHealthFailure);
                 throw new InvalidDataException(
                     "Local canonical user data did not pass the snapshot publication health gate.");

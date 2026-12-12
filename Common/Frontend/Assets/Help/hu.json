@@ -88,7 +88,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Add meg a profil adatait",
-          "body": "A Bejelentkezés képernyőn válaszd az Új fiók létrehozása lehetőséget. Adj meg felhasználónevet, e-mail-címet, keresztnevet és vezetéknevet. Kezeld bizalmasan a felhasználónevedet. A profil létrehozása előtt tárold biztonságosan a felhasználónevedet és a mesterjelszavadat."
+          "body": "A Bejelentkezés képernyőn válaszd az Új fiók létrehozása lehetőséget. Adj meg felhasználónevet és keresztnevet. A vezetéknév és az e-mail-cím megadása nem kötelező. Ezeket később a Személyes adatok szerkesztése alatt is megadhatod, módosíthatod vagy törölheted. Kezeld bizalmasan a felhasználónevedet. A profil létrehozása előtt tárold biztonságosan a felhasználónevedet és a mesterjelszavadat."
         },
         {
           "id": "master",
@@ -504,7 +504,7 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "A leválasztás hatása kommunikációval jut el más eszközökre",
-          "body": "A leválasztás akkor jut el a többi telepítésre, amikor azok kommunikálni tudnak. Egy offline telepítés még nem feltétlenül értesült róla. Az aláírt leválasztás alkalmazása után a helyi példánya a bejelentkezési képernyőn törölhető a felhasználónévvel, mesterjelszóval és külön tudomásulvétellel. A többi helyi profil megmarad, a telepítés azonossága nem újul meg. A leválasztott azonosság nem csatlakozhat újra. Friss beállításhoz újratelepítés vagy minden alkalmazásadat törlése is szükséges lehet, ami minden helyi profilt érint; előbb őrizd meg az adataikat. Ezután egy ép, engedélyezett eszközön kifejezetten használd a + (Eszköz hozzáadása) műveletet, és hagyd jóvá a friss telepítést."
+          "body": "A leválasztás akkor jut el a többi telepítésre, amikor azok kommunikálni tudnak. Egy offline telepítés még nem feltétlenül értesült róla. Amikor a telepítés alkalmazza a rá vonatkozó aláírt leválasztást, az alkalmazás kijelentkezteti, és automatikusan törli az adott profil helyi példányát. A csak ott mentett módosítások elvesznek. A leválasztott azonosság nem csatlakozhat újra. Friss beállításhoz újratelepítés vagy minden alkalmazásadat törlése is szükséges lehet, ami minden helyi profilt érint; előbb őrizd meg az adataikat. Ezután egy ép, engedélyezett eszközön kifejezetten használd a + (Eszköz hozzáadása) műveletet, és hagyd jóvá a friss telepítést."
         }
       ],
       "relatedTopicIds": [

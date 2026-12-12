@@ -40,7 +40,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
 
         await AddPendingAsync(database, CreateEnvelope(user, firstOrigin.DeviceId, firstOrigin.InstanceId, 2, firstSigningKey, 0x21));
         await AddPendingAsync(database, CreateEnvelope(user, secondOrigin.DeviceId, secondOrigin.InstanceId, 5, secondSigningKey, 0x52));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         await using var changeSubscription = changeHub.Subscribe(user.UId, capacity: 8);
 
@@ -162,7 +162,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
 
         await AddPendingAsync(database, CreateEnvelope(user, firstOrigin.DeviceId, firstOrigin.InstanceId, 2, firstSigningKey, 0x21));
         await AddPendingAsync(database, CreateEnvelope(user, secondOrigin.DeviceId, secondOrigin.InstanceId, 5, secondSigningKey, 0x52));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var lifecycle = new UserLifecycleCoordinator();
         var bundleSync = new FakeUserDataBundleSyncService
@@ -239,7 +239,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
 
         await AddPendingAsync(database, CreateEnvelope(user, validOrigin.DeviceId, validOrigin.InstanceId, 3, validSigningKey, 0x33));
         await AddPendingAsync(database, CreateEnvelope(user, invalidOrigin.DeviceId, invalidOrigin.InstanceId, 4, invalidEnvelopeKey, 0x44));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var lifecycle = new UserLifecycleCoordinator();
         var publisher = new UserSnapshotPublisherService(
@@ -291,7 +291,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             localIdentity,
             (origin.DeviceId, origin.InstanceId, originSigningKey));
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 6, originSigningKey, 0x66));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var lifecycle = new UserLifecycleCoordinator();
         var queue = new FakeSyncQueueWriterService();
@@ -348,7 +348,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         var user = await AddUserAndMembershipAsync(database, localIdentity, (origin.DeviceId, origin.InstanceId, originSigningKey));
         var originalGeneral = user.EncryptedGeneralUserDataPayload.ToArray();
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 9, originSigningKey, 0x99));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var lifecycle = new UserLifecycleCoordinator();
         var bundleSync = new FakeUserDataBundleSyncService
@@ -402,7 +402,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             localIdentity,
             (origin.DeviceId, origin.InstanceId, originSigningKey));
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 7, originSigningKey, 0x77));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var lifecycle = new UserLifecycleCoordinator();
         var faultService = new UserSyncFaultService(database.UserSyncFaults);
@@ -482,7 +482,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             (badOrigin.DeviceId, badOrigin.InstanceId, badSigningKey));
         await AddPendingAsync(database, CreateEnvelope(user, goodOrigin.DeviceId, goodOrigin.InstanceId, 3, goodSigningKey, 0x31));
         await AddPendingAsync(database, CreateEnvelope(user, badOrigin.DeviceId, badOrigin.InstanceId, 4, badSigningKey, 0x41));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var lifecycle = new UserLifecycleCoordinator();
         var faultService = new UserSyncFaultService(database.UserSyncFaults);
@@ -564,7 +564,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             localIdentity,
             (origin.DeviceId, origin.InstanceId, originSigningKey));
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 8, originSigningKey, 0x88));
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var lifecycle = new UserLifecycleCoordinator();
         var faultService = new UserSyncFaultService(database.UserSyncFaults);
@@ -677,7 +677,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
                 isGenesis: false);
         }
 
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         return await database.Users.GetByIdAsync(user.UId)
             ?? throw new InvalidOperationException("The test user could not be reloaded.");
     }

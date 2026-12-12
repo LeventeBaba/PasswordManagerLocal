@@ -299,7 +299,7 @@ public sealed class OutgoingDeltaBuilderService : IOutgoingDeltaBuilderService
 
         if (item.ModelType == SyncModelType.User)
         {
-            var user = await _users.GetByIdAsNoTrackingWithRelationsAsync(item.ModelId, ct);
+            var user = await _users.GetDetachedByIdWithRelationsAsync(item.ModelId, ct);
             if (user is null)
                 throw new InvalidOperationException("User sync source was not found.");
 
@@ -310,7 +310,7 @@ public sealed class OutgoingDeltaBuilderService : IOutgoingDeltaBuilderService
 
         if (item.ModelType == SyncModelType.Device)
         {
-            var sourceDevice = await _devices.GetByIdAsNoTrackingWithUserDevicesAsync(item.ModelId, ct);
+            var sourceDevice = await _devices.GetDetachedByIdWithUserDevicesAsync(item.ModelId, ct);
             if (sourceDevice is null)
                 throw new InvalidOperationException("Device sync source was not found.");
 

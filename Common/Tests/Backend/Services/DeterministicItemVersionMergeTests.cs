@@ -54,6 +54,8 @@ public sealed class DeterministicItemVersionMergeTests
         using var b = General("B", DateTime.UnixEpoch, bVersion);
         b.RegistrationTimeZoneId = "Europe/Budapest";
         b.RegistrationDeviceType = DeviceType.AndroidMobile;
+        b.LastName = string.Empty;
+        b.Email = string.Empty;
         b.GenerateIntegrityHash();
         var aHash = new byte[] { 1, 2, 3 };
         var aSalt = new byte[] { 4, 5, 6 };
@@ -76,6 +78,8 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.AreEqual("B", forwardData.Username);
         MSTestAssert.AreEqual("Europe/Budapest", forwardData.RegistrationTimeZoneId);
         MSTestAssert.AreEqual(DeviceType.AndroidMobile, forwardData.RegistrationDeviceType);
+        MSTestAssert.AreEqual(string.Empty, forwardData.LastName);
+        MSTestAssert.AreEqual(string.Empty, forwardData.Email);
     }
 
     [TestMethod]
@@ -204,7 +208,7 @@ public sealed class DeterministicItemVersionMergeTests
 
         MSTestAssert.AreEqual(passwordVersion, local.Passwords.Single().Version);
         CollectionAssert.AreEqual(new[] { tagId }, local.Passwords.Single().TagIds);
-        var response = new PasswordService().ConvertToPasswordInfoResponses(local).Single();
+        var response = new PasswordService(new EphemeralSyncVersionClockService()).ConvertToPasswordInfoResponses(local).Single();
         MSTestAssert.IsEmpty(response.TagIds);
     }
 

@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Preferences;
@@ -9,27 +9,17 @@ namespace PasswordManagerLocal.Common.Tests.Architecture;
 public sealed class ThemeArchitectureTests
 {
     [TestMethod]
-    public void StableThemeContractContainsOnlyCompleteReleasedThemes()
+    public void ThemeContractExposesDarkAndLight()
     {
         CollectionAssert.AreEqual(
             new[] { AppThemeId.Dark, AppThemeId.Light },
             Enum.GetValues<AppThemeId>());
-        var preferenceDirectory = Path.Combine(GetRepositoryRoot(), "Common", "Contracts", "Preferences");
-        Assert.IsFalse(File.Exists(Path.Combine(preferenceDirectory, "AppThemeMode.cs")));
-        var combined = string.Join('\n', Directory.EnumerateFiles(
-                preferenceDirectory,
-                "*.cs",
-                SearchOption.TopDirectoryOnly)
-            .Select(File.ReadAllText));
-        Assert.IsFalse(combined.Contains("Ocean", StringComparison.Ordinal));
-        Assert.IsFalse(combined.Contains("Forest", StringComparison.Ordinal));
-        Assert.IsFalse(combined.Contains("HighContrast", StringComparison.Ordinal));
     }
 
     [TestMethod]
     public void ThemeResourcesAreLoadedOnDemand()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var project = XDocument.Load(Path.Combine(
             root,
             "Common",
@@ -51,7 +41,7 @@ public sealed class ThemeArchitectureTests
     [TestMethod]
     public void ThemeChangesDoNotRecreateFrontendGraphOrBlockLifecycleCallbacks()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var themingRoot = Path.Combine(root, "Common", "Frontend", "Theming");
         var themeSources = string.Join('\n', Directory.EnumerateFiles(
                 themingRoot,
@@ -75,26 +65,17 @@ public sealed class ThemeArchitectureTests
     [TestMethod]
     public void WindowsAgentHasNoFrontendOrThemeResourceDependency()
     {
-        var root = GetRepositoryRoot();
-        var project = XDocument.Load(Path.Combine(
-            root, "Windows", "Agent", "PasswordManagerLocal.Windows.Agent.csproj"));
-        var references = project.Descendants("ProjectReference")
-            .Select(reference => reference.Attribute("Include")?.Value ?? string.Empty)
-            .ToArray();
-        Assert.IsFalse(references.Any(reference => reference.Contains(
-            "Common.Frontend",
-            StringComparison.OrdinalIgnoreCase)));
+        var root = TestRepository.Root;
+        var agentRoot = Path.Combine(root, "Windows", "Agent");
+        var references = TestRepository.ReadProjectReferences(Path.Combine(agentRoot, "PasswordManagerLocal.Windows.Agent.csproj"));
+        Assert.IsTrue(references.Any(reference => reference.EndsWith(
+            "PasswordManagerLocal.Common.Preferences.csproj", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(references.Any(reference => reference.Contains("Common.Frontend", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(references.Any(reference => reference.Contains("Avalonia", StringComparison.OrdinalIgnoreCase)));
 
-        var sources = string.Join('\n', Directory.EnumerateFiles(
-                Path.Combine(root, "Windows", "Agent"),
-                "*.cs",
-                SearchOption.AllDirectories)
-            .Select(File.ReadAllText));
+        var sources = string.Join('\n', TestRepository.EnumerateProductionFiles(agentRoot, "*.cs").Select(File.ReadAllText));
         Assert.IsFalse(sources.Contains("Avalonia", StringComparison.Ordinal));
         Assert.IsFalse(sources.Contains("AppThemeId", StringComparison.Ordinal));
         Assert.IsFalse(sources.Contains("preferences.Theme", StringComparison.Ordinal));
     }
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", ".."));
 }

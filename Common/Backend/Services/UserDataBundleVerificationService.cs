@@ -255,15 +255,10 @@ public sealed class UserDataBundleVerificationService : IUserDataBundleVerificat
         UserSyncKeyConfidence keyConfidence,
         CancellationToken ct) where T : class, IDisposable
     {
-        T? value;
+        T value;
         try
         {
-            if (encrypted.Length == 0 || rawKey.Length == 0)
-                throw new UnauthorizedAccessException();
-            using var blobKey = EncryptionKey.FromRaw(rawKey);
-            value = await DecryptDecompressDeserializeAsync(encrypted, blobKey, typeInfo, ct: ct);
-            if (value is null)
-                throw new UnauthorizedAccessException();
+            value = await UserDataBlobCodec.DecryptChildAsync(encrypted, rawKey, typeInfo, ct);
         }
         catch (Exception ex) when (IsDecryptFailure(ex))
         {

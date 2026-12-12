@@ -89,7 +89,7 @@ public sealed class UserLoginIdentityProjectionService : IUserLoginIdentityProje
             async token =>
             {
                 var result = await RecalculateCoreAsync(userId, token);
-                await _uow.SaveChangesAsync(token);
+                await _uow.FlushWritesAsync(token);
                 return result;
             },
             ct);
@@ -106,7 +106,7 @@ public sealed class UserLoginIdentityProjectionService : IUserLoginIdentityProje
         foreach (var id in await _users.ListUserIdsAsync(ct))
         {
             if (_deletionBarriers is not null && await _deletionBarriers.ExistsAsync(id, ct)) continue;
-            var user = await _users.GetByIdAsNoTrackingAsync(id, ct);
+            var user = await _users.GetDetachedByIdAsync(id, ct);
             if (user is null) continue;
             if (_controlStates is not null && (await _controlStates.GetAsync(id, ct))?.HasConflict == true)
                 continue;
@@ -444,17 +444,9 @@ public sealed class UserLoginIdentityProjectionService : IUserLoginIdentityProje
 
     private UserSnapshotEnvelope DeserializeAndValidate(UserSyncSnapshot row)
     {
-        if (row.EnvelopePayload.Length == 0 || row.EnvelopePayload.Length > Constants.SyncConstants.MaxUserSnapshotEnvelopeBytes)
-            throw new InvalidDataException("The stored user snapshot envelope size is invalid.");
-        var envelope = JsonSerializer.Deserialize(row.EnvelopePayload, BackendJsonSerializerContext.Default.UserSnapshotEnvelope)
-            ?? throw new InvalidDataException("The stored user snapshot envelope is invalid.");
+        var envelope = UserSnapshotEnvelopeUtil.ReadStoredEnvelope(row.EnvelopePayload);
         UserSnapshotEnvelopeUtil.ValidateStructureAndHash(envelope);
-        if (row.UserId != envelope.UserId ||
-            row.OriginDeviceId != envelope.OriginDeviceId ||
-            row.OriginInstanceId != envelope.OriginInstanceId ||
-            row.OriginRevision != envelope.OriginRevision ||
-            row.UserKeyEpoch != envelope.UserKeyEpoch ||
-            row.MembershipEpoch != envelope.MembershipEpoch ||
+        if (!UserSnapshotEnvelopeUtil.MatchesStoredIdentity(row, envelope) ||
             !Hashing.Verify(row.SnapshotHash, envelope.SnapshotHash))
             throw new InvalidDataException("The stored snapshot row conflicts with its immutable signed envelope.");
         return envelope;

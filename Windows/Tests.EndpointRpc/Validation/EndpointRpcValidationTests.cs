@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
@@ -35,6 +36,54 @@ public sealed class EndpointRpcValidationTests
             {
                 Result = new SelfDiagnosticsResultResponse { Healthy = true, RecoveryPlanId = new string('A', 64) }
             }));
+    }
+
+    [TestMethod]
+    public void ProfileResponse_AllowsEmptyOptionalFieldsAndValidatesProvidedValues()
+    {
+        var response = new GetUserProfileInfoEndpointResponse
+        {
+            Profile = new UserProfileInfoResponse
+            {
+                UId = EndpointRpcTestData.ItemId,
+                Username = "ValidUser1",
+                FirstName = "Alice",
+                RegistrationDate = DateTime.UnixEpoch,
+                RegistrationTimeZoneId = "UTC",
+                RegistrationDeviceType = DeviceType.WindowsPc
+            }
+        };
+        var serializer = new EndpointRpcSerializer();
+        var typeInfo = EndpointRpcJsonContext.Default.GetUserProfileInfoEndpointResponse;
+        var decoded = serializer.Deserialize(serializer.Serialize(response, typeInfo), typeInfo);
+
+        _validator.ValidateResponse(EndpointOperationId.GetUserProfileInfo, decoded);
+        Assert.AreEqual(string.Empty, decoded.Profile.LastName);
+        Assert.AreEqual(string.Empty, decoded.Profile.Email);
+
+        decoded.Profile.Email = "invalid-address";
+        Assert.ThrowsExactly<EndpointRpcPayloadException>(() =>
+            _validator.ValidateResponse(EndpointOperationId.GetUserProfileInfo, decoded));
+    }
+
+    [TestMethod]
+    public void ProfileUpdateRequest_RetainsTheDifferenceBetweenClearedAndOmittedFields()
+    {
+        var request = new UpdateUserProfileInfoEndpointRequest
+        {
+            Request = new UpdateUserProfileRequest
+            {
+                Token = EndpointRpcTestData.Token,
+                NewEamil = string.Empty
+            }
+        };
+        var serializer = new EndpointRpcSerializer();
+        var typeInfo = EndpointRpcJsonContext.Default.UpdateUserProfileInfoEndpointRequest;
+        var decoded = serializer.Deserialize(serializer.Serialize(request, typeInfo), typeInfo);
+
+        _validator.ValidateRequest(EndpointOperationId.UpdateUserProfileInfo, decoded);
+        Assert.AreEqual(string.Empty, decoded.Request.NewEamil);
+        Assert.IsNull(decoded.Request.NewLastName);
     }
 
     [TestMethod]

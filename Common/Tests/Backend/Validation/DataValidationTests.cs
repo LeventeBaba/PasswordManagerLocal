@@ -50,6 +50,48 @@ public sealed class DataValidationTests
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
+    public void RegistrationRequest_OnlyValidatesOptionalFieldsWhenProvided()
+    {
+        var request = new RegistrationRequest
+        {
+            Username = "alice",
+            FirstName = "Alice",
+            Password = Encoding.UTF8.GetBytes("TestPassword123456")
+        };
+        MSTestAssert.IsTrue(request.Validate(out var validErrors));
+        MSTestAssert.IsEmpty(validErrors);
+
+        request.FirstName = string.Empty;
+        request.Email = "alice@examplecom";
+        request.LastName = "Liddell2";
+        MSTestAssert.IsFalse(request.Validate(out var invalidErrors));
+        CollectionAssert.AreEquivalent(new[] { "FirstName", "Email", "LastName" }, invalidErrors);
+    }
+
+    [TestMethod]
+    [TestCategory("Backend")]
+    [TestCategory("Unit")]
+    public void UpdateUserProfileRequest_AllowsClearingOnlyOptionalFields()
+    {
+        var request = new UpdateUserProfileRequest
+        {
+            Token = Guid.NewGuid(),
+            NewEamil = string.Empty,
+            NewLastName = " "
+        };
+        MSTestAssert.IsTrue(request.Validate(out var validErrors));
+        MSTestAssert.IsEmpty(validErrors);
+
+        request.newFirstName = string.Empty;
+        request.NewEamil = "alice@examplecom";
+        request.NewLastName = "Liddell2";
+        MSTestAssert.IsFalse(request.Validate(out var invalidErrors));
+        CollectionAssert.AreEquivalent(new[] { "FirstName", "Email", "LastName" }, invalidErrors);
+    }
+
+    [TestMethod]
+    [TestCategory("Backend")]
+    [TestCategory("Unit")]
     public void IsValidARGBColor_RequiresHashAndExactlyEightHexDigits()
     {
         MSTestAssert.IsTrue(DataValidation.IsValidARGBColor("#00FF7FA0"));

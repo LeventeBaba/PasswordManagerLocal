@@ -39,7 +39,7 @@
               <Border Classes="toolbarGroup" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="4">
                   <TextBlock Text="{Binding EmailLabel}" Classes="subtleText" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding Email}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding EmailText}" TextWrapping="Wrap" FontWeight="SemiBold" />
                 </StackPanel>
               </Border>
               <Border Classes="toolbarGroup" HorizontalAlignment="Stretch">
@@ -51,7 +51,7 @@
               <Border Classes="toolbarGroup" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="4">
                   <TextBlock Text="{Binding LastNameLabel}" Classes="subtleText" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding LastName}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding LastNameText}" TextWrapping="Wrap" FontWeight="SemiBold" />
                 </StackPanel>
               </Border>
               <Border Classes="toolbarGroup" HorizontalAlignment="Stretch">

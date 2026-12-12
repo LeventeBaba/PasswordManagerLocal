@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Persistence;
@@ -17,6 +18,29 @@ namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 public sealed class SqliteBoundedVfsTests
 {
     [TestMethod]
+    public async Task EncryptedVfsIsRegisteredBeforeOpeningSharedMemoryConnections()
+    {
+        var factory = new SqliteConnectionFactory(
+            $"Data Source=VfsRegistration-{Guid.NewGuid():N};Mode=Memory;Cache=Shared;Pooling=False",
+            physicalLimits: new(TemporaryBytes: 16 * 1024 * 1024));
+        await using var anchor = factory.CreateConnection();
+        var vfsName = new SqliteConnectionStringBuilder(anchor.ConnectionString).Vfs
+            ?? throw new AssertFailedException("The connection must specify its SQLite VFS.");
+        var registeredVfs = FindVfs(vfsName);
+        Assert.AreNotEqual(IntPtr.Zero, registeredVfs, "The SQLite3MC wrapper must exist before the first connection opens.");
+
+        await anchor.OpenAsync();
+        await AppDatabaseInitializer.InitializeAsync(anchor);
+        await using var reader = factory.CreateConnection();
+        await reader.OpenAsync();
+        Assert.AreEqual(0L, await ScalarAsync(reader, "SELECT COUNT(*) FROM Devices;"));
+        Assert.AreEqual(registeredVfs, FindVfs(vfsName));
+    }
+
+    [DllImport("sqlite3mc", EntryPoint = "sqlite3_vfs_find", CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr FindVfs([MarshalAs(UnmanagedType.LPUTF8Str)] string name);
+
+    [TestMethod]
     public async Task NativeFull_RollsBackStagedRowsAndAccounting_WithoutPublishingAChange()
     {
         const long limit = 1024 * 1024;
@@ -34,7 +58,7 @@ public sealed class SqliteBoundedVfsTests
         foreach (var id in devices)
             session.Stage<Device>(SqliteMutation.Operation.Update,
                 "UPDATE Devices SET PublicKey = zeroblob(60000) WHERE Id = $id;", null, null, ("$id", id.ToString()));
-        var failure = await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
         Assert.IsTrue(failure.InnerException is SqliteException { SqliteErrorCode: 13 },
             "The flush must reach native SQLITE_FULL rather than a logical budget or row-contract rejection.");
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
@@ -244,7 +268,7 @@ public sealed class SqliteBoundedVfsTests
         var directory = Path.Combine(Path.GetTempPath(), "pml-native-encrypted-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "vault # ő.db");
-        var factory = new SqliteConnectionFactory(DatabaseEncryptionMigrator.CreateRuntimeConnectionString(path, "first-key"));
+        var factory = new SqliteConnectionFactory(SqliteConnectionFactory.CreateRuntimeConnectionString(path, "first-key"));
         try
         {
             await using (var connection = factory.CreateConnection())
@@ -257,7 +281,7 @@ public sealed class SqliteBoundedVfsTests
                 await ExecuteAsync(connection, "PRAGMA rekey = 'second-key';");
             }
             SqliteConnection.ClearAllPools();
-            var updated = new SqliteConnectionFactory(DatabaseEncryptionMigrator.CreateRuntimeConnectionString(path, "second-key"));
+            var updated = new SqliteConnectionFactory(SqliteConnectionFactory.CreateRuntimeConnectionString(path, "second-key"));
             await using (var reopened = updated.CreateConnection())
             {
                 await reopened.OpenAsync();

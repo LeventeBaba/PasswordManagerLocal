@@ -18,6 +18,16 @@ public sealed class FakeUserSyncSnapshotRepository : IUserSyncSnapshotRepository
             item.OriginInstanceId == originInstanceId && item.UserKeyEpoch == userKeyEpoch &&
             item.OriginRevision == originRevision));
 
+    public async Task<byte[]?> ReadInventoryEnvelopeAsync(UserSnapshotInventoryMetadata selected, CancellationToken ct = default)
+    {
+        var row = await GetExactAsync(selected.UserId, selected.OriginDeviceId, selected.OriginInstanceId,
+            selected.UserKeyEpoch, selected.OriginRevision, ct);
+        return row is not null && row.MembershipEpoch == selected.MembershipEpoch && row.Status == selected.Status &&
+               row.SnapshotHash.AsSpan().SequenceEqual(selected.SnapshotHash) &&
+               row.OriginSignPublicKey.AsSpan().SequenceEqual(selected.OriginSignPublicKey)
+            ? row.EnvelopePayload : null;
+    }
+
     public Task<IReadOnlyList<UserSyncSnapshot>> ListPendingAsync(Guid userId, long userKeyEpoch, long membershipEpoch, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<UserSyncSnapshot>>(_items.Where(item =>
             item.UserId == userId && item.UserKeyEpoch == userKeyEpoch &&

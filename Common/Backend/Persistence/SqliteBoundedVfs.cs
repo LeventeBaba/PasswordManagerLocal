@@ -46,6 +46,7 @@ internal static unsafe class SqliteBoundedVfs
                 !platformName.StartsWith("win32", StringComparison.Ordinal))
                 throw new InvalidOperationException("The bounded SQLite VFS requires the supported Unix or Windows platform VFS.");
             name = "pml-bounded-" + Registrations.Count;
+            var encryptedName = cipherPrefix + name;
             var state = new VfsState(parent, limits);
             var handle = GCHandle.Alloc(state);
             var vfs = (Vfs*)NativeMemory.AllocZeroed((nuint)sizeof(Vfs));
@@ -74,15 +75,29 @@ internal static unsafe class SqliteBoundedVfs
                 vfs->GetSystemCall = &GetSystemCall;
                 vfs->NextSystemCall = &NextSystemCall;
             }
-            if (Native.Register(vfs, 0) != Ok)
+            var registered = false;
+            try
             {
-                Marshal.FreeCoTaskMem((nint)vfs->Name);
-                NativeMemory.Free(vfs);
-                handle.Free();
-                throw new InvalidOperationException("The bounded SQLite VFS could not be registered.");
+                if (Native.Register(vfs, 0) != Ok)
+                    throw new InvalidOperationException("The bounded SQLite VFS could not be registered.");
+                registered = true;
+
+                // Concurrent first opens could create duplicate wrappers for the same name.
+                // SQLite shared caches compare VFS pointers, so register the wrapper here.
+                if (Native.CreateCipherVfs(vfs->Name, 0) != Ok)
+                    throw new InvalidOperationException("The encryption wrapper for the bounded SQLite VFS could not be registered.");
             }
-            // SQLite3MC creates the encryption layer over this named VFS on first open.
-            var encryptedName = cipherPrefix + name;
+            catch
+            {
+                if (!registered || Native.Unregister(vfs) == Ok)
+                {
+                    Marshal.FreeCoTaskMem((nint)vfs->Name);
+                    NativeMemory.Free(vfs);
+                    handle.Free();
+                }
+                throw;
+            }
+
             Registrations.Add(limits, encryptedName);
             return encryptedName;
         }
@@ -399,5 +414,10 @@ internal static unsafe class SqliteBoundedVfs
         internal static extern Vfs* Find(byte* name);
         [DllImport("sqlite3mc", EntryPoint = "sqlite3_vfs_register", CallingConvention = CallingConvention.Cdecl)]
         internal static extern int Register(Vfs* vfs, int makeDefault);
+
+        [DllImport("sqlite3mc", EntryPoint = "sqlite3_vfs_unregister", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int Unregister(Vfs* vfs);
+        [DllImport("sqlite3mc", EntryPoint = "sqlite3mc_vfs_create", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int CreateCipherVfs(byte* baseName, int makeDefault);
     }
 }

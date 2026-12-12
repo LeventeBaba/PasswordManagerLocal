@@ -155,7 +155,7 @@ public sealed class NetworkDeltaLifecycleService : INetworkDeltaLifecycleService
             _userDevices.Delete(deletedUserDevice);
         }
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
 

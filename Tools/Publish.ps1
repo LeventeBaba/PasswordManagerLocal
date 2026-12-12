@@ -53,13 +53,13 @@ function Write-Usage {
     Write-Host '  .\publish.cmd -W -ReadyToRun   Publish the Windows frontend and Agent with ReadyToRun'
     Write-Host '  .\publish.cmd -W -NativeAOT    Publish one native Windows executable for both roles'
     Write-Host '  .\publish.cmd -W -SignWindows  Publish Windows with verified Authenticode signatures'
-    Write-Host '  .\publish.cmd -M           Publish Windows Native AOT as a Microsoft Store MSIX'
+    Write-Host '  .\publish.cmd -M           Publish x64 and ARM64 Native AOT Microsoft Store MSIX packages'
     Write-Host '                             Uses the current product and its local Store identity.'
     Write-Host '                             Optional: -StoreIdentityPath <json>'
-    Write-Host '  .\publish.cmd -M -StoreTest  Build an MSIX with a local test identity'
+    Write-Host '  .\publish.cmd -M -StoreTest  Build both MSIX packages with a local test identity'
     Write-Host '  .\publish.cmd -A           Publish an ARM64 APK supporting Android 10 and later'
     Write-Host '  .\publish.cmd -A 16        Publish an ARM64 APK requiring Android 16 or later'
-    Write-Host '  .\publish.cmd -G [10-16]   Publish a signed ARM64 Android App Bundle for Google Play'
+    Write-Host '  .\publish.cmd -G [10-16]   Publish one signed Android App Bundle for ARM, ARM64, x86 and x64'
     Write-Host '  .\publish.cmd -F [10-16]   Publish Windows x64 and an Android APK'
     Write-Host ''
     Write-Host 'The Android number selects the minimum installable Android version.'
@@ -341,7 +341,6 @@ function Publish-AndroidApp {
         '--verbosity', 'normal',
         '-c', 'Release',
         '-f', $script:AndroidTargetFramework,
-        '-r', 'android-arm64',
         '-t:SignAndroidPackage',
         '-p:AndroidKeyStore=true',
         "-p:JavaSdkDirectory=$script:AndroidJavaSdkDirectory",
@@ -358,7 +357,6 @@ function Publish-AndroidApp {
     Write-Host ''
     Write-Host "Android compile/target version: Android 16 (API $($script:AndroidTargetApiLevel))"
     Write-Host "Android minimum install version: Android $($Settings.Version) (API $($Settings.MinimumApiLevel))"
-    Write-Host "Android CPU architecture: $script:AndroidAbi"
 
     if ($AppBundle) {
         $bundleOutput = Join-Path (Join-Path $publishRoot 'google-play') $versionDirectory
@@ -366,6 +364,7 @@ function Publish-AndroidApp {
         return
     }
 
+    Write-Host "Android CPU architecture: $script:AndroidAbi"
     $outputRoot = Join-Path $publishRoot $versionDirectory
     $architectureOutput = Join-Path $outputRoot $script:AndroidAbi
     $targetBinRoot = Join-Path $script:Root "Android\Frontend\bin\Release\$($script:AndroidTargetFramework)"
@@ -381,6 +380,7 @@ function Publish-AndroidApp {
     New-Item -ItemType Directory -Path $architectureOutput -Force | Out-Null
 
     $buildArguments += @(
+        '-r', 'android-arm64',
         '-p:AndroidUseApkSigner=true',
         "-p:ApkSignerJar=$script:AndroidApkSignerJar",
         "-p:AndroidArtifactsPublishDir=$architectureOutput"
@@ -429,7 +429,7 @@ function Publish-GooglePlayBundle {
 
     $bundleConfig = Join-Path $PSScriptRoot 'Android\GooglePlayBundleConfig.json'
     $staging = Join-Path $script:Root ('artifacts\g\' + [Guid]::NewGuid().ToString('N'))
-    $finalName = "PasswordManagerLocal-google-play-${script:AndroidAbi}-signed.aab"
+    $finalName = 'PasswordManagerLocal-google-play-signed.aab'
     $finalPath = Join-Path $OutputRoot $finalName
 
     try {

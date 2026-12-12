@@ -13,8 +13,6 @@ public sealed class BackendStoragePaths
 
         RootDirectory = Directory.CreateDirectory(rootDirectory).FullName;
         DatabasePath = Path.Combine(RootDirectory, ApplicationFileNames.DbFileName);
-        DatabaseMigrationTempPath = $"{DatabasePath}.sqlite3mc-migration.tmp";
-        DatabaseMigrationBackupPath = $"{DatabasePath}.sqlcipher-migration.bak";
         DatabaseWalPath = $"{DatabasePath}-wal";
         DatabaseShmPath = $"{DatabasePath}-shm";
         DatabaseJournalPath = $"{DatabasePath}-journal";
@@ -25,8 +23,6 @@ public sealed class BackendStoragePaths
 
     public string RootDirectory { get; }
     public string DatabasePath { get; }
-    public string DatabaseMigrationTempPath { get; }
-    public string DatabaseMigrationBackupPath { get; }
     public string DatabaseWalPath { get; }
     public string DatabaseShmPath { get; }
     public string DatabaseJournalPath { get; }
@@ -38,6 +34,33 @@ public sealed class BackendStoragePaths
     internal string SchemaMigrationConfigBackupPath => $"{DatabaseConfigPath}.schema-backup";
     internal string SchemaMigrationConfigStagePath => $"{DatabaseConfigPath}.schema-stage";
     public string LogsDirectory { get; }
+
+    internal IEnumerable<string> EnumerateDatabaseImageFiles()
+    {
+        yield return DatabasePath;
+        yield return DatabaseWalPath;
+        yield return DatabaseShmPath;
+        yield return DatabaseJournalPath;
+        foreach (var path in EnumerateDatabaseCopyFiles())
+            yield return path;
+    }
+
+    internal IEnumerable<string> EnumerateDatabaseCopyFiles()
+    {
+        // Recognize files left by older versions so startup preserves them and an explicit
+        // reset can erase them along with the active vault.
+        foreach (var path in new[]
+                 {
+                     SchemaMigrationStagePath, SchemaMigrationBackupPath,
+                     $"{DatabasePath}.sqlite3mc-migration.tmp", $"{DatabasePath}.sqlcipher-migration.bak"
+                 })
+        {
+            yield return path;
+            yield return $"{path}-wal";
+            yield return $"{path}-shm";
+            yield return $"{path}-journal";
+        }
+    }
 
     public string GetTemporaryDatabaseConfigSearchPattern() =>
         $"{ApplicationFileNames.DbConfigFileName}.*.tmp";

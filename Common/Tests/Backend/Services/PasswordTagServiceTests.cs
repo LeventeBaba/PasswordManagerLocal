@@ -7,8 +7,6 @@ using System.Security.Cryptography;
 using System.Text;
 using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -26,7 +24,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_ValidRequest_NormalizesAndPersists()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -35,9 +33,9 @@ public sealed class PasswordTagServiceTests
             Color = "#ff123456"
         }, passwords);
 
-        MSTestAssert.HasCount(1, passwords.Tags);
-        MSTestAssert.AreEqual("Work", passwords.Tags[0].Name);
-        MSTestAssert.AreEqual("#FF123456", passwords.Tags[0].Color);
+        Assert.HasCount(1, passwords.Tags);
+        Assert.AreEqual("Work", passwords.Tags[0].Name);
+        Assert.AreEqual("#FF123456", passwords.Tags[0].Color);
         passwords.Tags[0].VerifyIntegrity();
         passwords.VerifyIntegrity();
     }
@@ -46,7 +44,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_DuplicateName_ThrowsCaseInsensitively()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -55,7 +53,7 @@ public sealed class PasswordTagServiceTests
             Color = "#FF000001"
         }, passwords);
 
-        ExpectThrows<DuplicatePasswordTagNameException>(() =>
+        Assert.Throws<DuplicatePasswordTagNameException>(() =>
         {
             service.AddPasswordTag(new NewPasswordTagRequest
             {
@@ -64,7 +62,7 @@ public sealed class PasswordTagServiceTests
             }, passwords);
         });
 
-        MSTestAssert.HasCount(1, passwords.Tags);
+        Assert.HasCount(1, passwords.Tags);
         passwords.VerifyIntegrity();
     }
 
@@ -72,11 +70,11 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_InvalidRequest_ThrowsAndDoesNotModifyData()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        ExpectThrows<InvalidInputException>(() =>
+        Assert.Throws<InvalidInputException>(() =>
         {
             service.AddPasswordTag(new NewPasswordTagRequest
             {
@@ -85,7 +83,7 @@ public sealed class PasswordTagServiceTests
             }, passwords);
         });
 
-        MSTestAssert.IsEmpty(passwords.Tags);
+        Assert.IsEmpty(passwords.Tags);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
@@ -94,7 +92,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void AddPasswordTag_WhenLimitReached_ThrowsAndDoesNotModifyData()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         for (var i = 0; i < MaxNumberOfPasswordTags; i++)
@@ -111,7 +109,7 @@ public sealed class PasswordTagServiceTests
         }
         passwords.GenerateIntegrityHash();
 
-        ExpectThrows<LimitReachedException>(() =>
+        Assert.Throws<LimitReachedException>(() =>
         {
             service.AddPasswordTag(new NewPasswordTagRequest
             {
@@ -120,8 +118,8 @@ public sealed class PasswordTagServiceTests
             }, passwords);
         });
 
-        MSTestAssert.HasCount(MaxNumberOfPasswordTags, passwords.Tags);
-        MSTestAssert.IsFalse(passwords.Tags.Any(tag => tag.Name == "Overflow"));
+        Assert.HasCount(MaxNumberOfPasswordTags, passwords.Tags);
+        Assert.IsFalse(passwords.Tags.Any(tag => tag.Name == "Overflow"));
         passwords.VerifyIntegrity();
     }
 
@@ -129,7 +127,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void UpdatePasswordTag_ValidRequest_NormalizesAndPersists()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -146,8 +144,8 @@ public sealed class PasswordTagServiceTests
             Color = "#ff445566"
         }, passwords);
 
-        MSTestAssert.AreEqual("Personal", passwords.Tags[0].Name);
-        MSTestAssert.AreEqual("#FF445566", passwords.Tags[0].Color);
+        Assert.AreEqual("Personal", passwords.Tags[0].Name);
+        Assert.AreEqual("#FF445566", passwords.Tags[0].Color);
         passwords.Tags[0].VerifyIntegrity();
         passwords.VerifyIntegrity();
     }
@@ -156,7 +154,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void UpdatePasswordTag_DuplicateName_ThrowsAndKeepsOriginalValues()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -173,7 +171,7 @@ public sealed class PasswordTagServiceTests
         var secondary = passwords.Tags.Single(tag => tag.Name == "Secondary");
         var originalHash = passwords.IntegrityHash.ToArray();
 
-        ExpectThrows<DuplicatePasswordTagNameException>(() =>
+        Assert.Throws<DuplicatePasswordTagNameException>(() =>
         {
             service.UpdatePasswordTag(new UpdatePasswordTagRequest
             {
@@ -182,8 +180,8 @@ public sealed class PasswordTagServiceTests
             }, passwords);
         });
 
-        MSTestAssert.AreEqual("Secondary", secondary.Name);
-        MSTestAssert.AreEqual("#FF000002", secondary.Color);
+        Assert.AreEqual("Secondary", secondary.Name);
+        Assert.AreEqual("#FF000002", secondary.Color);
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
@@ -192,7 +190,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void DeletePasswordTag_RetainsDerivedReferencesAndCreatesTombstone()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -218,11 +216,11 @@ public sealed class PasswordTagServiceTests
 
         service.DeletePasswordTag(tagId, passwords);
 
-        MSTestAssert.IsEmpty(passwords.Tags);
-        MSTestAssert.HasCount(1, passwords.DeletedTags);
-        MSTestAssert.AreEqual(tagId, passwords.DeletedTags[0].Id);
+        Assert.IsEmpty(passwords.Tags);
+        Assert.HasCount(1, passwords.DeletedTags);
+        Assert.AreEqual(tagId, passwords.DeletedTags[0].Id);
         CollectionAssert.AreEqual(new[] { tagId }, passwords.Passwords[0].TagIds);
-        MSTestAssert.IsEmpty(new PasswordService().ConvertToPasswordInfoResponses(passwords)[0].TagIds);
+        Assert.IsEmpty(new PasswordService(new EphemeralSyncVersionClockService()).ConvertToPasswordInfoResponses(passwords)[0].TagIds);
         passwords.DeletedTags[0].VerifyIntegrity();
         passwords.Passwords[0].VerifyIntegrity();
         passwords.VerifyIntegrity();
@@ -232,7 +230,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void ExportPasswordTags_CopiesSelectedTagsWithNewIds()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -245,11 +243,11 @@ public sealed class PasswordTagServiceTests
         var sourceTag = sourcePasswords.Tags[0];
         service.ExportPasswordTags([sourceTag.Id], sourcePasswords, targetPasswords);
 
-        MSTestAssert.HasCount(1, sourcePasswords.Tags);
-        MSTestAssert.HasCount(1, targetPasswords.Tags);
-        MSTestAssert.AreNotEqual(sourceTag.Id, targetPasswords.Tags[0].Id);
-        MSTestAssert.AreEqual("Work", targetPasswords.Tags[0].Name);
-        MSTestAssert.AreEqual("#FF123456", targetPasswords.Tags[0].Color);
+        Assert.HasCount(1, sourcePasswords.Tags);
+        Assert.HasCount(1, targetPasswords.Tags);
+        Assert.AreNotEqual(sourceTag.Id, targetPasswords.Tags[0].Id);
+        Assert.AreEqual("Work", targetPasswords.Tags[0].Name);
+        Assert.AreEqual("#FF123456", targetPasswords.Tags[0].Color);
         sourcePasswords.VerifyIntegrity();
         targetPasswords.VerifyIntegrity();
     }
@@ -258,7 +256,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void ExportPasswordTags_DuplicateTargetName_ThrowsWithoutModifyingTarget()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var sourcePasswords = CreateEmptyPasswords();
         var targetPasswords = CreateEmptyPasswords();
 
@@ -274,7 +272,7 @@ public sealed class PasswordTagServiceTests
         }, targetPasswords);
 
         var targetHash = targetPasswords.IntegrityHash.ToArray();
-        ExpectThrows<DuplicatePasswordTagNameException>(() =>
+        Assert.Throws<DuplicatePasswordTagNameException>(() =>
         {
             service.ExportPasswordTags(
                 [sourcePasswords.Tags[0].Id],
@@ -282,8 +280,8 @@ public sealed class PasswordTagServiceTests
                 targetPasswords);
         });
 
-        MSTestAssert.HasCount(1, targetPasswords.Tags);
-        MSTestAssert.AreEqual("work", targetPasswords.Tags[0].Name);
+        Assert.HasCount(1, targetPasswords.Tags);
+        Assert.AreEqual("work", targetPasswords.Tags[0].Name);
         CollectionAssert.AreEqual(targetHash, targetPasswords.IntegrityHash);
         sourcePasswords.VerifyIntegrity();
         targetPasswords.VerifyIntegrity();
@@ -293,7 +291,7 @@ public sealed class PasswordTagServiceTests
     [TestMethod]
     public void ConvertToPasswordTagInfoResponses_ReturnsStableSortedResponses()
     {
-        var service = new PasswordTagService();
+        var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
         service.AddPasswordTag(new NewPasswordTagRequest
@@ -309,21 +307,10 @@ public sealed class PasswordTagServiceTests
 
         var response = service.ConvertToPasswordTagInfoResponses(passwords);
 
-        MSTestAssert.HasCount(2, response);
-        MSTestAssert.AreEqual("Personal", response[0].Name);
-        MSTestAssert.AreEqual("Work", response[1].Name);
+        Assert.HasCount(2, response);
+        Assert.AreEqual("Personal", response[0].Name);
+        Assert.AreEqual("Work", response[1].Name);
     }
 
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

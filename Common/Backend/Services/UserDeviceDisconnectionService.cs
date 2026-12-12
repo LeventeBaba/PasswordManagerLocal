@@ -5,6 +5,7 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Internal.Devices;
+using PasswordManagerLocal.Common.Backend.Internal.Sync;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Contracts.Responses;
@@ -24,8 +25,7 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
     private readonly ICredentialVerificationService _credentialVerification;
     private readonly IDeviceIdentityService _identity;
     private readonly IUserDeviceRepository _userDevices;
-    private readonly ISyncRouteRepository _syncRoutes;
-    private readonly ISyncQueueRepository _syncQueueItems;
+    private readonly PendingSyncQueueCleanup _queueCleanup;
     private readonly IUserLifecycleCoordinator _lifecycle;
     private readonly IUserSnapshotMergeCoordinator _snapshotMerge;
     private readonly IUserMembershipAuthorizationRepository _membershipAuthorizations;
@@ -83,8 +83,7 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
         _credentialVerification = credentialVerification;
         _identity = identity;
         _userDevices = userDevices;
-        _syncRoutes = syncRoutes;
-        _syncQueueItems = syncQueueItems;
+        _queueCleanup = new PendingSyncQueueCleanup(syncQueueItems, userDevices, syncRoutes);
         _lifecycle = lifecycle;
         _snapshotMerge = snapshotMerge;
         _membershipAuthorizations = membershipAuthorizations;
@@ -120,9 +119,9 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
         var userId = (await _userLookup.GetAndVerifyUserAsync(token, ct)).UId;
         return await _lifecycle.ExecuteAsync(userId, async lifecycleToken =>
         {
-            // Resolving the profile before taking the lifecycle lock may have tracked
-            // an older generation while post-login reconciliation was still running.
-            _uow.ClearTrackedChanges();
+            // Reload the profile under the lifecycle lock in case post-login
+            // reconciliation committed a newer generation.
+            _uow.DiscardPendingWrites();
             var user = await _userLookup.GetAndVerifyUserAsync(token, lifecycleToken);
             if (!_keyVault.TryGetEncryptionKey(token, out var activeKey))
                 throw new InvalidTokenException();
@@ -134,7 +133,7 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
             var forkProof = await EnsureRemovalAuthorityAsync(user, deviceId, lifecycleToken);
 
             await _snapshotMerge.TryMergePendingUnderLifecycleAsync(user.UId, key, UserSyncKeyConfidence.AuthenticatedSession, lifecycleToken);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             user = await _userLookup.GetAndVerifyUserAsync(token, lifecycleToken);
             forkProof = await EnsureRemovalAuthorityAsync(user, deviceId, lifecycleToken);
             var activeAuthorizations = await _membershipAuthorizations.ListActiveForDeviceAsync(user.UId, deviceId, lifecycleToken);
@@ -262,8 +261,8 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
                     ChangeType = SyncChangeType.Updated,
                     ChangedAtTs = localSnapshot.CreatedAtUtc.ToUnixTimeMilliseconds()
                 }, localSnapshot.CreatedAtUtc.ToUnixTimeMilliseconds(), [deviceId], true, false, lifecycleToken);
-                await RemovePendingSyncsForUserToDeviceAsync(user.UId, deviceId, lifecycleToken);
-                await _uow.SaveChangesAsync(lifecycleToken);
+                await _queueCleanup.RemoveForUserToDeviceAsync(user.UId, deviceId, lifecycleToken);
+                await _uow.FlushWritesAsync(lifecycleToken);
                 await transaction.CommitAsync(lifecycleToken);
                 if (_garbageCollector is not null)
                 {
@@ -285,7 +284,7 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
             catch
             {
                 await transaction.RollbackAsync(CancellationToken.None);
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 throw;
             }
         }, ct);
@@ -343,55 +342,5 @@ public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionSer
         }
 
         return problems.Count == 0 ? "no invalid origin field found" : string.Join("; ", problems);
-    }
-
-    private async Task RemovePendingSyncsForUserToDeviceAsync(Guid userId, Guid targetDeviceId, CancellationToken ct)
-    {
-        var pendingItems = await _syncQueueItems.ListPendingForDeviceWithItemsAsync(targetDeviceId, ct);
-        foreach (var queueItem in pendingItems)
-        {
-            if (queueItem.SyncItem is not null && await IsSyncItemOnlyForRemovedUserOrRouteAsync(queueItem.SyncItem, userId, targetDeviceId, ct))
-                _syncQueueItems.Delete(queueItem);
-        }
-    }
-
-    private async Task<bool> IsSyncItemOnlyForRemovedUserOrRouteAsync(SyncItem item, Guid removedUserId, Guid targetDeviceId, CancellationToken ct)
-    {
-        if (item.ModelType == SyncModelType.User)
-            return item.ModelId == removedUserId;
-
-        if (item.ModelType == SyncModelType.UserDevice)
-        {
-            var link = await _userDevices.GetByModelIdAsync(item.ModelId, ct);
-            return link?.UserId == removedUserId;
-        }
-
-        if (item.ModelType == SyncModelType.Device)
-        {
-            var links = await _userDevices.ListByDeviceAsync(item.ModelId, ct);
-            if (links.All(link => link.UserId != removedUserId))
-                return false;
-
-            return !await AnyOtherUserCanStillSyncToTargetAsync(
-                links.Where(link => !link.IsDeleted && link.IsSyncOn).Select(link => link.UserId),
-                removedUserId,
-                targetDeviceId,
-                ct);
-        }
-
-        return false;
-    }
-
-    private Task<bool> AnyOtherUserCanStillSyncToTargetAsync(
-        IEnumerable<Guid> userIds,
-        Guid removedUserId,
-        Guid targetDeviceId,
-        CancellationToken ct)
-    {
-        var candidateUserIds = userIds
-            .Where(id => id != Guid.Empty && id != removedUserId)
-            .Distinct()
-            .ToArray();
-        return _syncRoutes.HasAnyEligibleAsync(candidateUserIds, targetDeviceId, ct);
     }
 }

@@ -16,4 +16,7 @@ internal sealed class ThrowingDeletionCleanupService : PasswordManagerLocal.Comm
 {
     public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
         throw new InvalidOperationException("Injected cleanup failure.");
+
+    public Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default) =>
+        throw new InvalidOperationException("Injected cleanup failure.");
 }

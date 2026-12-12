@@ -73,7 +73,7 @@ public sealed class LocalDeviceSettingsService : ILocalDeviceSettingsService
         link.IsSyncOn = isSyncOn;
         link.GenerateIntegrityHash();
         _localUserDevices.Update(link);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         try
         {
             try { await _syncRuntime.RefreshSyncEnabledAsync(ct); }

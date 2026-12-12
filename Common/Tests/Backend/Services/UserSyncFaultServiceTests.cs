@@ -19,7 +19,7 @@ public sealed class UserSyncFaultServiceTests
         var user = new User { UId = Guid.NewGuid(), KeyEpoch = 1, MembershipEpoch = 1 };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -40,10 +40,10 @@ public sealed class UserSyncFaultServiceTests
             DiagnosticCode = "general-integrity-failed",
             BlocksMerge = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         await service.MarkOriginRecoveredAsync(user.UId, originDeviceId, originInstanceId, 1, 6);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var faults = await database.UserSyncFaults.ListForUserAsync(user.UId);
         MSTestAssert.HasCount(1, faults);
@@ -62,7 +62,7 @@ public sealed class UserSyncFaultServiceTests
         var user = new User { UId = Guid.NewGuid(), KeyEpoch = 1, MembershipEpoch = 1 };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var originDeviceId = Guid.NewGuid();
         var originInstanceId = Guid.NewGuid();
@@ -80,10 +80,10 @@ public sealed class UserSyncFaultServiceTests
             DiagnosticCode = "same-revision-fork",
             BlocksMerge = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         await service.MarkOriginRecoveredAsync(user.UId, originDeviceId, originInstanceId, 1, 6);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         MSTestAssert.IsTrue(await service.HasTerminalOriginFaultAsync(
             user.UId, originDeviceId, originInstanceId, 1));
@@ -106,7 +106,7 @@ public sealed class UserSyncFaultServiceTests
             DiagnosticCode = "irreconcilable-local-changes", BlocksPublishing = true, BlocksLogin = true
         };
         var first = await service.RecordAsync(descriptor);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         for (var i = 0; i < 20; i++)
         {
             await service.RecordAsync(descriptor with
@@ -115,7 +115,7 @@ public sealed class UserSyncFaultServiceTests
                 ObservedHash = [0x99], ConflictingHash = [], DiagnosticCode = "ordinary-corruption"
             });
             await service.MarkLocalCanonicalRecoveredAsync(userId);
-            await database.UnitOfWork.SaveChangesAsync();
+            await database.UnitOfWork.FlushWritesAsync();
         }
         using var readback = database.OpenSession();
         var retained = (await new PasswordManagerLocal.Common.Backend.Repositories.UserSyncFaultRepository(readback)
@@ -152,12 +152,12 @@ public sealed class UserSyncFaultServiceTests
             Scope = UserSyncFaultScope.LoginIdentity, Kind = UserSyncFaultKind.LoginProjectionConflict,
             Status = UserSyncHealthStatus.TerminalConflict, BlocksLogin = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         await service.MarkOriginRecoveredAsync(userId, deviceId, originId, 1, 7);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         MSTestAssert.HasCount(2, await database.UserSyncFaults.ListActiveForUserAsync(userId));
         await service.MarkOriginRecoveredAsync(userId, deviceId, originId, 1, 8);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         var remaining = (await database.UserSyncFaults.ListActiveForUserAsync(userId)).Single();
         MSTestAssert.AreEqual(UserSyncFaultKind.LoginProjectionConflict, remaining.Kind);
         MSTestAssert.AreEqual(UserSyncHealthStatus.TerminalConflict, remaining.Status);
@@ -186,7 +186,7 @@ public sealed class UserSyncFaultServiceTests
             Status = UserSyncHealthStatus.TerminalConflict, OriginDeviceId = Guid.NewGuid(),
             OriginInstanceId = Guid.NewGuid(), KeyEpoch = 1, BlocksLogin = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         using var readback = database.OpenSession();
         var repository = new PasswordManagerLocal.Common.Backend.Repositories.UserSyncFaultRepository(readback);
         for (var i = 0; i < 10; i++)
@@ -204,7 +204,7 @@ public sealed class UserSyncFaultServiceTests
         var user = new User { UId = Guid.NewGuid(), KeyEpoch = 1, MembershipEpoch = 1 };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var service = new UserSyncFaultService(database.UserSyncFaults);
         await service.RecordAsync(new UserSyncFaultDescriptor
@@ -228,7 +228,7 @@ public sealed class UserSyncFaultServiceTests
             DiagnosticCode = "membership-transition-awaiting-keyed-verification",
             BlocksPublishing = true
         });
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
 
         var active = await database.UserSyncFaults.ListActiveForUserAsync(user.UId);
         MSTestAssert.HasCount(2, active);
@@ -248,7 +248,7 @@ public sealed class UserSyncFaultServiceTests
         var user = new User { UId = Guid.NewGuid(), KeyEpoch = 1, MembershipEpoch = 1 };
         user.GenerateIntegrityHash();
         await database.Users.AddAsync(user);
-        await database.UnitOfWork.SaveChangesAsync();
+        await database.UnitOfWork.FlushWritesAsync();
         return user;
     }
 

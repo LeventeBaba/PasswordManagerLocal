@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Sync;
@@ -11,8 +12,9 @@ using System.Security.Cryptography;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
-public sealed class UserControlOperationAntiEntropyService : IUserControlOperationAntiEntropyService
+internal sealed class UserControlOperationAntiEntropyService : IUserControlOperationAntiEntropyService
 {
+    private readonly SqliteSession _session;
     private readonly IUserControlOperationRepository _operations;
     private readonly IDeviceRepository _devices;
     private readonly ISyncRouteRepository _routes;
@@ -23,6 +25,7 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
     private readonly ICriticalControlIngressStore? _criticalIngress;
 
     public UserControlOperationAntiEntropyService(
+        SqliteSession session,
         IUserControlOperationRepository operations,
         IDeviceRepository devices,
         ISyncRouteRepository routes,
@@ -31,6 +34,7 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         IUserMembershipAuthorizationRepository? membershipHistory = null,
         IRevocationReceiptService? receipts = null, ICriticalControlIngressStore? criticalIngress = null)
     {
+        _session = session;
         _operations = operations;
         _devices = devices;
         _routes = routes;
@@ -41,13 +45,15 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         _criticalIngress = criticalIngress;
     }
 
-    public async Task<UserControlOperationInventoryExchangeRequest> BuildInventoryAsync(
+    // Eligibility and history must come from the same commit view if a route or peer identity changes.
+    public Task<UserControlOperationInventoryExchangeRequest> BuildInventoryAsync(
         Guid peerDeviceId,
-        CancellationToken ct = default)
+        CancellationToken ct = default) =>
+        _session.ReadSnapshotAsync(() => BuildInventoryCoreAsync(peerDeviceId, ct), ct);
+
+    private async Task<UserControlOperationInventoryExchangeRequest> BuildInventoryCoreAsync(Guid peerDeviceId, CancellationToken ct)
     {
         await ValidatePeerAsync(peerDeviceId, ct);
-        var rows = await _operations.ListAllRelayableAsync(ct);
-        var rowsByUser = rows.GroupBy(operation => operation.UserId).ToDictionary(group => group.Key);
         var activeUserIds = (await _routes.ListAllControlEligibleUserIdsAsync(peerDeviceId, ct)).ToHashSet();
         IReadOnlyList<Guid> historicalUserIds = _membershipHistory is null
             ? Array.Empty<Guid>()
@@ -55,18 +61,18 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         // Historical authorization alone is enough to advertise an empty control-plane inventory.
         // That lets a device which has no canonical User row yet discover and request a deletion
         // operation from a relay without exposing unrelated account identities.
-        var eligibleUserIds = activeUserIds
-            .Concat(historicalUserIds)
-            .Distinct()
-            .OrderBy(id => id)
-            .ToList();
-        if (eligibleUserIds.Count > SyncConstants.MaxUserControlInventoryUsers)
+        var eligibleUserIds = activeUserIds.Union(historicalUserIds)
+            .Take(SyncConstants.MaxUserControlInventoryUsers + 1)
+            .ToArray();
+        if (eligibleUserIds.Length > SyncConstants.MaxUserControlInventoryUsers)
             throw new InvalidOperationException("The control-operation inventory user limit was reached.");
 
+        var rowsByUser = (await _operations.ListRelayableForUsersAsync(eligibleUserIds, ct))
+            .GroupBy(operation => operation.UserId).ToDictionary(group => group.Key);
         var result = new UserControlOperationInventoryExchangeRequest();
         var total = 0;
         var totalReceipts = 0;
-        foreach (var userId in eligibleUserIds.OrderBy(id => id))
+        foreach (var userId in eligibleUserIds.Order())
         {
             var userInventory = new UserControlOperationUserInventory { UserId = userId.ToString("N") };
             if (rowsByUser.TryGetValue(userId, out var group))
@@ -171,11 +177,11 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         var seen = new HashSet<(Guid, Guid, Guid, Guid, int, string)>();
         foreach (var payload in reply.ReceiptResponses)
         {
-            var receipt = RevocationDeliveryReceiptUtil.Deserialize(payload.ToByteArray());
+            var receipt = RevocationDeliveryReceiptUtil.Deserialize(payload.Span);
             var entry = RevocationReceiptService.ToInventory(receipt);
             var key = RevocationReceiptService.Key(entry);
             if (!seen.Add(key) || !expected.TryGetValue(key, out var wanted) ||
-                !Hashing.Verify(entry.ReceiptHash.ToByteArray(), wanted.ReceiptHash.ToByteArray()))
+                !Hashing.Verify(entry.ReceiptHash.Span, wanted.ReceiptHash.Span))
                 throw new InvalidDataException("A receipt response does not match an exact outstanding request.");
         }
         if (seen.Count != expected.Count)
@@ -217,12 +223,12 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
                 if (operationUser != userId) throw new InvalidDataException("Cross-user receipt inventory replay.");
                 if (known.TryGetValue(key, out var existing))
                 {
-                    if (!Hashing.Verify(existing.ReceiptHash.ToByteArray(), receipt.ReceiptHash.ToByteArray()))
+                    if (!Hashing.Verify(existing.ReceiptHash.Span, receipt.ReceiptHash.Span))
                         throw new InvalidDataException("Conflicting revocation receipt hash.");
                     continue;
                 }
                 if (receipt.Kind == 3 && !local.SelectMany(u => u.Receipts).Concat(result).Any(r =>
-                        r.Kind == (int)RevocationReceiptKind.Applied && Hashing.Verify(r.ReceiptHash.ToByteArray(), receipt.AttestedReceiptHash.ToByteArray())))
+                        r.Kind == (int)RevocationReceiptKind.Applied && Hashing.Verify(r.ReceiptHash.Span, receipt.AttestedReceiptHash.Span)))
                     continue;
                 if (result.Count < SyncConstants.MaxRevocationReceiptsPerCall) result.Add(receipt.Clone());
             }
@@ -285,8 +291,8 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
                 if (localById.TryGetValue(operationId, out var localExact))
                 {
                     if (localExact.UserId != userId || !CryptographicOperations.FixedTimeEquals(
-                            localExact.Operation.OperationHash.ToByteArray(),
-                            operation.OperationHash.ToByteArray()))
+                            localExact.Operation.OperationHash.Span,
+                            operation.OperationHash.Span))
                     {
                         throw new InvalidDataException("The same control-operation id is advertised with a conflicting hash.");
                     }
@@ -295,8 +301,8 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
 
                 if (localBySequence.TryGetValue(sequenceKey, out var localSequence) &&
                     !CryptographicOperations.FixedTimeEquals(
-                        localSequence.Operation.OperationHash.ToByteArray(),
-                        operation.OperationHash.ToByteArray()))
+                        localSequence.Operation.OperationHash.Span,
+                        operation.OperationHash.Span))
                 {
                     throw new InvalidDataException("The same original-author control sequence is advertised with incompatible content.");
                 }
@@ -553,7 +559,7 @@ public sealed class UserControlOperationAntiEntropyService : IUserControlOperati
         row.ResultingKeyEpoch == request.ResultingKeyEpoch &&
         row.PreviousMembershipEpoch == request.PreviousMembershipEpoch &&
         row.ResultingMembershipEpoch == request.ResultingMembershipEpoch &&
-        CryptographicOperations.FixedTimeEquals(row.OperationHash, request.ExpectedOperationHash.ToByteArray());
+        CryptographicOperations.FixedTimeEquals(row.OperationHash, request.ExpectedOperationHash.Span);
 
     private void EnsureRowMatchesEnvelope(UserControlOperation row, UserControlOperationEnvelope envelope)
     {

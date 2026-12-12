@@ -2,8 +2,6 @@ using Avalonia.Media.Imaging;
 using SkiaSharp;
 using ZXing;
 using ZXing.Common;
-using ZXing.QrCode;
-using ZXing.QrCode.Internal;
 using ZXing.SkiaSharp;
 
 namespace PasswordManagerLocal.Common.Frontend.Services;
@@ -20,21 +18,7 @@ public static class EnrollmentQrCodeService
             return null;
         }
 
-        var writer = new ZXing.SkiaSharp.BarcodeWriter
-        {
-            Format = BarcodeFormat.QR_CODE,
-            Options = new QrCodeEncodingOptions
-            {
-                CharacterSet = "UTF-8",
-                ErrorCorrection = ErrorCorrectionLevel.M,
-                Height = size,
-                Margin = 2,
-                Width = size
-            }
-        };
-
-        using var qrBitmap = writer.Write(CreateEnrollmentQrPayload(enrollmentCode));
-        return ToAvaloniaBitmap(qrBitmap);
+        return QrCodeBitmapEncoder.Encode(CreateEnrollmentQrPayload(enrollmentCode), size, margin: 2);
     }
 
 
@@ -175,15 +159,5 @@ public static class EnrollmentQrCodeService
         return normalized.StartsWith("PML-", StringComparison.Ordinal)
             || normalized.StartsWith("PML2-", StringComparison.Ordinal)
             || normalized.StartsWith("PML3-", StringComparison.Ordinal);
-    }
-
-
-
-    private static Bitmap ToAvaloniaBitmap(SKBitmap bitmap)
-    {
-        using var image = SKImage.FromBitmap(bitmap);
-        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        using var stream = data.AsStream();
-        return new Bitmap(stream);
     }
 }

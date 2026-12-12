@@ -1,9 +1,9 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Backend.Utils;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 
@@ -13,6 +13,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
     private readonly IUserControlStateRepository _states;
     private readonly IUserRepository _users;
     private readonly IDeviceRepository _devices;
+    private readonly SignedDeviceAdditionProjection _deviceAddition;
     private readonly IUserDeviceRepository _userDevices;
     private readonly IUserSyncSnapshotRepository _snapshots;
     private readonly IUserLifecycleCoordinator _lifecycle;
@@ -21,7 +22,6 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
     private readonly IUserMembershipAuthorizationService _membershipAuthorization;
     private readonly IUserForkRecoveryService? _forkRecovery;
     private readonly IUserMembershipAuthorizationRepository _authorizationRows;
-    private readonly ILocalUserDeviceRepository _localUsers;
     private readonly IDeviceIdentityService _identity;
     private readonly ISyncRuntimeService _syncRuntime;
     private readonly IDeletedUserBarrierRepository? _deletionBarriers;
@@ -48,7 +48,6 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         IUnitOfWork uow,
         IUserMembershipAuthorizationService membershipAuthorization,
         IUserMembershipAuthorizationRepository authorizationRows,
-        ILocalUserDeviceRepository localUsers,
         IDeviceIdentityService identity,
         ISyncRuntimeService syncRuntime,
         IDeletedUserBarrierRepository? deletionBarriers = null,
@@ -69,6 +68,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         _states = states;
         _users = users;
         _devices = devices;
+        _deviceAddition = new SignedDeviceAdditionProjection(devices, userDevices);
         _userDevices = userDevices;
         _snapshots = snapshots;
         _lifecycle = lifecycle;
@@ -77,7 +77,6 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         _membershipAuthorization = membershipAuthorization;
         _forkRecovery = forkRecovery;
         _authorizationRows = authorizationRows;
-        _localUsers = localUsers;
         _identity = identity;
         _syncRuntime = syncRuntime;
         _deletionBarriers = deletionBarriers;
@@ -109,7 +108,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                     ingressHash = await _criticalIngress.RetainAsync(envelope, transportPeerDeviceId, token);
                 UserControlOperationReceiptResult stored;
                 try { stored = await StoreCoreAsync(envelope, transportPeerDeviceId, token); }
-                catch { _uow.ClearTrackedChanges(); throw; }
+                catch { _uow.DiscardPendingWrites(); throw; }
                 if (stored.State is UserControlOperationReceiptState.Quarantined or UserControlOperationReceiptState.Rejected or UserControlOperationReceiptState.Obsolete)
                 {
                     if (stored.State == UserControlOperationReceiptState.Quarantined)
@@ -201,13 +200,14 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, ex.Message);
         }
 
+        var existing = await _operations.GetByIdAsync(envelope.OperationId, ct);
         var user = await _users.GetByIdAsync(envelope.UserId, ct);
-        if (user is null && !isAccountDeletion)
+        // An applied removal can outlive the local profile and still carry receipt history.
+        if (user is null && !isAccountDeletion &&
+            !(envelope.OperationType == UserControlOperationType.DeviceRemoval && existing?.Status == UserControlOperationStatus.Applied))
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, "The canonical account does not exist locally.");
 
         var serialized = UserControlOperationEnvelopeUtil.Serialize(envelope);
-
-        var existing = await _operations.GetByIdAsync(envelope.OperationId, ct);
         if (existing is not null)
         {
             if (!HashEquals(existing.OperationHash, envelope.OperationHash))
@@ -218,7 +218,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                     envelope.OperationHash,
                     "The same control-operation id was received with a different immutable hash.",
                     ct);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Quarantined, existing.StatusReason);
             }
 
@@ -229,7 +229,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             _operations.Update(existing);
             if (isAccountDeletion)
                 await InstallVerifiedDeletionBarrierAsync(envelope, deletionPayload!, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return Receipt(
                 envelope,
                 ToExistingReceiptState(existing.Status),
@@ -250,7 +250,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                 envelope.OperationHash,
                 "The same original-author control sequence was received with incompatible content.",
                 ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Quarantined, sameSequence.StatusReason);
         }
 
@@ -268,7 +268,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             quarantined.StatusReason = Truncate(reason);
             quarantined.ConflictingOperationHash = state.ConflictingOperationHash?.ToArray();
             await _operations.AddAsync(quarantined, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
         }
 
@@ -294,7 +294,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
 
                 state ??= await GetOrCreateStateAsync(user!, ct);
                 SetStateConflict(state, envelope.OperationId, envelope.OperationHash, reason);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
             }
         }
@@ -318,7 +318,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                 await _operations.AddAsync(incomingConflict, ct);
                 state ??= await GetOrCreateStateAsync(user!, ct);
                 SetStateConflict(state, envelope.OperationId, envelope.OperationHash, reason);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
             }
         }
@@ -335,12 +335,12 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             await InstallVerifiedDeletionBarrierAsync(envelope, deletionPayload!, ct);
         try
         {
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.StoredPending);
         }
         catch (StorageWriteException ex) when (ex.Kind == StorageWriteException.FailureKind.UniqueKeyConflict)
         {
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             return await ResolveConcurrentStoreAsync(envelope, transportPeerDeviceId, ex, ct);
         }
     }
@@ -362,7 +362,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                     envelope.OperationHash,
                     "The same control-operation id raced with a different immutable hash.",
                     ct);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Quarantined, existing.StatusReason);
             }
 
@@ -377,7 +377,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                 DeletedUserBarrierUtil.ValidateEnvelopePayloadMatch(envelope, payload);
                 await InstallVerifiedDeletionBarrierAsync(envelope, payload, ct);
             }
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return Receipt(
                 envelope,
                 ToExistingReceiptState(existing.Status),
@@ -398,7 +398,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                 envelope.OperationHash,
                 "The same original-author control sequence raced with incompatible content.",
                 ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Quarantined, sameSequence.StatusReason);
         }
 
@@ -439,7 +439,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                     await _states.AddAsync(state, ct);
                 }
                 SetStateConflict(state, envelope.OperationId, envelope.OperationHash, reason);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
             }
         }
@@ -481,7 +481,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                     await _states.AddAsync(state, ct);
                 }
                 SetStateConflict(state, envelope.OperationId, envelope.OperationHash, reason);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
             }
         }
@@ -536,10 +536,9 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         }
         catch
         {
-            // Storage is committed before application begins. An application failure must not
-            // leave partially mutated canonical/control entities tracked in this scoped context;
-            // the durable StoredPending row remains discoverable for a later retry.
-            _uow.ClearTrackedChanges();
+            // Discard pending writes after a failed apply. The StoredPending row
+            // was committed before application and remains available for retry.
+            _uow.DiscardPendingWrites();
             throw;
         }
     }
@@ -557,7 +556,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         {
             if (_revocationReceipts is not null)
                 await _revocationReceipts.StageAppliedAsync(envelope, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Applied, row.StatusReason);
         }
@@ -588,7 +587,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                 row.Status = UserControlOperationStatus.Rejected;
                 row.StatusReason = "The retained operation is no longer authorized for application.";
                 _operations.Update(row);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Rejected, row.StatusReason);
             }
@@ -602,7 +601,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "The account identity is permanently deleted; this lifecycle operation is obsolete.";
             _operations.Update(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Obsolete, row.StatusReason);
         }
@@ -613,7 +612,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "The canonical account no longer exists; the operation remains retained as evidence.";
             _operations.Update(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, row.StatusReason);
         }
@@ -624,7 +623,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             row.Status = UserControlOperationStatus.Quarantined;
             row.StatusReason = state.ConflictReason ?? "The account control plane is quarantined.";
             _operations.Update(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Quarantined, row.StatusReason);
         }
@@ -638,7 +637,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "This control-operation type is explicitly unsupported.";
             _operations.Update(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, row.StatusReason);
         }
@@ -650,7 +649,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             foreach (var conflict in sameBase)
                 Quarantine(conflict, envelope.OperationHash, reason);
             SetStateConflict(state, envelope.OperationId, envelope.OperationHash, reason);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
         }
@@ -665,7 +664,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             row.StatusReason = "The replacement payload does not match the signed transition header.";
             _operations.Update(row);
             SetStateConflict(state, envelope.OperationId, envelope.OperationHash, row.StatusReason);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Quarantined, row.StatusReason);
         }
@@ -678,7 +677,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                 row.StatusReason = "Canonical state is already at the resulting key epoch but does not match the signed replacement payload.";
                 _operations.Update(row);
                 SetStateConflict(state, envelope.OperationId, envelope.OperationHash, row.StatusReason);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return Receipt(envelope, UserControlOperationReceiptState.Quarantined, row.StatusReason);
             }
@@ -693,7 +692,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             _operations.Update(row);
             if (_loginIdentities is not null)
                 await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             _versionClock?.Observe([payload.GeneralUserDataVersion]);
             return Receipt(envelope, UserControlOperationReceiptState.Applied, row.StatusReason);
@@ -704,7 +703,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "The operation is obsolete because canonical state has already advanced beyond its base epoch.";
             _operations.Update(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Obsolete, row.StatusReason);
         }
@@ -718,7 +717,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "The operation membership epoch is incompatible with canonical state.";
             _operations.Update(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, row.StatusReason);
         }
@@ -768,7 +767,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         if (_loginIdentities is not null)
             await _loginIdentities.SetCanonicalAsync(user, user.GetGeneralUserDataVersion(), ct);
 
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         await transaction.CommitAsync(ct);
         _versionClock?.Observe([payload.GeneralUserDataVersion]);
 
@@ -823,11 +822,11 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         }
 
         await _deletionCleanup.DeleteCanonicalAndPendingStateAsync(envelope.UserId, ct);
-        var state = await GetOrCreateStateAsync(envelope.UserId, envelope, ct);
+        var state = await GetOrCreateStateAsync(envelope.UserId, envelope.ResultingKeyEpoch, envelope.ResultingMembershipEpoch, ct);
         MarkApplied(row, state, envelope, resultDetail);
         if (_revocationReceipts is not null)
             await _revocationReceipts.StageAppliedAsync(envelope, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         await transaction.CommitAsync(ct);
 
         await _interactiveSessions.LogoutUserAsync(
@@ -880,13 +879,13 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
                 MarkApplied(row, state, envelope, "The exact device addition was already reflected in canonical membership.");
                 if (_loginIdentities is not null)
                     await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
-                await _uow.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
+                await _uow.FlushWritesAsync(ct); await transaction.CommitAsync(ct);
                 await TryActivateAdditionSyncPeersAsync(row, payload);
                 return Receipt(envelope, UserControlOperationReceiptState.Applied, row.StatusReason);
             }
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "The device addition is obsolete because canonical membership advanced beyond its base epoch.";
-            _operations.Update(row); await _uow.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
+            _operations.Update(row); await _uow.FlushWritesAsync(ct); await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Obsolete, row.StatusReason);
         }
         if (user.KeyEpoch != payload.KeyEpoch)
@@ -898,7 +897,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         try
         {
             await _membershipAuthorization.AuthorizeAdditionAsync(payload, envelope.OperationId, envelope.OperationHash, envelope.CreatedAtUtc, ct);
-            await ApplyCurrentAdditionAsync(payload, envelope.CreatedAtUtc, ct);
+            await _deviceAddition.ApplyAsync(payload, envelope.CreatedAtUtc, updateLastSeen: false, ct);
         }
         catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or UnauthorizedAccessException)
         {
@@ -923,7 +922,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         MarkApplied(row, state, envelope, null);
         if (_loginIdentities is not null)
             await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         await transaction.CommitAsync(ct);
         await TryActivateAdditionSyncPeersAsync(row, payload);
         try { await _syncRuntime.RefreshSyncEnabledAsync(CancellationToken.None); }
@@ -1019,19 +1018,17 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         if (user.MembershipEpoch > envelope.PreviousMembershipEpoch)
         {
             var ended = await _authorizationRows.ListForUserAsync(user.UId, ct);
-            if (payload.Origins.All(origin => ended.Any(auth => auth.AuthorizationId == origin.AuthorizationId && auth.RemovalOperationId == envelope.OperationId && auth.RemovalOperationHash is not null && HashEquals(auth.RemovalOperationHash, envelope.OperationHash))))
+            var reflected = ended.Where(authorization => !authorization.IsActive &&
+                authorization.RemovalOperationId == envelope.OperationId && authorization.RemovalOperationHash is not null &&
+                HashEquals(authorization.RemovalOperationHash, envelope.OperationHash)).ToArray();
+            if (payload.Origins.All(origin => reflected.Any(authorization => authorization.AuthorizationId == origin.AuthorizationId)))
             {
-                MarkApplied(row, state, envelope, "The exact device removal was already reflected in canonical membership.");
-                if (_revocationReceipts is not null)
-                    await _revocationReceipts.StageAppliedAsync(envelope, ct);
-                if (_loginIdentities is not null)
-                    await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
-                await _uow.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
-                return Receipt(envelope, UserControlOperationReceiptState.Applied, row.StatusReason);
+                return await CommitDeviceRemovalAsync(row, envelope, user, state, transaction,
+                    reflected.Any(IsLocalInstallation), "The exact device removal was already reflected in canonical membership.", ct);
             }
             row.Status = UserControlOperationStatus.Rejected;
             row.StatusReason = "The device removal is obsolete because canonical membership advanced beyond its base epoch.";
-            _operations.Update(row); await _uow.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
+            _operations.Update(row); await _uow.FlushWritesAsync(ct); await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Obsolete, row.StatusReason);
         }
 
@@ -1058,78 +1055,72 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             link.IsDeleted = true; link.DeletedAt = envelope.CreatedAtUtc; link.IsSyncOn = false; link.LastModifiedAt = envelope.CreatedAtUtc;
             _userDevices.Update(link);
         }
-        var removesLocalInstallation = payload.RemovedDeviceId == _identity.LocalDeviceId;
-        if (removesLocalInstallation)
+        var removesLocalInstallation = active.Any(IsLocalInstallation);
+        if (!removesLocalInstallation)
         {
-            user.SavedKey = null;
-            var localLink = await _localUsers.GetAsync(user.UId, ct);
-            if (localLink is not null) { localLink.IsSyncOn = false; _localUsers.Update(localLink); }
+            user.MembershipEpoch = payload.ResultingMembershipEpoch;
+            user.GenerateIntegrityHash();
+            _users.Update(user);
+            if (_canonicalHealth is not null)
+                await _canonicalHealth.UpdateCheckpointAsync(user, ct);
+            await RecordCanonicalVerificationPendingAsync(
+                user,
+                "membership-removal",
+                "membership-removal-awaiting-keyed-verification",
+                ct);
         }
-        user.MembershipEpoch = payload.ResultingMembershipEpoch;
-        user.GenerateIntegrityHash();
-        _users.Update(user);
-        if (_canonicalHealth is not null)
-            await _canonicalHealth.UpdateCheckpointAsync(user, ct);
-        await RecordCanonicalVerificationPendingAsync(
-            user,
-            "membership-removal",
-            "membership-removal-awaiting-keyed-verification",
-            ct);
-        MarkApplied(row, state, envelope, null);
-        if (_revocationReceipts is not null)
-            await _revocationReceipts.StageAppliedAsync(envelope, ct);
-        if (_loginIdentities is not null)
-            await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
-        await _uow.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
-        if (removesLocalInstallation)
-        {
-            await _interactiveSessions.LogoutUserAsync(
-                user.UId,
-                AuthSessionInvalidationReason.ProfileRemoved,
-                CancellationToken.None);
-            await _syncRuntime.RefreshSyncEnabledAsync(CancellationToken.None);
-        }
-        return Receipt(envelope, UserControlOperationReceiptState.Applied);
+
+        return await CommitDeviceRemovalAsync(row, envelope, user, state, transaction, removesLocalInstallation, null, ct);
     }
 
-    private async Task ApplyCurrentAdditionAsync(DeviceAdditionPayload payload, DateTimeOffset addedAtUtc, CancellationToken ct)
+    private bool IsLocalInstallation(UserMembershipAuthorization authorization) =>
+        authorization.DeviceId == _identity.LocalDeviceId && authorization.OriginInstanceId == _identity.OriginInstanceId;
+
+    private async Task<UserControlOperationReceiptResult> CommitDeviceRemovalAsync(
+        UserControlOperation row,
+        UserControlOperationEnvelope envelope,
+        User user,
+        UserControlState state,
+        Abstractions.Persistence.IUnitOfWorkTransaction transaction,
+        bool removesLocalInstallation,
+        string? reason,
+        CancellationToken ct)
     {
-        if (addedAtUtc == default)
-            throw new InvalidDataException("The authoritative device-addition timestamp is missing.");
-        addedAtUtc = UtcDateTimeUtil.ToUtc(addedAtUtc);
-
-        var device = await _devices.GetByIdAsync(payload.NewDeviceId, ct);
-        var isNew = device is null;
-        if (device is not null &&
-            (!device.PublicKey.SequenceEqual(payload.AgreementPublicKey) ||
-             !device.SignPublicKey.SequenceEqual(payload.SignPublicKey) ||
-             !string.Equals(SyncIdentityUtil.NormalizeFingerprint(device.TlsCertFingerprint), SyncIdentityUtil.NormalizeFingerprint(payload.TlsCertFingerprint), StringComparison.OrdinalIgnoreCase) ||
-             device.DeviceType != payload.DeviceType) &&
-            await _userDevices.HasAnyActiveLinkForDeviceAsync(payload.NewDeviceId, ct))
+        if (removesLocalInstallation)
         {
-            throw new InvalidDataException("The signed addition conflicts with an identity still used by an active membership link.");
-        }
-        device ??= new Device { Id = payload.NewDeviceId };
-        device.PublicKey = payload.AgreementPublicKey.ToArray();
-        device.SignPublicKey = payload.SignPublicKey.ToArray();
-        device.TlsCertFingerprint = SyncIdentityUtil.NormalizeFingerprint(payload.TlsCertFingerprint);
-        device.DeviceType = payload.DeviceType;
-        device.IsTrusted = true; device.IsBlocked = false; device.BlockedReason = null; device.BlockedAt = null;
-        // A relayed membership operation proves identity, not network presence. Do not stamp
-        // LastSeen with the receiver's catch-up time or the UI would imply this device was seen
-        // locally when another peer merely told us that it exists.
-        device.LastModifiedAt = addedAtUtc; device.GenerateIntegrityHash();
-        if (isNew) await _devices.AddAsync(device, ct); else _devices.Update(device);
+            if (_deletionCleanup is null)
+                throw new InvalidOperationException("Local profile deletion services are not registered.");
 
-        var link = await _userDevices.GetAsync(payload.UserId, payload.NewDeviceId, ct);
-        if (link is null)
-            await _userDevices.AddAsync(new UserDevice { UserId = payload.UserId, DeviceId = payload.NewDeviceId, IsSyncOn = true, IsDeleted = false, LastModifiedAt = addedAtUtc }, ct);
-        else
-        {
-            link.IsDeleted = false; link.DeletedAt = null; link.IsSyncOn = true; link.LastModifiedAt = addedAtUtc;
-            _userDevices.Update(link);
+            // Cleanup reads persisted snapshot status. Flush staged fork evidence inside
+            // this transaction before deleting ordinary snapshots.
+            await _uow.FlushWritesAsync(ct);
+            await _deletionCleanup.DeleteDisconnectedProfileAsync(user, ct);
         }
+
+        MarkApplied(row, state, envelope, reason);
+        if (_revocationReceipts is not null)
+            await _revocationReceipts.StageAppliedAsync(envelope, ct);
+        if (!removesLocalInstallation && _loginIdentities is not null)
+            await _loginIdentities.RecalculateUnderLifecycleAsync(user.UId, ct);
+        await _uow.FlushWritesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        if (removesLocalInstallation)
+        {
+            try
+            {
+                await _interactiveSessions.LogoutUserAsync(
+                    user.UId,
+                    AuthSessionInvalidationReason.ProfileRemoved,
+                    CancellationToken.None);
+            }
+            finally
+            {
+                await _syncRuntime.RefreshSyncEnabledAsync(CancellationToken.None);
+            }
+        }
+
+        return Receipt(envelope, UserControlOperationReceiptState.Applied, reason);
     }
 
     private async Task<UserControlOperationReceiptResult> QuarantineMembershipConflictAsync(UserControlOperation row, UserControlOperationEnvelope envelope, UserControlState state, IReadOnlyList<UserControlOperation> sameBase, Abstractions.Persistence.IUnitOfWorkTransaction transaction, CancellationToken ct)
@@ -1137,7 +1128,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         const string reason = "Conflicting same-base membership transitions are present; no winner is selected by arrival time.";
         foreach (var conflict in sameBase) Quarantine(conflict, envelope.OperationHash, reason);
         SetStateConflict(state, envelope.OperationId, envelope.OperationHash, reason);
-        await _uow.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
+        await _uow.FlushWritesAsync(ct); await transaction.CommitAsync(ct);
         return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
     }
 
@@ -1145,7 +1136,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
     {
         row.Status = UserControlOperationStatus.Quarantined; row.StatusReason = reason; _operations.Update(row);
         SetStateConflict(state, envelope.OperationId, envelope.OperationHash, reason);
-        await _uow.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
+        await _uow.FlushWritesAsync(ct); await transaction.CommitAsync(ct);
         return Receipt(envelope, UserControlOperationReceiptState.Quarantined, reason);
     }
 
@@ -1160,7 +1151,8 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
 
     private async Task<UserControlState> GetOrCreateStateAsync(
         Guid userId,
-        UserControlOperationEnvelope envelope,
+        long keyEpoch,
+        long membershipEpoch,
         CancellationToken ct)
     {
         var state = await _states.GetAsync(userId, ct);
@@ -1172,32 +1164,16 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             UserId = userId,
             LocalOriginInstanceId = Guid.Empty,
             NextOriginSequence = 1,
-            AppliedKeyEpoch = envelope.ResultingKeyEpoch,
-            AppliedMembershipEpoch = envelope.ResultingMembershipEpoch,
+            AppliedKeyEpoch = keyEpoch,
+            AppliedMembershipEpoch = membershipEpoch,
             LastUpdatedAtUtc = DateTimeOffset.UtcNow
         };
         await _states.AddAsync(state, ct);
         return state;
     }
 
-    private async Task<UserControlState> GetOrCreateStateAsync(User user, CancellationToken ct)
-    {
-        var state = await _states.GetAsync(user.UId, ct);
-        if (state is not null)
-            return state;
-
-        state = new UserControlState
-        {
-            UserId = user.UId,
-            LocalOriginInstanceId = Guid.Empty,
-            NextOriginSequence = 1,
-            AppliedKeyEpoch = user.KeyEpoch,
-            AppliedMembershipEpoch = user.MembershipEpoch,
-            LastUpdatedAtUtc = DateTimeOffset.UtcNow
-        };
-        await _states.AddAsync(state, ct);
-        return state;
-    }
+    private Task<UserControlState> GetOrCreateStateAsync(User user, CancellationToken ct) =>
+        GetOrCreateStateAsync(user.UId, user.KeyEpoch, user.MembershipEpoch, ct);
 
     private Task RecordCanonicalVerificationPendingAsync(
         User user,
@@ -1253,7 +1229,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             DiagnosticCode = string.IsNullOrWhiteSpace(reason) ? "control-conflict" : Truncate(reason),
             BlocksLifecycle = true
         }, ct);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
     }
 
     private async Task MarkConflictAsync(

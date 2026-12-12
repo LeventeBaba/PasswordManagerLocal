@@ -113,10 +113,11 @@
                          TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="6">
-              <TextBlock Text="{Binding EmailLabel}" />
+              <TextBlock Text="{Binding EmailLabel}" TextWrapping="Wrap" />
               <TextBox Text="{Binding Email}"
                        MaxLength="{Binding EmailMaxLength}"
                        Classes.registrationInvalid="{Binding HasEmailValidationError}"
+                       AutomationProperties.Name="{Binding EmailLabel}"
                        AutomationProperties.HelpText="{Binding EmailValidationMessage}"
                        PlaceholderText="{Binding EmailPlaceholder}"
                        TextInputOptions.ContentType="Email"
@@ -145,10 +146,11 @@
                          TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="6">
-              <TextBlock Text="{Binding LastNameLabel}" />
+              <TextBlock Text="{Binding LastNameLabel}" TextWrapping="Wrap" />
               <TextBox Text="{Binding LastName}"
                        MaxLength="{Binding LastNameMaxLength}"
                        Classes.registrationInvalid="{Binding HasLastNameValidationError}"
+                       AutomationProperties.Name="{Binding LastNameLabel}"
                        AutomationProperties.HelpText="{Binding LastNameValidationMessage}"
                        PlaceholderText="{Binding LastNamePlaceholder}"
                        TextInputOptions.ContentType="Name"

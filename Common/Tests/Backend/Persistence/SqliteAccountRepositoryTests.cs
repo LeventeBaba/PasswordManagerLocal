@@ -34,7 +34,7 @@ public sealed class SqliteAccountRepositoryTests
             await projection.SetCanonicalAsync(user, user.GetGeneralUserDataVersion());
             Assert.HasCount(0, await users.ListLoginLookupDataAsync());
 
-            Assert.AreEqual(2, await session.SaveChangesAsync());
+            Assert.AreEqual(2, await session.FlushWritesAsync());
             var match = await projection.FindByUsernameAsync(username);
             Assert.AreEqual(UserLoginIdentityMatchState.Matched, match.State);
             Assert.AreEqual<Guid?>(user.UId, match.UserId);
@@ -54,7 +54,7 @@ public sealed class SqliteAccountRepositoryTests
             renamed.GenerateIntegrityHash();
             users.Update(renamed);
             await projection.SetCanonicalAsync(renamed, renamed.GetGeneralUserDataVersion());
-            Assert.AreEqual(2, await session.SaveChangesAsync());
+            Assert.AreEqual(2, await session.FlushWritesAsync());
             Assert.AreEqual(UserLoginIdentityMatchState.Matched, (await projection.FindByUsernameAsync(newUsername)).State);
             await transaction.RollbackAsync();
             Assert.AreEqual(UserLoginIdentityMatchState.NotFound, (await projection.FindByUsernameAsync(newUsername)).State);
@@ -69,7 +69,7 @@ public sealed class SqliteAccountRepositoryTests
         await using var baseline = await SqliteRepositoryTestDatabase.CreateAsync();
         var original = CreateUser([1]);
         await baseline.Users.AddAsync(original);
-        await baseline.UnitOfWork.SaveChangesAsync();
+        await baseline.UnitOfWork.FlushWritesAsync();
 
         using var session = baseline.OpenSession();
         using var otherSession = baseline.OpenSession();
@@ -83,14 +83,14 @@ public sealed class SqliteAccountRepositoryTests
 
         var writeTarget = (await users.GetByIdAsync(original.UId))!;
         Assert.AreSame(first, writeTarget);
-        var persistedBeforeFlush = (await users.GetByIdAsNoTrackingAsync(original.UId))!;
+        var persistedBeforeFlush = (await users.GetDetachedByIdAsync(original.UId))!;
         CollectionAssert.AreEqual(original.EncryptedUserPasswordsDataPayload, persistedBeforeFlush.EncryptedUserPasswordsDataPayload);
 
         writeTarget.LastModifiedAt = writeTarget.LastModifiedAt.AddSeconds(1);
         writeTarget.GenerateIntegrityHash();
         users.Update(writeTarget);
-        Assert.AreEqual(1, await session.SaveChangesAsync());
-        var afterFlush = (await baseline.Users.GetByIdAsNoTrackingAsync(original.UId))!;
+        Assert.AreEqual(1, await session.FlushWritesAsync());
+        var afterFlush = (await baseline.Users.GetDetachedByIdAsync(original.UId))!;
         Assert.AreEqual(writeTarget.LastModifiedAt, afterFlush.LastModifiedAt);
         CollectionAssert.AreEqual(writeTarget.EncryptedUserPasswordsDataPayload, afterFlush.EncryptedUserPasswordsDataPayload);
 
@@ -98,15 +98,15 @@ public sealed class SqliteAccountRepositoryTests
         latest.MembershipEpoch++;
         latest.GenerateIntegrityHash();
         otherUsers.Update(latest);
-        await otherSession.SaveChangesAsync();
+        await otherSession.FlushWritesAsync();
 
         first.EncryptedUserDevicesDataPayload = [0x55];
         first.GenerateIntegrityHash();
         users.Update(first);
-        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(User), failure.RowType);
-        var stored = (await baseline.Users.GetByIdAsNoTrackingAsync(original.UId))!;
+        var stored = (await baseline.Users.GetDetachedByIdAsync(original.UId))!;
         Assert.AreEqual(latest.MembershipEpoch, stored.MembershipEpoch);
         CollectionAssert.AreEqual(new byte[] { 0x77 }, stored.EncryptedUserPasswordsDataPayload);
         CollectionAssert.AreEqual(original.EncryptedUserDevicesDataPayload, stored.EncryptedUserDevicesDataPayload);
@@ -119,7 +119,7 @@ public sealed class SqliteAccountRepositoryTests
         await using var baseline = await SqliteRepositoryTestDatabase.CreateAsync();
         var user = CreateUser([2]);
         await baseline.Users.AddAsync(user);
-        await baseline.UnitOfWork.SaveChangesAsync();
+        await baseline.UnitOfWork.FlushWritesAsync();
         using var session = baseline.OpenSession();
         var users = new UserRepository(session);
 
@@ -132,7 +132,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.AreEqual(user.LastModifiedAt, beforeFlush.LastModifiedAt);
         CollectionAssert.AreEqual(new byte[] { 0x91 }, beforeFlush.SavedKey!);
 
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
         var afterFlush = (await baseline.Users.GetAllRememberMeEnabledUsersAsync()).Single();
         Assert.AreEqual(change.LastModifiedAt, afterFlush.LastModifiedAt);
         CollectionAssert.AreEqual(new byte[] { 0x91 }, afterFlush.SavedKey!);
@@ -158,17 +158,17 @@ public sealed class SqliteAccountRepositoryTests
         var user = CreateUser([3]);
         await users.AddAsync(user);
         await users.AddLoginIdentityStateAsync(new UserLoginIdentityState { UserId = user.UId, ConcurrencyVersion = 1 });
-        await session.SaveChangesAsync();
+        await session.FlushWritesAsync();
 
         var stale = (await users.GetLoginIdentityStateAsync(user.UId))!;
         var next = (await other.GetLoginIdentityStateAsync(user.UId))!;
         next.Status = UserLoginIdentityStatus.InvalidSource;
         next.ConcurrencyVersion++;
         other.UpdateLoginIdentityState(next);
-        await otherSession.SaveChangesAsync();
+        await otherSession.FlushWritesAsync();
 
         users.DeleteLoginIdentityState(stale);
-        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.SaveChangesAsync());
+        var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
         Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(UserLoginIdentityState), failure.RowType);
         Assert.AreEqual(UserLoginIdentityStatus.InvalidSource,
@@ -204,12 +204,12 @@ public sealed class SqliteAccountRepositoryTests
             await devices.AddAsync(remote);
             await remoteLinks.AddAsync(new UserDevice { UserId = user.UId, DeviceId = remote.Id });
             await localLinks.AddAsync(new LocalUserDevice { UserId = user.UId, LocalDeviceIdentityId = local.Id });
-            await session.SaveChangesAsync();
+            await session.FlushWritesAsync();
             Assert.IsTrue(await routes.IsEligibleAsync(user.UId, remote.Id));
             await transaction.CommitAsync();
         }
 
-        var graph = (await users.GetByIdAsNoTrackingWithRelationsAsync(user.UId))!;
+        var graph = (await users.GetDetachedByIdWithRelationsAsync(user.UId))!;
         Assert.AreEqual(remote.Id, graph.UserDevices.Single().DeviceId);
         Assert.AreEqual(local.Id, graph.LocalUserDevices.Single().LocalDeviceIdentityId);
         Assert.AreSame(graph, graph.UserDevices.Single().User);
@@ -227,7 +227,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.IsTrue(File.Exists(baseline.DatabasePath));
         var user = CreateUser([0x71]);
         await baseline.Users.AddAsync(user);
-        await baseline.UnitOfWork.SaveChangesAsync();
+        await baseline.UnitOfWork.FlushWritesAsync();
 
         // Each read opens and closes an independent native handle against the same
         // file; none depends on a previously warmed shared-memory cache.
@@ -235,12 +235,12 @@ public sealed class SqliteAccountRepositoryTests
         {
             using var session = baseline.OpenSession();
             Assert.IsFalse(await new DeletedUserBarrierRepository(session).ExistsAsync(user.UId));
-            var persisted = await new UserRepository(session).GetByIdAsNoTrackingAsync(user.UId);
+            var persisted = await new UserRepository(session).GetDetachedByIdAsync(user.UId);
             Assert.IsNotNull(persisted);
             CollectionAssert.AreEqual(user.IntegrityHash, persisted.IntegrityHash);
         }));
         using var reopened = baseline.OpenSession();
-        var saved = await new UserRepository(reopened).GetByIdAsNoTrackingAsync(user.UId);
+        var saved = await new UserRepository(reopened).GetDetachedByIdAsync(user.UId);
         Assert.IsNotNull(saved);
         CollectionAssert.AreEqual(user.EncryptedPayload, saved.EncryptedPayload);
     }

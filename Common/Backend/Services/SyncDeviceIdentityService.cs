@@ -1,4 +1,5 @@
 ﻿using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
 using System.Threading;
 
@@ -182,7 +183,7 @@ public sealed class SyncDeviceIdentityService : ISyncDeviceIdentityService, IDis
 
             if (_devicesById.TryGetValue(id, out var foundDevice))
             {
-                device = CloneDevice(foundDevice);
+                device = DetachedDeviceCopy.Create(foundDevice);
                 return true;
             }
 
@@ -220,7 +221,7 @@ public sealed class SyncDeviceIdentityService : ISyncDeviceIdentityService, IDis
         {
             if (_devicesById.TryGetValue(deviceId, out var foundDevice))
             {
-                device = CloneDevice(foundDevice);
+                device = DetachedDeviceCopy.Create(foundDevice);
                 return true;
             }
 
@@ -307,7 +308,7 @@ public sealed class SyncDeviceIdentityService : ISyncDeviceIdentityService, IDis
                 _deviceIdByFingerprint.Remove(oldFingerprint);
         }
 
-        _devicesById[device.Id] = CloneDevice(device);
+        _devicesById[device.Id] = DetachedDeviceCopy.Create(device);
         _deviceIdByFingerprint[fingerprint] = device.Id;
     }
 
@@ -337,28 +338,4 @@ public sealed class SyncDeviceIdentityService : ISyncDeviceIdentityService, IDis
 
         return true;
     }
-
-
-    private Device CloneDevice(Device source) =>
-        new()
-        {
-            Id = source.Id,
-            PublicKey = source.PublicKey.ToArray(),
-            SignPublicKey = source.SignPublicKey.ToArray(),
-            TlsCertFingerprint = source.TlsCertFingerprint,
-            DeviceType = source.DeviceType,
-            LastKnownHash = source.LastKnownHash.ToArray(),
-            LastSync = UtcDateTimeUtil.ToUtc(source.LastSync),
-            LastSeen = UtcDateTimeUtil.ToUtc(source.LastSeen),
-            IsTrusted = source.IsTrusted,
-            IsBlocked = source.IsBlocked,
-            BlockedReason = source.BlockedReason,
-            BlockedAt = UtcDateTimeUtil.ToUtc(source.BlockedAt),
-            InvalidSyncAttemptCount = source.InvalidSyncAttemptCount,
-            LastInvalidSyncAttemptAt = UtcDateTimeUtil.ToUtc(source.LastInvalidSyncAttemptAt),
-            LastModifiedAt = UtcDateTimeUtil.ToUtc(source.LastModifiedAt),
-            IntegrityHash = source.IntegrityHash.ToArray()
-        };
-
-
 }

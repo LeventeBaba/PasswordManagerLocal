@@ -29,11 +29,11 @@ internal sealed class UserRecoveryJournalStore(SqliteSession session) : IUserRec
     public void Update(UserRecoveryJournal row) => _rows.Stage(row, SqliteMutation.Operation.Update);
     public void Delete(UserRecoveryJournal row) => _rows.Stage(row, SqliteMutation.Operation.Delete);
 
-    public async Task<UserRecoveryJournal?> GetForWriteAsync(Guid journalId, CancellationToken ct) =>
-        (await session.ReadAsync(SelectById, row => _rows.Remember(Read(row)), ct, ("$id", journalId))).SingleOrDefault();
+    public Task<UserRecoveryJournal?> GetForWriteAsync(Guid journalId, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync(SelectById, row => _rows.Remember(Read(row)), ct, ("$id", journalId));
 
-    public async Task<UserRecoveryJournal?> ReadPersistedAsync(Guid journalId, CancellationToken ct) =>
-        (await session.ReadAsync(SelectById, Read, ct, ("$id", journalId))).SingleOrDefault();
+    public Task<UserRecoveryJournal?> ReadPersistedAsync(Guid journalId, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync(SelectById, Read, ct, ("$id", journalId));
 
     public async Task<Guid?> ReadUserIdAsync(Guid journalId, CancellationToken ct) =>
         (await session.ReadAsync("""SELECT "UserId" FROM "UserRecoveryJournals" WHERE "Id" = $id;""",
@@ -48,16 +48,16 @@ internal sealed class UserRecoveryJournalStore(SqliteSession session) : IUserRec
                 AND "AppliedKeyEpoch" = $key AND "AppliedMembershipEpoch" = $membership
             """, ct, ("$user", userId), ("$key", keyEpoch), ("$membership", membershipEpoch));
 
-    public async Task<LocalUserDevice?> ReadLocalLinkAsync(Guid userId, CancellationToken ct) =>
-        (await session.ReadAsync($"""
+    public Task<LocalUserDevice?> ReadLocalLinkAsync(Guid userId, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync($"""
             SELECT {LocalUserDeviceRepository.Projection} FROM "LocalUserDevices" lu WHERE lu."UserId" = $user;
-            """, LocalUserDeviceRepository.ReadRow, ct, ("$user", userId))).SingleOrDefault();
+            """, LocalUserDeviceRepository.ReadRow, ct, ("$user", userId));
 
-    public async Task<byte[]?> ReadActiveSigningKeyAsync(Guid userId, Guid deviceId, Guid originInstanceId, CancellationToken ct) =>
-        (await session.ReadAsync("""
+    public Task<byte[]?> ReadActiveSigningKeyAsync(Guid userId, Guid deviceId, Guid originInstanceId, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync("""
             SELECT "SignPublicKey" FROM "UserMembershipAuthorizations"
             WHERE "UserId" = $user AND "DeviceId" = $device AND "OriginInstanceId" = $instance AND "IsActive" = 1;
-            """, row => row.Blob(0), ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId))).SingleOrDefault();
+            """, row => row.Blob(0), ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId));
 
     public async Task<IReadOnlyList<Guid>> ListActiveDeviceIdsAsync(Guid userId, CancellationToken ct) =>
         await session.ReadAsync("""
@@ -71,20 +71,20 @@ internal sealed class UserRecoveryJournalStore(SqliteSession session) : IUserRec
             """, ct, ("$user", userId), ("$recovered", (byte)UserSyncHealthStatus.Recovered),
             ("$superseded", (byte)UserSyncHealthStatus.Superseded));
 
-    public async Task<UserRevisionKnowledge?> ReadKnowledgeAsync(Guid userId, Guid deviceId, Guid originInstanceId,
+    public Task<UserRevisionKnowledge?> ReadKnowledgeAsync(Guid userId, Guid deviceId, Guid originInstanceId,
         long keyEpoch, CancellationToken ct) =>
-        (await session.ReadAsync($"""
+        session.ReadSingleOrDefaultAsync($"""
             {UserRevisionKnowledgeRepository.Select}
             WHERE "UserId" = $user AND "OriginDeviceId" = $device AND "OriginInstanceId" = $instance AND "UserKeyEpoch" = $epoch;
             """, UserRevisionKnowledgeRepository.Read, ct, ("$user", userId), ("$device", deviceId),
-            ("$instance", originInstanceId), ("$epoch", keyEpoch))).SingleOrDefault();
+            ("$instance", originInstanceId), ("$epoch", keyEpoch));
 
-    public async Task<byte[]?> ReadRejectedOperationHashAsync(Guid userId, Guid operationId, CancellationToken ct) =>
-        (await session.ReadAsync("""
+    public Task<byte[]?> ReadRejectedOperationHashAsync(Guid userId, Guid operationId, CancellationToken ct) =>
+        session.ReadSingleOrDefaultAsync("""
             SELECT "OperationHash" FROM "UserControlOperations"
             WHERE "UserId" = $user AND "OperationId" = $operation AND "Status" = $rejected;
             """, row => row.Blob(0), ct, ("$user", userId), ("$operation", operationId),
-            ("$rejected", (byte)UserControlOperationStatus.Rejected))).SingleOrDefault();
+            ("$rejected", (byte)UserControlOperationStatus.Rejected));
 
     private static UserRecoveryJournal Read(SqliteDataReader row) => new()
     {

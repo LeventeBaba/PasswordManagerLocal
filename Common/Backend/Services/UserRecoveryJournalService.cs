@@ -66,7 +66,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
             };
             await ProtectPayloadAsync(row, snapshot);
             _store.Add(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await VerifyPersistedPayloadAsync(row.Id, snapshot, ct);
             return row.Id;
         }
@@ -113,7 +113,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
 
     private async Task VerifyPersistedPayloadAsync(Guid id, byte[] expected, CancellationToken ct)
     {
-        // A separate no-tracking query reads the stored row, not the mutable staged object.
+        // Read the persisted row directly so verification uses what was written.
         var persisted = await _store.ReadPersistedAsync(id, ct)
             ?? throw new InvalidDataException("The stored recovery journal is missing.");
         var restored = await ReadPayloadAsync(persisted);
@@ -138,7 +138,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
         if (row is null) return false;
         // Missing canonical rows are not proof of explicit account deletion. The account
         // deletion transaction removes its journals itself; orphan evidence stays protected.
-        var user = await _users.GetByIdAsNoTrackingAsync(row.UserId, ct);
+        var user = await _users.GetDetachedByIdAsync(row.UserId, ct);
         if (user is null || await _barriers.ExistsAsync(row.UserId, ct)) return true;
         if (!_keys.TryResolve(user, out var key, out var confidence) || key is null) return true;
         using (key)
@@ -172,7 +172,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
             // Resume only the already-authorized presentation cleanup. Never restore old
             // memberships, replay operations, or roll back across the new causal namespace.
             if (snapshot.Confirmed) await FinishDeviceMetadataAsync(user, key, ct);
-            user = await _users.GetByIdAsNoTrackingAsync(row.UserId, ct)
+            user = await _users.GetDetachedByIdAsync(row.UserId, ct)
                 ?? throw new InvalidOperationException("The canonical account disappeared during recovery verification.");
             if (!(await _health.VerifyAsync(user, key, confidence, recordFault: false, ct: ct)).FullyVerified) return true;
             if (!Hashing.Verify(snapshot.User.EncryptedUserPasswordsDataPayload, user.EncryptedUserPasswordsDataPayload) ||
@@ -215,11 +215,11 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
             TombstoneCleanupUtil.AddOrUpdateDeletedUserDevice(bundle.UserDevicesData, item.Id, DateTimeOffset.UtcNow, _clock.Next());
             bundle.UserDevicesData.Devices.Remove(item); item.Dispose();
         }
-        // Use the tracked canonical instance so an earlier reset in this scope cannot
-        // create a duplicate tracked user; the verified bundle's generation is checked by the writer.
-        var tracked = await _users.GetByIdAsync(user.UId, ct)
+        // Reuse the canonical row staged by any earlier reset in this scope.
+        // The writer checks it against the verified bundle's generation.
+        var canonical = await _users.GetByIdAsync(user.UId, ct)
             ?? throw new InvalidOperationException("The canonical account disappeared during recovery cleanup.");
-        await _writer.UpdateUserDataBundleAsync(bundle, tracked, key, UserDataBlobKind.Devices, true, ct);
+        await _writer.UpdateUserDataBundleAsync(bundle, canonical, key, UserDataBlobKind.Devices, true, ct);
     }
 
     private async Task ReplaceWithEvidenceAsync(UserRecoveryJournal row, UserRecoveryJournalSnapshot snapshot, CancellationToken ct)
@@ -231,13 +231,13 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
             row.State = UserRecoveryJournalState.UnresolvedEvidence;
             await ProtectPayloadAsync(row, bytes);
             _store.Update(row);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await VerifyPersistedPayloadAsync(row.Id, bytes, ct);
             await transaction.CommitAsync(ct);
         }
         catch
         {
-            await transaction.RollbackAsync(CancellationToken.None); _uow.ClearTrackedChanges(); throw;
+            await transaction.RollbackAsync(CancellationToken.None); _uow.DiscardPendingWrites(); throw;
         }
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }
@@ -245,7 +245,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
     private async Task DeleteJournalAsync(UserRecoveryJournal row, CancellationToken ct)
     {
         _store.Delete(row);
-        await _uow.SaveChangesAsync(ct);
+        await _uow.FlushWritesAsync(ct);
         BackendDebugLog.Info($"Removed verified temporary recovery data. UserId={row.UserId}, JournalId={row.Id}.", "SelfDiagnostics");
     }
 
@@ -296,7 +296,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
             try { await CompleteAsync(id, ct); }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _uow.ClearTrackedChanges();
+                _uow.DiscardPendingWrites();
                 BackendDebugLog.Warning($"Recovery journal remains protected for a later verification attempt. JournalId={id}.", ex, "SelfDiagnostics");
             }
         }

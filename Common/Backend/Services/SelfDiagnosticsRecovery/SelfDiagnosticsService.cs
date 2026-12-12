@@ -46,15 +46,15 @@ public sealed partial class SelfDiagnosticsService
         try
         {
             _cutoffs.DeleteRange(existing);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             foreach (var cutoff in expected) await _cutoffs.AddAsync(cutoff, ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
         }
         catch
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
     }
@@ -68,13 +68,13 @@ public sealed partial class SelfDiagnosticsService
             state.NextOriginSequence = Math.Max(1, highest + 1);
             state.LastUpdatedAtUtc = DateTimeOffset.UtcNow;
             _states.Update(state);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
         }
         catch
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
     }
@@ -218,7 +218,7 @@ public sealed partial class SelfDiagnosticsService
             _operations.DeleteRange(archive.Operations);
             _authorizations.DeleteRange(archive.Authorizations);
             _knowledge.DeleteRange(archive.Knowledge);
-            await _uow.SaveChangesAsync(ct); // Release exact-installation unique keys before creating the new genesis.
+            await _uow.FlushWritesAsync(ct); // Release exact-installation unique keys before creating the new genesis.
             foreach (var snapshot in archive.Snapshots.Where(snapshot => snapshot.Status is not (UserSyncSnapshotStatus.IsolatedFork or UserSyncSnapshotStatus.RetiredForkEvidence)))
             {
                 snapshot.Status = UserSyncSnapshotStatus.SupersededBadEvidence;
@@ -295,18 +295,18 @@ public sealed partial class SelfDiagnosticsService
                 (oldCheckpoint.CheckpointSequence <= 0 || oldCheckpoint.CheckpointSequence >= long.MaxValue - 1))
             {
                 await _canonicalHealth.DeleteCheckpointAsync(user.UId, ct);
-                await _uow.SaveChangesAsync(ct);
+                await _uow.FlushWritesAsync(ct);
             }
             await _canonicalHealth.UpdateCheckpointAsync(user, ct);
             await _loginIdentities.SetCanonicalAsync(user, user.GetGeneralUserDataVersion(), ct);
-            await _uow.SaveChangesAsync(ct);
+            await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             _historyResetCommitted = true;
         }
         catch
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            _uow.ClearTrackedChanges();
+            _uow.DiscardPendingWrites();
             throw;
         }
         BackendDebugLog.Warning($"Recovered device history. UserId={user.UId}, Confirmed={confirmed}, JournalId={archive.JournalId}, NewKeyEpoch={user.KeyEpoch}.", category: "SelfDiagnostics");

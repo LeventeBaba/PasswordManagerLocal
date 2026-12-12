@@ -35,8 +35,8 @@ internal sealed class UserControlStateRepository(SqliteSession session) : IUserC
         if (pending.Row is not null)
             return pending.Row;
 
-        return (await session.ReadAsync($""" {Select} WHERE "UserId" = $user; """,
-            ReadForWrite, ct, ("$user", userId))).SingleOrDefault();
+        return await session.ReadSingleOrDefaultAsync($""" {Select} WHERE "UserId" = $user; """,
+            ReadForWrite, ct, ("$user", userId));
     }
 
     public Task AddAsync(UserControlState state, CancellationToken ct = default)

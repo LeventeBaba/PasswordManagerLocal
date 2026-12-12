@@ -53,14 +53,14 @@ internal sealed class SqliteSynchronizationEvidenceCompactor(SqliteSession sessi
                     if (reason != StorageRetentionReason.SafeToCompact || compact is null) return 0L;
                     var released = current.EnvelopePayload.LongLength - compact.LongLength;
                     repository.StageCompactedEnvelope(current, compact);
-                    await session.SaveChangesAsync(token);
+                    await session.FlushWritesAsync(token);
                     await transaction.CommitAsync(token);
                     return released;
                 }
                 catch
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    session.ClearTrackedChanges();
+                    session.DiscardPendingWrites();
                     throw;
                 }
             }, ct);
@@ -89,14 +89,14 @@ internal sealed class SqliteSynchronizationEvidenceCompactor(SqliteSession sessi
                     var checkedDecision = await RecoveredOriginFaultCompactionPolicy.AnalyzeAsync(session, current, membershipAuthorization, token);
                     if (checkedDecision.Reason != StorageRetentionReason.SafeToCompact) return 0L;
                     repository.StageCompactedDiagnostics(current);
-                    await session.SaveChangesAsync(token);
+                    await session.FlushWritesAsync(token);
                     await transaction.CommitAsync(token);
                     return checkedDecision.ReclaimableBytes;
                 }
                 catch
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    session.ClearTrackedChanges();
+                    session.DiscardPendingWrites();
                     throw;
                 }
             }, ct);

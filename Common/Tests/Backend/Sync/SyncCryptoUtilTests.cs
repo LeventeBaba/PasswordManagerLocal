@@ -5,8 +5,6 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync;
 
 [TestClass]
@@ -30,7 +28,7 @@ public sealed class SyncCryptoUtilTests
             validationException = ex;
         }
 
-        MSTestAssert.IsNull(validationException);
+        Assert.IsNull(validationException);
     }
 
     [TestMethod]
@@ -40,7 +38,7 @@ public sealed class SyncCryptoUtilTests
     {
         var delta = CreateValidEnvelope(Guid.NewGuid());
 
-        ExpectThrows<UnauthorizedAccessException>(() =>
+        Assert.Throws<UnauthorizedAccessException>(() =>
             SyncCryptoUtil.ValidateEncryptedEnvelope(delta, Guid.NewGuid()));
     }
 
@@ -54,11 +52,11 @@ public sealed class SyncCryptoUtilTests
         future.Ts = DateTimeOffset.UtcNow
             .AddSeconds(SyncConstants.MaxIncomingDeltaFutureSeconds + 10)
             .ToUnixTimeMilliseconds();
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(future, localDeviceId));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(future, localDeviceId));
 
         var unsupported = CreateValidEnvelope(localDeviceId);
         unsupported.EncryptionVersion = SyncConstants.SyncDeltaEncryptionVersion + 1;
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(unsupported, localDeviceId));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(unsupported, localDeviceId));
     }
 
     [TestMethod]
@@ -70,19 +68,19 @@ public sealed class SyncCryptoUtilTests
 
         var invalidPublicKey = CreateValidEnvelope(localDeviceId);
         invalidPublicKey.EphemeralPublicKey = new byte[SyncConstants.SyncDeltaX25519PublicKeyBytes - 1];
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidPublicKey, localDeviceId));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidPublicKey, localDeviceId));
 
         var invalidNonce = CreateValidEnvelope(localDeviceId);
         invalidNonce.Nonce = new byte[SyncConstants.SyncDeltaNonceBytes - 1];
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidNonce, localDeviceId));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidNonce, localDeviceId));
 
         var invalidTag = CreateValidEnvelope(localDeviceId);
         invalidTag.Tag = new byte[SyncConstants.SyncDeltaTagBytes - 1];
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidTag, localDeviceId));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidTag, localDeviceId));
 
         var invalidHash = CreateValidEnvelope(localDeviceId);
         invalidHash.PayloadHash = new byte[SyncConstants.SyncDeltaPayloadHashBytes - 1];
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidHash, localDeviceId));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidHash, localDeviceId));
     }
 
     [TestMethod]
@@ -96,15 +94,15 @@ public sealed class SyncCryptoUtilTests
 
         var changedRecipient = Clone(original);
         changedRecipient.RecipientDeviceId = Guid.NewGuid().ToString("N");
-        MSTestAssert.IsFalse(originalAad.SequenceEqual(SyncCryptoUtil.BuildAssociatedData(changedRecipient)));
+        Assert.IsFalse(originalAad.SequenceEqual(SyncCryptoUtil.BuildAssociatedData(changedRecipient)));
 
         var changedTimestamp = Clone(original);
         changedTimestamp.Ts++;
-        MSTestAssert.IsFalse(originalAad.SequenceEqual(SyncCryptoUtil.BuildAssociatedData(changedTimestamp)));
+        Assert.IsFalse(originalAad.SequenceEqual(SyncCryptoUtil.BuildAssociatedData(changedTimestamp)));
 
         var changedHash = Clone(original);
         changedHash.PayloadHash[0] ^= 0x01;
-        MSTestAssert.IsFalse(originalAad.SequenceEqual(SyncCryptoUtil.BuildAssociatedData(changedHash)));
+        Assert.IsFalse(originalAad.SequenceEqual(SyncCryptoUtil.BuildAssociatedData(changedHash)));
     }
 
     [TestMethod]
@@ -118,7 +116,7 @@ public sealed class SyncCryptoUtilTests
         SyncCryptoUtil.ValidatePlaintextHash(plaintext, expectedHash);
 
         plaintext[0] ^= 0x01;
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePlaintextHash(plaintext, expectedHash));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePlaintextHash(plaintext, expectedHash));
     }
 
     [TestMethod]
@@ -133,11 +131,11 @@ public sealed class SyncCryptoUtilTests
             ChangeType = SyncChangeType.Updated
         };
 
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(userUpdate));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(userUpdate));
         userUpdate.Device = new DeviceSyncPayload();
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(userUpdate));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(userUpdate));
         userUpdate.UserSnapshot = new UserSnapshotEnvelope { UserId = userUpdate.ModelId };
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(userUpdate));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(userUpdate));
         userUpdate.Device = null;
         SyncCryptoUtil.ValidatePayloadShape(userUpdate);
     }
@@ -156,11 +154,11 @@ public sealed class SyncCryptoUtilTests
 
         SyncCryptoUtil.ValidatePayloadShape(deletion);
         deletion.Device = new DeviceSyncPayload { Id = deletion.ModelId };
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(deletion));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(deletion));
 
         deletion.Device = null;
         deletion.ModelType = SyncModelType.User;
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(deletion));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(deletion));
     }
 
     [TestMethod]
@@ -175,7 +173,7 @@ public sealed class SyncCryptoUtilTests
             ChangeType = SyncChangeType.Deleted
         };
 
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(payload));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(payload));
     }
 
     [TestMethod]
@@ -231,7 +229,7 @@ public sealed class SyncCryptoUtilTests
         SyncCryptoUtil.ValidatePayloadIntegrity(payload, timestamp);
 
         user.EncryptedPayload[0] ^= 0x01;
-        ExpectThrows<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadIntegrity(payload, timestamp));
+        Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadIntegrity(payload, timestamp));
     }
 
     private static NetworkDelta CreateValidEnvelope(Guid localDeviceId) =>
@@ -285,15 +283,4 @@ public sealed class SyncCryptoUtilTests
             EncryptedPayload = [10, 11, 12]
         };
 
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

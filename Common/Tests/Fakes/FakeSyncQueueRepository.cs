@@ -95,18 +95,6 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
         return Task.CompletedTask;
     }
 
-    public Task<bool> TryEnqueueAsync(Guid syncItemId, Guid deviceId, CancellationToken ct = default)
-    {
-        lock (_gate)
-        {
-            if (_items.Any(item => item.SyncItemId == syncItemId && item.DeviceId == deviceId))
-                return Task.FromResult(false);
-
-            AddUnsafe(new SyncQueueItem { SyncItemId = syncItemId, DeviceId = deviceId });
-            return Task.FromResult(true);
-        }
-    }
-
     public Task EnqueueAsync(IEnumerable<SyncQueueItem> items, CancellationToken ct = default)
     {
         lock (_gate)

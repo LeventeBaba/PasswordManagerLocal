@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Models;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;
 
@@ -14,8 +15,14 @@ public sealed class FakeUserAccountDeletionCleanupService : IUserAccountDeletion
         var user = await _users.GetByIdAsync(userId, ct);
         if (user is null)
             return;
+        await DeleteDisconnectedProfileAsync(user, ct);
+    }
+
+    public Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default)
+    {
         user.SavedKey = null;
         user.ClearEncryptedPayloads();
         _users.Delete(user);
+        return Task.CompletedTask;
     }
 }

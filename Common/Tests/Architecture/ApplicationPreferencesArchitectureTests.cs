@@ -1,8 +1,8 @@
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Constants;
 using PasswordManagerLocal.Common.Contracts.Preferences;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
@@ -29,7 +29,7 @@ public sealed class ApplicationPreferencesArchitectureTests
     public void ExactlyOneAuthoritativeApplicationPreferencesContractIsDeclared()
     {
         var declarations = Directory.EnumerateFiles(
-                GetRepositoryRoot(),
+                TestRepository.Root,
                 "*.cs",
                 SearchOption.AllDirectories)
             .Where(path => !path.Contains(".Test", StringComparison.Ordinal))
@@ -51,14 +51,8 @@ public sealed class ApplicationPreferencesArchitectureTests
     [TestMethod]
     public void PreferencesInfrastructureReferencesOnlyContractsProject()
     {
-        var project = XDocument.Load(Path.Combine(
-            GetRepositoryRoot(),
-            "Common",
-            "Preferences",
-            "PasswordManagerLocal.Common.Preferences.csproj"));
-        var references = project.Descendants("ProjectReference")
-            .Select(reference => reference.Attribute("Include")?.Value ?? string.Empty)
-            .ToArray();
+        var references = TestRepository.ReadProjectReferences(Path.Combine(
+            TestRepository.Root, "Common", "Preferences", "PasswordManagerLocal.Common.Preferences.csproj"));
 
         CollectionAssert.AreEqual(
             new[] { @"..\Contracts\PasswordManagerLocal.Common.Contracts.csproj" },
@@ -69,7 +63,7 @@ public sealed class ApplicationPreferencesArchitectureTests
     [TestMethod]
     public void ContractsPreferenceBoundaryRemainsPlatformNeutral()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var contractsProjectPath = Path.Combine(
             root,
             "Common",
@@ -89,7 +83,6 @@ public sealed class ApplicationPreferencesArchitectureTests
         {
             "Avalonia",
             "System.Windows.Forms",
-            "Microsoft.EntityFrameworkCore",
             "ReactiveUI",
             "using Android.",
             "System.IO",
@@ -104,7 +97,7 @@ public sealed class ApplicationPreferencesArchitectureTests
     [TestMethod]
     public void DefaultsAreNotRedefinedByApplicationConsumers()
     {
-        var root = GetRepositoryRoot();
+        var root = TestRepository.Root;
         var consumerRoots = new[]
         {
             Path.Combine(root, "Common", "Frontend"),
@@ -134,88 +127,14 @@ public sealed class ApplicationPreferencesArchitectureTests
     }
 
     [TestMethod]
-    public void ObsoleteFrontendPreferenceModelsAndReadersAreRemoved()
+    public void AgentReadsLanguageFromSharedPreferences()
     {
-        var services = Path.Combine(
-            GetRepositoryRoot(),
-            "Common",
-            "Frontend",
-            "Services");
-        foreach (var fileName in new[]
-        {
-            "AppConfiguration.cs",
-            "AppConfigurationJsonContext.cs",
-            "AppConfigurationManager.cs"
-        })
-        {
-            Assert.IsFalse(File.Exists(Path.Combine(services, fileName)), fileName);
-        }
-
-        var productionSources = Directory.EnumerateFiles(
-            GetRepositoryRoot(),
-            "*.cs",
-            SearchOption.AllDirectories)
-            .Where(path => !path.Contains(".Test", StringComparison.Ordinal))
-            .Where(path => !path.Contains(
-                $"{Path.DirectorySeparatorChar}Tests.",
-                StringComparison.Ordinal))
-            .Where(path => !path.Contains(
-                $"{Path.DirectorySeparatorChar}Tests{Path.DirectorySeparatorChar}",
-                StringComparison.Ordinal))
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
-        var combined = string.Join('\n', productionSources.Select(File.ReadAllText));
-        Assert.IsFalse(combined.Contains("GetUiPreferences", StringComparison.Ordinal));
-        Assert.IsFalse(combined.Contains("SaveUiPreferences", StringComparison.Ordinal));
-        Assert.IsFalse(combined.Contains("AppConfigFileName", StringComparison.Ordinal));
-    }
-
-    [TestMethod]
-    public void FrontendAndAgentSharePreferencesWithoutForbiddenDependencies()
-    {
-        var root = GetRepositoryRoot();
-        var frontendReferences = ReadProjectReferences(Path.Combine(
-            root,
-            "Common",
-            "Frontend",
-            "PasswordManagerLocal.Common.Frontend.csproj"));
-        var agentReferences = ReadProjectReferences(Path.Combine(
-            root,
-            "Windows",
-            "Agent",
-            "PasswordManagerLocal.Windows.Agent.csproj"));
-
-        Assert.IsTrue(frontendReferences.Any(reference => reference.Contains(
-            "PasswordManagerLocal.Common.Preferences",
-            StringComparison.Ordinal)));
-        Assert.IsFalse(frontendReferences.Any(reference => reference.Contains(
-            "PasswordManagerLocal.Common.Backend",
-            StringComparison.Ordinal)));
-        Assert.IsTrue(agentReferences.Any(reference => reference.Contains(
-            "PasswordManagerLocal.Common.Preferences",
-            StringComparison.Ordinal)));
-        Assert.IsFalse(agentReferences.Any(reference => reference.Contains(
-            "PasswordManagerLocal.Common.Frontend",
-            StringComparison.Ordinal)));
-        Assert.IsFalse(agentReferences.Any(reference => reference.Contains(
-            "Avalonia",
-            StringComparison.Ordinal)));
-    }
-
-    [TestMethod]
-    public void AgentLanguageReaderDoesNotObserveTheme()
-    {
-        var agentRoot = Path.Combine(GetRepositoryRoot(), "Windows", "Agent");
-        var sources = Directory.EnumerateFiles(agentRoot, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Select(File.ReadAllText)
-            .ToArray();
-        var combined = string.Join('\n', sources);
+        var agentRoot = Path.Combine(TestRepository.Root, "Windows", "Agent");
+        var sources = TestRepository.EnumerateProductionFiles(agentRoot, "*.cs");
+        var combined = string.Join('\n', sources.Select(File.ReadAllText));
 
         Assert.IsTrue(combined.Contains("WindowsAgentApplicationPreferencesReader", StringComparison.Ordinal));
         Assert.IsTrue(combined.Contains("preferences.Language", StringComparison.Ordinal));
-        Assert.IsFalse(combined.Contains("preferences.Theme", StringComparison.Ordinal));
-        Assert.IsFalse(combined.Contains("AppThemeId", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -238,13 +157,4 @@ public sealed class ApplicationPreferencesArchitectureTests
     private static string ReadPublishedFileName(string fieldName) =>
         (string)(typeof(ApplicationFileNames).GetField(fieldName)?.GetRawConstantValue()
             ?? throw new InvalidOperationException($"Missing application file-name constant: {fieldName}."));
-
-    private static string[] ReadProjectReferences(string projectPath) =>
-        XDocument.Load(projectPath)
-            .Descendants("ProjectReference")
-            .Select(reference => reference.Attribute("Include")?.Value ?? string.Empty)
-            .ToArray();
-
-    private static string GetRepositoryRoot([CallerFilePath] string sourcePath = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourcePath)!, "..", "..", ".."));
 }

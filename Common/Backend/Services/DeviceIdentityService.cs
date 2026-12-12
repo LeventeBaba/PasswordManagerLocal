@@ -356,7 +356,7 @@ public sealed class DeviceIdentityService : IDeviceIdentityService
         identity.IsSyncOn = isSyncOn;
         identity.GenerateIntegrityHash();
         repo.Update(identity);
-        await uow.SaveChangesAsync(ct);
+        await uow.FlushWritesAsync(ct);
 
         _isSyncOn = isSyncOn;
     }
@@ -399,7 +399,7 @@ public sealed class DeviceIdentityService : IDeviceIdentityService
             newIdentity.GenerateIntegrityHash();
 
             await repo.Create(newIdentity, ct);
-            await uow.SaveChangesAsync(ct);
+            await uow.FlushWritesAsync(ct);
         }
         finally
         {

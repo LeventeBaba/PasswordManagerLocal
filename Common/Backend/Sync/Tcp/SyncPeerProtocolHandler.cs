@@ -200,7 +200,7 @@ public sealed class SyncPeerProtocolHandler
             if (remoteDevice is not null && !remoteDevice.IsBlocked)
                 await RecordInvalidAttemptAsync(remoteDevice, ex.Message, ct);
 
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, ex.Message);
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, ex.Message);
         }
         catch (SyncRouteDisabledException)
         {
@@ -243,7 +243,7 @@ public sealed class SyncPeerProtocolHandler
         {
             if (remoteDevice is not null && !remoteDevice.IsBlocked)
                 await RecordInvalidAttemptAsync(remoteDevice, ex.Message, ct);
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, ex.Message);
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, ex.Message);
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -335,7 +335,7 @@ public sealed class SyncPeerProtocolHandler
         {
             if (remoteDevice is not null && !remoteDevice.IsBlocked)
                 await RecordInvalidAttemptAsync(remoteDevice, ex.Message, ct);
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, ex.Message);
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, ex.Message);
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -374,7 +374,7 @@ public sealed class SyncPeerProtocolHandler
         {
             if (remoteDevice is not null && !remoteDevice.IsBlocked)
                 await RecordInvalidAttemptAsync(remoteDevice, ex.Message, ct);
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, ex.Message);
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, ex.Message);
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -415,7 +415,7 @@ public sealed class SyncPeerProtocolHandler
         {
             if (remoteDevice is not null && !remoteDevice.IsBlocked)
                 await RecordInvalidAttemptAsync(remoteDevice, ex.Message, ct);
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, ex.Message);
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, ex.Message);
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -714,8 +714,8 @@ public sealed class SyncPeerProtocolHandler
                     return InvalidEnrollmentMetadata("The enrollment chunk does not advance the transfer.");
                 firstChunk = false;
 
-                var bytes = chunk.SnapshotChunk.ToByteArray();
-                totalBytes += bytes.Length;
+                var snapshotBytes = chunk.SnapshotChunk.Memory;
+                totalBytes += snapshotBytes.Length;
 
                 if (totalBytes > SyncConstants.MaxDeviceEnrollmentSnapshotBytes)
                 {
@@ -727,8 +727,8 @@ public sealed class SyncPeerProtocolHandler
                     };
                 }
 
-                if (bytes.Length > 0)
-                    await snapshotStream.WriteAsync(bytes, ct);
+                if (!snapshotBytes.IsEmpty)
+                    await snapshotStream.WriteAsync(snapshotBytes, ct);
             }
 
             if (string.IsNullOrWhiteSpace(sessionId) ||
@@ -794,7 +794,7 @@ public sealed class SyncPeerProtocolHandler
                 ErrorCode = result.ErrorCode.ToString()
             };
         }
-        catch (SyncProtocolException ex) when (ex.StatusCode is SyncProtocolStatusCode.InvalidArgument or SyncProtocolStatusCode.ResourceExhausted)
+        catch (SyncProtocolException ex) when (ex.StatusCode is SyncProtocolStatusCode.InvalidMessage or SyncProtocolStatusCode.ResourceExhausted)
         {
             var enrollmentAvailability = scope.ServiceProvider.GetRequiredService<IDeviceEnrollmentAvailability>();
             if (!enrollmentAvailability.IsEnrollmentAllowed)
@@ -857,7 +857,7 @@ public sealed class SyncPeerProtocolHandler
         // Version skew, disabled routes, and local failures are not peer misconduct.
         SyncProtocolException { StatusCode: SyncProtocolStatusCode.PermissionDenied } protocol =>
             !string.Equals(protocol.Message, "Remote device is not linked to an enabled local user.", StringComparison.Ordinal),
-        SyncProtocolException { StatusCode: SyncProtocolStatusCode.InvalidArgument or SyncProtocolStatusCode.ResourceExhausted or SyncProtocolStatusCode.Unauthenticated } => true,
+        SyncProtocolException { StatusCode: SyncProtocolStatusCode.InvalidMessage or SyncProtocolStatusCode.ResourceExhausted or SyncProtocolStatusCode.Unauthenticated } => true,
         // ValidateRemoteDeviceAsync classifies every attributable identity failure with a
         // protocol status. A repository/verification exception here describes local state.
         _ => false
@@ -957,21 +957,21 @@ public sealed class SyncPeerProtocolHandler
     private void ValidateDeltaTransport(NetworkDelta delta, Device remoteDevice, Guid localDeviceId)
     {
         if (string.IsNullOrWhiteSpace(delta.Entity) || delta.Entity.Length > 256)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta entity is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta entity is invalid.");
 
         if (delta.Payload.Length == 0 || delta.Payload.Length > SyncConstants.MaxIncomingDeltaPayloadBytes)
             throw new SyncProtocolException(SyncProtocolStatusCode.ResourceExhausted, "Delta payload size is invalid.");
 
         if (delta.Ts <= 0)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta timestamp is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta timestamp is invalid.");
 
         var maxFutureTs = DateTimeOffset.UtcNow.AddSeconds(SyncConstants.MaxIncomingDeltaFutureSeconds).ToUnixTimeMilliseconds();
         if (delta.Ts > maxFutureTs)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta timestamp is too far in the future.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta timestamp is too far in the future.");
 
         if (delta.SignPub.Length != SyncConstants.SyncDeltaEd25519PublicKeyBytes ||
             delta.Sig.Length != SyncConstants.SyncDeltaEd25519SignatureBytes)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta signature is incomplete.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta signature is incomplete.");
 
         if (!remoteDevice.SignPublicKey.SequenceEqual(delta.SignPub))
             throw new SyncProtocolException(SyncProtocolStatusCode.PermissionDenied, "Delta signer is not the connected device.");
@@ -980,26 +980,26 @@ public sealed class SyncPeerProtocolHandler
             throw new SyncProtocolException(SyncProtocolStatusCode.PermissionDenied, "Delta device id is invalid.");
 
         if (delta.EncryptionVersion != SyncConstants.SyncDeltaEncryptionVersion)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta encryption version is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta encryption version is invalid.");
 
         if (!Guid.TryParseExact(delta.RecipientDeviceId, "N", out var recipientDeviceId) &&
             !Guid.TryParse(delta.RecipientDeviceId, out recipientDeviceId))
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta recipient is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta recipient is invalid.");
 
         if (recipientDeviceId != localDeviceId)
             throw new SyncProtocolException(SyncProtocolStatusCode.PermissionDenied, "Delta recipient is not this device.");
 
         if (delta.EphemeralPublicKey.Length != SyncConstants.SyncDeltaX25519PublicKeyBytes)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta ephemeral key is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta ephemeral key is invalid.");
 
         if (delta.Nonce.Length != SyncConstants.SyncDeltaNonceBytes)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta nonce is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta nonce is invalid.");
 
         if (delta.Tag.Length != SyncConstants.SyncDeltaTagBytes)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta authentication tag is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta authentication tag is invalid.");
 
         if (delta.PayloadHash.Length != SyncConstants.SyncDeltaPayloadHashBytes)
-            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidArgument, "Delta payload hash is invalid.");
+            throw new SyncProtocolException(SyncProtocolStatusCode.InvalidMessage, "Delta payload hash is invalid.");
     }
 
 
@@ -1039,7 +1039,7 @@ public sealed class SyncPeerProtocolHandler
 
 
     private bool IsInvalidIncomingDataStatus(SyncProtocolStatusCode statusCode) =>
-        statusCode == SyncProtocolStatusCode.InvalidArgument ||
+        statusCode == SyncProtocolStatusCode.InvalidMessage ||
         statusCode == SyncProtocolStatusCode.PermissionDenied ||
         statusCode == SyncProtocolStatusCode.ResourceExhausted ||
         statusCode == SyncProtocolStatusCode.FailedPrecondition;

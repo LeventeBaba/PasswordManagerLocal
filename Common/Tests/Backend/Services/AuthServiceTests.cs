@@ -10,8 +10,6 @@ using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using System.Text;
 
-using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -39,20 +37,20 @@ public sealed class AuthServiceTests
         var controlState = await controlStates.GetAsync(userId);
         var syncState = await syncStates.GetAsync(userId);
 
-        MSTestAssert.IsNotNull(user);
-        MSTestAssert.AreEqual(1L, user.MembershipEpoch);
-        MSTestAssert.IsNotNull(authorization);
-        MSTestAssert.IsTrue(authorization.IsGenesis);
-        MSTestAssert.AreEqual(identity.OriginInstanceId, authorization.OriginInstanceId);
+        Assert.IsNotNull(user);
+        Assert.AreEqual(1L, user.MembershipEpoch);
+        Assert.IsNotNull(authorization);
+        Assert.IsTrue(authorization.IsGenesis);
+        Assert.AreEqual(identity.OriginInstanceId, authorization.OriginInstanceId);
         CollectionAssert.AreEqual(identity.SignPublicKey, authorization.SignPublicKey);
-        MSTestAssert.IsNotNull(controlState);
-        MSTestAssert.AreEqual(identity.OriginInstanceId, controlState.LocalOriginInstanceId);
-        MSTestAssert.AreEqual(1L, controlState.NextOriginSequence);
-        MSTestAssert.AreEqual(user.KeyEpoch, controlState.AppliedKeyEpoch);
-        MSTestAssert.AreEqual(1L, controlState.AppliedMembershipEpoch);
-        MSTestAssert.IsNotNull(syncState);
-        MSTestAssert.AreEqual(identity.OriginInstanceId, syncState.LocalOriginInstanceId);
-        MSTestAssert.AreEqual(1L, syncState.NextOriginRevision);
+        Assert.IsNotNull(controlState);
+        Assert.AreEqual(identity.OriginInstanceId, controlState.LocalOriginInstanceId);
+        Assert.AreEqual(1L, controlState.NextOriginSequence);
+        Assert.AreEqual(user.KeyEpoch, controlState.AppliedKeyEpoch);
+        Assert.AreEqual(1L, controlState.AppliedMembershipEpoch);
+        Assert.IsNotNull(syncState);
+        Assert.AreEqual(identity.OriginInstanceId, syncState.LocalOriginInstanceId);
+        Assert.AreEqual(1L, syncState.NextOriginRevision);
     }
 
     [TestMethod]
@@ -71,31 +69,31 @@ public sealed class AuthServiceTests
         var reg = host.CreateValidRegistrationRequest("alice");
         var token1 = await auth.RegisterAsync(reg);
 
-        MSTestAssert.AreNotEqual(Guid.Empty, token1);
-        MSTestAssert.IsTrue(tokens.Validate(token1));
-        MSTestAssert.IsTrue(keys.HasUserKey(token1));
-        MSTestAssert.IsTrue(cache.TryGetUserDataBundle(token1, out var ud1));
-        MSTestAssert.IsNotNull(ud1);
-        MSTestAssert.AreEqual("alice", ud1.GeneralUserData.Username);
+        Assert.AreNotEqual(Guid.Empty, token1);
+        Assert.IsTrue(tokens.Validate(token1));
+        Assert.IsTrue(keys.HasUserKey(token1));
+        Assert.IsTrue(cache.TryGetUserDataBundle(token1, out var ud1));
+        Assert.IsNotNull(ud1);
+        Assert.AreEqual("alice", ud1.GeneralUserData.Username);
         var registrationDevice = ud1.UserDevicesData.Devices.Single(device => device.Id == identity.LocalDeviceId);
         var registrationLoginDate = registrationDevice.LastLoginDate;
-        MSTestAssert.IsNull(registrationDevice.PreviousLoginDate);
+        Assert.IsNull(registrationDevice.PreviousLoginDate);
 
         var login = host.CreateValidLoginRequest("alice");
         var token2 = await auth.LoginAsync(login);
 
-        MSTestAssert.AreNotEqual(Guid.Empty, token2);
-        MSTestAssert.IsTrue(tokens.Validate(token2));
-        MSTestAssert.IsTrue(keys.HasUserKey(token2));
-        MSTestAssert.IsTrue(cache.TryGetUserDataBundle(token2, out var ud2));
-        MSTestAssert.IsNotNull(ud2);
-        MSTestAssert.AreEqual("alice", ud2.GeneralUserData.Username);
+        Assert.AreNotEqual(Guid.Empty, token2);
+        Assert.IsTrue(tokens.Validate(token2));
+        Assert.IsTrue(keys.HasUserKey(token2));
+        Assert.IsTrue(cache.TryGetUserDataBundle(token2, out var ud2));
+        Assert.IsNotNull(ud2);
+        Assert.AreEqual("alice", ud2.GeneralUserData.Username);
         var loginDevice = ud2.UserDevicesData.Devices.Single(device => device.Id == identity.LocalDeviceId);
-        MSTestAssert.IsNotNull(loginDevice.PreviousLoginDate);
-        MSTestAssert.AreEqual(registrationLoginDate, loginDevice.PreviousLoginDate.Value);
-        MSTestAssert.IsTrue(loginDevice.LastLoginDate >= registrationLoginDate);
+        Assert.IsNotNull(loginDevice.PreviousLoginDate);
+        Assert.AreEqual(registrationLoginDate, loginDevice.PreviousLoginDate.Value);
+        Assert.IsTrue(loginDevice.LastLoginDate >= registrationLoginDate);
 
-        MSTestAssert.AreNotEqual(token1, token2);
+        Assert.AreNotEqual(token1, token2);
     }
 
     [TestMethod]
@@ -117,12 +115,12 @@ public sealed class AuthServiceTests
         var request = host.CreateValidLoginRequest("failed_login");
         request.Password = Encoding.UTF8.GetBytes("WrongPassword12345678");
 
-        var wrongPassword = await MSTestAssert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => auth.LoginAsync(request));
+        var wrongPassword = await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => auth.LoginAsync(request));
         request.Username = "missing_user";
-        var unknownUsername = await MSTestAssert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => auth.LoginAsync(request));
+        var unknownUsername = await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => auth.LoginAsync(request));
 
-        MSTestAssert.AreEqual("Authentication failed.", wrongPassword.Message);
-        MSTestAssert.AreEqual(wrongPassword.Message, unknownUsername.Message);
+        Assert.AreEqual("Authentication failed.", wrongPassword.Message);
+        Assert.AreEqual(wrongPassword.Message, unknownUsername.Message);
         CollectionAssert.AreEqual(
             new[] { TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(250) },
             timeProvider.RequestedDelays);
@@ -143,7 +141,7 @@ public sealed class AuthServiceTests
 
         await auth.RegisterAsync(host.CreateValidRegistrationRequest("bob"));
 
-        var exception = await MSTestAssert.ThrowsExactlyAsync<InvalidInputException>(() =>
+        var exception = await Assert.ThrowsExactlyAsync<InvalidInputException>(() =>
             auth.RegisterAsync(host.CreateValidRegistrationRequest("bob")));
 
         CollectionAssert.Contains(exception.Errors, RegistrationValidationErrors.UsernameUnavailable);
@@ -170,10 +168,10 @@ public sealed class AuthServiceTests
 
         var newToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("definitely_new_username"));
 
-        MSTestAssert.AreNotEqual(Guid.Empty, newToken);
+        Assert.AreNotEqual(Guid.Empty, newToken);
         var repairedProjection = await users.GetLoginIdentityStateAsync(existingUserId);
-        MSTestAssert.IsNotNull(repairedProjection);
-        MSTestAssert.AreEqual(UserLoginIdentityStatus.Active, repairedProjection.Status);
+        Assert.IsNotNull(repairedProjection);
+        Assert.AreEqual(UserLoginIdentityStatus.Active, repairedProjection.Status);
     }
 
     [TestMethod]
@@ -199,7 +197,7 @@ public sealed class AuthServiceTests
         projection.StatusReason = "Injected unrepairable projection for registration availability test.";
         users.UpdateLoginIdentityState(projection);
 
-        var exception = await MSTestAssert.ThrowsExactlyAsync<InvalidInputException>(() =>
+        var exception = await Assert.ThrowsExactlyAsync<InvalidInputException>(() =>
             auth.RegisterAsync(host.CreateValidRegistrationRequest("another_new_username")));
 
         CollectionAssert.Contains(exception.Errors, RegistrationValidationErrors.UsernameAvailabilityIndeterminate);
@@ -215,7 +213,7 @@ public sealed class AuthServiceTests
 
         var auth = (IAuthService)host.Services.GetRequiredService(typeof(IAuthService));
 
-        ExpectThrows<InvalidTokenException>(() =>
+        Assert.Throws<InvalidTokenException>(() =>
         {
             auth.Logout(Guid.NewGuid());
         });
@@ -235,16 +233,16 @@ public sealed class AuthServiceTests
 
         var token = await auth.RegisterAsync(host.CreateValidRegistrationRequest("charlie"));
 
-        MSTestAssert.IsTrue(tokens.Validate(token));
-        MSTestAssert.IsTrue(keys.HasUserKey(token));
-        MSTestAssert.IsTrue(cache.TryGetUserDataBundle(token, out var cachedBundle));
+        Assert.IsTrue(tokens.Validate(token));
+        Assert.IsTrue(keys.HasUserKey(token));
+        Assert.IsTrue(cache.TryGetUserDataBundle(token, out var cachedBundle));
         using var cached = cachedBundle;
 
         auth.Logout(token);
 
-        MSTestAssert.IsFalse(tokens.Validate(token));
-        MSTestAssert.IsFalse(keys.HasUserKey(token));
-        MSTestAssert.IsFalse(cache.TryGetUserDataBundle(token, out _));
+        Assert.IsFalse(tokens.Validate(token));
+        Assert.IsFalse(keys.HasUserKey(token));
+        Assert.IsFalse(cache.TryGetUserDataBundle(token, out _));
     }
 
     [TestMethod]
@@ -274,11 +272,11 @@ public sealed class AuthServiceTests
         var merge = host.Services.GetRequiredService<IUserSnapshotMergeCoordinator>() as FakeUserSnapshotMergeCoordinator;
         var controlWriter = host.Services.GetRequiredService<IUserControlOperationWriterService>() as FakeUserControlOperationWriterService;
         var queueWriter = host.Services.GetRequiredService<ISyncQueueWriterService>() as FakeSyncQueueWriterService;
-        MSTestAssert.IsNotNull(changedUser);
-        MSTestAssert.AreEqual(2L, changedUser.KeyEpoch);
-        MSTestAssert.AreEqual(1, merge?.Calls);
-        MSTestAssert.AreEqual(1, controlWriter?.Calls);
-        MSTestAssert.HasCount(1, queueWriter?.EnqueuedItems ?? []);
+        Assert.IsNotNull(changedUser);
+        Assert.AreEqual(2L, changedUser.KeyEpoch);
+        Assert.AreEqual(1, merge?.Calls);
+        Assert.AreEqual(1, controlWriter?.Calls);
+        Assert.HasCount(1, queueWriter?.EnqueuedItems ?? []);
 
         var login = new LoginRequest
         {
@@ -289,8 +287,8 @@ public sealed class AuthServiceTests
 
         var newToken = await auth.LoginAsync(login);
 
-        MSTestAssert.AreNotEqual(Guid.Empty, newToken);
-        MSTestAssert.AreNotEqual(token, newToken);
+        Assert.AreNotEqual(Guid.Empty, newToken);
+        Assert.AreNotEqual(token, newToken);
     }
 
     [TestMethod]
@@ -315,13 +313,13 @@ public sealed class AuthServiceTests
             NewPassword = Encoding.UTF8.GetBytes("N3wP@ssw0rd_123456")
         });
 
-        MSTestAssert.IsTrue(tokens.Validate(currentToken));
-        MSTestAssert.IsTrue(keys.HasUserKey(currentToken));
-        MSTestAssert.IsFalse(tokens.Validate(otherToken));
-        MSTestAssert.IsFalse(keys.HasUserKey(otherToken));
-        MSTestAssert.IsFalse(cache.TryGetUserDataBundle(otherToken, out _));
-        MSTestAssert.IsTrue(tokens.TryGetInvalidationReason(otherToken, out var reason));
-        MSTestAssert.AreEqual(AuthSessionInvalidationReason.ProfilePasswordChanged, reason);
+        Assert.IsTrue(tokens.Validate(currentToken));
+        Assert.IsTrue(keys.HasUserKey(currentToken));
+        Assert.IsFalse(tokens.Validate(otherToken));
+        Assert.IsFalse(keys.HasUserKey(otherToken));
+        Assert.IsFalse(cache.TryGetUserDataBundle(otherToken, out _));
+        Assert.IsTrue(tokens.TryGetInvalidationReason(otherToken, out var reason));
+        Assert.AreEqual(AuthSessionInvalidationReason.ProfilePasswordChanged, reason);
     }
 
     [TestMethod]
@@ -338,8 +336,8 @@ public sealed class AuthServiceTests
         var tokens = host.Services.GetRequiredService<ITokenService>();
         var token = await auth.RegisterAsync(host.CreateValidRegistrationRequest("quarantined_rotation"));
         var user = await userLookup.GetUserByUsernameAsync(Encoding.UTF8.GetBytes("quarantined_rotation"));
-        MSTestAssert.IsNotNull(user);
-        MSTestAssert.IsNotNull(snapshots);
+        Assert.IsNotNull(user);
+        Assert.IsNotNull(snapshots);
         await snapshots.AddAsync(new UserSyncSnapshot
         {
             UserId = user.UId,
@@ -357,7 +355,7 @@ public sealed class AuthServiceTests
             Status = UserSyncSnapshotStatus.IsolatedFork
         });
 
-        await ExpectThrowsAsync<InvalidOperationException>(() => auth.ChangeMasterPasswordAsync(new MasterPasswordChangeRequest
+        await Assert.ThrowsAsync<InvalidOperationException>(() => auth.ChangeMasterPasswordAsync(new MasterPasswordChangeRequest
         {
             Token = token,
             Password = Encoding.UTF8.GetBytes("P@ssw0rd12345678"),
@@ -365,10 +363,10 @@ public sealed class AuthServiceTests
         }));
 
         var unchanged = await userLookup.GetUserByUsernameAsync(Encoding.UTF8.GetBytes("quarantined_rotation"));
-        MSTestAssert.IsNotNull(unchanged);
-        MSTestAssert.AreEqual(1L, unchanged.KeyEpoch);
-        MSTestAssert.AreEqual(0, controlWriter?.Calls);
-        MSTestAssert.IsTrue(tokens.Validate(token));
+        Assert.IsNotNull(unchanged);
+        Assert.AreEqual(1L, unchanged.KeyEpoch);
+        Assert.AreEqual(0, controlWriter?.Calls);
+        Assert.IsTrue(tokens.Validate(token));
     }
 
     [TestMethod]
@@ -384,8 +382,8 @@ public sealed class AuthServiceTests
         registration.RememberMe = true;
         var token = await auth.RegisterAsync(registration);
         var before = await userLookup.GetUserByUsernameAsync(Encoding.UTF8.GetBytes("remembered_rotation"));
-        MSTestAssert.IsNotNull(before);
-        MSTestAssert.IsNotNull(before.SavedKey);
+        Assert.IsNotNull(before);
+        Assert.IsNotNull(before.SavedKey);
         var oldSavedKey = before.SavedKey.ToArray();
 
         await auth.ChangeMasterPasswordAsync(new MasterPasswordChangeRequest
@@ -396,10 +394,10 @@ public sealed class AuthServiceTests
         });
 
         var after = await userLookup.GetUserByUsernameAsync(Encoding.UTF8.GetBytes("remembered_rotation"));
-        MSTestAssert.IsNotNull(after);
-        MSTestAssert.IsNotNull(after.SavedKey);
-        MSTestAssert.AreEqual(2L, after.KeyEpoch);
-        MSTestAssert.IsFalse(oldSavedKey.SequenceEqual(after.SavedKey));
+        Assert.IsNotNull(after);
+        Assert.IsNotNull(after.SavedKey);
+        Assert.AreEqual(2L, after.KeyEpoch);
+        Assert.IsFalse(oldSavedKey.SequenceEqual(after.SavedKey));
     }
 
     [TestMethod]
@@ -420,7 +418,7 @@ public sealed class AuthServiceTests
             NewPassword = Encoding.UTF8.GetBytes("AnotherValidPassword123")
         };
 
-        await ExpectThrowsAsync<InvalidInputException>(async () =>
+        await Assert.ThrowsAsync<InvalidInputException>(async () =>
         {
             await auth.ChangeMasterPasswordAsync(request);
         });
@@ -442,9 +440,9 @@ public sealed class AuthServiceTests
         await auth.RegisterAsync(reg);
 
         var user = await userLookup.GetUserByUsernameAsync(Encoding.UTF8.GetBytes("remember_me_user"));
-        MSTestAssert.IsNotNull(user);
-        MSTestAssert.IsNotNull(user.SavedKey);
-        MSTestAssert.IsNotEmpty(user.SavedKey);
+        Assert.IsNotNull(user);
+        Assert.IsNotNull(user.SavedKey);
+        Assert.IsNotEmpty(user.SavedKey);
     }
 
     [TestMethod]
@@ -459,37 +457,25 @@ public sealed class AuthServiceTests
         var keys = host.Services.GetRequiredService<IKeyVaultService>();
         var cache = host.Services.GetRequiredService<IDataCachingService>();
         var oldToken = await auth.RegisterAsync(host.CreateValidRegistrationRequest("renew_user"));
-        MSTestAssert.IsTrue(cache.TryGetUserDataBundle(oldToken, out var oldUserData));
+        Assert.IsTrue(cache.TryGetUserDataBundle(oldToken, out var oldUserData));
 
         var newToken = await auth.RenewSessionAsync(oldToken);
 
-        MSTestAssert.AreNotEqual(oldToken, newToken);
-        MSTestAssert.IsFalse(tokens.Validate(oldToken));
-        MSTestAssert.IsFalse(keys.HasUserKey(oldToken));
-        MSTestAssert.IsFalse(cache.TryGetUserDataBundle(oldToken, out _));
-        MSTestAssert.IsTrue(tokens.TryGetInvalidationReason(oldToken, out var oldReason));
-        MSTestAssert.AreEqual(AuthSessionInvalidationReason.LoggedOut, oldReason);
-        MSTestAssert.IsTrue(tokens.Validate(newToken));
-        MSTestAssert.IsTrue(keys.HasUserKey(newToken));
-        MSTestAssert.IsTrue(cache.TryGetUserDataBundle(newToken, out var newUserData));
-        MSTestAssert.AreNotSame(oldUserData, newUserData);
+        Assert.AreNotEqual(oldToken, newToken);
+        Assert.IsFalse(tokens.Validate(oldToken));
+        Assert.IsFalse(keys.HasUserKey(oldToken));
+        Assert.IsFalse(cache.TryGetUserDataBundle(oldToken, out _));
+        Assert.IsTrue(tokens.TryGetInvalidationReason(oldToken, out var oldReason));
+        Assert.AreEqual(AuthSessionInvalidationReason.LoggedOut, oldReason);
+        Assert.IsTrue(tokens.Validate(newToken));
+        Assert.IsTrue(keys.HasUserKey(newToken));
+        Assert.IsTrue(cache.TryGetUserDataBundle(newToken, out var newUserData));
+        Assert.AreNotSame(oldUserData, newUserData);
         CollectionAssert.AreEqual(oldUserData!.CanonicalGeneration!, newUserData!.CanonicalGeneration!);
         oldUserData.Dispose();
         newUserData.Dispose();
-        MSTestAssert.IsTrue(auth.GetSessionStatus(newToken).IsAuthenticated);
-        MSTestAssert.IsFalse(auth.GetSessionStatus(oldToken).IsAuthenticated);
-    }
-
-    private static void ExpectThrows<TException>(Action action) where TException : Exception
-    {
-        try
-        {
-            action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
+        Assert.IsTrue(auth.GetSessionStatus(newToken).IsAuthenticated);
+        Assert.IsFalse(auth.GetSessionStatus(oldToken).IsAuthenticated);
     }
 
     private sealed class LoginDelayTimeProvider : TimeProvider
@@ -505,15 +491,4 @@ public sealed class AuthServiceTests
         }
     }
 
-    private static async Task ExpectThrowsAsync<TException>(Func<Task> action) where TException : Exception
-    {
-        try
-        {
-            await action();
-            MSTestAssert.Fail($"Expected exception: {typeof(TException).Name}");
-        }
-        catch (TException)
-        {
-        }
-    }
 }

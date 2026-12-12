@@ -142,45 +142,8 @@ public sealed class UserDataReaderService : IUserDataReaderService
         return userData;
     }
 
-    private async Task<T> DecryptBlobAsync<T>(
-        byte[] encryptedBlob,
-        byte[] rawKey,
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo,
-        CancellationToken ct) where T : class
-    {
-        if (encryptedBlob.Length == 0 || rawKey.Length == 0)
-            throw new UnauthorizedAccessException();
-
-        using var key = EncryptionKey.FromRaw(rawKey);
-        var data = await DecryptDecompressDeserializeAsync(encryptedBlob, key, typeInfo, ct: ct);
-        if (data is null)
-            throw new UnauthorizedAccessException();
-
-        return data;
-    }
-
-    private async Task<T> DecryptAndVerifyBlobAsync<T>(
-        byte[] encryptedBlob,
-        byte[] rawKey,
-        System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo,
-        Action<T> verifyIntegrity,
-        CancellationToken ct) where T : class, IDisposable
-    {
-        var data = await DecryptBlobAsync(encryptedBlob, rawKey, typeInfo, ct);
-        try
-        {
-            verifyIntegrity(data);
-            return data;
-        }
-        catch
-        {
-            data.Dispose();
-            throw;
-        }
-    }
-
     private Task<GeneralUserData> DecryptAndVerifyGeneralUserDataAsync(User user, UserData userData, CancellationToken ct) =>
-        DecryptAndVerifyBlobAsync(
+        UserDataBlobCodec.DecryptAndVerifyChildAsync(
             user.EncryptedGeneralUserDataPayload,
             userData.GeneralUserDataKey,
             BackendJsonSerializerContext.Default.GeneralUserData,
@@ -188,7 +151,7 @@ public sealed class UserDataReaderService : IUserDataReaderService
             ct);
 
     private Task<UserPasswordsData> DecryptAndVerifyUserPasswordsDataAsync(User user, UserData userData, CancellationToken ct) =>
-        DecryptAndVerifyBlobAsync(
+        UserDataBlobCodec.DecryptAndVerifyChildAsync(
             user.EncryptedUserPasswordsDataPayload,
             userData.UserPasswordsDataKey,
             BackendJsonSerializerContext.Default.UserPasswordsData,
@@ -196,7 +159,7 @@ public sealed class UserDataReaderService : IUserDataReaderService
             ct);
 
     private Task<UserDevicesData> DecryptAndVerifyUserDevicesDataAsync(User user, UserData userData, CancellationToken ct) =>
-        DecryptAndVerifyBlobAsync(
+        UserDataBlobCodec.DecryptAndVerifyChildAsync(
             user.EncryptedUserDevicesDataPayload,
             userData.UserDevicesDataKey,
             BackendJsonSerializerContext.Default.UserDevicesData,

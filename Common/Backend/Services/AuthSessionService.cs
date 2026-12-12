@@ -145,9 +145,9 @@ public sealed class AuthSessionService : IAuthSessionService, IAuthenticatedSess
     public Task RefreshSyncedUserSessionsAsync(User user, CancellationToken ct = default) =>
         _lifecycle.ExecuteAsync(user.UId, async innerCt =>
         {
-            // A delayed refresh must reload the latest committed generation, not install its
-            // caller's old tracked entity. Read/decrypt/install are serialized with mutations.
-            var current = await _users.GetByIdAsNoTrackingAsync(user.UId, innerCt);
+            // Reload the latest committed generation for a delayed refresh.
+            // Reading, decrypting and installing the bundle share the mutation lock.
+            var current = await _users.GetDetachedByIdAsync(user.UId, innerCt);
             if (current is not null) await RefreshCurrentSessionsAsync(current, innerCt);
         }, ct);
 

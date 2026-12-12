@@ -14,7 +14,7 @@ public sealed class UserCanonicalCheckpointRepositoryTests
     [DataRow(true)]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
-    public async Task GetAsync_ReturnsAddedCheckpointBeforeSaveChanges(bool separateWriter)
+    public async Task GetAsync_ReturnsStagedCheckpointBeforeFlush(bool separateWriter)
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
         using var session = database.OpenSession();
