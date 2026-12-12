@@ -10,29 +10,27 @@ using System.Text;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 /// <summary>
-/// Production-backed five-device synchronization test infrastructure shared by the
+/// Production-backed three-device synchronization test infrastructure shared by the
 /// convergence and extended adversarial-churn test classes.
 /// </summary>
 public abstract class MultiDeviceSyncStressFixture
 {
-    protected const int DeviceCount = 5;
+    protected const int DeviceCount = 3;
     protected const int MaximumHealingPasses = 35;
     protected const int TestTimeoutMilliseconds = 720_000;
     protected static readonly TimeSpan SessionTimeout = TimeSpan.FromSeconds(25);
 
-    protected static readonly (int A, int B)[] Chain = [(0, 1), (1, 2), (2, 3), (3, 4)];
+    protected static readonly (int A, int B)[] Chain = [(0, 1), (1, 2)];
     protected static readonly (int A, int B)[] Mesh =
     [
-        (0, 1), (0, 2), (0, 3), (0, 4),
-        (1, 2), (1, 3), (1, 4),
-        (2, 3), (2, 4), (3, 4)
+        (0, 1), (0, 2), (1, 2)
     ];
 
     public TestContext TestContext { get; set; } = null!;
 
-    protected async Task<FiveDeviceSetup> CreateFiveDeviceSetupAsync(int seed)
+    protected async Task<ThreeDeviceSetup> CreateThreeDeviceSetupAsync(int seed)
     {
-        var setup = new FiveDeviceSetup($"syncstress{seed}{Guid.NewGuid():N}"[..24]);
+        var setup = new ThreeDeviceSetup($"syncstress{seed}{Guid.NewGuid():N}"[..24]);
         try
         {
             for (var index = 0; index < DeviceCount; index++)
@@ -55,10 +53,8 @@ public abstract class MultiDeviceSyncStressFixture
                 await parent.Host.Endpoints.AddDeviceByCodeAsync(parent.Token, code.Code);
                 next.Token = await next.Host.Endpoints.LoginAsync(
                     next.Host.CreateLoginRequest(setup.Username));
-                // Unlike the terminal enrollment target in the three-device fixture, this
-                // device will become the *enrolling parent* in the next iteration. Explicitly
-                // enable its local synchronization setting, just as the existing integration
-                // test does for intermediate devices.
+                // Enable every imported installation, including the intermediate device
+                // that becomes the enrolling parent in the next iteration.
                 await next.Host.EnableSyncAsync(next.Token);
                 Trace(seed, $"Enrolled device {index} using device {index - 1}");
 
@@ -85,6 +81,9 @@ public abstract class MultiDeviceSyncStressFixture
                            !await next.Host.HasPendingForAsync(parent.Host.Identity.LocalDeviceId);
                 }, $"post-enrollment synchronization of devices {index - 1} and {index}");
             }
+            var members = await setup.Devices[^1].Host.Endpoints.GetUserDevicesAsync(setup.Devices[^1].Token);
+            Assert.AreEqual(DemoLimits.DevicesPerAccount, members.Select(member => member.DeviceId).Distinct().Count(),
+                "The enrolled membership must exercise the Demo device capacity.");
             return setup;
         }
         catch
@@ -95,7 +94,7 @@ public abstract class MultiDeviceSyncStressFixture
     }
 
     protected async Task HealUntilAsync(
-        FiveDeviceSetup setup, int seed, (int A, int B)[] links,
+        ThreeDeviceSetup setup, int seed, (int A, int B)[] links,
         Func<Task<bool>> converged, string description)
     {
         for (var pass = 0; pass < MaximumHealingPasses; pass++)
@@ -197,7 +196,7 @@ public abstract class MultiDeviceSyncStressFixture
     protected static async Task<bool> ContainsAsync(TestDevice device, string name) =>
         (await ReadAsync(device)).Passwords.Any(password => password.Name == name);
 
-    protected static async Task<bool> EveryReplicaHasAsync(FiveDeviceSetup setup, IReadOnlySet<string> names)
+    protected static async Task<bool> EveryReplicaHasAsync(ThreeDeviceSetup setup, IReadOnlySet<string> names)
     {
         foreach (var device in setup.Devices)
         {
@@ -208,7 +207,7 @@ public abstract class MultiDeviceSyncStressFixture
         return true;
     }
 
-    protected static async Task<bool> AllQueuesIdleAsync(FiveDeviceSetup setup)
+    protected static async Task<bool> AllQueuesIdleAsync(ThreeDeviceSetup setup)
     {
         foreach (var source in setup.Devices)
         foreach (var target in setup.Devices)
@@ -220,7 +219,7 @@ public abstract class MultiDeviceSyncStressFixture
         return true;
     }
 
-    protected static async Task<bool> EquivalentLogicalStatesAsync(FiveDeviceSetup setup)
+    protected static async Task<bool> EquivalentLogicalStatesAsync(ThreeDeviceSetup setup)
     {
         var baseline = (await CaptureLogicalStateAsync(setup.Devices[0])).Lines;
         foreach (var device in setup.Devices.Skip(1))
@@ -296,7 +295,7 @@ public abstract class MultiDeviceSyncStressFixture
         HashSet<string> TagNames,
         HashSet<string> ColorNames);
 
-    protected sealed class FiveDeviceSetup(string username) : IAsyncDisposable
+    protected sealed class ThreeDeviceSetup(string username) : IAsyncDisposable
     {
         public string Username { get; } = username;
         public List<TestDevice> Devices { get; } = [];

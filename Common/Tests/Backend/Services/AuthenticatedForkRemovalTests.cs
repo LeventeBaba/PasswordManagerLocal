@@ -29,14 +29,14 @@ public sealed class AuthenticatedForkRemovalTests
     [TestCategory("SyncStressExtended")]
     [TestCategory("DeviceRemoval")]
     [Timeout(300_000)]
-    public async Task FiveDevices_DelayedDeliveryAndLockedRecipients_PreserveSignedExclusion()
+    public async Task ThreeDevices_DelayedDeliveryAndLockedRecipientRestart_PreserveSignedExclusion()
     {
         if (Environment.GetEnvironmentVariable("PASSWORDMANAGERLOCAL_SYNC_STRESS") != "1")
-            Assert.Inconclusive("Set PASSWORDMANAGERLOCAL_SYNC_STRESS=1 to run the five-device case.");
-        await ExerciseRemovalAsync(5);
+            Assert.Inconclusive("Set PASSWORDMANAGERLOCAL_SYNC_STRESS=1 to run the locked-recipient restart case.");
+        await ExerciseRemovalAsync(3, restartLockedRecipient: true);
     }
 
-    private static async Task ExerciseRemovalAsync(int deviceCount)
+    private static async Task ExerciseRemovalAsync(int deviceCount, bool restartLockedRecipient = false)
     {
         var hosts = new List<ProductionSyncTestHost>();
         try
@@ -91,6 +91,12 @@ public sealed class AuthenticatedForkRemovalTests
                 Assert.AreEqual(UserSnapshotReceiptState.Rejected,
                     (await scope.ServiceProvider.GetRequiredService<IUserSnapshotInboxService>().StoreAsync(first, hosts[2].Identity.LocalDeviceId)).State);
             }
+            // The Demo has only one healthy recipient after removal. Restart it
+            // while locked and before delivering the signed exclusion to exercise
+            // delayed delivery across a process restart instead of extra devices.
+            if (restartLockedRecipient)
+                hosts[2] = await hosts[2].RestartAsync();
+
             // Recipients are still locked. Membership/removal and Applied receipts must
             // commit before any password-derived key or subsequent ordinary snapshot.
             foreach (var host in hosts.Skip(2))

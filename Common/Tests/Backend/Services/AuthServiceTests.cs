@@ -25,10 +25,10 @@ public sealed class AuthServiceTests
             await auth.RegisterAsync(host.CreateValidRegistrationRequest($"demo_profile_{index}"));
         var originalIds = (await users.ListUserIdsAsync()).ToArray();
 
-        var error = await MSTestAssert.ThrowsExactlyAsync<LimitReachedException>(() =>
+        var error = await Assert.ThrowsExactlyAsync<LimitReachedException>(() =>
             auth.RegisterAsync(host.CreateValidRegistrationRequest("demo_overflow")));
 
-        MSTestAssert.AreEqual(DemoLimits.AccountsPerDevice, error.Limit);
+        Assert.AreEqual(DemoLimits.AccountsPerDevice, error.Limit);
         CollectionAssert.AreEquivalent(originalIds, (await users.ListUserIdsAsync()).ToArray());
     }
 
