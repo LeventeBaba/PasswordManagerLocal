@@ -650,8 +650,8 @@ public sealed class NavigationThemeArchitectureTests
         var comboBoxes = Directory.EnumerateFiles(viewRoot, "*.axaml", SearchOption.AllDirectories)
             .SelectMany(path => XDocument.Load(path).Descendants(avalonia + "ComboBox"))
             .ToArray();
-        Assert.AreEqual(5, comboBoxes.Length,
-            "The app uses two settings selectors, two password-color selectors and the privacy section picker.");
+        Assert.AreEqual(6, comboBoxes.Length,
+            "The app uses two settings selectors, two password-color selectors, the privacy section picker, and the release notes version picker.");
         var sectionPicker = comboBoxes.Single(comboBox => (string?)comboBox.Attribute(xaml + "Name") == "SectionPicker");
         Assert.AreEqual("{Binding Sections}", (string?)sectionPicker.Attribute("ItemsSource"));
         foreach (var comboBox in comboBoxes.Where(comboBox => comboBox != sectionPicker))

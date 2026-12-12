@@ -12,9 +12,34 @@ public sealed class AboutViewModel : ViewModelBase
     private const string CreatorName = "Levente Baba";
     private static readonly Uri MicrosoftStoreUri = new("https://apps.microsoft.com/store/detail/9PHD2PXVG4GN?cid=DevShareMCLPCS");
     private static readonly Uri GooglePlayUri = new("https://play.google.com/store/apps/details?id=com.leventebaba.passwordmanagerlocal.demo");
+    private static readonly Dictionary<string, (string HeadingKey, string[] ItemKeys)[]> ReleaseNotes = new()
+    {
+        ["1.1.0"] =
+        [
+            ("About_ReleaseNotes_1_1_0_Upgrading",
+            [
+                "About_ReleaseNotes_1_1_0_LocalUpgrade",
+                "About_ReleaseNotes_1_1_0_SyncCompatibility"
+            ]),
+            ("About_ReleaseNotes_WhatsNew",
+            [
+                "About_ReleaseNotes_1_1_0_OptionalProfileFields",
+                "About_ReleaseNotes_1_1_0_StoreLinks"
+            ]),
+            ("About_ReleaseNotes_Improvements",
+            [
+                "About_ReleaseNotes_1_1_0_BackgroundSync",
+                "About_ReleaseNotes_1_1_0_DeviceDisconnection",
+                "About_ReleaseNotes_1_1_0_DeletionDelivery",
+                "About_ReleaseNotes_1_1_0_StorageRecovery",
+                "About_ReleaseNotes_1_1_0_ProfileRepair"
+            ])
+        ]
+    };
 
     private readonly string? _applicationVersion;
     private readonly DateTime? _buildTimestampUtc = ApplicationVersionInfo.GetBuildTimestampUtc();
+    private string? _selectedReleaseVersion;
     private Bitmap? _storeQrCode;
     private bool _isStoreQrCodeVisible;
 
@@ -70,6 +95,29 @@ public sealed class AboutViewModel : ViewModelBase
             timestamp)
         : GetTranslation("About_BuildTime_Unavailable");
     public string DevelopmentNotice => GetTranslation("About_DevelopmentNotice");
+    public string ReleaseNotesTitle => GetTranslation("About_ReleaseNotes_Title");
+    public string ReleaseVersionPickerLabel => GetTranslation("About_ReleaseNotes_VersionPicker");
+    public IReadOnlyList<string> ReleaseVersions { get; } = [.. ReleaseNotes.Keys.OrderByDescending(Version.Parse)];
+
+    public string? SelectedReleaseVersion
+    {
+        get => _selectedReleaseVersion;
+        set
+        {
+            if (_selectedReleaseVersion == value)
+                return;
+
+            this.RaiseAndSetIfChanged(ref _selectedReleaseVersion, value);
+            this.RaisePropertyChanged(nameof(ReleaseNoteSections));
+        }
+    }
+
+    public IReadOnlyList<ReleaseNoteSection> ReleaseNoteSections =>
+        SelectedReleaseVersion is { } version && ReleaseNotes.TryGetValue(version, out var sections)
+            ? sections.Select(section => new ReleaseNoteSection(
+                GetTranslation(section.HeadingKey), section.ItemKeys.Select(GetTranslation).ToArray())).ToArray()
+            : [];
+
     public string OtherPlatformTitle => GetTranslation("About_OtherPlatform_Title");
     public string OtherPlatformStoreLabel => GetTranslation(IsAndroidUi
         ? "About_OtherPlatform_MicrosoftStore"
@@ -108,6 +156,9 @@ public sealed class AboutViewModel : ViewModelBase
             nameof(VersionText),
             nameof(BuildTimeText),
             nameof(DevelopmentNotice),
+            nameof(ReleaseNotesTitle),
+            nameof(ReleaseVersionPickerLabel),
+            nameof(ReleaseNoteSections),
             nameof(OtherPlatformTitle),
             nameof(OtherPlatformStoreLabel),
             nameof(ToggleStoreQrCodeLabel),

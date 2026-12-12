@@ -36,6 +36,36 @@ public sealed class InformationViewModelTests
     }
 
     [TestMethod]
+    public async Task AboutReleaseNotesFollowSelectionAndLanguage()
+    {
+        await using var preferences = await CreateLocalizedPreferencesAsync();
+        using var viewModel = new AboutViewModel(preferences, "1.1.0", () => { }, () => { }, true);
+
+        Assert.Contains("1.1.0", viewModel.ReleaseVersions);
+        Assert.IsEmpty(viewModel.ReleaseNoteSections);
+
+        viewModel.SelectedReleaseVersion = "1.1.0";
+        Assert.AreEqual("Release notes", viewModel.ReleaseNotesTitle);
+        Assert.AreEqual("Upgrading from 1.0.0", viewModel.ReleaseNoteSections[0].Heading);
+        var englishItems = viewModel.ReleaseNoteSections.SelectMany(section => section.Items).ToArray();
+
+        var changedProperties = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName);
+        Assert.IsTrue((await preferences.SetLanguageAsync(AppLanguage.Hungarian)).IsSuccess);
+
+        Assert.AreEqual("1.1.0", viewModel.SelectedReleaseVersion);
+        Assert.AreEqual("Kiadási megjegyzések", viewModel.ReleaseNotesTitle);
+        Assert.AreEqual("Frissítés az 1.0.0-s verzióról", viewModel.ReleaseNoteSections[0].Heading);
+        Assert.Contains(nameof(AboutViewModel.ReleaseNoteSections), changedProperties);
+        var hungarianItems = viewModel.ReleaseNoteSections.SelectMany(section => section.Items).ToArray();
+        Assert.HasCount(englishItems.Length, hungarianItems);
+        Assert.IsTrue(englishItems.Zip(hungarianItems).All(pair => pair.First != pair.Second));
+
+        viewModel.SelectedReleaseVersion = null;
+        Assert.IsEmpty(viewModel.ReleaseNoteSections);
+    }
+
+    [TestMethod]
     public async Task LicenseListFiltersPackageNamesWithoutNetworkOrUserData()
     {
         await using var preferences = await CreateLocalizedPreferencesAsync();
