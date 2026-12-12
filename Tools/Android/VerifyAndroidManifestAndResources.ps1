@@ -44,6 +44,14 @@ if (-not [string]::IsNullOrWhiteSpace($manifestText)) {
     try {
         [xml]$manifestXml = $manifestText
         Assert-Source ($null -ne $manifestXml.manifest.application) 'Android manifest has no application element.'
+        $namespaces = [Xml.XmlNamespaceManager]::new($manifestXml.NameTable)
+        $namespaces.AddNamespace('android', 'http://schemas.android.com/apk/res/android')
+        foreach ($feature in @('wifi', 'touchscreen', 'camera', 'camera.autofocus')) {
+            $optionalFeature = $manifestXml.SelectSingleNode(
+                "/manifest/uses-feature[@android:name='android.hardware.$feature' and @android:required='false']",
+                $namespaces)
+            Assert-Source ($null -ne $optionalFeature) "Android hardware feature must be optional: $feature"
+        }
     } catch {
         $failures.Add("Android manifest is not valid XML: $($_.Exception.Message)")
     }

@@ -6,7 +6,7 @@ Run from the repository root on Windows x64:
 .\publish.cmd -M
 ```
 
-This selects the unified Windows Native AOT product and packages it as an MSIX. It does not create an MSI, require WiX, invoke Authenticode signing, install the app, or submit a release. Windows ZIP/MSI publishing remains available through `-W`.
+This builds the unified Windows Native AOT product for x64 and ARM64 and generates a separate MSIX for each architecture. Submit both packages to the same Partner Center listing. For Windows x64 ZIP and MSI publishing, use `-W`.
 
 ## Build an MSIX before reserving a Store product
 
@@ -14,9 +14,9 @@ This selects the unified Windows Native AOT product and packages it as an MSIX. 
 .\publish.cmd -M -StoreTest
 ```
 
-This builds the same Windows x64 Native AOT executable and runs the same MSIX packaging and verification steps using a generated local test identity. It works without a Partner Center listing or a local identity file. Signing is a separate step if you want to install the result.
+This builds both architectures and runs the MSIX packaging and verification steps using a generated local test identity. Sign the package for your test device before installing it.
 
-The main branch writes the package to `artifacts\publish\MicrosoftStoreTest.PasswordManagerLocal\win-x64`. At product version 1.0.0 the package is `PasswordManagerLocal_1.0.0.0_x64.local-test.msix`. The output also includes `msix-staging\AppxManifest.xml` and `reports\store-package-report.json`, with the latter marked `LocalTestUnsigned`. Keep the test package for local use. Use plain `publish -M` with the actual Partner Center identity when preparing a submission.
+The main branch writes test packages under `artifacts\publish\MicrosoftStoreTest.PasswordManagerLocal` in the `win-x64` and `win-arm64` directories. At version 1.1.0 their filenames are `PasswordManagerLocal_1.1.0.0_x64.local-test.msix` and `PasswordManagerLocal_1.1.0.0_arm64.local-test.msix`. Each directory includes `msix-staging\AppxManifest.xml` and `reports\store-package-report.json`. Use plain `publish -M` with the actual Partner Center identity when preparing a submission.
 
 The test package family is stable for the current product key. Windows shows the packaged app as **Password Manager Local (MSIX Test)** and gives it its own package-local data. Running the app still uses the usual Agent lifecycle and synchronization ports. Exit the other installation from its tray before launching this one.
 
@@ -46,11 +46,11 @@ Both paths require a matching `ProductKey`. This catches the common case of sele
 
 For branches that publish a separate Store product, commit that product's key and display name in `StoreProduct.json` on its own branch. Rebase that commit onto main along with the rest of the product's changes. Then generate a fresh local identity file and fill it in from the corresponding Partner Center listing. Each key selects its own identity file and output directory, including when switching branches in the same checkout. Keep the product key stable once chosen. Store pricing is configured in Partner Center for each listing.
 
-`DisplayName` in the tracked file must match your reserved product name. `MinVersion` and `MaxVersionTested` default to `10.0.19041.0`. Choose the published support range after testing it. The package version comes from `Directory.Build.props`. For example, product version `1.0.0` produces `1.0.0.0`. Increase the product version for an update and keep the Store revision at zero.
+`DisplayName` in the tracked file must match your reserved product name. `MinVersion` and `MaxVersionTested` default to `10.0.19041.0`. Choose the published support range after testing it. Product version `1.1.0` in `Directory.Build.props` produces MSIX version `1.1.0.0`. Increase the product version for an update and keep the Store revision at zero.
 
 ## Build prerequisites
 
-- The .NET SDK selected by global.json and Visual Studio C++ Native AOT build tools.
+- The .NET SDK selected by `global.json` and Visual Studio's Desktop development with C++ workload. On a Windows x64 build machine, install the C++ x64/x86 build tools and the **C++ ARM64/ARM64EC build tools (Latest)** component to cross-compile the ARM64 executable.
 - Windows SDK 10.0.19041.0 or newer, including x64 MakeAppx.exe and MakePri.exe. The script selects the newest complete installed SDK.
 - Inkscape 1.4 or newer, as for the existing Windows icon build. `PML_INKSCAPE_PATH` can select its executable.
 
@@ -58,16 +58,16 @@ Store builds pass `PmlWindowsStore=true` alongside `PmlWindowsUnifiedNativeAot=t
 
 ## Output and package checks
 
-Output is under `artifacts\publish\MicrosoftStore.PasswordManagerLocal\win-x64` for the main branch:
+On the main branch, the x64 and ARM64 outputs are in `win-x64` and `win-arm64` under `artifacts\publish\MicrosoftStore.PasswordManagerLocal`.
 
 | Path | Contents |
 | --- | --- |
 | `product\PasswordManagerLocal` | Verified six-file Native AOT payload |
 | `msix-staging` | Payload, manifest, generated PNGs/PRI and license notices |
-| `PasswordManagerLocal_<version>_x64.msix` | Unsigned Microsoft Store submission package |
+| `PasswordManagerLocal_<version>_<architecture>.msix` | Unsigned Microsoft Store submission package |
 | `reports` | Native publish log, package identity/hash and resource configuration |
 
-MakeAppx schema/semantic validation stays enabled. The package verifier compares staged and packaged bytes, checks x64 PE headers, validates identity/startup and checks firewall ports against SyncProtocolDefaults.cs. These checks do not replace runtime tests or certification.
+MakeAppx validates the package. The package verifier compares staged and packaged bytes, checks each PE header against the target architecture, validates identity and startup settings, and checks firewall ports against `SyncProtocolDefaults.cs`.
 
 Logos are rendered from PasswordManagerLocal.svg at base, 200% and 400% scales and indexed with MakePri. LICENSE.txt and THIRD_PARTY_NOTICES.md are included separately from the six-file product payload.
 
@@ -123,7 +123,7 @@ Import-Certificate -FilePath "$env:TEMP\PasswordManagerLocal-MsixTest.cer" `
 Run the signing helper from the repo root as the Windows user who created the certificate. Adjust the filename if you built a different product version:
 
 ```powershell
-$package = '.\artifacts\publish\MicrosoftStoreTest.PasswordManagerLocal\win-x64\PasswordManagerLocal_1.0.0.0_x64.local-test.msix'
+$package = '.\artifacts\publish\MicrosoftStoreTest.PasswordManagerLocal\win-x64\PasswordManagerLocal_1.1.0.0_x64.local-test.msix'
 .\Tools\Windows\SignWindowsStoreTestPackage.ps1 -PackagePath $package -CertificateThumbprint $certificate.Thumbprint
 Add-AppxPackage -Path ($package -replace '\.msix$', '.test-signed.msix')
 ```
@@ -132,7 +132,7 @@ Run the signing command in the PowerShell session where you defined `$certificat
 
 ```powershell
 .\Tools\Windows\SignWindowsStoreTestPackage.ps1 `
-    -PackagePath .\artifacts\publish\MicrosoftStore.PasswordManagerLocal\win-x64\PasswordManagerLocal_1.0.0.0_x64.msix `
+    -PackagePath .\artifacts\publish\MicrosoftStore.PasswordManagerLocal\win-x64\PasswordManagerLocal_1.1.0.0_x64.msix `
     -CertificateThumbprint YOUR_40_HEX_CHARACTER_TEST_CERTIFICATE_THUMBPRINT
 ```
 
@@ -147,9 +147,9 @@ The signing helper creates a `.test-signed.msix` copy. Keep the original unsigne
 5. Test Windows–Windows and Windows–Android enrollment/sync, network profiles and outbound-block policy.
 6. Install a higher-version update while UI/Agent run and after clean exit. Verify vault/keys, firewall rules, task arguments and new executable path.
 7. Check uninstall/reset using disposable test data; the legacy vault and remote accounts must remain unaffected.
-8. Configure the actual Store identity, run `publish -M` and check its package with Windows App Certification Kit. Then test a Store-signed private release.
+8. Configure the actual Store identity, run `publish -M` and check both packages with Windows App Certification Kit on their target architectures. Then test a Store-signed private release.
 
-Keep the package identity stable across updates and submit the release package through Partner Center.
+Keep the package identity stable across updates and submit both release packages through Partner Center.
 
 ## References
 

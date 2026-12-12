@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$PublishDirectory,
 
-    [ValidateSet('win-x64')]
+    [ValidateSet('win-x64', 'win-arm64')]
     [string]$RuntimeIdentifier = 'win-x64',
 
     [string]$RepositoryRoot,

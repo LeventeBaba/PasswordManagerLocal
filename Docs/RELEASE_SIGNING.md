@@ -43,15 +43,17 @@ An in-place update requires the installed signing identity. Changing from debug 
 .\publish.cmd -G 16
 ```
 
-Bundles use the same keystore/password settings, target API 36, contain ARM64 native libraries, and request 16 KB ZIP alignment for generated APKs. The JDK signs the bundle; certificate/signature checks precede final output.
+The Google Play command builds one bundle for ARM32 (`armeabi-v7a`), ARM64 (`arm64-v8a`), x86 and x64 (`x86_64`). Upload that bundle to Play Console. Google Play generates and serves device-specific APKs. Use the .NET 10 Android workload with Mono for all four ABIs, including x86.
+
+The bundle uses the same keystore and password settings as the APK, targets API 36 and requests 16 KB ZIP alignment for generated APKs. The publisher verifies the JDK signature, signing certificate and native libraries for every ABI before copying the bundle to the output directory.
 
 Default output:
 
 ```text
-artifacts\publish\PasswordManagerLocal.Android.Frontend\google-play\android-10-plus\PasswordManagerLocal-google-play-arm64-v8a-signed.aab
+artifacts\publish\PasswordManagerLocal.Android.Frontend\google-play\android-10-plus\PasswordManagerLocal-google-play-signed.aab
 ```
 
-`ApplicationVersion` in the [Android frontend project](../Android/Frontend/PasswordManagerLocal.Android.Frontend.csproj) is the Android version code. A Play release requires a higher version code than its predecessor. `ApplicationDisplayVersion` derives from the central product version.
+`ApplicationVersion` in the [Android frontend project](../Android/Frontend/PasswordManagerLocal.Android.Frontend.csproj) is the Android version code. A Play release requires a higher version code than its predecessor. `ApplicationDisplayVersion` derives from the central product version. Build from the branch whose `ApplicationId` matches the Play Console listing. The Demo listing uses `com.leventebaba.passwordmanagerlocal.demo`.
 
 ## Windows Authenticode
 

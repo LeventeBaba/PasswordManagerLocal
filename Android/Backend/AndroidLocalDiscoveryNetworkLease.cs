@@ -1,4 +1,5 @@
 using Android.Content;
+using Android.Content.PM;
 using Android.Net.Wifi;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 
@@ -26,8 +27,11 @@ public sealed class AndroidLocalDiscoveryNetworkLease : ILocalDiscoveryNetworkLe
             if (_acquired)
                 return;
 
-            var wifiManager = _applicationContext.GetSystemService(Context.WifiService) as WifiManager
-                ?? throw new InvalidOperationException("The Android Wi-Fi service is unavailable.");
+            if (_applicationContext.PackageManager?.HasSystemFeature(PackageManager.FeatureWifi) != true
+                || _applicationContext.GetSystemService(Context.WifiService) is not WifiManager wifiManager)
+            {
+                return;
+            }
 
             _multicastLock ??= wifiManager.CreateMulticastLock("PasswordManagerLocal.LocalDiscovery")
                 ?? throw new InvalidOperationException("The Android multicast lock could not be created.");

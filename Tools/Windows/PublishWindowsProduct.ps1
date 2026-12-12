@@ -3,7 +3,7 @@ param(
     [ValidateSet('Release')]
     [string]$Configuration = 'Release',
 
-    [ValidateSet('win-x64')]
+    [ValidateSet('win-x64', 'win-arm64')]
     [string]$RuntimeIdentifier = 'win-x64',
 
     [string]$OutputRoot,
@@ -31,6 +31,9 @@ if ($MicrosoftStore -and (-not $NativeAOT -or -not $ProductOnly -or $Sign -or $R
 }
 if ($MicrosoftStore -and [string]::IsNullOrWhiteSpace($OutputRoot)) {
     throw 'Store product staging requires the product-specific output root supplied by PublishWindowsStore.ps1.'
+}
+if ($RuntimeIdentifier -eq 'win-arm64' -and -not $MicrosoftStore) {
+    throw 'Windows ARM64 publishing is available through publish.cmd -M.'
 }
 if ($NativeAOT -and $ReadyToRun) {
     throw 'Choose one Windows compilation mode: -NativeAOT or -ReadyToRun.'

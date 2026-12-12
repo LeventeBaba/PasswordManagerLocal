@@ -4,11 +4,13 @@ param([Parameter(Mandatory = $true)][string]$PackagePath,
       [Parameter(Mandatory = $true)][string]$StagingDirectory,
       [Parameter(Mandatory = $true)][string]$RepositoryRoot,
       [Parameter(Mandatory = $true)][object]$ExpectedIdentity,
-      [Parameter(Mandatory = $true)][string]$ExpectedVersion)
+      [Parameter(Mandatory = $true)][string]$ExpectedVersion,
+      [Parameter(Mandatory = $true)][ValidateSet('x64', 'arm64')][string]$ExpectedArchitecture)
 $ErrorActionPreference = 'Stop'
+$expectedMachine = @{ x64 = 0x8664; arm64 = 0xAA64 }[$ExpectedArchitecture]
 . (Join-Path $PSScriptRoot 'WindowsStore.Common.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$stage = [IO.Path]::GetFullPath($StagingDirectory).TrimEnd('\') + '\'
+$stage = [IO.Path]::GetFullPath($StagingDirectory).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 $files = @(Get-ChildItem -LiteralPath $stage -File -Recurse)
 $expected = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($file in $files) {
@@ -59,7 +61,7 @@ try {
     if ($identity.GetAttribute('Name') -cne $ExpectedIdentity.PackageName -or
         $identity.GetAttribute('Publisher') -cne $ExpectedIdentity.Publisher -or
         $identity.GetAttribute('Version') -cne $ExpectedVersion -or
-        $identity.GetAttribute('ProcessorArchitecture') -cne 'x64') { throw 'MSIX identity/version/architecture mismatch.' }
+        $identity.GetAttribute('ProcessorArchitecture') -cne $ExpectedArchitecture) { throw 'MSIX identity/version/architecture mismatch.' }
     $publisherName = $manifest.SelectSingleNode('/p:Package/p:Properties/p:PublisherDisplayName', $ns).InnerText
     if ($publisherName -cne $ExpectedIdentity.PublisherDisplayName) { throw 'PublisherDisplayName mismatch.' }
     $displayName = $manifest.SelectSingleNode('/p:Package/p:Properties/p:DisplayName', $ns).InnerText
@@ -94,10 +96,12 @@ try {
             $offset = $binary.ReadUInt32()
             if ($offset -gt $binary.BaseStream.Length - 6) { throw "Invalid PE header: $($file.Name)" }
             $binary.BaseStream.Position = $offset
-            if ($binary.ReadUInt32() -ne 0x4550 -or $binary.ReadUInt16() -ne 0x8664) { throw "Not an x64 PE file: $($file.Name)" }
+            if ($binary.ReadUInt32() -ne 0x4550 -or $binary.ReadUInt16() -ne $expectedMachine) {
+                throw "Not a $ExpectedArchitecture PE file: $($file.Name)"
+            }
         }
         finally { $binary.Dispose() }
     }
-    Write-Host "Verified MSIX identity, startup, firewall ports, payload hashes, licenses and x64 PE headers: $($entries.Count) files."
+    Write-Host "Verified MSIX identity, startup, firewall ports, payload hashes, licenses and $ExpectedArchitecture PE headers: $($entries.Count) files."
 }
 finally { $package.Dispose() }

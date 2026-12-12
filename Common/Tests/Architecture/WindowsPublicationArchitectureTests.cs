@@ -29,7 +29,7 @@ public sealed class WindowsPublicationArchitectureTests
     }
 
     [TestMethod]
-    public void ReleaseWinX64ProjectsDeclareCompatibleTrimSettings()
+    public void ReleaseWindowsProjectsDeclareCompatibleTrimSettings()
     {
         var root = TestRepository.Root;
         foreach (var relativePath in new[]
@@ -40,7 +40,8 @@ public sealed class WindowsPublicationArchitectureTests
         {
             var project = XDocument.Load(Path.Combine(root, relativePath));
             var releaseProperties = project.Root!.Elements("PropertyGroup").Single(group =>
-                (string?)group.Attribute("Condition") == "'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x64'");
+                (string?)group.Attribute("Condition") ==
+                "'$(Configuration)' == 'Release' and ('$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == 'win-arm64')");
             AssertProperty(releaseProperties, "SelfContained", "true");
             AssertProperty(releaseProperties, "PublishTrimmed", "true");
             AssertProperty(releaseProperties, "TrimMode", "partial");

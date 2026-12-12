@@ -69,6 +69,28 @@
 
         <Border Classes="card">
           <StackPanel Spacing="8">
+            <TextBlock Text="{Binding OtherPlatformTitle}" Classes="sectionTitle" TextWrapping="Wrap" />
+            <controls:ExternalLinkButton Classes="secondary" MinHeight="44"
+                                         ExternalUri="{Binding OtherPlatformStoreUri}"
+                                         AutomationProperties.Name="{Binding OtherPlatformStoreLabel}">
+              <TextBlock Text="{Binding OtherPlatformStoreLabel}" Classes="descriptionLink" TextWrapping="Wrap" />
+            </controls:ExternalLinkButton>
+            <Button Classes="secondary" MinHeight="44"
+                    Command="{Binding ToggleStoreQrCodeCommand}"
+                    AutomationProperties.Name="{Binding ToggleStoreQrCodeLabel}">
+              <TextBlock Text="{Binding ToggleStoreQrCodeLabel}" TextWrapping="Wrap" />
+            </Button>
+            <Image Source="{Binding StoreQrCode}"
+                   IsVisible="{Binding IsStoreQrCodeVisible}"
+                   MaxWidth="240"
+                   MaxHeight="240"
+                   Stretch="Uniform"
+                   AutomationProperties.Name="{Binding StoreQrCodeLabel}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="8">
             <TextBlock Text="{Binding ProjectTitle}" Classes="sectionTitle" TextWrapping="Wrap" />
             <TextBlock Text="{Binding CreatorText}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding ProjectDescription}" Classes="subtleText" TextWrapping="Wrap" />

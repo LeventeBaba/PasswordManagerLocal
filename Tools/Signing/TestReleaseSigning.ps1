@@ -74,9 +74,15 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $unsignedBundle = Join-Path $temp 'unsigned.aab'
     $signedBundle = Join-Path $temp 'signed.aab'
+    $bundleFiles = @('BundleConfig.pb', 'base/manifest/AndroidManifest.xml')
+    $bundleFiles += foreach ($abi in @('armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64')) {
+        foreach ($library in @('libsqlite3mc.so', 'libsodium.so', 'libSkiaSharp.so', 'libHarfBuzzSharp.so')) {
+            "base/lib/$abi/$library"
+        }
+    }
     $archive = [IO.Compression.ZipFile]::Open($unsignedBundle, [IO.Compression.ZipArchiveMode]::Create)
     try {
-        foreach ($file in @('BundleConfig.pb', 'base/manifest/AndroidManifest.xml', 'base/lib/arm64-v8a/libfixture.so')) {
+        foreach ($file in $bundleFiles) {
             $entry = $archive.CreateEntry($file)
             $stream = $entry.Open()
             try { $stream.WriteByte(1) }
@@ -98,6 +104,10 @@ try {
     Assert-SigningCheck ($result.ExitCode -eq 0) 'Sign an AAB with distinct passwords using the SDK signing arguments'
     Assert-AndroidReleaseBundle @bundleSigning -BundlePath $signedBundle
     Assert-SigningFailure { Assert-AndroidReleaseBundle @bundleSigning -BundlePath $unsignedBundle } 'App Bundle signature verification failed'
+    $archive = [IO.Compression.ZipFile]::Open($unsignedBundle, [IO.Compression.ZipArchiveMode]::Update)
+    try { $archive.GetEntry('base/lib/x86/libsqlite3mc.so').Delete() }
+    finally { $archive.Dispose() }
+    Assert-SigningFailure { Assert-AndroidReleaseBundle @bundleSigning -BundlePath $unsignedBundle } 'missing libsqlite3mc.so for x86'
     $bundleSigning.ExpectedCertificateSha256 = '0' * 64
     Assert-SigningFailure { Assert-AndroidReleaseBundle @bundleSigning -BundlePath $signedBundle } 'matching the selected release certificate'
 

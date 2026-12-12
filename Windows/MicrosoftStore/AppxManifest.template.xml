@@ -8,7 +8,7 @@
          IgnorableNamespaces="uap uap10 desktop desktop2 rescap">
   <!-- The publisher writes every identity and version field from validated input. -->
   <Identity Name="CONFIGURATION_REQUIRED" Publisher="CN=CONFIGURATION_REQUIRED"
-            Version="1.0.0.0" ProcessorArchitecture="x64" />
+            Version="1.1.0.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>CONFIGURATION_REQUIRED</DisplayName>
     <PublisherDisplayName>CONFIGURATION_REQUIRED</PublisherDisplayName>
