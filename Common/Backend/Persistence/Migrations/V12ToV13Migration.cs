@@ -55,14 +55,15 @@ internal sealed class V12ToV13Migration : IDatabaseSchemaMigration
 
         foreach (var (table, expectedColumns) in RebuiltTables)
         {
-            var columns = new List<string>();
+            var columns = new HashSet<string>(StringComparer.Ordinal);
             await using var command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = $"PRAGMA table_info({Quote(table)});";
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
                 columns.Add(reader.GetString(1));
-            if (!columns.SequenceEqual(expectedColumns, StringComparer.Ordinal))
+            // The migration copies and compares columns by name.
+            if (!columns.SetEquals(expectedColumns))
                 throw new InvalidDataException($"The format-12 table {table} has unexpected columns.");
         }
     }
