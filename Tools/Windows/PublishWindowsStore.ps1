@@ -43,6 +43,7 @@ foreach ($architecture in @('x64', 'arm64')) {
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
     Get-ChildItem -LiteralPath $productDirectory -File | Copy-Item -Destination $stage
     Copy-Item -LiteralPath (Join-Path $repositoryRoot 'LICENSE.txt') -Destination $stage
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'NOTICE.txt') -Destination $stage
     Copy-Item -LiteralPath (Join-Path $repositoryRoot 'Docs\THIRD_PARTY_NOTICES.md') -Destination $stage
     $manifestPath = Join-Path $stage 'AppxManifest.xml'
     New-WindowsStoreManifest -RepositoryRoot $repositoryRoot -Identity $identity -PackageVersion $version -Architecture $architecture -Destination $manifestPath

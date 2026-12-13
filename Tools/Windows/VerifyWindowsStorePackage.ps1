@@ -32,7 +32,7 @@ try {
         if ($name -match '\.(pdb|pfx|jks|key|ps1|bat|cmd|binlog|db|sqlite)$') { throw "Private/build/runtime-data file in MSIX: $name" }
     }
     foreach ($required in @('PasswordManagerLocal.exe', 'av_libglesv2.dll', 'libHarfBuzzSharp.dll', 'libSkiaSharp.dll',
-                           'libsodium.dll', 'sqlite3mc.dll', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md',
+                           'libsodium.dll', 'sqlite3mc.dll', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_NOTICES.md',
                            'AppxManifest.xml', 'resources.pri', 'Assets/Square44x44Logo.png',
                            'Assets/Square150x150Logo.png', 'Assets/StoreLogo.png', 'AppxBlockMap.xml', '[Content_Types].xml')) {
         if (-not $entries.ContainsKey($required)) { throw "Missing MSIX entry: $required" }

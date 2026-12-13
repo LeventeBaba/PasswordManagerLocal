@@ -87,4 +87,6 @@ Created and maintained by **Levente Baba**. For feedback or bug reports, include
 
 ## License
 
-Licensed under Apache License 2.0. [License](LICENSE.txt) · [Third-party notices](Docs/THIRD_PARTY_NOTICES.md)
+Copyright 2026 Levente Baba
+
+Licensed under the Apache License, Version 2.0. [License](LICENSE.txt) · [Project notice](NOTICE.txt) · [Third-party notices](Docs/THIRD_PARTY_NOTICES.md)

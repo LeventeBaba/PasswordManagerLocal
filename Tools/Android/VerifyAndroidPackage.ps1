@@ -135,6 +135,11 @@ if ([string]::IsNullOrWhiteSpace($manifestText)) {
     throw 'A readable decoded manifest was not available. For an extracted directory, provide a text AndroidManifest.xml; for APK/AAB input, provide the required Android SDK tool.'
 }
 
+foreach ($name in @('LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_NOTICES.md')) {
+    $asset = "assets/legal/$name"
+    Assert-Package ($entries -ccontains $asset -or $entries -ccontains "base/$asset") "Packaged legal asset is missing: $name"
+}
+
 foreach ($fragment in @(
     'PasswordManagerBackgroundService',
     'AndroidBackgroundRestorationReceiver',

@@ -1,0 +1,2 @@
+Password Manager Local
+Copyright 2026 Levente Baba

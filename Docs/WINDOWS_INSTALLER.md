@@ -38,7 +38,7 @@ Each `-W` output root contains:
 | Path | Contents |
 | --- | --- |
 | `product\PasswordManagerLocal` | Verified executable/native-library product layout |
-| `PasswordManagerLocal-win-x64.zip` | Product files |
+| `PasswordManagerLocal-win-x64.zip` | Product files, `LICENSE.txt`, `NOTICE.txt`, and `THIRD_PARTY_NOTICES.md` |
 | `PasswordManagerLocal.msi` | Installer built from the verified product, license, attribution, and integration inputs |
 | `reports` | Packaging, installer, and signing diagnostics |
 

@@ -310,7 +310,8 @@ function Write-AssemblyListFile {
 function New-DeterministicProductArchive {
     param(
         [Parameter(Mandatory = $true)][string]$SourceDirectory,
-        [Parameter(Mandatory = $true)][string]$DestinationPath
+        [Parameter(Mandatory = $true)][string]$DestinationPath,
+        [Parameter(Mandatory = $true)][string[]]$AdditionalRootFiles
     )
 
     # The built-in PowerShell archive cmdlet copies source LastWriteTime values into ZIP entries. Some
@@ -331,13 +332,27 @@ function New-DeterministicProductArchive {
         $sourcePrefix += $separator
     }
 
-    $sourceFiles = @(
-        Get-ChildItem -LiteralPath $sourceRoot -Recurse -File |
-            Sort-Object FullName
-    )
-    if ($sourceFiles.Count -eq 0) {
+    $entriesByName = @{}
+    foreach ($file in Get-ChildItem -LiteralPath $sourceRoot -Recurse -File) {
+        $fileFullPath = [System.IO.Path]::GetFullPath($file.FullName)
+        if (-not $fileFullPath.StartsWith($sourcePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "Archive source escaped the product root: $fileFullPath"
+        }
+        $entryName = $fileFullPath.Substring($sourcePrefix.Length).Replace('\', '/')
+        $entriesByName.Add($entryName, $fileFullPath)
+    }
+    if ($entriesByName.Count -eq 0) {
         throw "Archive source directory contains no files: $sourceRoot"
     }
+    foreach ($path in $AdditionalRootFiles) {
+        $file = Get-Item -LiteralPath $path
+        if ($file.PSIsContainer) {
+            throw "Expected an additional archive file: $path"
+        }
+        $entriesByName.Add($file.Name, $file.FullName)
+    }
+    $expectedEntryNames = [string[]]@($entriesByName.Keys)
+    [Array]::Sort($expectedEntryNames, [StringComparer]::Ordinal)
 
     $destinationFullPath = [System.IO.Path]::GetFullPath($DestinationPath)
     $destinationDirectory = Split-Path -Parent $destinationFullPath
@@ -351,7 +366,6 @@ function New-DeterministicProductArchive {
     # 2000-01-01 is intentionally inside ZIP's representable DOS range and has
     # exact two-second precision, so no implementation-specific rounding occurs.
     $fixedZipTimestamp = [DateTimeOffset]::new(2000, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
-    $expectedEntryNames = [System.Collections.Generic.List[string]]::new()
 
     $zipStream = $null
     $zipArchive = $null
@@ -366,18 +380,8 @@ function New-DeterministicProductArchive {
             [System.IO.Compression.ZipArchiveMode]::Create,
             $false)
 
-        foreach ($file in $sourceFiles) {
-            $fileFullPath = [System.IO.Path]::GetFullPath($file.FullName)
-            if (-not $fileFullPath.StartsWith($sourcePrefix, [StringComparison]::OrdinalIgnoreCase)) {
-                throw "Archive source escaped the product root: $fileFullPath"
-            }
-
-            $entryName = $fileFullPath.Substring($sourcePrefix.Length).Replace('\', '/')
-            if ([string]::IsNullOrWhiteSpace($entryName)) {
-                throw "Cannot derive a ZIP entry name for: $fileFullPath"
-            }
-            $expectedEntryNames.Add($entryName)
-
+        foreach ($entryName in $expectedEntryNames) {
+            $fileFullPath = $entriesByName[$entryName]
             $entry = $zipArchive.CreateEntry(
                 $entryName,
                 [System.IO.Compression.CompressionLevel]::Optimal)
@@ -422,18 +426,17 @@ function New-DeterministicProductArchive {
             [System.IO.Compression.ZipArchiveMode]::Read,
             $false)
 
-        $actualEntries = @($readArchive.Entries | Sort-Object FullName)
-        $expectedNames = @($expectedEntryNames | Sort-Object)
-        if ($actualEntries.Count -ne $expectedNames.Count) {
-            throw "Product archive entry count mismatch. Expected $($expectedNames.Count), actual $($actualEntries.Count)."
+        $actualEntries = $readArchive.Entries
+        if ($actualEntries.Count -ne $expectedEntryNames.Count) {
+            throw "Product archive entry count mismatch. Expected $($expectedEntryNames.Count), actual $($actualEntries.Count)."
         }
 
-        for ($index = 0; $index -lt $expectedNames.Count; $index++) {
+        for ($index = 0; $index -lt $expectedEntryNames.Count; $index++) {
             if (-not [string]::Equals(
                     $actualEntries[$index].FullName,
-                    $expectedNames[$index],
+                    $expectedEntryNames[$index],
                     [StringComparison]::Ordinal)) {
-                throw "Product archive entry mismatch at index $index. Expected '$($expectedNames[$index])', actual '$($actualEntries[$index].FullName)'."
+                throw "Product archive entry mismatch at index $index. Expected '$($expectedEntryNames[$index])', actual '$($actualEntries[$index].FullName)'."
             }
 
             $entryTimestamp = $actualEntries[$index].LastWriteTime
@@ -639,7 +642,12 @@ if ($ProductOnly) {
     return
 }
 
-New-DeterministicProductArchive -SourceDirectory $productRoot -DestinationPath $zipPath
+$archiveLegalFiles = @(
+    (Join-Path $repositoryRoot 'LICENSE.txt')
+    (Join-Path $repositoryRoot 'NOTICE.txt')
+    (Join-Path $repositoryRoot 'Docs\THIRD_PARTY_NOTICES.md')
+)
+New-DeterministicProductArchive -SourceDirectory $productRoot -DestinationPath $zipPath -AdditionalRootFiles $archiveLegalFiles
 
 & (Join-Path $PSScriptRoot 'PublishWindowsInstaller.ps1') -RepositoryRoot $repositoryRoot `
     -ProductDirectory $productRoot -OutputRoot $outputRootPath -ReportRoot $reportRoot -SigningContext $windowsSigningContext

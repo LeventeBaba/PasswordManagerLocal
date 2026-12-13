@@ -69,7 +69,7 @@ On the main branch, the x64 and ARM64 outputs are in `win-x64` and `win-arm64` u
 
 MakeAppx validates the package. The package verifier compares staged and packaged bytes, checks each PE header against the target architecture, validates identity and startup settings, and checks firewall ports against `SyncProtocolDefaults.cs`.
 
-Logos are rendered from PasswordManagerLocal.svg at base, 200% and 400% scales and indexed with MakePri. LICENSE.txt and THIRD_PARTY_NOTICES.md are included separately from the six-file product payload.
+Logos are rendered from PasswordManagerLocal.svg at base, 200% and 400% scales and indexed with MakePri. `LICENSE.txt`, `NOTICE.txt`, and `THIRD_PARTY_NOTICES.md` are included alongside the six-file product payload.
 
 ## Package behavior and local data
 

@@ -95,6 +95,9 @@
       <Component Id="ApplicationLicense">
         <File Source="!(bindpath.Repository)\LICENSE.txt" KeyPath="yes" />
       </Component>
+      <Component Id="ApplicationNotice">
+        <File Source="!(bindpath.Repository)\NOTICE.txt" KeyPath="yes" />
+      </Component>
       <Component Id="ThirdPartyNotices">
         <File Source="!(bindpath.Repository)\Docs\THIRD_PARTY_NOTICES.md" KeyPath="yes" />
       </Component>
