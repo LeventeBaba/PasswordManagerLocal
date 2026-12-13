@@ -1,6 +1,6 @@
 # Multi-device synchronization tests
 
-The synchronization suites use production services with isolated SQLite vaults, encrypted snapshots, signed authority, revision knowledge, queues, and protocol handlers. [ProductionSyncTestHost](../../Common/Tests/TestInfrastructure/ProductionSyncTestHost.cs) replaces OS transport with authenticated in-process transport. [MultiDeviceSyncStressFixture](../../Common/Tests/Backend/Services/MultiDeviceSyncStressFixture.cs) shares enrollment, topology, restart, healing, and convergence helpers across five-device scenarios.
+The synchronization suites use production services with isolated SQLite vaults, encrypted snapshots, signed authority, revision knowledge, queues, and protocol handlers. [ProductionSyncTestHost](../../Common/Tests/TestInfrastructure/ProductionSyncTestHost.cs) replaces OS transport with authenticated in-process transport. [MultiDeviceSyncStressFixture](../../Common/Tests/Backend/Services/MultiDeviceSyncStressFixture.cs) shares enrollment, topology, restart, healing, and convergence helpers across three-device Demo scenarios.
 
 ## Opt-in scenarios
 
@@ -8,22 +8,22 @@ Synchronization cases require `PASSWORDMANAGERLOCAL_SYNC_STRESS=1`; wire-limit c
 
 | Suite / scenario | Category | Seeds / setup | Coverage |
 | --- | --- | --- | --- |
-| [MultiDeviceConvergenceStressTests](../../Common/Tests/Backend/Services/MultiDeviceConvergenceStressTests.cs) | `SyncStress` | `1701`, `20261111`; five devices | Partitions, concurrent writes, edit/delete races, tags/colors, relay, failed transfer/retry, persistent restart, chain/mesh convergence |
-| [MultiDeviceRuntimeEligibilityStressTests](../../Common/Tests/Backend/Services/MultiDeviceRuntimeEligibilityStressTests.cs) | `SyncStress` | `20261115`, `7719`; five devices | Offline eligibility, peer disable/re-enable, duplicate wake-ups, controlled-service failure/retry, persisted restart decisions |
-| [MultiDeviceAdversarialChurnStressTests](../../Common/Tests/Backend/Services/MultiDeviceAdversarialChurnStressTests.cs) | `SyncStressExtended` | `271828`, `314159`; five devices | Stale fifth replica, 12 write/partition waves, relay restart, queue loss, anti-entropy recovery, second partition/convergence, no resurrection |
+| [MultiDeviceConvergenceStressTests](../../Common/Tests/Backend/Services/MultiDeviceConvergenceStressTests.cs) | `SyncStress` | `1701`, `20261111`; three devices | Partitions, concurrent writes, edit/delete races, tags/colors, relay, failed transfer/retry, persistent restart, chain/mesh convergence |
+| [MultiDeviceRuntimeEligibilityStressTests](../../Common/Tests/Backend/Services/MultiDeviceRuntimeEligibilityStressTests.cs) | `SyncStress` | `20261115`, `7719`; three devices | Offline eligibility, peer disable/re-enable, duplicate wake-ups, controlled-service failure/retry, persisted restart decisions |
+| [MultiDeviceAdversarialChurnStressTests](../../Common/Tests/Backend/Services/MultiDeviceAdversarialChurnStressTests.cs) | `SyncStressExtended` | `271828`, `314159`; three devices | Stale third replica, 12 quota-bounded write/partition waves, relay restart, queue loss, anti-entropy recovery, second partition/convergence, no resurrection |
 | [LockedRelayRestart](../../Common/Tests/Backend/Services/Relay/LockedRelaySyncTests.cs) | `SyncStressExtended` | Three-device scenario | Pending signed-envelope custody across locked relay restart, indirect merge, and merge after unlock |
 | [EnrollmentRemovalCycles](../../Common/Tests/Backend/Services/Storage/DatabaseGrowthBaselineTests.cs) | `SyncStressExtended`, `DatabaseGrowthBaseline` | Four enrollment/removal cycles | Bounded live membership with retained historical-authority measurements |
 | [BoundedStorageGrowthStressTests](../../Common/Tests/Backend/Persistence/BoundedStorageGrowthStressTests.cs) | `SyncStressExtended`, `BoundedGrowth` | Seed `1701`; file-backed vault per collection; reduced 32 KiB category budgets | Structural history exhaustion and repeated refusal across snapshot/origin, control/membership, revocation/debt and recovery/fault collections |
 | [RecoveredCanonicalPublication](../../Common/Tests/Backend/Services/Recovery/RecoveredSnapshotSyncTests.cs) | `SyncStressExtended`, `Recovery`, `TransactionHardening` | Enrolled pair; latest edit published before root damage | Old-session rejection and recovered credential after fresh login, exact pending snapshot across locked restart, and merge without redelivery |
-| [FiveDevices_DelayedDeliveryAndLockedRecipients](../../Common/Tests/Backend/Services/AuthenticatedForkRemovalTests.cs) | `SyncStressExtended`, `DeviceRemoval` | Five independent installations | Signed fork exclusion, delayed removal delivery and locked recipients |
+| [ThreeDevices_DelayedDeliveryAndLockedRecipientRestart](../../Common/Tests/Backend/Services/AuthenticatedForkRemovalTests.cs) | `SyncStressExtended`, `DeviceRemoval` | Three enrolled installations; one locked recipient restarted before delivery | Signed fork exclusion, delayed removal delivery across a locked-recipient restart |
 | [EvidenceCompaction_RepeatedDuplicateArrivals](../../Common/Tests/Backend/Services/EvidenceCompaction/RevocationEvidenceCompactionTests.cs) | `SyncStressExtended`, `EvidenceCompaction`, `BoundedGrowth` | Three peers; file-backed vault; 64 duplicate-proof rounds | Cross-session schema visibility, stable row counts and storage charges after authenticated evidence reclamation |
 | [TcpEnrollment_EnforcesSnapshotByteLimitBeforeImport](../../Common/Tests/Backend/Services/Adversarial/EnrollmentTcpAdmissionAndCommitTests.cs) | `SecurityStress` | At-limit and oversized payload cases | Enrollment snapshot byte admission before import |
 | [ProductionTcp_EnforcesAggregateDeltaBytes](../../Common/Tests/Backend/Services/Adversarial/SyncTcpAndAuthorizationTests.cs) | `SecurityStress` | At-limit and oversized aggregate cases | Total bytes admitted during one TCP delta exchange |
 | [ProductionTcp_GlobalLimitAppliesAcrossDistinctLoopbackSources](../../Common/Tests/Backend/Services/Adversarial/SyncTcpAndAuthorizationTests.cs) | `SecurityStress` | Multiple loopback source addresses | Global connection limit across distinct sources |
 
-Five-device cases enroll independent installations; databases are not cloned. Enrollment preflight propagates signed membership before partitioning. Reachable edges are explicit. Queue-loss scenarios remove queue bookkeeping while retaining the durable signed snapshots needed for anti-entropy.
+Three-device Demo cases enroll independent installations; databases are not cloned. Enrollment preflight propagates signed membership before partitioning. Reachable edges are explicit. Queue-loss scenarios remove queue bookkeeping while retaining the durable signed snapshots needed for anti-entropy. The Demo permits three active devices and 20 live passwords per account. The extended churn test uses one new active entry per wave, plus competing edits and limited stale-replica additions, to retain 12 waves and both quiescence epochs without exceeding the quota. Five-device topology coverage belongs to the full edition.
 
-Convergence assertions compare logical IDs, metadata, secrets, tags/colors, deletion state, and queue drain as applicable. Independent writes must survive; competing versions can resolve to one deterministic winner. Seeds fix intended operations/topologies, not thread scheduling. Five-device convergence/runtime cases allow 12 minutes per seed; extended churn allows 20 minutes per seed.
+Convergence assertions compare logical IDs, metadata, secrets, tags/colors, deletion state, and queue drain as applicable. Independent writes must survive; competing versions can resolve to one deterministic winner. Seeds fix intended operations/topologies, not thread scheduling. Three-device convergence/runtime cases allow 12 minutes per seed; extended churn allows 20 minutes per seed.
 
 ## Commands
 
@@ -40,7 +40,7 @@ Tools\Run-Common-Stress-Tests.bat Debug --no-pause
 Commands use PowerShell from the repository root after a Debug build. `--environment` enables stress only in test hosts.
 
 ```powershell
-# Both five-device categories, including extended relay/membership cases.
+# Both synchronization stress categories, including extended relay/membership cases.
 dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --environment 'PASSWORDMANAGERLOCAL_SYNC_STRESS=1' --filter 'TestCategory=SyncStress|TestCategory=SyncStressExtended' --logger 'trx;LogFilePrefix=sync-stress'
 
 # Standard convergence and runtime eligibility.

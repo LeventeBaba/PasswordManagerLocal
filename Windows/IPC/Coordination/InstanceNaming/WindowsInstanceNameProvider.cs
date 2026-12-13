@@ -33,25 +33,37 @@ public sealed class WindowsInstanceNameProvider
         _usePackageIdentity = usePackageIdentity;
     }
 
-    public WindowsInstanceNames GetNames()
+    public WindowsInstanceNames GetNames(string? pipeApplicationIdentifier = null)
     {
         var userIdentifier = _userIdentityProvider.GetStableUserIdentifier();
         ArgumentException.ThrowIfNullOrWhiteSpace(userIdentifier);
 
-        var applicationIdentifier = _usePackageIdentity
-            ? WindowsPackageContext.GetApplicationIdentifier(_applicationIdentifier)
-            : _applicationIdentifier;
-        var material = Encoding.UTF8.GetBytes($"{applicationIdentifier}\n{userIdentifier}");
-        var suffix = Convert.ToHexString(SHA256.HashData(material))[..32].ToLowerInvariant();
+        // The unpackaged editions share vault ownership and use separate pipes.
+        // Packaged instances scope both identifiers to their package family.
+        var lockSuffix = GetSuffix(ScopeApplicationIdentifier(_applicationIdentifier), userIdentifier);
+        var pipeSuffix = pipeApplicationIdentifier is null
+            ? lockSuffix
+            : GetSuffix(ScopeApplicationIdentifier(pipeApplicationIdentifier), userIdentifier);
         var lockDirectory = Path.Combine(
             _applicationDataDirectory,
             CoordinationConstants.WindowsInstanceNameProviderInstanceLocksDirectoryName);
 
         return new WindowsInstanceNames(
-            Path.Combine(lockDirectory, $"agent.{suffix}.lock"),
-            Path.Combine(lockDirectory, $"ui.{suffix}.lock"),
-            $"PasswordManagerLocal.Control.{suffix}",
-            $"PasswordManagerLocal.UiActivation.{suffix}",
-            $"PasswordManagerLocal.Endpoints.{suffix}");
+            Path.Combine(lockDirectory, $"agent.{lockSuffix}.lock"),
+            Path.Combine(lockDirectory, $"ui.{lockSuffix}.lock"),
+            $"PasswordManagerLocal.Control.{pipeSuffix}",
+            $"PasswordManagerLocal.UiActivation.{pipeSuffix}",
+            $"PasswordManagerLocal.Endpoints.{pipeSuffix}");
+    }
+
+    private string ScopeApplicationIdentifier(string applicationIdentifier) =>
+        _usePackageIdentity
+            ? WindowsPackageContext.GetApplicationIdentifier(applicationIdentifier)
+            : applicationIdentifier;
+
+    private static string GetSuffix(string applicationIdentifier, string userIdentifier)
+    {
+        var material = Encoding.UTF8.GetBytes($"{applicationIdentifier}\n{userIdentifier}");
+        return Convert.ToHexString(SHA256.HashData(material))[..32].ToLowerInvariant();
     }
 }

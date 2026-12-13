@@ -166,10 +166,26 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
 
                 var incomingBundle = incomingVerification.VerifiedBundle!;
                 _versionClock.Observe(SyncVersionStampTraversal.Enumerate(incomingBundle));
+                UserDataBlobKind snapshotChangedBlobs;
+                try
+                {
+                    snapshotChangedBlobs = MergeFullBundle(existing, canonicalBundle, incomingBundle, snapshot.User,
+                        enforceDemoLimits: true);
+                }
+                catch (LimitReachedException)
+                {
+                    results.Add(new UserSnapshotMergeEntryResult(
+                        snapshot.OriginDeviceId,
+                        snapshot.OriginInstanceId,
+                        snapshot.OriginRevision,
+                        true,
+                        DeferredByDemoLimit: true));
+                    continue;
+                }
+
                 anyVerified = true;
                 verifiedBundles[(snapshot.OriginDeviceId, snapshot.OriginInstanceId, snapshot.OriginRevision)] =
                     (snapshot, incomingBundle);
-                var snapshotChangedBlobs = MergeFullBundle(existing, canonicalBundle, incomingBundle, snapshot.User);
                 changedBlobs |= snapshotChangedBlobs;
 
                 var snapshotTimestamp = snapshot.CreatedAtUtc.ToUniversalTime();
@@ -522,15 +538,17 @@ public sealed class UserDataBundleSyncService : IUserDataBundleSyncService
         User existing,
         UserDataBundle target,
         UserDataBundle incoming,
-        UserSyncPayload incomingMetadata)
+        UserSyncPayload incomingMetadata,
+        bool enforceDemoLimits = false)
     {
         var changed = UserDataBlobKind.None;
         try
         {
+            // Apply the vault quota before changing any other part of the snapshot.
+            if (_passwordsDataMerge.Merge(target.UserPasswordsData, incoming.UserPasswordsData, enforceDemoLimits))
+                changed |= UserDataBlobKind.Passwords;
             if (GeneralUserDataMergeUtil.Merge(target.GeneralUserData, incoming.GeneralUserData, existing, incomingMetadata))
                 changed |= UserDataBlobKind.General;
-            if (_passwordsDataMerge.Merge(target.UserPasswordsData, incoming.UserPasswordsData))
-                changed |= UserDataBlobKind.Passwords;
             if (_devicesDataMerge.Merge(target.UserDevicesData, incoming.UserDevicesData))
                 changed |= UserDataBlobKind.Devices;
         }

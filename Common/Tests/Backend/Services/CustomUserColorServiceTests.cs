@@ -4,7 +4,6 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
 using System.Security.Cryptography;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -140,7 +139,7 @@ public sealed class CustomUserColorServiceTests
         var service = new CustomUserColorService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
-        for (var i = 0; i < MaxNumberOfCustomUserColors; i++)
+        for (var i = 0; i < DemoLimits.CustomColorsPerAccount; i++)
         {
             var color = new CustomUserColor
             {
@@ -163,7 +162,7 @@ public sealed class CustomUserColorServiceTests
             }, passwords);
         });
 
-        Assert.HasCount(MaxNumberOfCustomUserColors, passwords.CustomColors);
+        Assert.HasCount(DemoLimits.CustomColorsPerAccount, passwords.CustomColors);
         Assert.IsFalse(passwords.CustomColors.Any(color => color.ColorName == "Overflow"));
         passwords.VerifyIntegrity();
     }

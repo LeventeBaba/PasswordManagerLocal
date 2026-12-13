@@ -5,7 +5,6 @@ using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
 using System.Security.Cryptography;
 using System.Text;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -65,7 +64,7 @@ public sealed class PasswordServiceTests
         var service = new PasswordService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
-        for (var i = 0; i < MaxNumberOfPasswords; i++)
+        for (var i = 0; i < DemoLimits.PasswordsPerAccount; i++)
         {
             var password = new SecurePassword
             {
@@ -102,7 +101,7 @@ public sealed class PasswordServiceTests
             Password = Encoding.UTF8.GetBytes("source-secret")
         }, sourcePasswords);
 
-        for (var i = 0; i < MaxNumberOfPasswords; i++)
+        for (var i = 0; i < DemoLimits.PasswordsPerAccount; i++)
         {
             var password = new SecurePassword
             {
@@ -122,7 +121,7 @@ public sealed class PasswordServiceTests
             await service.ExportPasswordsAsync([sourceId], sourcePasswords, targetPasswords);
         });
 
-        Assert.HasCount(MaxNumberOfPasswords, targetPasswords.Passwords);
+        Assert.HasCount(DemoLimits.PasswordsPerAccount, targetPasswords.Passwords);
         Assert.IsFalse(targetPasswords.Passwords.Any(password => password.Name == "Exported"));
         targetPasswords.VerifyIntegrity();
     }

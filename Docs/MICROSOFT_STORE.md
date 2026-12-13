@@ -16,13 +16,13 @@ This builds the unified Windows Native AOT product for x64 and ARM64 and generat
 
 This builds both architectures and runs the MSIX packaging and verification steps using a generated local test identity. Sign the package for your test device before installing it.
 
-The main branch writes test packages under `artifacts\publish\MicrosoftStoreTest.PasswordManagerLocal` in the `win-x64` and `win-arm64` directories. At version 1.1.0 their filenames are `PasswordManagerLocal_1.1.0.0_x64.local-test.msix` and `PasswordManagerLocal_1.1.0.0_arm64.local-test.msix`. Each directory includes `msix-staging\AppxManifest.xml` and `reports\store-package-report.json`. Use plain `publish -M` with the actual Partner Center identity when preparing a submission.
+The Demo branch writes test packages under `artifacts\publish\MicrosoftStoreTest.PasswordManagerLocalDemo` in the `win-x64` and `win-arm64` directories. At version 1.1.0 their filenames are `PasswordManagerLocalDemo_1.1.0.0_x64.local-test.msix` and `PasswordManagerLocalDemo_1.1.0.0_arm64.local-test.msix`. Each directory includes `msix-staging\AppxManifest.xml` and `reports\store-package-report.json`. Use plain `publish -M` with the actual Partner Center identity when preparing a submission.
 
-The test package family is stable for the current product key. Windows shows the packaged app as **Password Manager Local (MSIX Test)** and gives it its own package-local data. Running the app still uses the usual Agent lifecycle and synchronization ports. Exit the other installation from its tray before launching this one.
+The test package family is stable for the current product key. Windows shows the packaged app as **Password Manager Local Demo (MSIX Test)** and gives it its own package-local data. Running the app still uses the usual Agent lifecycle and synchronization ports. Exit the other installation from its tray before launching this one.
 
 ## Product and Store identity
 
-[StoreProduct.json](../Windows/MicrosoftStore/StoreProduct.json) is committed with the source. It defines a stable `ProductKey`, the Store display name and the package description. The main branch uses `PasswordManagerLocal` and **Password Manager Local**.
+[StoreProduct.json](../Windows/MicrosoftStore/StoreProduct.json) is committed with the source. It defines a stable `ProductKey`, the Store display name and the package description. The Demo branch uses `PasswordManagerLocalDemo` and **Password Manager Local Demo**.
 
 The local identity file belongs to this product. Reserve the corresponding app in Partner Center and copy the values from **Product management → Product identity**:
 
@@ -34,12 +34,12 @@ The local identity file belongs to this product. Reserve the corresponding app i
 
 `Publisher` is the certificate subject shown by Partner Center. The three fields are package metadata that ships in the manifest. Keep them in an ignored file by repository convention. Keep signing keys, password-protected key files, their passwords, and Partner Center credentials out of Git.
 
-On the first invocation, `publish -M` creates `Windows/MicrosoftStore/StoreIdentity.PasswordManagerLocal.local.json` from [StoreIdentity.example.json](../Windows/MicrosoftStore/StoreIdentity.example.json) and stops before invoking .NET or deleting output. The template fills in `ProductKey` and leaves the three Partner Center fields empty. Fill them in once the full app has been reserved. Copy the exact values, omitting any whitespace added by formatting around them.
+On the first invocation, `publish -M` creates `Windows/MicrosoftStore/StoreIdentity.PasswordManagerLocalDemo.local.json` from [StoreIdentity.example.json](../Windows/MicrosoftStore/StoreIdentity.example.json) and stops before invoking .NET or deleting output. The template fills in `ProductKey` and leaves the three Partner Center fields empty. Fill them in from the Demo listing. Copy the exact values, omitting any whitespace added by formatting around them.
 
 To select a JSON file outside the repository, pass its path explicitly:
 
 ```powershell
-.\publish.cmd -M -StoreIdentityPath C:\Packaging\StoreIdentity.PasswordManagerLocal.local.json
+.\publish.cmd -M -StoreIdentityPath C:\Packaging\StoreIdentity.PasswordManagerLocalDemo.local.json
 ```
 
 Both paths require a matching `ProductKey`. This catches the common case of selecting another product's local configuration. Partner Center validates the actual identity on upload. If you have an older unscoped `StoreIdentity.local.json`, use the new template and copy only values that belong to this product. The old file remains ignored.
@@ -58,13 +58,13 @@ Store builds pass `PmlWindowsStore=true` alongside `PmlWindowsUnifiedNativeAot=t
 
 ## Output and package checks
 
-On the main branch, the x64 and ARM64 outputs are in `win-x64` and `win-arm64` under `artifacts\publish\MicrosoftStore.PasswordManagerLocal`.
+On the Demo branch, the x64 and ARM64 outputs are in `win-x64` and `win-arm64` under `artifacts\publish\MicrosoftStore.PasswordManagerLocalDemo`.
 
 | Path | Contents |
 | --- | --- |
-| `product\PasswordManagerLocal` | Verified six-file Native AOT payload |
+| `product\PasswordManagerLocalDemo` | Verified six-file Native AOT payload |
 | `msix-staging` | Payload, manifest, generated PNGs/PRI and license notices |
-| `PasswordManagerLocal_<version>_<architecture>.msix` | Unsigned Microsoft Store submission package |
+| `PasswordManagerLocalDemo_<version>_<architecture>.msix` | Unsigned Microsoft Store submission package |
 | `reports` | Native publish log, package identity/hash and resource configuration |
 
 MakeAppx validates the package. The package verifier compares staged and packaged bytes, checks each PE header against the target architecture, validates identity and startup settings, and checks firewall ports against `SyncProtocolDefaults.cs`.
@@ -123,7 +123,7 @@ Import-Certificate -FilePath "$env:TEMP\PasswordManagerLocal-MsixTest.cer" `
 Run the signing helper from the repo root as the Windows user who created the certificate. Adjust the filename if you built a different product version:
 
 ```powershell
-$package = '.\artifacts\publish\MicrosoftStoreTest.PasswordManagerLocal\win-x64\PasswordManagerLocal_1.1.0.0_x64.local-test.msix'
+$package = '.\artifacts\publish\MicrosoftStoreTest.PasswordManagerLocalDemo\win-x64\PasswordManagerLocalDemo_1.1.0.0_x64.local-test.msix'
 .\Tools\Windows\SignWindowsStoreTestPackage.ps1 -PackagePath $package -CertificateThumbprint $certificate.Thumbprint
 Add-AppxPackage -Path ($package -replace '\.msix$', '.test-signed.msix')
 ```
@@ -132,7 +132,7 @@ Run the signing command in the PowerShell session where you defined `$certificat
 
 ```powershell
 .\Tools\Windows\SignWindowsStoreTestPackage.ps1 `
-    -PackagePath .\artifacts\publish\MicrosoftStore.PasswordManagerLocal\win-x64\PasswordManagerLocal_1.1.0.0_x64.msix `
+    -PackagePath .\artifacts\publish\MicrosoftStore.PasswordManagerLocalDemo\win-x64\PasswordManagerLocalDemo_1.1.0.0_x64.msix `
     -CertificateThumbprint YOUR_40_HEX_CHARACTER_TEST_CERTIFICATE_THUMBPRINT
 ```
 

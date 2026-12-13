@@ -5,7 +5,6 @@ using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
 using System.Security.Cryptography;
 using System.Text;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -95,7 +94,7 @@ public sealed class PasswordTagServiceTests
         var service = new PasswordTagService(new EphemeralSyncVersionClockService());
         var passwords = CreateEmptyPasswords();
 
-        for (var i = 0; i < MaxNumberOfPasswordTags; i++)
+        for (var i = 0; i < DemoLimits.TagsPerAccount; i++)
         {
             var tag = new PasswordTag
             {
@@ -118,7 +117,7 @@ public sealed class PasswordTagServiceTests
             }, passwords);
         });
 
-        Assert.HasCount(MaxNumberOfPasswordTags, passwords.Tags);
+        Assert.HasCount(DemoLimits.TagsPerAccount, passwords.Tags);
         Assert.IsFalse(passwords.Tags.Any(tag => tag.Name == "Overflow"));
         passwords.VerifyIntegrity();
     }

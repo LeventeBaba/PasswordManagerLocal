@@ -37,7 +37,7 @@ foreach ($architecture in @('x64', 'arm64')) {
     $outputRoot = Join-Path $repositoryRoot "artifacts\publish\$outputChannel.$($identity.ProductKey)\$runtimeIdentifier"
 
     & (Join-Path $PSScriptRoot 'PublishWindowsProduct.ps1') -RuntimeIdentifier $runtimeIdentifier -NativeAOT -MicrosoftStore -ProductOnly -OutputRoot $outputRoot
-    $productDirectory = Join-Path $outputRoot 'product\PasswordManagerLocal'
+    $productDirectory = Join-Path $outputRoot 'product\PasswordManagerLocalDemo'
     $stage = Join-Path $outputRoot 'msix-staging'
     $reports = Join-Path $outputRoot 'reports'
     New-Item -ItemType Directory -Path $stage -Force | Out-Null

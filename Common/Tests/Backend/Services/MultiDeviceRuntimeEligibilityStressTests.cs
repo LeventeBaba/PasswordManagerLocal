@@ -9,7 +9,7 @@ using PasswordManagerLocal.Common.Backend.Services.Hosted;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
-/// <summary>Real five-vault enrollment, SQL authority and transport; controlled OS networking is simulated.</summary>
+/// <summary>Real three-vault enrollment, SQL authority and transport; controlled OS networking is simulated.</summary>
 [TestClass]
 [DoNotParallelize]
 public sealed class MultiDeviceRuntimeEligibilityStressTests : MultiDeviceSyncStressFixture
@@ -26,9 +26,9 @@ public sealed class MultiDeviceRuntimeEligibilityStressTests : MultiDeviceSyncSt
         if (Environment.GetEnvironmentVariable("PASSWORDMANAGERLOCAL_SYNC_STRESS") != "1")
             Assert.Inconclusive("Set PASSWORDMANAGERLOCAL_SYNC_STRESS=1 to run multi-device runtime stress tests.");
 
-        await using var setup = await CreateFiveDeviceSetupAsync(seed);
+        await using var setup = await CreateThreeDeviceSetupAsync(seed);
         // Pairwise enrollment preflight only heals each parent/child pair. Earlier replicas
-        // must learn the later signed additions before we partition all five installations.
+        // must learn the later signed additions before we partition all three installations.
         var expectedMembers = setup.Devices.Select(device => device.Host.Identity.LocalDeviceId).ToHashSet();
         setup.SetLinks(Chain);
         await HealUntilAsync(setup, seed, Chain, async () =>

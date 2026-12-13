@@ -17,27 +17,24 @@ namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStressFixture
 {
     private const int ExtendedWaveCount = 12;
+    private const int StaleWriteInterval = 6;
+    private const int StaleDeviceIndex = DeviceCount - 1;
 
-    private static readonly (int A, int B)[] FourDeviceMesh =
+    private static readonly (int A, int B)[] ActivePair =
     [
-        (0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)
+        (0, 1)
     ];
 
     private static readonly (int A, int B)[] AlternateRelayChain =
     [
-        (0, 2), (2, 4), (4, 1), (1, 3)
+        (0, 2), (2, 1)
     ];
 
-    // In every schedule Device 4 stays disconnected; several schedules also keep
-    // the remaining four devices in distinct components or fully isolated.
+    // The stale third replica stays disconnected throughout the first epoch.
+    // The two active writers alternate between connected and isolated schedules.
     private static readonly (int A, int B)[][] ChurnTopologies =
     [
-        [(0, 1), (2, 3)],
-        [(0, 2), (1, 3)],
-        [(0, 3)],
-        [(1, 2)],
-        [(0, 1), (1, 2)],
-        [(0, 3), (1, 2)],
+        [(0, 1)],
         []
     ];
 
@@ -49,11 +46,17 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
     [TestCategory("Integration")]
     [TestCategory("EndToEnd")]
     [TestCategory("SyncStressExtended")]
-    public async Task FiveDevices_StaleReplicaQueueLossAndRepeatedChurn_ConvergeWithoutResurrection(int seed)
+    public async Task ThreeDevices_StaleReplicaQueueLossAndRepeatedChurn_ConvergeWithoutResurrection(int seed)
     {
         if (Environment.GetEnvironmentVariable("PASSWORDMANAGERLOCAL_SYNC_STRESS") != "1")
             Assert.Inconclusive("Set PASSWORDMANAGERLOCAL_SYNC_STRESS=1 to run extended multi-device synchronization stress tests.");
 
+        // One active addition per wave, two stale-wave additions, one final stale
+        // publication, three second-epoch additions, one post-restart addition, and
+        // the surviving shared baseline. The deleted baseline is gone before epoch two.
+        var staleWaveWrites = (ExtendedWaveCount + StaleWriteInterval - 1) / StaleWriteInterval;
+        Assert.IsTrue(ExtendedWaveCount + staleWaveWrites + 1 + DeviceCount + 1 + 1 <=
+            DemoLimits.PasswordsPerAccount, "The final live vault must fit the Demo quota.");
         var random = new Random(seed);
         var expectedSecrets = new Dictionary<string, string>(StringComparer.Ordinal);
         var activeNames = new HashSet<string>(StringComparer.Ordinal);
@@ -61,8 +64,8 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
         {
             "original-shared-secret!"
         };
-        Trace(seed, "EXTENDED: creating independent databases and authenticated five-device membership");
-        await using var setup = await CreateFiveDeviceSetupAsync(seed);
+        Trace(seed, "EXTENDED: creating independent databases and authenticated three-device membership");
+        await using var setup = await CreateThreeDeviceSetupAsync(seed);
 
         setup.SetLinks(Chain);
         await HealUntilAsync(setup, seed, Chain, async () =>
@@ -74,7 +77,7 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
                     return false;
             }
             return true;
-        }, "extended preflight: all five signed memberships are known");
+        }, "extended preflight: all three signed memberships are known");
 
         var initial = await ReadAsync(setup.Devices[0]);
         var sharedId = initial.Passwords.Single(password => password.Name == "Stress shared credential").Id;
@@ -88,19 +91,19 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
                 $"Seed {seed}: enrolled replica is missing the deletion baseline password.");
         }
 
-        // Leave device 4 behind for the entire first epoch. Its snapshots must still
-        // contain the item that the other four devices are about to delete.
-        var mostRecentStaleWrite = string.Empty;
+        // Leave device 2 behind for the entire first epoch. Its snapshots must still
+        // contain the item that the other two devices are about to delete.
         for (var wave = 0; wave < ExtendedWaveCount; wave++)
         {
             var links = ChurnTopologies[random.Next(ChurnTopologies.Length)];
             setup.SetLinks(links);
-            var writers = Shuffle(Enumerable.Range(0, 4), random);
-            Trace(seed, $"EXTENDED wave={wave:D2}: edges={FormatLinks(links)}, writers={string.Join(",", writers)}; device 4 offline");
+            var writers = Shuffle(Enumerable.Range(0, StaleDeviceIndex), random);
+            Trace(seed, $"EXTENDED wave={wave:D2}: edges={FormatLinks(links)}, writers={string.Join(",", writers)}; device 2 offline");
 
-            // Every write here has an independent ID and an exact expected secret.
-            // Unlike conflict winners, none of these additions may be lost or modified.
-            foreach (var index in writers.Take(3))
+            // One new independent entry per wave keeps the final vault within the
+            // Demo limit. Both active writers still submit competing edits.
+            // Unlike conflict winners, no independent addition may be lost or modified.
+            foreach (var index in writers.Take(1))
             {
                 var name = $"Extended {seed} active wave {wave:D2} device {index}";
                 var secret = $"extended-secret-{seed}-{wave}-{index}-!";
@@ -130,46 +133,45 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
 
             if (wave == 2)
             {
-                // This item is NEVER edited again. Device 4 retains an older copy;
+                // This item is NEVER edited again. Device 2 retains an older copy;
                 // its later publications must not resurrect the deleted item.
                 await setup.Devices[0].Host.Endpoints.RemovePasswordsAsync(
                     setup.Devices[0].Token, [tombstoneTargetId]);
-                Trace(seed, "EXTENDED: device 0 deleted the baseline item while device 4 was offline");
+                Trace(seed, "EXTENDED: device 0 deleted the baseline item while device 2 was offline");
             }
 
-            if (wave % 3 == 0)
+            if (wave % StaleWriteInterval == 0)
             {
-                var name = $"Extended {seed} stale device 4 wave {wave:D2}";
+                var name = $"Extended {seed} stale device 2 wave {wave:D2}";
                 var secret = $"stale-device-secret-{seed}-{wave}-!";
-                await AddAsync(setup.Devices[4], name, secret, "published while disconnected from every peer");
+                await AddAsync(setup.Devices[StaleDeviceIndex], name, secret, "published while disconnected from every peer");
                 expectedSecrets.Add(name, secret);
-                mostRecentStaleWrite = name;
             }
 
             if (wave is 5 or 10)
             {
-                // Restart a different relay in the middle of the rolling partition
+                // Restart a different active replica in the middle of the rolling partition
                 // schedule, preserving its on-disk SQLite state and sync identity.
-                var index = wave == 5 ? 1 : 2;
+                var index = wave == 5 ? 1 : 0;
                 await setup.RestartAsync(index);
                 setup.SetLinks(links);
-                Trace(seed, $"EXTENDED wave={wave:D2}: restarted relay {index} while partitioned");
+                Trace(seed, $"EXTENDED wave={wave:D2}: restarted active replica {index} while partitioned");
             }
 
             await ExerciseAvailableEdgesAsync(setup, links, random);
         }
 
-        // The four reachable devices must agree about the deletion and every
-        // independent active-device write, while device 4 remains entirely offline.
-        setup.SetLinks(FourDeviceMesh);
-        int[] active = [0, 1, 2, 3];
-        await HealUntilAsync(setup, seed, FourDeviceMesh, async () =>
+        // The two reachable devices must agree about the deletion and every
+        // independent active-device write, while device 2 remains entirely offline.
+        setup.SetLinks(ActivePair);
+        int[] active = [0, 1];
+        await HealUntilAsync(setup, seed, ActivePair, async () =>
             await SubsetHasNamesAsync(setup, active, activeNames) &&
             await SubsetLacksPasswordAsync(setup, active, tombstoneTargetId) &&
             await EquivalentSubsetAsync(setup, active),
-            "extended: active quorum converges with deletion while fifth replica remains stale");
+            "extended: active quorum converges with deletion while third replica remains stale");
 
-        Assert.IsTrue((await ReadAsync(setup.Devices[4])).Passwords
+        Assert.IsTrue((await ReadAsync(setup.Devices[StaleDeviceIndex])).Passwords
                 .Any(password => password.Id == tombstoneTargetId),
             $"Seed {seed}: the isolated device no longer has the old item; the stale-replay precondition was not met.");
 
@@ -178,48 +180,48 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
         // the durable encrypted snapshot. Anti-entropy must recover the publication.
         setup.SetLinks([]);
         var lateStaleSecret = $"stale-late-secret-{seed}-!";
-        mostRecentStaleWrite = $"Extended {seed} stale final publication";
-        await AddAsync(setup.Devices[4], mostRecentStaleWrite, lateStaleSecret,
+        var mostRecentStaleWrite = $"Extended {seed} stale final publication";
+        await AddAsync(setup.Devices[StaleDeviceIndex], mostRecentStaleWrite, lateStaleSecret,
             "latest publication whose outgoing queues will be erased");
         expectedSecrets.Add(mostRecentStaleWrite, lateStaleSecret);
-        await setup.Devices[4].Host.PublishCurrentUserSnapshotAsync();
+        await setup.Devices[StaleDeviceIndex].Host.PublishCurrentUserSnapshotAsync();
 
         var removedQueueEntries = 0;
-        for (var index = 0; index < 4; index++)
+        for (var index = 0; index < StaleDeviceIndex; index++)
         {
             var peerId = setup.Devices[index].Host.Identity.LocalDeviceId;
-            removedQueueEntries += await setup.Devices[4].Host.DeletePendingForAsync(peerId);
-            Assert.IsFalse(await setup.Devices[4].Host.HasPendingForAsync(peerId),
+            removedQueueEntries += await setup.Devices[StaleDeviceIndex].Host.DeletePendingForAsync(peerId);
+            Assert.IsFalse(await setup.Devices[StaleDeviceIndex].Host.HasPendingForAsync(peerId),
                 $"Seed {seed}: failed to remove the outgoing queue for peer {index}.");
         }
         Assert.IsTrue(removedQueueEntries > 0,
             $"Seed {seed}: queue loss was not exercised; no pending outgoing entries existed.");
-        Trace(seed, $"EXTENDED: removed {removedQueueEntries} pending queue entries on device 4");
+        Trace(seed, $"EXTENDED: removed {removedQueueEntries} pending queue entries on device 2");
 
         // Lose the process and then reconnect using only one direct link. The
         // received publication must come from anti-entropy, not a surviving queue.
-        await setup.RestartAsync(4);
-        Assert.IsTrue(await ContainsAsync(setup.Devices[4], mostRecentStaleWrite),
-            $"Seed {seed}: device 4 lost its durable local write during restart.");
-        setup.SetLinks([(4, 0)]);
-        await HealUntilAsync(setup, seed, [(4, 0)], async () =>
+        await setup.RestartAsync(StaleDeviceIndex);
+        Assert.IsTrue(await ContainsAsync(setup.Devices[StaleDeviceIndex], mostRecentStaleWrite),
+            $"Seed {seed}: device 2 lost its durable local write during restart.");
+        setup.SetLinks([(StaleDeviceIndex, 0)]);
+        await HealUntilAsync(setup, seed, [(StaleDeviceIndex, 0)], async () =>
             await ContainsAsync(setup.Devices[0], mostRecentStaleWrite) &&
-            await SubsetLacksPasswordAsync(setup, [4], tombstoneTargetId),
+            await SubsetLacksPasswordAsync(setup, [StaleDeviceIndex], tombstoneTargetId),
             "extended: restart plus missing queues recovers newest snapshot and deletion via anti-entropy");
 
         var allNames = expectedSecrets.Keys.ToHashSet(StringComparer.Ordinal);
         setup.SetLinks(Mesh);
         await HealUntilAsync(setup, seed, Mesh, async () =>
             await EveryReplicaHasAsync(setup, allNames) &&
-            await SubsetLacksPasswordAsync(setup, [0, 1, 2, 3, 4], tombstoneTargetId) &&
+            await SubsetLacksPasswordAsync(setup, [0, 1, 2], tombstoneTargetId) &&
             await AllQueuesIdleAsync(setup) &&
             await EquivalentLogicalStatesAsync(setup),
             "extended: first fully quiescent convergence after queue loss and stale replay");
         await AssertIndependentSecretsAsync(setup, seed, expectedSecrets);
-        Trace(seed, "EXTENDED: first convergence achieved; running a new epoch from all five replicas");
+        Trace(seed, "EXTENDED: first convergence achieved; running a new epoch from all three replicas");
 
         // A second wave after previous convergence tests that new publications do
-        // not get suppressed by old high-water/revision knowledge. All five writers
+        // not get suppressed by old high-water/revision knowledge. All three writers
         // are again offline at the time of the edits.
         setup.SetLinks([]);
         foreach (var index in Shuffle(Enumerable.Range(0, DeviceCount), random))
@@ -249,19 +251,19 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
         expectedSecrets.Add(restartedName, restartedSecret);
         allNames = expectedSecrets.Keys.ToHashSet(StringComparer.Ordinal);
 
-        // Rejoin along a completely different relay chain, with no direct 0--3
+        // Rejoin along a completely different relay chain, with no direct 0--1
         // edge, then finish in a mesh so even non-neighbor durable queues can drain.
         setup.SetLinks(AlternateRelayChain);
         await HealUntilAsync(setup, seed, AlternateRelayChain, async () =>
             await EveryReplicaHasAsync(setup, allNames) &&
-            await SubsetLacksPasswordAsync(setup, [0, 1, 2, 3, 4], tombstoneTargetId) &&
+            await SubsetLacksPasswordAsync(setup, [0, 1, 2], tombstoneTargetId) &&
             await EquivalentLogicalStatesAsync(setup),
             "extended: second epoch converges through a reordered multi-hop chain");
 
         setup.SetLinks(Mesh);
         await HealUntilAsync(setup, seed, Mesh, async () =>
             await EveryReplicaHasAsync(setup, allNames) &&
-            await SubsetLacksPasswordAsync(setup, [0, 1, 2, 3, 4], tombstoneTargetId) &&
+            await SubsetLacksPasswordAsync(setup, [0, 1, 2], tombstoneTargetId) &&
             await AllQueuesIdleAsync(setup) &&
             await EquivalentLogicalStatesAsync(setup),
             "extended: second full-mesh quiescence after another partition and restart");
@@ -292,15 +294,14 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
     }
 
     private static async Task ExerciseAvailableEdgesAsync(
-        FiveDeviceSetup setup, (int A, int B)[] edges, Random random)
+        ThreeDeviceSetup setup, (int A, int B)[] edges, Random random)
     {
         var shuffled = Shuffle(edges, random);
         if (shuffled.Length == 0)
             return;
 
-        // Disjoint peer pairs can synchronize truly concurrently without sharing a
-        // test host. Other topologies use alternating one-way sessions to avoid
-        // making a particular host's task scheduler the source of nondeterminism.
+        // Disjoint peer pairs can synchronize independently. With the Demo
+        // topology only one active pair is available during the first epoch.
         var disjoint = shuffled.SelectMany(edge => new[] { edge.A, edge.B })
             .Distinct().Count() == shuffled.Length * 2;
         if (disjoint)
@@ -323,7 +324,7 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
     }
 
     private static async Task<bool> SubsetHasNamesAsync(
-        FiveDeviceSetup setup, IEnumerable<int> indices, IReadOnlySet<string> expected)
+        ThreeDeviceSetup setup, IEnumerable<int> indices, IReadOnlySet<string> expected)
     {
         foreach (var index in indices)
         {
@@ -336,7 +337,7 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
     }
 
     private static async Task<bool> SubsetLacksPasswordAsync(
-        FiveDeviceSetup setup, IEnumerable<int> indices, Guid passwordId)
+        ThreeDeviceSetup setup, IEnumerable<int> indices, Guid passwordId)
     {
         foreach (var index in indices)
         {
@@ -347,7 +348,7 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
     }
 
     private static async Task<bool> EquivalentSubsetAsync(
-        FiveDeviceSetup setup, IReadOnlyList<int> indices)
+        ThreeDeviceSetup setup, IReadOnlyList<int> indices)
     {
         var baseline = (await CaptureLogicalStateAsync(setup.Devices[indices[0]])).Lines;
         foreach (var index in indices.Skip(1))
@@ -360,7 +361,7 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
     }
 
     private static async Task AssertIndependentSecretsAsync(
-        FiveDeviceSetup setup, int seed, IReadOnlyDictionary<string, string> expected)
+        ThreeDeviceSetup setup, int seed, IReadOnlyDictionary<string, string> expected)
     {
         for (var index = 0; index < setup.Devices.Count; index++)
         {

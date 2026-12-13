@@ -23,14 +23,14 @@
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.19041.0" />
   </Dependencies>
   <Applications>
-    <Application Id="App" Executable="PasswordManagerLocal.exe"
+    <Application Id="App" Executable="PasswordManagerLocalDemo.exe"
                  uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
       <uap:VisualElements DisplayName="CONFIGURATION_REQUIRED" Description="CONFIGURATION_REQUIRED"
                           Square44x44Logo="Assets\Square44x44Logo.png"
                           Square150x150Logo="Assets\Square150x150Logo.png"
                           BackgroundColor="transparent" />
       <Extensions>
-        <desktop:Extension Category="windows.startupTask" Executable="PasswordManagerLocal.exe"
+        <desktop:Extension Category="windows.startupTask" Executable="PasswordManagerLocalDemo.exe"
                            EntryPoint="Windows.FullTrustApplication"
                            uap10:Parameters="--agent --background">
           <desktop:StartupTask TaskId="PasswordManagerLocalBackgroundSync" Enabled="false"
@@ -41,7 +41,7 @@
   </Applications>
   <Extensions>
     <desktop2:Extension Category="windows.firewallRules">
-      <desktop2:FirewallRules Executable="PasswordManagerLocal.exe">
+      <desktop2:FirewallRules Executable="PasswordManagerLocalDemo.exe">
         <!-- Port values are assigned from SyncProtocolDefaults.cs by the publisher. -->
         <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" LocalPortMin="26688" LocalPortMax="26688" />
         <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="all" LocalPortMin="26689" LocalPortMax="26689" />
