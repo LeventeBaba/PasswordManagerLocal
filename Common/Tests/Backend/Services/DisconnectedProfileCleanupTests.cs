@@ -167,9 +167,16 @@ public sealed class DisconnectedProfileCleanupTests
         var healthyToken = await healthy.Endpoints.LoginAsync(healthy.CreateLoginRequest("disconnect_target"));
         var oldOrigin = removed.Identity.OriginInstanceId;
         var oldDevice = removed.Identity.LocalDeviceId;
-        await source.Endpoints.DisconnectUserDeviceAsync(token, oldDevice, Password());
-        await DeliverControlsAsync(source, removed, userId);
-        await DeliverControlsAsync(source, healthy, userId);
+
+        // The removed replica was enrolled before the healthy replica and needs that
+        // membership transition before it can apply the signed removal.
+        var healthyAdditionId = await GetAdditionOperationIdAsync(source, healthy, userId);
+        await DeliverControlAsync(source, removed, healthyAdditionId);
+
+        var removal = await source.Endpoints.DisconnectUserDeviceAsync(token, oldDevice, Password());
+        Assert.IsTrue(removal.OperationId.HasValue, "Device removal must create a signed control operation.");
+        await DeliverControlAsync(source, removed, removal.OperationId.Value);
+        await DeliverControlAsync(source, healthy, removal.OperationId.Value);
         Assert.AreEqual(oldOrigin, removed.Identity.OriginInstanceId);
         using (var scope = removed.Services.CreateScope())
         {
@@ -201,7 +208,8 @@ public sealed class DisconnectedProfileCleanupTests
         // Only this separate normal Add Device action approves fresh membership.
         var approved = await fresh.Endpoints.StartDeviceEnrollmentAsync();
         await source.Endpoints.AddDeviceByCodeAsync(token, approved.Code);
-        await DeliverControlsAsync(source, healthy, userId);
+        var freshAdditionId = await GetAdditionOperationIdAsync(source, fresh, userId);
+        await DeliverControlAsync(source, healthy, freshAdditionId);
         using (var scope = source.Services.CreateScope())
         {
             var membership = scope.ServiceProvider.GetRequiredService<IUserMembershipAuthorizationRepository>();
@@ -211,22 +219,40 @@ public sealed class DisconnectedProfileCleanupTests
             Assert.IsFalse((await scope.ServiceProvider.GetRequiredService<IUserControlOperationRepository>().ListForUserAsync(userId))
                 .Any(row => row.OperationType == UserControlOperationType.AccountDeletion));
         }
+        using (var scope = healthy.Services.CreateScope())
+        {
+            var membership = scope.ServiceProvider.GetRequiredService<IUserMembershipAuthorizationRepository>();
+            Assert.IsNull(await membership.GetActiveAsync(userId, oldDevice, oldOrigin));
+            Assert.IsNotNull(await membership.GetActiveAsync(userId, fresh.Identity.LocalDeviceId, fresh.Identity.OriginInstanceId));
+        }
         Assert.AreEqual("Preserved", (await source.Endpoints.GetSavedPasswordsAsync(token)).Passwords.Single().Name);
         Assert.AreEqual("Preserved", (await healthy.Endpoints.GetSavedPasswordsAsync(healthyToken)).Passwords.Single().Name);
     }
 
-    private static async Task DeliverControlsAsync(ProductionSyncTestHost source, ProductionSyncTestHost target, Guid userId)
+    private static async Task<Guid> GetAdditionOperationIdAsync(
+        ProductionSyncTestHost source, ProductionSyncTestHost enrolled, Guid userId)
+    {
+        using var scope = source.Services.CreateScope();
+        var authorization = await scope.ServiceProvider.GetRequiredService<IUserMembershipAuthorizationRepository>()
+            .GetActiveAsync(userId, enrolled.Identity.LocalDeviceId, enrolled.Identity.OriginInstanceId);
+        Assert.IsNotNull(authorization);
+        Assert.IsTrue(authorization.AdditionOperationId.HasValue, "Enrollment must create a signed device addition.");
+        return authorization.AdditionOperationId.Value;
+    }
+
+    private static async Task DeliverControlAsync(
+        ProductionSyncTestHost source, ProductionSyncTestHost target, Guid operationId)
     {
         using var from = source.Services.CreateScope();
-        var operations = await from.ServiceProvider.GetRequiredService<IUserControlOperationRepository>().ListForUserAsync(userId);
-        foreach (var operation in operations.Where(row => row.Status == UserControlOperationStatus.Applied)
-                     .OrderBy(row => row.PreviousMembershipEpoch).ThenBy(row => row.OriginSequence))
-        {
-            using var to = target.Services.CreateScope();
-            var receipt = await to.ServiceProvider.GetRequiredService<IUserControlOperationInboxService>().StoreAndApplyAsync(
-                UserControlOperationEnvelopeUtil.Deserialize(operation.EnvelopePayload), source.Identity.LocalDeviceId);
-            Assert.AreEqual(UserControlOperationReceiptState.Applied, receipt.State);
-        }
+        var operation = await from.ServiceProvider.GetRequiredService<IUserControlOperationRepository>().GetByIdAsync(operationId);
+        Assert.IsNotNull(operation);
+        Assert.AreEqual(UserControlOperationStatus.Applied, operation.Status);
+
+        using var to = target.Services.CreateScope();
+        var receipt = await to.ServiceProvider.GetRequiredService<IUserControlOperationInboxService>().StoreAndApplyAsync(
+            UserControlOperationEnvelopeUtil.Deserialize(operation.EnvelopePayload), source.Identity.LocalDeviceId);
+        Assert.AreEqual(UserControlOperationReceiptState.Applied, receipt.State,
+            $"{operation.OperationType} {operationId} to {target.Identity.LocalDeviceId}: {receipt.Detail}");
     }
 
     private static byte[] Password() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
