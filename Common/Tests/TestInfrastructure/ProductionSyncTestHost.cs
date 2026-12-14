@@ -105,7 +105,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         }));
         services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
             new EnrollmentAwareFakeSyncRuntimeService(
-                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.State.IEnrollmentRuntimeState>())));
+                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.IEnrollmentRuntimeState>())));
         services.Replace(ServiceDescriptor.Singleton<ILocalDiscoveryTransport>(discoveryTransport ?? new FakeLocalDiscoveryTransport()));
         services.AddSingleton<PeerPenaltyRecorder>();
         services.AddScoped<DeviceSecurityService>();
@@ -190,7 +190,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         PresenceProbe.ProbeAsync(remoteDevice, force, ct);
 
     public bool IsOnline(ProductionSyncTestHost remote) =>
-        _services.GetRequiredService<DeviceOnlineStatusEvaluator>().IsOnline(remote.Identity.FingerprintHex);
+        _services.GetRequiredService<DeviceOnlineStatusEvaluationService>().IsOnline(remote.Identity.FingerprintHex);
 
     public RegistrationRequest CreateRegistrationRequest(string username) =>
         new()

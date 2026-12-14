@@ -18,6 +18,7 @@ internal static class TombstonePendingEvidenceRules
         IReadOnlyDictionary<(Guid DeviceId, Guid OriginInstanceId), List<UserSnapshotEnvelope>> receipts) =>
         CreateEvaluator(pending, knowledge, receipts)(reference);
 
+
     internal static Func<TombstoneCausalReference, TombstoneStabilityEvaluation> CreateEvaluator(
         IReadOnlyList<UserSnapshotEnvelope> pending,
         IReadOnlyDictionary<(Guid DeviceId, Guid OriginInstanceId, long KeyEpoch), UserRevisionKnowledge> knowledge,
@@ -36,6 +37,7 @@ internal static class TombstonePendingEvidenceRules
             return result;
         };
     }
+
 
     private static TombstoneStabilityEvaluation EvaluateOrdered(TombstoneCausalReference reference,
         UserSnapshotEnvelope[] pending,
@@ -64,6 +66,7 @@ internal static class TombstonePendingEvidenceRules
         }
         return new(TombstoneGarbageCollectionReason.Stable);
     }
+
 
     private static bool Covers(UserSnapshotEnvelope anchor, Guid device, Guid instance, long epoch, long revision) =>
         (anchor.OriginDeviceId == device && anchor.OriginInstanceId == instance &&

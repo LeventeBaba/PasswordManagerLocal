@@ -9,6 +9,9 @@ public sealed record UserSyncFaultDescriptor
 {
     public UserSyncFaultDescriptor() { }
 
+
+
+
     public UserSyncFaultDescriptor(
         Guid userId,
         UserSyncFaultScope scope,

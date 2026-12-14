@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.SyncRuntimeFailureTestSupport;
@@ -200,7 +201,7 @@ public sealed class SyncRuntimeResilienceTests
     public void RetryDelayIsExponentialAndBounded()
     {
         CollectionAssert.AreEqual(new[] { 1d, 2d, 4d, 8d, 16d, 32d, 60d, 60d },
-            Enumerable.Range(1, 8).Select(attempt => RevocationDeliveryRuntimeHostedService.RetryDelay(attempt).TotalSeconds).ToArray());
+            Enumerable.Range(1, 8).Select(attempt => RevocationDeliveryRetryPolicy.RetryDelay(attempt).TotalSeconds).ToArray());
     }
 
     private static async Task UntilAsync(Func<bool> predicate)

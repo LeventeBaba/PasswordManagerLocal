@@ -16,7 +16,7 @@ public sealed class DeviceOnlineStatusEvaluatorTests
         var registry = new DevicePresenceRegistry(() => now);
         registry.RefreshAuthenticated("AABB", endpoint: null, DevicePresenceObservationSource.IncomingSync);
         var provider = CreateProvider(TimeSpan.FromSeconds(35), isInteractive: true);
-        var evaluator = new DeviceOnlineStatusEvaluator(provider, registry);
+        var evaluator = new DeviceOnlineStatusEvaluationService(provider, registry);
 
         now = now.AddSeconds(35);
         Assert.IsTrue(evaluator.IsOnline("AA:BB"));
@@ -45,7 +45,7 @@ public sealed class DeviceOnlineStatusEvaluatorTests
     {
         var provider = new FakeBackendExecutionProfileProvider();
         var registry = new RecordingDevicePresenceRegistry { IsOnlineResult = true };
-        var evaluator = new DeviceOnlineStatusEvaluator(provider, registry);
+        var evaluator = new DeviceOnlineStatusEvaluationService(provider, registry);
 
         var online = evaluator.IsOnline("AA");
 

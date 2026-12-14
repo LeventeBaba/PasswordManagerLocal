@@ -18,6 +18,9 @@ public sealed class PendingUserControlOperationRecoveryHostedService : IBackendH
     public PendingUserControlOperationRecoveryHostedService(IServiceScopeFactory scopeFactory) =>
         _scopeFactory = scopeFactory;
 
+
+
+
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
         await using var inventoryScope = _scopeFactory.CreateAsyncScope();
@@ -62,6 +65,7 @@ public sealed class PendingUserControlOperationRecoveryHostedService : IBackendH
             }
         }
     }
+
 
     public Task StopAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 }

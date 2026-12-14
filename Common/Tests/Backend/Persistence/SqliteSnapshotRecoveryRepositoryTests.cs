@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Constants;
@@ -54,7 +55,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         stale.Status = UserSyncSnapshotStatus.IsolatedCorrupt;
         snapshots.Update(stale);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(typeof(UserSyncSnapshot), conflict.RowType);
         Assert.IsNull(await snapshots.GetExactAsync(user.UId, pending.OriginDeviceId, pending.OriginInstanceId, user.KeyEpoch, 1));
         var durable = (await snapshots.GetExactAsync(user.UId, pending.OriginDeviceId, pending.OriginInstanceId, user.KeyEpoch, 2))!;

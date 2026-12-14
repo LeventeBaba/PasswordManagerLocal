@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using PasswordManagerLocal.Common.Backend;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;

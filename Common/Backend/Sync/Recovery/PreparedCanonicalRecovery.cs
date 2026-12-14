@@ -26,12 +26,14 @@ public sealed class PreparedCanonicalRecovery : IDisposable
         User.UId == user.UId && Hashing.Verify(_outputCommitment, user.IntegrityHash) &&
         Hashing.Verify(_outputCommitment, user.CalculateIntegrityHash());
 
+
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
         ClearSpeculativeOutput(User, _source);
     }
+
 
     internal static void ClearSpeculativeOutput(User user, User? source)
     {
@@ -42,10 +44,12 @@ public sealed class PreparedCanonicalRecovery : IDisposable
         if (user.SavedKey is { } saved) CryptographicOperations.ZeroMemory(saved);
     }
 
+
     private static void ClearOutput(byte[] output, byte[]? input)
     {
         if (!ReferenceEquals(output, input)) CryptographicOperations.ZeroMemory(output);
     }
+
 
     internal void ApplyTo(User target)
     {
@@ -69,6 +73,7 @@ public sealed class PreparedCanonicalRecovery : IDisposable
         target.IntegrityHash = User.IntegrityHash;
         // Remembered access and relationship rows belong to the current installation.
     }
+
 
     internal static User Copy(User source) => new()
     {

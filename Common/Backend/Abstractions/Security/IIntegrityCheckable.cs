@@ -6,6 +6,10 @@ public interface IIntegrityCheckable
 
     byte[] CalculateIntegrityHash();
     bool IsIntegrityValid();
+
+
     void GenerateIntegrityHash();
+
+
     void VerifyIntegrity();
 }

@@ -66,15 +66,18 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
         return rows.OrderByDescending(row => row.LastDetectedAtUtc).ThenByDescending(row => row.Id).FirstOrDefault();
     }
 
+
     public async Task<IReadOnlyList<UserSyncFault>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         (await ReadEffectiveAsync(""" "UserId" = $user """, row => row.UserId == userId, ct, ("$user", userId)))
             .OrderBy(row => row.FirstDetectedAtUtc).ThenBy(row => row.Id).ToArray();
+
 
     public async Task<IReadOnlyList<UserSyncFault>> ListActiveForUserAsync(Guid userId, CancellationToken ct = default) =>
         (await ReadEffectiveAsync($""" "UserId" = $user AND {Active} """, row => row.UserId == userId && IsActive(row), ct,
             ("$user", userId), ("$recovered", (byte)UserSyncHealthStatus.Recovered),
             ("$superseded", (byte)UserSyncHealthStatus.Superseded)))
             .OrderBy(row => row.FirstDetectedAtUtc).ThenBy(row => row.Id).ToArray();
+
 
     public async Task<IReadOnlyList<UserSyncFault>> ListRecoverableLocalCanonicalAsync(DateTimeOffset nowUtc, CancellationToken ct = default)
     {
@@ -102,6 +105,7 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
             .OrderBy(row => row.NextRecoveryAttemptAtUtc ?? DateTimeOffset.MinValue).ThenBy(row => row.UserId).ToArray();
     }
 
+
     public async Task<bool> HasBlockingPublishingFaultAsync(Guid userId, CancellationToken ct = default)
     {
         if (session.GetPendingRows<UserSyncFault>().Any(item => item.Row.UserId == userId))
@@ -112,6 +116,7 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
             """, ct, ("$user", userId), ("$recovered", (byte)UserSyncHealthStatus.Recovered),
             ("$superseded", (byte)UserSyncHealthStatus.Superseded));
     }
+
 
     public async Task<bool> HasTerminalOriginFaultAsync(Guid userId, Guid originDeviceId, Guid originInstanceId, long keyEpoch,
         CancellationToken ct = default)
@@ -129,17 +134,21 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
             ("$epoch", keyEpoch), ("$terminal", (byte)UserSyncHealthStatus.TerminalConflict));
     }
 
+
     public Task AddAsync(UserSyncFault fault, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(fault, SqliteMutation.Operation.Insert);
+        _rows.Stage(fault, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserSyncFault fault) => _rows.Stage(fault, SqliteMutation.Operation.Update);
+
+    public void Update(UserSyncFault fault) => _rows.Stage(fault, SqliteMutationOperation.Update);
+
 
     internal Task<UserSyncFault?> GetByIdAsync(Guid id, CancellationToken ct) =>
         session.ReadSingleOrDefaultAsync($"""{Select} WHERE "Id" = $id;""", ReadForWrite, ct, ("$id", id));
+
 
     internal async Task<RecoveredFaultCompactionPage> ReadCompactionPageAsync(Guid? userId, string? afterKey, CancellationToken ct)
     {
@@ -161,10 +170,11 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
         return new(candidates, rows.Count > 8 ? rows[7] : null);
     }
 
+
     internal void StageCompactedDiagnostics(UserSyncFault original)
     {
         if (!session.HasActiveTransaction) throw new InvalidOperationException("Fault compaction requires a transaction.");
-        session.Stage<UserSyncFault>(SqliteMutation.Operation.Update, """
+        session.Stage<UserSyncFault>(SqliteMutationOperation.Update, """
             UPDATE "UserSyncFaults" SET "DiagnosticCode" = ''
             WHERE "Id" = $id AND "UserId" = $user AND "Status" = $status AND "Scope" = $scope AND "Kind" = $kind
               AND "OriginDeviceId" = $device AND "OriginInstanceId" = $instance AND "KeyEpoch" = $epoch
@@ -181,30 +191,34 @@ internal sealed class UserSyncFaultRepository(SqliteSession session) : IUserSync
             ("$component", original.AffectedComponent), ("$diagnostic", original.DiagnosticCode));
     }
 
+
     public void DeleteRange(IEnumerable<UserSyncFault> faults)
     {
         foreach (var row in faults)
-            _rows.Stage(row, SqliteMutation.Operation.Delete);
+            _rows.Stage(row, SqliteMutationOperation.Delete);
     }
+
 
     private async Task<List<UserSyncFault>> ReadEffectiveAsync(string predicate, Func<UserSyncFault, bool> matches,
         CancellationToken ct, params (string Name, object? Value)[] parameters)
     {
         var rows = await session.ReadAsync($"{Select} WHERE {predicate};", ReadForWrite, ct, parameters);
-        var pending = new Dictionary<Guid, (UserSyncFault Row, SqliteMutation.Operation Operation)>();
+        var pending = new Dictionary<Guid, (UserSyncFault Row, SqliteMutationOperation Operation)>();
         foreach (var item in session.GetPendingRows<UserSyncFault>())
             pending[item.Row.Id] = item;
         if (pending.Count == 0)
             return rows;
 
         rows.RemoveAll(row => pending.ContainsKey(row.Id));
-        rows.AddRange(pending.Values.Where(item => item.Operation != SqliteMutation.Operation.Delete && matches(item.Row))
+        rows.AddRange(pending.Values.Where(item => item.Operation != SqliteMutationOperation.Delete && matches(item.Row))
             .Select(item => item.Row));
         return rows;
     }
 
-    private static bool IsActive(UserSyncFault row) =>
+
+    private bool IsActive(UserSyncFault row) =>
         row.Status is not (UserSyncHealthStatus.Recovered or UserSyncHealthStatus.Superseded or UserSyncHealthStatus.RetiredOrigin);
+
 
     private UserSyncFault ReadForWrite(SqliteDataReader row) => _rows.Remember(new UserSyncFault
     {

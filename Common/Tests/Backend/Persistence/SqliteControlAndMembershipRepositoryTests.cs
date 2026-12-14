@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
@@ -28,7 +29,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         await states.AddAsync(state);
         await operations.AddAsync(competing);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.UniqueKeyConflict, conflict.Kind);
         Assert.AreEqual(typeof(UserControlOperation), conflict.RowType);
         Assert.IsNull(await baseline.UserControlStates.GetAsync(userId));
         session.DiscardPendingWrites();
@@ -102,7 +103,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         stale.Version++;
         otherMemberships.Update(stale);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => otherSession.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(first.AuthorizationId,
             (await memberships.GetForSignedEpochAsync(userId, device.Id, first.OriginInstanceId, 1))!.AuthorizationId);
         Assert.IsNull(await memberships.GetForSignedEpochAsync(userId, device.Id, first.OriginInstanceId, 2));

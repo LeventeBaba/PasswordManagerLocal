@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
@@ -57,7 +58,7 @@ public sealed class AuthoritativeMembershipControlTests
 
         var conflict = await MSTestAssert.ThrowsExactlyAsync<StorageWriteException>(
             () => database.UnitOfWork.FlushWritesAsync());
-        MSTestAssert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, conflict.Kind);
+        MSTestAssert.AreEqual(StorageWriteFailureKind.UniqueKeyConflict, conflict.Kind);
         MSTestAssert.AreEqual(typeof(UserControlOperation), conflict.RowType);
         database.UnitOfWork.DiscardPendingWrites();
         MSTestAssert.IsEmpty(await database.UserControlOperations.ListForUserAsync(userId));
@@ -158,7 +159,7 @@ public sealed class AuthoritativeMembershipControlTests
         };
         var inbox = new UserControlOperationInboxService(
             database.UserControlOperations, database.UserControlStates, database.Users, database.Devices,
-            database.UserDevices, database.UserSyncSnapshots, new UserLifecycleCoordinator(), new FakeInteractiveSessionStateService(auth),
+            database.UserDevices, database.UserSyncSnapshots, new UserLifecycleCoordinatorService(), new FakeInteractiveSessionStateService(auth),
             database.UnitOfWork, membershipService, database.UserMembershipAuthorizations,
             target, runtime, deletionCleanup: cleanup);
 

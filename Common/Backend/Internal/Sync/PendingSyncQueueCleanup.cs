@@ -18,6 +18,7 @@ internal sealed class PendingSyncQueueCleanup(
         }
     }
 
+
     private async Task<bool> IsSyncItemOnlyForRemovedUserOrRouteAsync(SyncItem item, Guid removedUserId, Guid targetDeviceId, CancellationToken ct)
     {
         if (item.ModelType == SyncModelType.User)
@@ -44,6 +45,7 @@ internal sealed class PendingSyncQueueCleanup(
 
         return false;
     }
+
 
     private Task<bool> AnyOtherUserCanStillSyncToTargetAsync(
         IEnumerable<Guid> userIds,

@@ -78,6 +78,7 @@ internal sealed class InteractiveBackendSession : IInteractiveBackendSession
         }
     }
 
+
     internal async Task<T> ExecuteAsync<T>(Func<IEndpoints, Task<T>> operation)
     {
         ArgumentNullException.ThrowIfNull(operation);
@@ -98,6 +99,7 @@ internal sealed class InteractiveBackendSession : IInteractiveBackendSession
             }
         }
     }
+
 
     internal Task BeginCloseAsync(Action? closingStarted = null)
     {
@@ -143,6 +145,7 @@ internal sealed class InteractiveBackendSession : IInteractiveBackendSession
 
         return Task.WhenAll(operationDrain, closingStartedTask, stateDrain);
     }
+
 
     public async ValueTask DisposeAsync()
     {

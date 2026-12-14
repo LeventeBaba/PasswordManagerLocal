@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -24,7 +25,7 @@ public sealed class SqliteAccountRepositoryTests
         var users = new UserRepository(session);
         var projection = new UserLoginIdentityProjectionService(
             users, new FakeUserSyncSnapshotRepository(), new FakeUserMembershipAuthorizationService(),
-            new UserLifecycleCoordinator(), session);
+            new UserLifecycleCoordinatorService(), session);
         var username = Encoding.UTF8.GetBytes("first-login");
         var user = CreateUser(username);
 
@@ -104,7 +105,7 @@ public sealed class SqliteAccountRepositoryTests
         first.GenerateIntegrityHash();
         users.Update(first);
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(User), failure.RowType);
         var stored = (await baseline.Users.GetDetachedByIdAsync(original.UId))!;
         Assert.AreEqual(latest.MembershipEpoch, stored.MembershipEpoch);
@@ -169,7 +170,7 @@ public sealed class SqliteAccountRepositoryTests
 
         users.DeleteLoginIdentityState(stale);
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(UserLoginIdentityState), failure.RowType);
         Assert.AreEqual(UserLoginIdentityStatus.InvalidSource,
             (await baseline.Users.ListLoginIdentityStatesAsync()).Single().Status);

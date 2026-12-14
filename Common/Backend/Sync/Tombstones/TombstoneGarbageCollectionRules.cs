@@ -10,8 +10,6 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Text.Json;
 
-using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
-using PasswordManagerLocal.Common.Backend.Internal.Tombstones;
 
 namespace PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
@@ -182,6 +180,7 @@ internal static class TombstoneGarbageCollectionRules
         }
     }
 
+
     internal static TombstoneStabilityEvaluation Evaluate(
         Guid userId,
         TombstoneDescriptor tombstone,
@@ -251,6 +250,7 @@ internal static class TombstoneGarbageCollectionRules
         return new(TombstoneGarbageCollectionReason.Stable);
     }
 
+
     private static TombstoneStabilityEvaluation EvaluateRemovedMember(
         UserMembershipAuthorization member,
         TombstoneCausalReference reference,
@@ -301,6 +301,7 @@ internal static class TombstoneGarbageCollectionRules
         return new(TombstoneGarbageCollectionReason.Stable);
     }
 
+
     internal static bool Covers(UserSnapshotEnvelope envelope, TombstoneCausalReference reference)
     {
         if (envelope.UserKeyEpoch < reference.UserKeyEpoch)
@@ -320,6 +321,7 @@ internal static class TombstoneGarbageCollectionRules
             entry.OriginRevision >= reference.OriginRevision);
     }
 
+
     internal static void SortRemainingTombstones(UserDataBundle bundle)
     {
         bundle.UserPasswordsData.DeletedPasswords.Sort((left, right) => left.Id.CompareTo(right.Id));
@@ -327,6 +329,7 @@ internal static class TombstoneGarbageCollectionRules
         bundle.UserPasswordsData.DeletedCustomColors.Sort((left, right) => left.Id.CompareTo(right.Id));
         bundle.UserDevicesData.DeletedDevices.Sort((left, right) => left.Id.CompareTo(right.Id));
     }
+
 
     internal static IEnumerable<TombstoneDescriptor> EnumerateTombstones(UserDataBundle bundle)
     {
@@ -343,6 +346,7 @@ internal static class TombstoneGarbageCollectionRules
             yield return new(TombstoneItemType.EncryptedUserDevice, item.Id, item.Version, item.CausalReference,
                 () => Remove(bundle.UserDevicesData.DeletedDevices, item, UserDataBlobKind.Devices));
     }
+
 
     private static UserDataBlobKind Remove<T>(List<T> list, T item, UserDataBlobKind blob)
     {

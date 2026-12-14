@@ -23,6 +23,7 @@ public static class DeltaMapping
         };
     }
 
+
     public static NetworkDelta FromProto(DeltaChunk p)
     {
         return new NetworkDelta

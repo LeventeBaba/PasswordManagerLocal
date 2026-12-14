@@ -13,7 +13,7 @@ public sealed class UserLifecycleCoordinatorTests
     [TestCategory("Unit")]
     public async Task ExecuteAsync_IsReentrantWithinSameAsyncFlow()
     {
-        var coordinator = new UserLifecycleCoordinator();
+        var coordinator = new UserLifecycleCoordinatorService();
         var userId = Guid.NewGuid();
         var order = new List<int>();
 
@@ -37,7 +37,7 @@ public sealed class UserLifecycleCoordinatorTests
     [TestCategory("Unit")]
     public async Task ExecuteAsync_SerializesSameUserAndAllowsDifferentUsers()
     {
-        var coordinator = new UserLifecycleCoordinator();
+        var coordinator = new UserLifecycleCoordinatorService();
         var firstUser = Guid.NewGuid();
         var secondUser = Guid.NewGuid();
         var firstEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

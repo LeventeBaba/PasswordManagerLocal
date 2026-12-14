@@ -8,9 +8,9 @@ The backend separates structural database failure, damaged local canonical data,
 | --- | --- |
 | SQLite structure | [AppDatabaseInitializer](../../Common/Backend/Persistence/AppDatabaseInitializer.cs) runs `quick_check` before normal writes; structural failure blocks startup |
 | Local canonical state | [UserCanonicalCheckpointUtil](../../Common/Backend/Sync/UserCanonicalCheckpointUtil.cs) verifies the local signed commitment to epochs, lookup/password metadata, integrity hash, and encrypted payloads |
-| Encrypted bundle | [UserDataBundleVerificationService](../../Common/Backend/Services/UserDataBundleVerificationService.cs) verifies decryption, nested integrity, component links, item versions, and username metadata |
+| Encrypted bundle | [UserDataBundleVerificationService](../../Common/Backend/Services/Recovery/UserDataBundleVerificationService.cs) verifies decryption, nested integrity, component links, item versions, and username metadata |
 | Incoming origin | Immutable envelope authentication plus historical membership/key/cutoff checks precede evidence use |
-| Publication | [UserSnapshotPublisherService](../../Common/Backend/Services/UserSnapshotPublisherService.cs) checks canonical health before signing a new local snapshot |
+| Publication | [UserSnapshotPublisherService](../../Common/Backend/Services/Synchronization/UserSnapshotPublisherService.cs) checks canonical health before signing a new local snapshot |
 
 Remembered keys are installation-local and excluded from the synchronized canonical commitment. Recalculating a mutable integrity hash does not replace the checkpoint signature. Failed decryption with an unconfirmed password is insufficient to diagnose corruption.
 
@@ -34,13 +34,13 @@ Locked relays can authenticate signed envelopes without verifying decrypted cont
 
 ## Automatic canonical recovery
 
-[UserDataRecoveryCoordinator](../../Common/Backend/Services/UserDataRecoveryCoordinator.cs) acquires per-user lifecycle ownership and rechecks deletion, structural health, current authority/epochs, and terminal conflicts. It reauthenticates retained current-epoch snapshots and verifies complete logical contents with a trusted key. An otherwise unconfirmed password-derived key must be confirmed by eligible healthy evidence before canonical decryption failure is attributed to corruption.
+[UserDataRecoveryCoordinator](../../Common/Backend/Services/Recovery/UserDataRecoveryCoordinatorService.cs) acquires per-user lifecycle ownership and rechecks deletion, structural health, current authority/epochs, and terminal conflicts. It reauthenticates retained current-epoch snapshots and verifies complete logical contents with a trusted key. An otherwise unconfirmed password-derived key must be confirmed by eligible healthy evidence before canonical decryption failure is attributed to corruption.
 
 Before candidate inspection, the coordinator verifies that exactly one current authorization belongs to this installation, covers the authoritative key and membership epochs, matches its signing/agreement keys, certificate and device type, and has no retirement evidence. Missing, removed, substituted or contradictory authority returns `LocalInstallationUnauthorized`; possession of a valid encryption key does not create membership. The authority is checked again before reconstruction commits.
 
 Reconstruction deterministically merges healthy evidence. Independently authenticated local child components can be preserved when the local signed checkpoint/root still prove them. Item versions and causal references survive reconstruction. Corrupt-only data and unproven UI edits cannot be reconstructed.
 
-Recovery retains per-user lifecycle ownership across capture, preparation, revalidation and commit. [UserCanonicalRecoveryStore](../../Common/Backend/Repositories/UserCanonicalRecoveryStore.cs) captures the canonical row and links, checkpoint, applied control state, deletion and pending critical-control fences, faults, eligible evidence and historical membership/removal proofs in one SQLite read snapshot. The snapshot ends before signature verification, decryption, deterministic reconstruction, partial salvage and encryption. The captured rows and buffers belong exclusively to that attempt; speculative output has separate ownership and never stages repository mutations.
+Recovery retains per-user lifecycle ownership across capture, preparation, revalidation and commit. [UserCanonicalRecoveryStore](../../Common/Backend/Persistence/AccountStorage/UserCanonicalRecoveryStore.cs) captures the canonical row and links, checkpoint, applied control state, deletion and pending critical-control fences, faults, eligible evidence and historical membership/removal proofs in one SQLite read snapshot. The snapshot ends before signature verification, decryption, deterministic reconstruction, partial salvage and encryption. The captured rows and buffers belong exclusively to that attempt; speculative output has separate ownership and never stages repository mutations.
 
 The store also captures a domain-separated content commitment over the relevant account rows, including retained envelope bytes/statuses, terminal evidence, journal state, local publication counters, revision knowledge and login projection. After preparation, an immediate write transaction compares that commitment against current storage and rechecks the local installation identity and authorization. Whole account-scoped evidence sets are compared so an added candidate, newly discovered fault, changed cutoff or concurrent maintenance cannot silently change the recovery decision. Comparisons include ciphertext and signed checkpoint bytes, rather than relying on timestamps or mutable integrity hashes. Changes conservatively return `TransactionConflict` without publishing, acknowledging a merge or diagnosing corruption; existing scheduled scans and subsequent evidence/manual triggers can retry. No immediate retry loop is introduced. A permanent deletion barrier always wins.
 
@@ -58,7 +58,7 @@ Device-history repair can reconstruct damaged local history only while the curre
 
 Missing local membership, an ended authorization, conflicting signed control state, quarantined control operations, terminal faults, and retained fork rows block both automatic and confirmed reset. A confirmation issued before such evidence arrived cannot override the blocker. Reset revalidates authority and the reviewed evidence inside its transaction before staging a journal or replacement history. It does not mark terminal faults recovered/superseded or relabel fork envelopes as ordinary bad evidence. The existing repair path for damaged local counters and uncontested, locally corrupted history remains available.
 
-[UserRecoveryJournalService](../../Common/Backend/Services/UserRecoveryJournalService.cs) stages installation-protected backup data inside the encrypted database and reads it back before reset commit. The journal and reset commit together. Successful follow-up verification removes redundant backup data. Unresolved snapshot, fork, or operation evidence remains protected as required by its authenticated state. Journals are installation-local and excluded from enrollment.
+[UserRecoveryJournalService](../../Common/Backend/Services/Recovery/UserRecoveryJournalService.cs) stages installation-protected backup data inside the encrypted database and reads it back before reset commit. The journal and reset commit together. Successful follow-up verification removes redundant backup data. Unresolved snapshot, fork, or operation evidence remains protected as required by its authenticated state. Journals are installation-local and excluded from enrollment.
 
 Unresolved revocation contexts are marked `HistoryResetBlocked` before live authority is replaced. Original receipts retain the signed operation hash and exact historical authorization identity. Reset is neither application acknowledgement nor signed retirement, even if the global installation origin remains unchanged.
 
@@ -70,7 +70,7 @@ Frozen public receipt history cannot authorize current snapshots or restore remo
 
 Enrollment is a separate interactive operation. Fault handling, canonical reconstruction, history repair, journal maintenance, local cleanup and device removal do not open enrollment, commit a replacement addition or transfer bootstrap data. A new local identity inherits no authority.
 
-Ordinary removal retains its session, master-password and signed-cutoff checks. [UserForkRecoveryService](../../Common/Backend/Services/UserForkRecoveryService.cs) provides one exceptional removal proof, revalidated before signing inside the same lifecycle-owned transaction:
+Ordinary removal retains its session, master-password and signed-cutoff checks. [UserForkRecoveryService](../../Common/Backend/Services/Recovery/UserForkRecoveryService.cs) provides one exceptional removal proof, revalidated before signing inside the same lifecycle-owned transaction:
 
 - The explicitly selected target is remote, non-genesis and has one exact active installation authorization. The account is still at key epoch 1.
 - The local installation remains authorized. Control epochs agree with canonical state, and every membership transition from genesis is present, applied, independently authenticated and uncontested.
@@ -88,7 +88,7 @@ A receiver that already merged target data, or cannot prove its canonical indepe
 
 ## Automatic local profile cleanup after disconnection
 
-[UserControlOperationInboxService](../../Common/Backend/Services/UserControlOperationInboxService.cs) removes the local profile when it applies a verified signed removal for this installation. The confirmation on the authorizing device explains that changes saved only on the target will be lost.
+[UserControlOperationInboxService](../../Common/Backend/Services/Synchronization/UserControlOperationInboxService.cs) removes the local profile when it applies a verified signed removal for this installation. The confirmation on the authorizing device explains that changes saved only on the target will be lost.
 
 Cleanup uses a lifecycle-owned transaction and never calls `DeleteUserAccountAsync` or emits global deletion. It erases the selected mutable local profile, pending enrollment commits, ordinary snapshots, checkpoint and journals. Signed controls, membership/cutoffs, receipts, fork envelopes, fault metadata, revision knowledge and permanent deletion barriers survive. After commit, relevant sessions/remembered access are invalidated and runtime eligibility is refreshed. Unrelated profiles are retained. This is logical removal through supported encrypted storage, not a promise of physical secure overwrite of SQLite pages.
 

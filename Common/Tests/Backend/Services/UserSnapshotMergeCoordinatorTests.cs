@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Models;
@@ -44,7 +45,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
 
         await using var changeSubscription = changeHub.Subscribe(user.UId, capacity: 8);
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var bundleSync = new FakeUserDataBundleSyncService
         {
             Handler = (canonical, snapshots, _, _) =>
@@ -74,7 +75,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             lifecycle);
         var queue = new FakeSyncQueueWriterService();
         var activation = new FakeSyncQueueService();
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,
@@ -164,7 +165,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         await AddPendingAsync(database, CreateEnvelope(user, secondOrigin.DeviceId, secondOrigin.InstanceId, 5, secondSigningKey, 0x52));
         await database.UnitOfWork.FlushWritesAsync();
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var bundleSync = new FakeUserDataBundleSyncService
         {
             Handler = (canonical, snapshots, _, _) =>
@@ -195,7 +196,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             lifecycle);
         var queue = new FakeSyncQueueWriterService();
         var activation = new FakeSyncQueueService();
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,
@@ -241,7 +242,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         await AddPendingAsync(database, CreateEnvelope(user, invalidOrigin.DeviceId, invalidOrigin.InstanceId, 4, invalidEnvelopeKey, 0x44));
         await database.UnitOfWork.FlushWritesAsync();
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var publisher = new UserSnapshotPublisherService(
             database.UserSyncSnapshots,
             database.UserSyncStates,
@@ -249,7 +250,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             localIdentity,
             database.UnitOfWork,
             lifecycle);
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,
@@ -293,10 +294,10 @@ public sealed class UserSnapshotMergeCoordinatorTests
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 6, originSigningKey, 0x66));
         await database.UnitOfWork.FlushWritesAsync();
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var queue = new FakeSyncQueueWriterService();
         var activation = new FakeSyncQueueService();
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,
@@ -350,13 +351,13 @@ public sealed class UserSnapshotMergeCoordinatorTests
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 9, originSigningKey, 0x99));
         await database.UnitOfWork.FlushWritesAsync();
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var bundleSync = new FakeUserDataBundleSyncService
         {
             Handler = (_, _, _, _) => throw new CryptographicException("The active key cannot open canonical state.")
         };
         var queue = new FakeSyncQueueWriterService();
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,
@@ -404,7 +405,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 7, originSigningKey, 0x77));
         await database.UnitOfWork.FlushWritesAsync();
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var faultService = new UserSyncFaultService(database.UserSyncFaults);
         var bundleSync = new FakeUserDataBundleSyncService
         {
@@ -422,7 +423,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
                 CanonicalDiagnosticCode: "root-integrity-failed"))
         };
         var queue = new FakeSyncQueueWriterService();
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,
@@ -484,7 +485,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         await AddPendingAsync(database, CreateEnvelope(user, badOrigin.DeviceId, badOrigin.InstanceId, 4, badSigningKey, 0x41));
         await database.UnitOfWork.FlushWritesAsync();
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var faultService = new UserSyncFaultService(database.UserSyncFaults);
         var bundleSync = new FakeUserDataBundleSyncService
         {
@@ -508,7 +509,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
                         FailedBlobs: UserDataBlobKind.General,
                         DiagnosticCode: "general-integrity-failed")).ToArray()))
         };
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,
@@ -566,7 +567,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         await AddPendingAsync(database, CreateEnvelope(user, origin.DeviceId, origin.InstanceId, 8, originSigningKey, 0x88));
         await database.UnitOfWork.FlushWritesAsync();
 
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var faultService = new UserSyncFaultService(database.UserSyncFaults);
         var bundleSync = new FakeUserDataBundleSyncService
         {
@@ -585,7 +586,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
                 CanonicalFailedBlobs: UserDataBlobKind.All,
                 CanonicalDiagnosticCode: "root-decrypt-failed"))
         };
-        var coordinator = new UserSnapshotMergeCoordinator(
+        var coordinator = new UserSnapshotMergeCoordinatorService(
             database.Users,
             CreateMembershipAuthorizationService(database, localIdentity),
             database.UserSyncSnapshots,

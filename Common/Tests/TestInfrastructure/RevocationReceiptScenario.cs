@@ -21,7 +21,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
     public required User User { get; init; }
     public required UserControlOperationEnvelope Operation { get; init; }
     public required byte[] DeletionPayload { get; init; }
-    public UserLifecycleCoordinator Lifecycle { get; } = new();
+    public UserLifecycleCoordinatorService Lifecycle { get; } = new();
     public RevocationReceiptService Receipts => ReceiptsFor(Db.UnitOfWork, Peers[1]);
     public UserMembershipAuthorizationService Membership => new(Db.UserMembershipAuthorizations, Db.UserOriginRemovalCutoffs, Peers[1]);
     public UserControlOperationInboxService Inbox => CreateInbox();

@@ -4,6 +4,7 @@
 
 | Document | Scope |
 | --- | --- |
+| [Common.Backend project guide](../Common/Backend/README.md) | Backend folder layout and where to add operations, hosted workers, and migrations |
 | [Application architecture](Architecture/APPLICATION.md) | Project boundaries, backend ownership, Windows IPC, Android service hosting, persistence, and frontend state |
 | [Synchronization](Architecture/SYNCHRONIZATION.md) | Eligibility, runtime supervision, discovery, transport, snapshot relay/merge, and causal tombstone collection |
 | [Account and device lifecycle](Architecture/ACCOUNT_LIFECYCLE.md) | Enrollment, removal, key rotation, login projection, account deletion, and authenticated revocation delivery |

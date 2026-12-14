@@ -26,7 +26,7 @@ internal static class RevocationEvidenceCompactionPolicy
 
         try
         {
-            var (operation, members) = RevocationReceiptService.ReadEvidence(evidence);
+            var (operation, members) = RevocationReceiptRules.ReadEvidence(evidence);
             if (operation.OperationType is not (UserControlOperationType.DeviceRemoval or UserControlOperationType.AccountDeletion))
                 return (StorageRetentionReason.InsufficientProof, null);
             if (operation.RevocationHistoryProofs.Count == 0)

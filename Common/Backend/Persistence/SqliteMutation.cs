@@ -14,16 +14,9 @@ internal sealed class SqliteMutation : IDisposable
     private readonly string _sql;
     private readonly (string Name, object? Value)[] _parameters;
 
-    public enum Operation
-    {
-        Insert,
-        Update,
-        Delete
-    }
-
     public SqliteMutation(
         Type rowType,
-        Operation operation,
+        SqliteMutationOperation operation,
         Guid? userId,
         BackendChangeSet? changes,
         string sql,
@@ -45,7 +38,7 @@ internal sealed class SqliteMutation : IDisposable
     }
 
     public Type RowType { get; }
-    public Operation Kind { get; }
+    public SqliteMutationOperation Kind { get; }
     public Guid? UserId { get; }
     public BackendChangeSet? Changes { get; }
     public object? Row { get; init; }
@@ -69,8 +62,8 @@ internal sealed class SqliteMutation : IDisposable
             var affectedRows = await command.ExecuteNonQueryAsync(ct);
             if (affectedRows == 0 && NoRowsFailure is not null)
                 throw NoRowsFailure();
-            if (affectedRows == 0 && Kind is Operation.Update or Operation.Delete)
-                throw new StorageWriteException(StorageWriteException.FailureKind.StaleRow, RowType);
+            if (affectedRows == 0 && Kind is SqliteMutationOperation.Update or SqliteMutationOperation.Delete)
+                throw new StorageWriteException(StorageWriteFailureKind.StaleRow, RowType);
             if (affectedRows != 1)
                 throw new InvalidOperationException("A staged row mutation must affect exactly one row.");
         }
@@ -81,13 +74,14 @@ internal sealed class SqliteMutation : IDisposable
         catch (SqliteException exception) when (exception.SqliteExtendedErrorCode is 1555 or 2067 or 2579)
         {
             // PRIMARYKEY, UNIQUE, ROWID. The caller decides whether this is a recoverable race.
-            throw new StorageWriteException(StorageWriteException.FailureKind.UniqueKeyConflict, RowType, exception);
+            throw new StorageWriteException(StorageWriteFailureKind.UniqueKeyConflict, RowType, exception);
         }
         catch (SqliteException exception) when (exception.SqliteErrorCode is 5 or 6)
         {
-            throw new StorageWriteException(StorageWriteException.FailureKind.Busy, RowType, exception);
+            throw new StorageWriteException(StorageWriteFailureKind.Busy, RowType, exception);
         }
     }
+
 
     public void Dispose()
     {
@@ -98,6 +92,7 @@ internal sealed class SqliteMutation : IDisposable
         }
     }
 
+
     private static object? Snapshot(object? value) =>
         value switch
         {
@@ -106,6 +101,7 @@ internal sealed class SqliteMutation : IDisposable
             DateTimeOffset timestamp => UtcDateTimeUtil.ToUtc(timestamp),
             _ => value
         };
+
 
     private static void ValidateValueSize(object? value)
     {

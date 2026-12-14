@@ -14,6 +14,7 @@ public static class SyncIdentityUtil
         return normalized;
     }
 
+
     public static Guid BuildUserDeviceModelId(Guid userId, Guid deviceId)
     {
         var bytes = new byte[32];

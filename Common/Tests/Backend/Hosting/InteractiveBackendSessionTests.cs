@@ -208,7 +208,7 @@ public sealed class InteractiveBackendSessionTests
         var keys = host.Services.GetRequiredService<IKeyVaultService>();
         var cache = host.Services.GetRequiredService<IDataCachingService>();
         var memoryCache = host.Services.GetRequiredService<SafeMemoryCache>();
-        var resetter = new InteractiveSensitiveStateResetter(tokens, cache, keys, memoryCache);
+        var resetter = new InteractiveSensitiveStateResetService(tokens, cache, keys, memoryCache);
         var token = tokens.Issue(Guid.NewGuid());
         using var bundle = new UserDataBundle();
         cache.SetUserDataBundle(token, bundle);

@@ -19,6 +19,7 @@ public static class UserLoginIdentityMetadataUtil
         Verify(user.UsernameHash, user.UsernameSalt, user.GetGeneralUserDataVersion(), generalUserData);
     }
 
+
     public static void Verify(
         byte[] usernameHash,
         byte[] usernameSalt,

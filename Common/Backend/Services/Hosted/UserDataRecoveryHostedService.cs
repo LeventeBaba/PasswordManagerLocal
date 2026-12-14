@@ -9,18 +9,21 @@ namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 public sealed class UserDataRecoveryHostedService : IBackendHostedService
 {
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly UserDataRecoveryScheduler _scheduler;
+    private readonly UserDataRecoverySchedulerService _scheduler;
     private readonly object _gate = new();
     private CancellationTokenSource? _lifetime;
     private Task? _executeTask;
 
     public UserDataRecoveryHostedService(
         IServiceScopeFactory scopeFactory,
-        UserDataRecoveryScheduler scheduler)
+        UserDataRecoverySchedulerService scheduler)
     {
         _scopeFactory = scopeFactory;
         _scheduler = scheduler;
     }
+
+
+
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -37,6 +40,7 @@ public sealed class UserDataRecoveryHostedService : IBackendHostedService
 
         await ScheduleDueFaultsAsync(UserDataRecoveryTrigger.StartupRecoveryScan, cancellationToken);
     }
+
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
@@ -66,12 +70,14 @@ public sealed class UserDataRecoveryHostedService : IBackendHostedService
         }
     }
 
+
     private async Task PeriodicScanAsync(CancellationToken ct)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
         while (await timer.WaitForNextTickAsync(ct))
             await ScheduleDueFaultsAsync(UserDataRecoveryTrigger.PeriodicMaintenance, ct);
     }
+
 
     private async Task ScheduleDueFaultsAsync(
         UserDataRecoveryTrigger trigger,
@@ -84,6 +90,7 @@ public sealed class UserDataRecoveryHostedService : IBackendHostedService
         foreach (var fault in faults)
             _scheduler.Schedule(fault.UserId, trigger);
     }
+
 
     private async Task ExecuteAsync(CancellationToken ct)
     {

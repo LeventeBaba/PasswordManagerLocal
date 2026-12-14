@@ -37,28 +37,33 @@ internal sealed class UserOriginRemovalCutoffRepository(SqliteSession session) :
             ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId),
             ("$epoch", userKeyEpoch));
 
+
     public async Task<IReadOnlyList<UserOriginRemovalCutoff>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""
             {Select} WHERE "UserId" = $user ORDER BY "ResultingMembershipEpoch", "DeviceId", "OriginInstanceId", "UserKeyEpoch";
             """, ReadForWrite, ct, ("$user", userId));
+
 
     public async Task<IReadOnlyList<UserOriginRemovalCutoff>> ListForOriginAsync(
         Guid userId, Guid deviceId, Guid originInstanceId, CancellationToken ct = default) =>
         await session.ReadAsync($""" {Select} WHERE {Origin} ORDER BY "UserKeyEpoch"; """,
             ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId));
 
+
     public Task AddAsync(UserOriginRemovalCutoff cutoff, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(cutoff, SqliteMutation.Operation.Insert);
+        _rows.Stage(cutoff, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
+
 
     public void DeleteRange(IEnumerable<UserOriginRemovalCutoff> cutoffs)
     {
         foreach (var row in cutoffs)
-            _rows.Stage(row, SqliteMutation.Operation.Delete);
+            _rows.Stage(row, SqliteMutationOperation.Delete);
     }
+
 
     private UserOriginRemovalCutoff ReadForWrite(SqliteDataReader row) => _rows.Remember(new UserOriginRemovalCutoff
     {

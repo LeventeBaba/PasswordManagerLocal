@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -72,7 +73,7 @@ public sealed class SqliteSessionTests
         changes.AddEntityMutation(new StoredRevocationReceipt(), true, _ => true);
         await using (var transaction = await session.BeginTransactionAsync())
         {
-            session.Stage<TestRow>(SqliteMutation.Operation.Insert,
+            session.Stage<TestRow>(SqliteMutationOperation.Insert,
                 """INSERT INTO "SessionRows" ("Id", "Value") VALUES ($id, X'01');""", null, changes, ("$id", id));
             await session.FlushWritesAsync();
             Assert.AreEqual(0, activity.Refreshes);
@@ -81,7 +82,7 @@ public sealed class SqliteSessionTests
         Assert.AreEqual(0, activity.Refreshes);
         await using (var transaction = await session.BeginTransactionAsync())
         {
-            session.Stage<TestRow>(SqliteMutation.Operation.Insert,
+            session.Stage<TestRow>(SqliteMutationOperation.Insert,
                 """INSERT INTO "SessionRows" ("Id", "Value") VALUES ($id, X'02');""", null, changes, ("$id", id));
             await session.FlushWritesAsync();
             Assert.AreEqual(0, activity.Refreshes);
@@ -113,7 +114,7 @@ public sealed class SqliteSessionTests
 
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
 
-        Assert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.UniqueKeyConflict, failure.Kind);
         Assert.AreEqual(typeof(TestRow), failure.RowType);
         Assert.IsNull(await ReadValueAsync(session, id));
         Assert.AreEqual(0L, hub.CurrentPosition.Sequence);
@@ -188,7 +189,7 @@ public sealed class SqliteSessionTests
         await first.FlushWritesAsync();
 
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => second.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(TestRow), failure.RowType);
         CollectionAssert.AreEqual(new byte[] { 2 }, await ReadValueAsync(second, id));
     }
@@ -205,7 +206,7 @@ public sealed class SqliteSessionTests
         StageInsert(second, id, [1]);
 
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => second.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.Busy, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.Busy, failure.Kind);
 
         await transaction.RollbackAsync();
         Assert.IsFalse(AppDatabaseTransactionRegistry.HasActiveTransaction(fixture.DatabaseKey));
@@ -248,7 +249,7 @@ public sealed class SqliteSessionTests
         using var session = fixture.OpenSession();
         var userId = Guid.NewGuid();
         await using var transaction = await session.BeginTransactionAsync();
-        session.Stage<DeletedUserBarrier>(SqliteMutation.Operation.Insert, """
+        session.Stage<DeletedUserBarrier>(SqliteMutationOperation.Insert, """
             INSERT INTO "DeletedUserBarriers" (
                 "UserId", "AppliedAtUtc", "DeletedAtUtc", "DeletionGeneration", "DeletionOperationId",
                 "HasConflict", "KeyEpoch", "LastUpdatedAtUtc", "MembershipEpoch", "OperationHash",
@@ -258,7 +259,7 @@ public sealed class SqliteSessionTests
         if (flushBarrier)
             await session.FlushWritesAsync();
 
-        session.Stage<UserLoginIdentityState>(SqliteMutation.Operation.Update, """
+        session.Stage<UserLoginIdentityState>(SqliteMutationOperation.Update, """
             UPDATE "UserLoginIdentityStates" SET "ConcurrencyVersion" = 2 WHERE "UserId" = $id;
             """, userId, null, ("$id", userId));
         var failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => session.FlushWritesAsync());
@@ -277,7 +278,7 @@ public sealed class SqliteSessionTests
 
         var heartbeat = new BackendChangeSet();
         heartbeat.AddEntityMutation(new Device(), addedOrDeleted: false, name => name == nameof(Device.LastSeen));
-        session.Stage<TestRow>(SqliteMutation.Operation.Update,
+        session.Stage<TestRow>(SqliteMutationOperation.Update,
             """UPDATE "SessionRows" SET "Value" = X'02' WHERE "Id" = $id;""",
             null, heartbeat, ("$id", id));
         await session.FlushWritesAsync();
@@ -287,7 +288,7 @@ public sealed class SqliteSessionTests
         loginChange.AddEntityMutation(new UserLoginIdentityState { UserId = id }, addedOrDeleted: false,
             name => name == nameof(UserLoginIdentityState.UsernameHash));
         await using var subscription = hub.Subscribe(id, capacity: 4);
-        session.Stage<TestRow>(SqliteMutation.Operation.Update,
+        session.Stage<TestRow>(SqliteMutationOperation.Update,
             """UPDATE "SessionRows" SET "Value" = X'03' WHERE "Id" = $id;""",
             null, loginChange, ("$id", id));
         await session.FlushWritesAsync();
@@ -304,7 +305,7 @@ public sealed class SqliteSessionTests
     {
         var changes = new BackendChangeSet();
         changes.Add(id, FrontendChangeScope.UserProfile);
-        session.Stage<TestRow>(SqliteMutation.Operation.Insert,
+        session.Stage<TestRow>(SqliteMutationOperation.Insert,
             """INSERT INTO "SessionRows" ("Id", "Value") VALUES ($id, $value);""",
             null, changes, ("$id", id), ("$value", value));
     }
@@ -313,7 +314,7 @@ public sealed class SqliteSessionTests
     {
         var changes = new BackendChangeSet();
         changes.Add(id, FrontendChangeScope.Passwords);
-        session.Stage<TestRow>(SqliteMutation.Operation.Update,
+        session.Stage<TestRow>(SqliteMutationOperation.Update,
             """UPDATE "SessionRows" SET "Value" = $value WHERE "Id" = $id AND "Value" = $original;""",
             null, changes, ("$id", id), ("$original", original), ("$value", value));
     }

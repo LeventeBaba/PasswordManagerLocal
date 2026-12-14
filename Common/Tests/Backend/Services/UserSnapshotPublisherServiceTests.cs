@@ -39,7 +39,7 @@ public sealed class UserSnapshotPublisherServiceTests
             new UserRevisionKnowledgeRepository(writes),
             identity,
             writes,
-            new UserLifecycleCoordinator());
+            new UserLifecycleCoordinatorService());
 
         var first = await service.GetOrCreateAsync(user);
         var firstEnvelope = JsonSerializer.Deserialize(
@@ -105,7 +105,7 @@ public sealed class UserSnapshotPublisherServiceTests
             new UserRevisionKnowledgeRepository(writes),
             identity,
             writes,
-            new UserLifecycleCoordinator());
+            new UserLifecycleCoordinatorService());
 
         var first = await service.GetOrCreateAsync(user);
         var oldInstance = identity.OriginInstanceId;
@@ -139,7 +139,7 @@ public sealed class UserSnapshotPublisherServiceTests
             database.UserRevisionKnowledge,
             identity,
             database.UnitOfWork,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             canonicalHealth: new FixedCanonicalHealthService(new CanonicalHealthResult(
                 UserDataVerificationState.CheckpointFailure,
                 UserDataBlobKind.All,
@@ -169,7 +169,7 @@ public sealed class UserSnapshotPublisherServiceTests
         await database.UnitOfWork.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var initialPublisher = new UserSnapshotPublisherService(
             database.UserSyncSnapshots,
             database.UserSyncStates,
@@ -219,7 +219,7 @@ public sealed class UserSnapshotPublisherServiceTests
         await database.UnitOfWork.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var initialPublisher = new UserSnapshotPublisherService(
             database.UserSyncSnapshots,
             database.UserSyncStates,

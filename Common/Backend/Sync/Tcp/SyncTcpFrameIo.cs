@@ -11,10 +11,12 @@ public static class SyncTcpFrameIo
         await WriteAsync(stream, type, Array.Empty<byte>(), ct);
     }
 
+
     public static async Task WriteAsync(Stream stream, SyncTcpMessageType type, IMessage message, CancellationToken ct)
     {
         await WriteAsync(stream, type, message.ToByteArray(), ct);
     }
+
 
     public static async Task<SyncTcpFrame?> ReadAsync(Stream stream, CancellationToken ct)
     {
@@ -35,6 +37,7 @@ public static class SyncTcpFrameIo
         return new SyncTcpFrame(type, payload);
     }
 
+
     private static async Task WriteAsync(Stream stream, SyncTcpMessageType type, byte[] payload, CancellationToken ct)
     {
         var length = checked(payload.Length + 1);
@@ -53,6 +56,7 @@ public static class SyncTcpFrameIo
         await stream.FlushAsync(ct);
     }
 
+
     private static async Task<bool> ReadAtLeastOneThenExactAsync(Stream stream, byte[] buffer, CancellationToken ct)
     {
         var offset = 0;
@@ -68,6 +72,7 @@ public static class SyncTcpFrameIo
 
         return true;
     }
+
 
     private static async Task ReadExactAsync(Stream stream, byte[] buffer, CancellationToken ct)
     {

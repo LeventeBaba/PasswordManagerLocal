@@ -45,6 +45,7 @@ public sealed class BackendStoragePaths
             yield return path;
     }
 
+
     internal IEnumerable<string> EnumerateDatabaseCopyFiles()
     {
         // Recognize files left by older versions so startup preserves them and an explicit
@@ -61,6 +62,7 @@ public sealed class BackendStoragePaths
             yield return $"{path}-journal";
         }
     }
+
 
     public string GetTemporaryDatabaseConfigSearchPattern() =>
         $"{ApplicationFileNames.DbConfigFileName}.*.tmp";

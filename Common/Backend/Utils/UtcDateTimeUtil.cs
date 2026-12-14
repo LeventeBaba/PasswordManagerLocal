@@ -21,14 +21,18 @@ public static class UtcDateTimeUtil
         };
     }
 
+
     public static DateTime? ToUtc(DateTime? value) =>
         value.HasValue ? ToUtc(value.Value) : null;
+
 
     public static DateTimeOffset ToUtc(DateTimeOffset value) =>
         value == default ? default : value.ToUniversalTime();
 
+
     public static DateTimeOffset? ToUtc(DateTimeOffset? value) =>
         value.HasValue ? ToUtc(value.Value) : null;
+
 
     // The persisted and wire models already have source-generated JSON contracts.
     // Use their accessors so trimming does not affect which dates are normalized.
@@ -37,6 +41,7 @@ public static class UtcDateTimeUtil
         NormalizeObjectGraph(value, typeInfo.Options, new HashSet<object>(ReferenceEqualityComparer.Instance));
         return value;
     }
+
 
     private static void NormalizeObjectGraph(object? value, JsonSerializerOptions options, HashSet<object> visited)
     {
@@ -75,6 +80,7 @@ public static class UtcDateTimeUtil
                 set(value, ToUtc(dateTimeOffset));
         }
     }
+
 
     private static bool IsSimpleType(Type type)
     {

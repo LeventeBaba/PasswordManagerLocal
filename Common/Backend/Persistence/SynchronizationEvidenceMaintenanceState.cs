@@ -25,11 +25,13 @@ internal sealed class SynchronizationEvidenceMaintenanceState
         }
     }
 
+
     public void CapacityPressure()
     {
         lock (_gate)
             if (_completedGeneration != _generation) { _requested = true; _requestedGeneration = _generation; }
     }
+
 
     public bool TryBeginBatch(out EvidenceCompactionCursor? cursor)
     {
@@ -49,6 +51,7 @@ internal sealed class SynchronizationEvidenceMaintenanceState
         }
     }
 
+
     public void CompleteBatch(EvidenceCompactionCursor? next)
     {
         lock (_gate)
@@ -61,6 +64,7 @@ internal sealed class SynchronizationEvidenceMaintenanceState
         }
     }
 
+
     public void FailBatch()
     {
         lock (_gate)
@@ -72,6 +76,7 @@ internal sealed class SynchronizationEvidenceMaintenanceState
             FinishPass();
         }
     }
+
 
     private void FinishPass()
     {

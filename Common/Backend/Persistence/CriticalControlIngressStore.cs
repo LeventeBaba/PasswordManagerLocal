@@ -129,6 +129,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
     public Task DiscardAsync(byte[] envelopeHash, CancellationToken ct = default) =>
         DeleteAsync("EnvelopeHash = $hash", ct, ("$hash", envelopeHash));
 
+
     public Task CompleteAsync(Guid userId, Guid operationId, byte[] operationHash, CancellationToken ct = default) =>
         DeleteAsync("""
             UserId = $user AND OperationId = $operation AND OperationHash = $hash AND
@@ -138,6 +139,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
              OR EXISTS(SELECT 1 FROM DeletedUserBarriers b WHERE b.UserId = $user))
             """, ct, ("$user", userId), ("$operation", operationId), ("$hash", operationHash),
             ("$applied", (byte)UserControlOperationStatus.Applied), ("$quarantined", (byte)UserControlOperationStatus.Quarantined));
+
 
     private async Task DeleteAsync(string predicate, CancellationToken ct, params (string Name, object Value)[] parameters)
     {
@@ -192,6 +194,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         return entry;
     }
 
+
     public async Task<bool> CanApplyPredecessorAsync(UserControlOperationEnvelope candidate, CancellationToken ct = default)
     {
         if (!IsSuspended(candidate.UserId)) return true;
@@ -225,6 +228,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         return true;
     }
 
+
     private void RefreshAfterFailure()
     {
         try
@@ -242,6 +246,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         }
     }
 
+
     private void RefreshUsers(SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
@@ -253,9 +258,11 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         Volatile.Write(ref _uncertain, false);
     }
 
+
     private static CriticalControlIngressEntry ReadEntry(SqliteDataReader reader, int offset) => new(
         reader.GetGuid(offset), reader.GetGuid(offset + 1), reader.GetFieldValue<byte[]>(offset + 2),
         reader.GetGuid(offset + 3), reader.GetFieldValue<byte[]>(offset + 4));
+
 
     private static void ValidateEntry(CriticalControlIngressEntry entry, byte[] hash)
     {
@@ -268,6 +275,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
             envelope.OperationType is not (UserControlOperationType.DeviceRemoval or UserControlOperationType.AccountDeletion))
             throw new InvalidDataException("Retained critical ingress identity is invalid; ordinary access remains disabled.");
     }
+
 
     public void Dispose() => _writer.Dispose();
 }

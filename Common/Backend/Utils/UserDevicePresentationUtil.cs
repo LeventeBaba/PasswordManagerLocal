@@ -37,6 +37,7 @@ internal static class UserDevicePresentationUtil
         return result;
     }
 
+
     private static string NormalizeBaseName(UserDeviceData device)
     {
         var name = string.IsNullOrWhiteSpace(device.Name)
@@ -44,6 +45,7 @@ internal static class UserDevicePresentationUtil
             : device.Name.Trim();
         return name[..Math.Min(name.Length, UserDeviceNameMaxLength)];
     }
+
 
     private static string BuildUniqueName(string baseName, Guid deviceId, HashSet<string> usedNames)
     {

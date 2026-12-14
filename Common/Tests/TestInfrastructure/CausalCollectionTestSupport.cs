@@ -20,7 +20,7 @@ internal static class CausalCollectionTestSupport
     internal static IUserTombstoneGarbageCollector CreateCollector(
         IServiceProvider services,
         IUserSnapshotPublisherService publisher) =>
-        new UserTombstoneGarbageCollector(
+        new UserTombstoneGarbageCollectionService(
             services.GetRequiredService<IUserRepository>(),
             services.GetRequiredService<IDeletedUserBarrierRepository>(),
             services.GetRequiredService<IUserMembershipAuthorizationRepository>(),
@@ -38,7 +38,7 @@ internal static class CausalCollectionTestSupport
             services.GetRequiredService<IInteractiveSessionStateService>(),
             services.GetRequiredService<IUnitOfWork>());
 
-    internal sealed class ObservedLifecycleCoordinator(UserLifecycleCoordinator inner) : IUserLifecycleCoordinator
+    internal sealed class ObservedLifecycleCoordinator(UserLifecycleCoordinatorService inner) : IUserLifecycleCoordinator
     {
         private TaskCompletionSource? _next;
         public Task Arm()

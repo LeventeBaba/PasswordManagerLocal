@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Constants;
@@ -175,7 +176,7 @@ public sealed class SqliteStorageBudgetTests
         var id = Guid.NewGuid();
         var changes = new BackendChangeSet();
         changes.Add(id, FrontendChangeScope.Passwords);
-        session.Stage<SyncItem>(SqliteMutation.Operation.Insert, """
+        session.Stage<SyncItem>(SqliteMutationOperation.Insert, """
             INSERT INTO SyncItems (Id, ChangeType, ChangedAtTs, ModelId, ModelType) VALUES ($id, 1, 1, $id, 1);
             """, null, changes, ("$id", id));
     }

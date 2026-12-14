@@ -211,7 +211,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         await otherSession.FlushWritesAsync();
         first.Delete(stale);
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, failure.Kind);
         var persisted = (await baseline.Tombstones.GetAsync(retained, SyncModelType.Device))!;
         Assert.AreEqual(stale.Id, persisted.Id);
         Assert.AreEqual(8L, persisted.DeletedAtTs);

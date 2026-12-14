@@ -1,8 +1,8 @@
+using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Backend.State;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Tests.Fakes;
@@ -162,7 +162,7 @@ public sealed class RevocationReceiptDeliveryTests
             OperationHash = Google.Protobuf.ByteString.CopyFrom(scenario.Operation.OperationHash) });
         inventory.Receipts.AddRange(await peer.Receipts.GetInventoryAsync(scenario.Operation.OperationId));
         var missing = inventory.Receipts.First(r => r.Kind == (int)RevocationReceiptKind.AppliedReceiptStored).Clone();
-        inventory.Receipts.Remove(inventory.Receipts.Single(r => RevocationReceiptService.Key(r) == RevocationReceiptService.Key(missing)));
+        inventory.Receipts.Remove(inventory.Receipts.Single(r => RevocationReceiptRules.Key(r) == RevocationReceiptRules.Key(missing)));
         await author.Receipts.ObservePeerInventoryAsync(peer.Identity.LocalDeviceId, [inventory]);
         await author.Receipts.ObservePeerInventoryAsync(peer.Identity.LocalDeviceId, [inventory]);
         using (var reopened = author.Db.OpenSession())

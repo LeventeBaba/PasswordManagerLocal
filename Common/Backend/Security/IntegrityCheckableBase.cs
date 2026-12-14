@@ -20,6 +20,7 @@ public abstract class IntegrityCheckableBase : IIntegrityCheckable
                Hashing.Verify(IntegrityHash, calculatedHash);
     }
 
+
     public virtual void GenerateIntegrityHash()
     {
         var calculatedHash = CalculateIntegrityHash();
@@ -28,6 +29,7 @@ public abstract class IntegrityCheckableBase : IIntegrityCheckable
 
         IntegrityHash = calculatedHash;
     }
+
 
     public virtual void VerifyIntegrity()
     {

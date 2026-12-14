@@ -25,6 +25,9 @@ public sealed class DataCachingService : IDataCachingService
     {
     }
 
+
+
+
     public DataCachingService(SafeMemoryCache cache, ITokenService tokens, TimeSpan userTtl)
     {
         _cache = cache ?? throw new ArgumentNullException(nameof(cache));
@@ -32,7 +35,11 @@ public sealed class DataCachingService : IDataCachingService
         _userTtl = userTtl;
     }
 
+
+
+
     private string UserKey(Guid token) => $"t:{token:N}:user";
+
 
     private bool TryStoreValue(
         Guid token,
@@ -53,6 +60,7 @@ public sealed class DataCachingService : IDataCachingService
         }
     }
 
+
     private void RemoveCurrentWithoutDispose(string key)
     {
         if (_currentByKey.TryRemove(key, out var removed))
@@ -60,6 +68,7 @@ public sealed class DataCachingService : IDataCachingService
         _removeWithoutDisposeKeys[key] = 0;
         _cache.Remove(key);
     }
+
 
     private MemoryCacheEntryOptions EntryOptions(Guid token, TimeSpan ttl)
     {
@@ -120,6 +129,7 @@ public sealed class DataCachingService : IDataCachingService
         return opts;
     }
 
+
     public bool TryGetUserDataBundle(Guid token, out UserDataBundle? value)
     {
         value = default;
@@ -140,6 +150,7 @@ public sealed class DataCachingService : IDataCachingService
         }
     }
 
+
     public void SetUserDataBundle(Guid token, UserDataBundle value)
     {
         var copy = UserDataBundleCopy.Clone(value);
@@ -149,6 +160,7 @@ public sealed class DataCachingService : IDataCachingService
             InvalidateToken(token);
         }
     }
+
 
     public void InvalidateToken(Guid token)
     {
@@ -178,6 +190,7 @@ public sealed class DataCachingService : IDataCachingService
             }
         }
     }
+
 
     public void ClearAll()
     {

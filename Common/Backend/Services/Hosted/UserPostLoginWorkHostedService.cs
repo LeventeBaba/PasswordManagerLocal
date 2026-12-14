@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Internal.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
@@ -10,7 +11,7 @@ namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 
 /// <summary>Runtime-owned reconciliation; request ExecutionContext and scoped services never escape login.</summary>
 public sealed class UserPostLoginWorkHostedService(
-    IServiceScopeFactory scopes, UserPostLoginWorkScheduler scheduler, TimeProvider time) : IBackendHostedService
+    IServiceScopeFactory scopes, UserPostLoginWorkSchedulerService scheduler, TimeProvider time) : IBackendHostedService
 {
     private readonly object _gate = new();
     private CancellationTokenSource? _lifetime;
@@ -24,12 +25,13 @@ public sealed class UserPostLoginWorkHostedService(
             if (_work is not null) return Task.CompletedTask;
             _lifetime = new CancellationTokenSource();
             var token = _lifetime.Token;
-            // UserLifecycleCoordinator is AsyncLocal/reentrant. Never inherit a caller's lock ownership.
+            // UserLifecycleCoordinatorService is AsyncLocal/reentrant. Never inherit a caller's lock ownership.
             using (ExecutionContext.SuppressFlow())
                 _work = Task.Run(() => ExecuteAsync(token), CancellationToken.None);
         }
         return Task.CompletedTask;
     }
+
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
@@ -54,6 +56,7 @@ public sealed class UserPostLoginWorkHostedService(
             }
         }
     }
+
 
     private async Task ExecuteAsync(CancellationToken ct)
     {
@@ -86,6 +89,7 @@ public sealed class UserPostLoginWorkHostedService(
         }
     }
 
+
     private async Task ScanPendingAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -99,7 +103,8 @@ public sealed class UserPostLoginWorkHostedService(
         }
     }
 
-    internal async Task ProcessAsync(UserPostLoginWorkScheduler.Work item, CancellationToken ct)
+
+    internal async Task ProcessAsync(UserPostLoginWork item, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -179,6 +184,7 @@ public sealed class UserPostLoginWorkHostedService(
         }, ct);
     }
 
-    private static void LogDeferred(Exception ex) => BackendDebugLog.Warning(
+
+    private void LogDeferred(Exception ex) => BackendDebugLog.Warning(
         $"Post-login reconciliation deferred. Failure={ex.GetType().Name}.", category: "Authentication");
 }

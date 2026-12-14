@@ -29,7 +29,7 @@ internal sealed class UserCanonicalCheckpointRepository(SqliteSession session) :
         // A checkpoint can be verified by the health gate before the transaction flushes.
         var pending = session.GetPendingRows<UserCanonicalCheckpoint>().LastOrDefault(item => item.Row.UserId == userId);
         if (pending.Row is not null)
-            return pending.Operation == SqliteMutation.Operation.Delete ? null : pending.Row;
+            return pending.Operation == SqliteMutationOperation.Delete ? null : pending.Row;
 
         return await session.ReadSingleOrDefaultAsync("""
             SELECT "UserId", "CanonicalContentHash", "CheckpointSequence", "CreatedAtUtc", "KeyEpoch", "LocalDeviceId",
@@ -38,18 +38,22 @@ internal sealed class UserCanonicalCheckpointRepository(SqliteSession session) :
             """, row => _rows.Remember(ReadRow(row)), ct, ("$user", userId));
     }
 
+
     public Task AddAsync(UserCanonicalCheckpoint checkpoint, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(checkpoint, SqliteMutation.Operation.Insert);
+        _rows.Stage(checkpoint, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserCanonicalCheckpoint checkpoint) => _rows.Stage(checkpoint, SqliteMutation.Operation.Update);
 
-    public void Delete(UserCanonicalCheckpoint checkpoint) => _rows.Stage(checkpoint, SqliteMutation.Operation.Delete);
+    public void Update(UserCanonicalCheckpoint checkpoint) => _rows.Stage(checkpoint, SqliteMutationOperation.Update);
 
-    private static UserCanonicalCheckpoint ReadRow(SqliteDataReader row) => new()
+
+    public void Delete(UserCanonicalCheckpoint checkpoint) => _rows.Stage(checkpoint, SqliteMutationOperation.Delete);
+
+
+    private UserCanonicalCheckpoint ReadRow(SqliteDataReader row) => new()
     {
         UserId = row.GetGuid(0),
         CanonicalContentHash = row.Blob(1),

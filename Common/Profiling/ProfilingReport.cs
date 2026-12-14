@@ -25,5 +25,5 @@ internal sealed record ProfilingReport(
         double P95Milliseconds,
         double MaxMilliseconds,
         double[] ElapsedMilliseconds,
-        SqliteReadMeasurement.Statistics MeasuredReads);
+        SqliteReadStatistics MeasuredReads);
 }

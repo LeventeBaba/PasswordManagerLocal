@@ -9,12 +9,14 @@ public static class DatabaseVersionCompatibilityUtil
         databaseVersion >= DatabaseConstants.OldestSupportedDbVersion &&
         databaseVersion <= DatabaseConstants.CurrentDbVersion;
 
+
     public static string BuildIncomingDatabaseVersionUnsupportedMessage(int databaseVersion) =>
         new DatabaseVersionNotSupportedException(
             databaseVersion,
             DatabaseConstants.OldestSupportedDbVersion,
             DatabaseConstants.CurrentDbVersion,
             BuildUnsupportedReason(databaseVersion)).Message;
+
 
     private static string BuildUnsupportedReason(int databaseVersion)
     {

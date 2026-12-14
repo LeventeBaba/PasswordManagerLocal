@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Exceptions;
@@ -766,7 +767,7 @@ public sealed class UserSnapshotInboxServiceTests
         var user = await AddCanonicalUserAsync(database);
         using var key = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateSigningIdentity(Guid.NewGuid(), Guid.NewGuid(), key);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var publisher = new UserSnapshotPublisherService(database.UserSyncSnapshots, database.UserSyncStates,
             database.UserRevisionKnowledge, identity, database.UnitOfWork, lifecycle);
         var inbox = new UserSnapshotInboxService(database.Users, database.UserSyncSnapshots,
@@ -854,7 +855,7 @@ public sealed class UserSnapshotInboxServiceTests
         var user = await AddCanonicalUserAsync(database);
         using var key = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateSigningIdentity(Guid.NewGuid(), Guid.NewGuid(), key);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var publisher = new UserSnapshotPublisherService(database.UserSyncSnapshots, database.UserSyncStates,
             database.UserRevisionKnowledge, identity, database.UnitOfWork, lifecycle);
         await publisher.GetOrCreateAsync(user);
@@ -900,7 +901,7 @@ public sealed class UserSnapshotInboxServiceTests
         var user = await AddCanonicalUserAsync(database);
         using var key = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateSigningIdentity(Guid.NewGuid(), Guid.NewGuid(), key);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var publisher = new UserSnapshotPublisherService(database.UserSyncSnapshots, database.UserSyncStates,
             database.UserRevisionKnowledge, identity, database.UnitOfWork, lifecycle);
         var publication = await publisher.GetOrCreateAsync(user);
@@ -934,7 +935,7 @@ public sealed class UserSnapshotInboxServiceTests
             database.UserRevisionKnowledge,
             localIdentity,
             database.UnitOfWork,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeUserMembershipAuthorizationService(),
             syncFaults: new UserSyncFaultService(database.UserSyncFaults));
         var envelope = CreateSignedEnvelope(user, localDeviceId, localInstanceId, 2, localKey, marker: 0x66);
@@ -1001,7 +1002,7 @@ public sealed class UserSnapshotInboxServiceTests
         var localOrigin = local.OriginInstanceId;
         var scheduler = new FakeUserDataRecoveryScheduler();
         var service = new UserSnapshotInboxService(database.Users, database.UserSyncSnapshots,
-            database.UserRevisionKnowledge, local, database.UnitOfWork, new UserLifecycleCoordinator(),
+            database.UserRevisionKnowledge, local, database.UnitOfWork, new UserLifecycleCoordinatorService(),
             new FakeUserMembershipAuthorizationService(), syncFaults: new UserSyncFaultService(database.UserSyncFaults),
             recoveryScheduler: scheduler);
         using var key = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
@@ -1047,7 +1048,7 @@ public sealed class UserSnapshotInboxServiceTests
         var user = await AddCanonicalUserAsync(database);
         var service = new UserSnapshotInboxService(database.Users, database.UserSyncSnapshots,
             database.UserRevisionKnowledge, CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork, new UserLifecycleCoordinator(), new FakeUserMembershipAuthorizationService(),
+            database.UnitOfWork, new UserLifecycleCoordinatorService(), new FakeUserMembershipAuthorizationService(),
             syncFaults: new UserSyncFaultService(database.UserSyncFaults));
         using var key = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var author = Guid.NewGuid(); var origin = Guid.NewGuid();
@@ -1090,7 +1091,7 @@ public sealed class UserSnapshotInboxServiceTests
         var scheduler = new FakeUserDataRecoveryScheduler();
         var service = new UserSnapshotInboxService(database.Users, database.UserSyncSnapshots,
             database.UserRevisionKnowledge, CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork, new UserLifecycleCoordinator(), new FakeUserMembershipAuthorizationService(),
+            database.UnitOfWork, new UserLifecycleCoordinatorService(), new FakeUserMembershipAuthorizationService(),
             syncFaults: new UserSyncFaultService(database.UserSyncFaults), recoveryScheduler: scheduler);
         using var key = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var envelope = CreateSignedEnvelope(user, Guid.NewGuid(), Guid.NewGuid(), 1, key, marker: 0x33);
@@ -1109,7 +1110,7 @@ public sealed class UserSnapshotInboxServiceTests
         FakeUserDataRecoveryScheduler? recoveryScheduler = null) =>
         new(database.Users, database.UserSyncSnapshots, database.UserRevisionKnowledge,
             localIdentity ?? CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
-            database.UnitOfWork, new UserLifecycleCoordinator(), new FakeUserMembershipAuthorizationService(),
+            database.UnitOfWork, new UserLifecycleCoordinatorService(), new FakeUserMembershipAuthorizationService(),
             recoveryScheduler: recoveryScheduler);
 
     private static async Task<User> AddCanonicalUserAsync(SqliteRepositoryTestDatabase database)

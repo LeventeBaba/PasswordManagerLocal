@@ -102,6 +102,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     public async Task EnsureStartedAsync(CancellationToken cancellationToken = default)
     {
         while (true)
@@ -151,6 +152,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     public async Task WaitUntilReadyAsync(CancellationToken cancellationToken = default)
     {
         await EnsureStartedAsync(cancellationToken);
@@ -159,6 +161,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         if (!snapshot.IsReady)
             throw snapshot.Failure ?? new InvalidOperationException("The backend runtime is not ready.");
     }
+
 
     public async Task<IInteractiveBackendSession> OpenInteractiveSessionAsync(
         CancellationToken cancellationToken = default)
@@ -292,6 +295,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         throw failure;
     }
 
+
     public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -327,6 +331,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         // observe its owned operation through completion after the boundary.
         return starter.Task;
     }
+
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
@@ -394,6 +399,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     public async ValueTask DisposeAsync()
     {
         lock (_gate)
@@ -419,6 +425,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             GC.SuppressFinalize(this);
         }
     }
+
 
     private async ValueTask CloseInteractiveSessionAsync(InteractiveBackendSession session)
     {
@@ -500,6 +507,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         throw failure;
     }
 
+
     private async Task CloseInteractiveStateForShutdownAsync(BackendServiceHost? host)
     {
         await _interactiveSessionLock.WaitAsync(CancellationToken.None);
@@ -577,6 +585,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             _interactiveSessionLock.Release();
         }
     }
+
 
     private async Task StopInteractiveStateAsync(
         BackendServiceHost host,
@@ -696,6 +705,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
                 failures.Add(exception);
         }
     }
+
 
     private async Task RunStartupAsync(TaskCompletionSource completion, bool resetStorageFirst,
         CancellationToken resetCancellationToken = default)
@@ -942,6 +952,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     private async Task RunStopAsync(TaskCompletionSource completion)
     {
         BackendRuntimeStateChangedEventArgs? stateChange = null;
@@ -998,6 +1009,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             completion.TrySetException(failure);
         }
     }
+
 
     private async Task DisposeCurrentHostCoreAsync()
     {
@@ -1085,6 +1097,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             throw new AggregateException(failures);
     }
 
+
     private void HandleSyncStateChanged(object? sender, SyncRuntimeStateChangedEventArgs args)
     {
         SyncRuntimeStateChangedEventArgs? stateChange;
@@ -1101,6 +1114,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
 
         Publish(stateChange);
     }
+
 
     private BackendRuntimeStateChangedEventArgs? TransitionLocked(
         BackendRuntimeState state,
@@ -1123,6 +1137,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         return new BackendRuntimeStateChangedEventArgs(previous, _snapshot);
     }
 
+
     private void MarkInteractiveSessionClosing(InteractiveBackendSession session)
     {
         lock (_gate)
@@ -1134,6 +1149,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
                 SetInteractiveSessionSnapshotLocked(InteractiveSessionLifecycleState.Closing, null);
         }
     }
+
 
     private void EnsureInteractiveSessionCanOpenLocked()
     {
@@ -1153,6 +1169,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     private void SetInteractiveSessionSnapshotLocked(
         InteractiveSessionLifecycleState state,
         Exception? failure)
@@ -1168,6 +1185,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             failure,
             DateTimeOffset.UtcNow);
     }
+
 
     private SyncRuntimeStateChangedEventArgs? SetSyncSnapshotLocked(SyncRuntimeSnapshot snapshot)
     {
@@ -1216,6 +1234,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         return exception;
     }
 
+
     private void ThrowIfRestartBlockedLocked()
     {
         if (_restartBlockedFailure is not null)
@@ -1226,11 +1245,13 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     private void ThrowIfDisposedLocked()
     {
         if (_disposeRequested || _disposed)
             throw new ObjectDisposedException(nameof(BackendRuntime));
     }
+
 
     private void Publish(BackendRuntimeStateChangedEventArgs? stateChange)
     {
@@ -1252,6 +1273,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             }
         }
     }
+
 
     private void Publish(SyncRuntimeStateChangedEventArgs? stateChange)
     {

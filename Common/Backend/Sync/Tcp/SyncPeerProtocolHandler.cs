@@ -9,10 +9,8 @@ using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Backend.Sync.Tcp;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Collections.Concurrent;
-using PasswordManagerLocal.Common.Backend.Abstractions.State;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
@@ -257,6 +255,7 @@ public sealed class SyncPeerProtocolHandler
         }
     }
 
+
     private static async Task AddAuthorizedEndpointHintsAsync(
         IServiceProvider services, Guid remoteDeviceId, UserSnapshotInventoryExchangeReply reply, CancellationToken ct)
     {
@@ -295,6 +294,7 @@ public sealed class SyncPeerProtocolHandler
             }
         }
     }
+
 
     private static bool IsPrivateEndpoint(string host, int port)
     {
@@ -388,6 +388,7 @@ public sealed class SyncPeerProtocolHandler
         }
     }
 
+
     public async Task<IReadOnlyList<NetworkDelta>> RequestUserControlOperationsAsync(
         UserControlOperationRequestBatch request,
         PeerConnectionContext context,
@@ -429,6 +430,7 @@ public sealed class SyncPeerProtocolHandler
         }
     }
 
+
     private static void ValidateAuthenticatedSyncContext(PeerConnectionContext context)
     {
         if (!context.SyncHelloAccepted || !context.RemoteDatabaseVersion.HasValue || !context.RemoteProtocolVersion.HasValue)
@@ -456,6 +458,7 @@ public sealed class SyncPeerProtocolHandler
             Detail = receipt.Detail ?? string.Empty
         };
 
+
     private static UserControlOperationReceipt ToProtoReceipt(UserControlOperationReceiptResult receipt) =>
         new()
         {
@@ -468,6 +471,7 @@ public sealed class SyncPeerProtocolHandler
             State = (UserControlOperationReceiptStateProto)(int)receipt.State,
             Detail = receipt.Detail ?? string.Empty
         };
+
 
     private static void ValidateIncomingProtocolVersion(int protocolVersion)
     {

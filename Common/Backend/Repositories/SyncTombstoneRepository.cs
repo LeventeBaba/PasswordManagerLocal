@@ -10,7 +10,7 @@ namespace PasswordManagerLocal.Common.Backend.Repositories;
 internal sealed class SyncTombstoneRepository(SqliteSession session, int capacity = TombstoneConstants.MaxSyncTombstones)
     : ISyncTombstoneRepository
 {
-    private readonly Dictionary<(Guid ModelId, SyncModelType ModelType), PendingTombstone> _pending = [];
+    private readonly Dictionary<(Guid ModelId, SyncModelType ModelType), PendingSyncTombstone> _pending = [];
 
     public Task<SyncTombstone?> GetAsync(Guid modelId, SyncModelType modelType, CancellationToken ct = default)
     {
@@ -18,20 +18,21 @@ internal sealed class SyncTombstoneRepository(SqliteSession session, int capacit
         if (_pending.TryGetValue((modelId, modelType), out var entry) &&
             session.GetPendingOperation(entry) is { } operation)
         {
-            return Task.FromResult(operation == SqliteMutation.Operation.Delete ? null : entry.Value);
+            return Task.FromResult(operation == SqliteMutationOperation.Delete ? null : entry.Value);
         }
 
         return GetPersistedAsync(modelId, modelType, ct);
     }
 
+
     public async Task UpsertAsync(Guid modelId, SyncModelType modelType, long deletedAtTs, CancellationToken ct = default)
     {
         var entry = GetPendingEntry(modelId, modelType);
         var operation = session.GetPendingOperation(entry);
-        var previous = operation == SqliteMutation.Operation.Insert
+        var previous = operation == SqliteMutationOperation.Insert
             ? entry.Value
             : await GetPersistedAsync(modelId, modelType, ct);
-        if (previous is not null && previous.DeletedAtTs >= deletedAtTs && operation != SqliteMutation.Operation.Delete)
+        if (previous is not null && previous.DeletedAtTs >= deletedAtTs && operation != SqliteMutationOperation.Delete)
             return;
 
         if (previous is null)
@@ -39,7 +40,7 @@ internal sealed class SyncTombstoneRepository(SqliteSession session, int capacit
             using var count = await session.CreateCommandAsync("""SELECT COUNT(*) FROM "SyncTombstones";""", ct);
             var persisted = checked((int)(long)(await count.ExecuteScalarAsync(ct))!);
             var pending = _pending.Values.Count(row =>
-                row.IsNew && session.GetPendingOperation(row) == SqliteMutation.Operation.Insert);
+                row.IsNew && session.GetPendingOperation(row) == SqliteMutationOperation.Insert);
             SyncTombstonePolicy.EnsureCapacity(capacity, persisted, pending);
         }
 
@@ -52,7 +53,7 @@ internal sealed class SyncTombstoneRepository(SqliteSession session, int capacit
             ModelType = modelType,
             DeletedAtTs = previous is null ? deletedAtTs : Math.Max(previous.DeletedAtTs, deletedAtTs)
         };
-        session.StageRow(new SqliteMutation(typeof(SyncTombstone), SqliteMutation.Operation.Insert, null, null, """
+        session.StageRow(new SqliteMutation(typeof(SyncTombstone), SqliteMutationOperation.Insert, null, null, """
             INSERT INTO "SyncTombstones" ("Id", "ModelId", "ModelType", "DeletedAtTs")
             SELECT $id, $model, $type, $deleted
             WHERE EXISTS (SELECT 1 FROM "SyncTombstones" WHERE "ModelId" = $model AND "ModelType" = $type)
@@ -65,31 +66,34 @@ internal sealed class SyncTombstoneRepository(SqliteSession session, int capacit
             Row = entry,
             NoRowsFailure = () => SyncTombstonePolicy.CapacityExceeded(capacity)
         });
-        entry.IsNew = previous is null || (operation == SqliteMutation.Operation.Insert && entry.IsNew);
+        entry.IsNew = previous is null || (operation == SqliteMutationOperation.Insert && entry.IsNew);
         entry.Value = value;
     }
+
 
     public void Delete(SyncTombstone tombstone)
     {
         var entry = GetPendingEntry(tombstone.ModelId, tombstone.ModelType);
-        if (entry.IsNew && session.GetPendingOperation(entry) == SqliteMutation.Operation.Insert)
+        if (entry.IsNew && session.GetPendingOperation(entry) == SqliteMutationOperation.Insert)
         {
             session.DiscardPendingRow(entry);
             return;
         }
 
-        session.StageRow(new SqliteMutation(typeof(SyncTombstone), SqliteMutation.Operation.Delete, null, null, """
+        session.StageRow(new SqliteMutation(typeof(SyncTombstone), SqliteMutationOperation.Delete, null, null, """
             DELETE FROM "SyncTombstones" WHERE "Id" = $id AND "DeletedAtTs" <= $observed;
             """, [("$id", tombstone.Id), ("$observed", tombstone.DeletedAtTs)]) { Row = entry });
     }
 
-    private PendingTombstone GetPendingEntry(Guid modelId, SyncModelType modelType)
+
+    private PendingSyncTombstone GetPendingEntry(Guid modelId, SyncModelType modelType)
     {
         var key = (modelId, modelType);
         if (!_pending.TryGetValue(key, out var entry))
-            _pending.Add(key, entry = new PendingTombstone());
+            _pending.Add(key, entry = new PendingSyncTombstone());
         return entry;
     }
+
 
     private Task<SyncTombstone?> GetPersistedAsync(Guid modelId, SyncModelType modelType, CancellationToken ct) =>
         session.ReadSingleOrDefaultAsync("""
@@ -97,17 +101,12 @@ internal sealed class SyncTombstoneRepository(SqliteSession session, int capacit
             FROM "SyncTombstones" WHERE "ModelId" = $model AND "ModelType" = $type;
             """, ReadRow, ct, ("$model", modelId), ("$type", (byte)modelType));
 
-    private static SyncTombstone ReadRow(SqliteDataReader row) => new()
+
+    private SyncTombstone ReadRow(SqliteDataReader row) => new()
     {
         Id = row.GetGuid(0),
         ModelId = row.GetGuid(1),
         ModelType = (SyncModelType)row.GetByte(2),
         DeletedAtTs = row.GetInt64(3)
     };
-
-    private sealed class PendingTombstone
-    {
-        public SyncTombstone? Value { get; set; }
-        public bool IsNew { get; set; }
-    }
 }

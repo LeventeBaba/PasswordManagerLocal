@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using System.Runtime.InteropServices;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -56,7 +57,7 @@ public sealed class SqliteBoundedVfsTests
         // Each staged mutation owns exactly one row. The complete flush must exceed the
         // native WAL allowance and roll back, whether SQLite spills during flush or at commit.
         foreach (var id in devices)
-            session.Stage<Device>(SqliteMutation.Operation.Update,
+            session.Stage<Device>(SqliteMutationOperation.Update,
                 "UPDATE Devices SET PublicKey = zeroblob(60000) WHERE Id = $id;", null, null, ("$id", id.ToString()));
         var failure = await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
         Assert.IsTrue(failure.InnerException is SqliteException { SqliteErrorCode: 13 },

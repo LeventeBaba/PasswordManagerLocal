@@ -84,7 +84,7 @@ public sealed class SqliteDeviceRepositoryTests
         var stale = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => secondSession.FlushWritesAsync());
         Assert.IsTrue(DeviceWriteConflict.IsStaleDevice(stale));
         Assert.IsFalse(DeviceWriteConflict.IsStaleDevice(
-            new StorageWriteException(StorageWriteException.FailureKind.StaleRow, typeof(UserDevice))));
+            new StorageWriteException(StorageWriteFailureKind.StaleRow, typeof(UserDevice))));
 
         var persisted = (await database.Devices.GetDetachedByIdAsync(baseline.Id))!;
         Assert.AreEqual(left.LastModifiedAt, persisted.LastModifiedAt);

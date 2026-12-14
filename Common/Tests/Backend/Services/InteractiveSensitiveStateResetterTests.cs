@@ -18,7 +18,7 @@ public sealed class InteractiveSensitiveStateResetterTests
         ITokenService tokens = new TokenService();
         IKeyVaultService keys = new KeyVaultService();
         IDataCachingService cache = new DataCachingService(safeMemoryCache, tokens);
-        var resetter = new InteractiveSensitiveStateResetter(tokens, cache, keys, safeMemoryCache);
+        var resetter = new InteractiveSensitiveStateResetService(tokens, cache, keys, safeMemoryCache);
         var token = tokens.Issue(Guid.NewGuid());
         using var key = EncryptionKey.FromRaw(Enumerable.Repeat((byte)7, 32).ToArray());
         using var bundle = new UserDataBundle { UserData = CreateUserData() };

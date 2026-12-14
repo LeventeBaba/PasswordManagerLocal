@@ -96,7 +96,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsTrue(tokens.Validate(loggedIn));
         MSTestAssert.AreEqual(UserControlOperationStatus.Applied, (await operations.GetByIdAsync(operation.OperationId))!.Status);
         MSTestAssert.AreEqual(1, inbox.ApplyCalls.Count);
-        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
 
     [TestMethod]
@@ -171,7 +171,7 @@ public sealed class LocalLoginReconciliationTests
         var token = await services.GetRequiredService<IAuthService>().RegisterAsync(host.CreateValidRegistrationRequest());
         var tokens = services.GetRequiredService<ITokenService>();
         var user = tokens.GetUidOrThrow(token);
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         scheduler.DeferUntilInitialRead(user, 1, 1, token);
         scheduler.ReleaseInitialRead(user, token);
         var work = scheduler.TryTakeReady()!;
@@ -196,7 +196,7 @@ public sealed class LocalLoginReconciliationTests
         var token = await services.GetRequiredService<IAuthService>().RegisterAsync(host.CreateValidRegistrationRequest());
         var tokens = services.GetRequiredService<ITokenService>();
         var user = tokens.GetUidOrThrow(token);
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         scheduler.DeferUntilInitialRead(user, 1, 1, token);
         scheduler.ReleaseInitialRead(user, token);
         var work = scheduler.TryTakeReady()!;
@@ -236,7 +236,7 @@ public sealed class LocalLoginReconciliationTests
 
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(user).Count);
         MSTestAssert.AreEqual(0, (await services.GetRequiredService<IUserSyncFaultRepository>().ListActiveForUserAsync(user)).Count);
-        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
 
     [TestMethod]
@@ -261,7 +261,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(0, recovery.Calls.Count);
         MSTestAssert.IsTrue(services.GetRequiredService<IDataCachingService>().TryGetUserDataBundle(token, out var cached));
         cached!.Dispose();
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         MSTestAssert.IsTrue(scheduler.IsInitialReadPending(user));
         MSTestAssert.IsNull(scheduler.TryTakeReady());
 
@@ -309,11 +309,11 @@ public sealed class LocalLoginReconciliationTests
 
         MSTestAssert.AreEqual(before, merge.Calls);
         MSTestAssert.AreEqual(0, recovery.Calls.Count);
-        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
         MSTestAssert.IsTrue(services.GetRequiredService<IDataCachingService>().TryGetUserDataBundle(token, out var cached));
         cached!.Dispose();
         auth.Logout(token);
-        MSTestAssert.IsNull(services.GetRequiredService<UserPostLoginWorkScheduler>().TryTakeReady());
+        MSTestAssert.IsNull(services.GetRequiredService<UserPostLoginWorkSchedulerService>().TryTakeReady());
     }
 
     [TestMethod]
@@ -333,7 +333,7 @@ public sealed class LocalLoginReconciliationTests
 
         MSTestAssert.IsTrue(services.GetRequiredService<ITokenService>().Validate(loggedIn));
         MSTestAssert.AreEqual(UserDataRecoveryTrigger.Login, recovery.Calls.Single().Trigger);
-        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
 
     [TestMethod]
@@ -381,7 +381,7 @@ public sealed class LocalLoginReconciliationTests
         var services = host.Services;
         var token = await services.GetRequiredService<IAuthService>().RegisterAsync(host.CreateValidRegistrationRequest());
         var user = services.GetRequiredService<ITokenService>().GetUidOrThrow(token);
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         scheduler.DeferUntilInitialRead(user, 999, 1, token);
         scheduler.ReleaseInitialRead(user, token);
         var work = scheduler.TryTakeReady()!;

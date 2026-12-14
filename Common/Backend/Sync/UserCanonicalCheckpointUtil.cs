@@ -94,6 +94,7 @@ public static class UserCanonicalCheckpointUtil
             throw new InvalidDataException("The canonical checkpoint signature is invalid.");
     }
 
+
     public static void Verify(
         User user,
         UserCanonicalCheckpoint checkpoint,

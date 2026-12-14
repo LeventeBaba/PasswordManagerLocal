@@ -1,5 +1,4 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Abstractions.State;
 using PasswordManagerLocal.Common.Backend.Models;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;

@@ -36,14 +36,18 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
     public async Task<IReadOnlyList<UserDevice>> ListByUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE ud."UserId" = $user;""", ReadDetached, ct, ("$user", userId));
 
+
     public async Task<IReadOnlyList<UserDevice>> ListByUserWithDevicesAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""{SelectWithDevice} WHERE ud."UserId" = $user;""", ReadWithDevice, ct, ("$user", userId));
+
 
     public async Task<IReadOnlyList<UserDevice>> ListByUsersWithDevicesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
         await session.ReadByIdsAsync(userIds, SelectWithDevice + """ WHERE ud."UserId" IN ({ids});""", ReadWithDevice, ct);
 
+
     public async Task<IReadOnlyList<UserDevice>> ListByDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE ud."DeviceId" = $device;""", ReadDetached, ct, ("$device", deviceId));
+
 
     public async Task<IReadOnlyList<UserDevice>> ListByUserIdsAndDeviceAsync(
         IReadOnlyCollection<Guid> userIds, Guid deviceId, CancellationToken ct = default) =>
@@ -51,19 +55,22 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
             Select + """ WHERE ud."DeviceId" = $device AND ud."UserId" IN ({ids});""",
             row => _rows.Remember(ReadDetached(row)), ct, ("$device", deviceId));
 
+
     public Task<UserDevice?> GetAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""{Select} WHERE {LinkByPair};""",
             row => _rows.Remember(ReadDetached(row)), ct, ("$user", userId), ("$device", deviceId));
+
 
     public Task<UserDevice?> GetWithDeviceAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""{SelectWithDevice} WHERE {LinkByPair};""",
             row => _rows.Remember(ReadWithDevice(row)), ct, ("$user", userId), ("$device", deviceId));
 
+
     public async Task<UserDevice?> GetByModelIdAsync(Guid modelId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
         var pending = session.GetPendingRows<UserDevice>().LastOrDefault(item => item.Row.ModelId == modelId);
-        if (pending.Row is not null && pending.Operation == SqliteMutation.Operation.Update)
+        if (pending.Row is not null && pending.Operation == SqliteMutationOperation.Update)
         {
             pending.Row.VerifyIntegrity();
             return pending.Row;
@@ -73,11 +80,14 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
             row => _rows.Remember(ReadDetached(row)), ct, ("$model", modelId));
     }
 
+
     public Task<bool> ExistsAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
         ExistsAsync(LinkByPair, ct, ("$user", userId), ("$device", deviceId));
 
+
     public Task<bool> HasActiveLinkAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
         ExistsAsync($"{LinkByPair} AND {ActiveSyncLink}", ct, ("$user", userId), ("$device", deviceId));
+
 
     public async Task<bool> HasAnyActiveLinkAsync(IReadOnlyCollection<Guid> userIds, Guid deviceId, CancellationToken ct = default)
     {
@@ -92,12 +102,15 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
         return found.Count != 0;
     }
 
+
     public Task<bool> HasAnyActiveLinkForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
         ExistsAsync("""ud."DeviceId" = $device AND ud."IsDeleted" = 0""", ct, ("$device", deviceId));
+
 
     public Task<bool> HasAnyActiveLinkForDeviceExceptUserAsync(Guid deviceId, Guid userId, CancellationToken ct = default) =>
         ExistsAsync("""ud."DeviceId" = $device AND ud."UserId" <> $user AND ud."IsDeleted" = 0""",
             ct, ("$device", deviceId), ("$user", userId));
+
 
     public Task<bool> SharesActiveUserAsync(Guid sourceDeviceId, Guid targetDeviceId, CancellationToken ct = default) =>
         ExistsAsync("""
@@ -106,21 +119,26 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
                   AND source."UserId" = ud."UserId" AND source."IsDeleted" = 0 AND source."IsSyncOn" = 1)
             """, ct, ("$source", sourceDeviceId), ("$target", targetDeviceId));
 
+
     public Task AddAsync(UserDevice userDevice, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        StageWrite(userDevice, SqliteMutation.Operation.Insert);
+        StageWrite(userDevice, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserDevice userDevice) => StageWrite(userDevice, SqliteMutation.Operation.Update);
 
-    public void Delete(UserDevice userDevice) => _rows.Stage(userDevice, SqliteMutation.Operation.Delete);
+    public void Update(UserDevice userDevice) => StageWrite(userDevice, SqliteMutationOperation.Update);
+
+
+    public void Delete(UserDevice userDevice) => _rows.Stage(userDevice, SqliteMutationOperation.Delete);
+
 
     private Task<bool> ExistsAsync(string predicate, CancellationToken ct, params (string Name, object? Value)[] parameters) =>
         session.ExistsAsync($"""SELECT 1 FROM "UserDevices" ud WHERE {predicate}""", ct, parameters);
 
-    private void StageWrite(UserDevice link, SqliteMutation.Operation operation)
+
+    private void StageWrite(UserDevice link, SqliteMutationOperation operation)
     {
         link.DeletedAt = UtcDateTimeUtil.ToUtc(link.DeletedAt);
         link.LastModifiedAt = UtcDateTimeUtil.ToUtc(link.LastModifiedAt);
@@ -128,29 +146,14 @@ internal sealed class UserDeviceRepository(SqliteSession session) : IUserDeviceR
         _rows.Stage(link, operation);
     }
 
-    private static UserDevice ReadDetached(SqliteDataReader row) => ReadRow(row, 0);
 
-    private static UserDevice ReadWithDevice(SqliteDataReader row)
+    private UserDevice ReadDetached(SqliteDataReader row) => SqliteRowReaders.ReadUserDevice(row, 0);
+
+
+    private UserDevice ReadWithDevice(SqliteDataReader row)
     {
         var link = ReadDetached(row);
-        link.Device = DeviceRepository.ReadRow(row, FieldCount);
-        return link;
-    }
-
-    internal static UserDevice ReadRow(SqliteDataReader row, int offset)
-    {
-        var link = new UserDevice
-        {
-            UserId = row.GetGuid(offset),
-            DeviceId = row.GetGuid(offset + 1),
-            DeletedAt = row.NullableUtcOffset(offset + 2),
-            IntegrityHash = row.Blob(offset + 3),
-            IsDeleted = row.GetBoolean(offset + 4),
-            IsSyncOn = row.GetBoolean(offset + 5),
-            LastModifiedAt = row.UtcOffset(offset + 6),
-            ModelId = row.GetGuid(offset + 7)
-        };
-        link.VerifyIntegrity();
+        link.Device = SqliteRowReaders.ReadDevice(row, FieldCount);
         return link;
     }
 }

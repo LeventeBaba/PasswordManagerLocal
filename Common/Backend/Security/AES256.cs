@@ -53,6 +53,7 @@ internal static class AES256
         return output;
     }
 
+
     internal static async Task<Stream> DecryptAsync(Stream input, EncryptionKey key, byte[]? associatedData = null)
     {
         var output = new MemoryStream();
@@ -60,6 +61,7 @@ internal static class AES256
         output.Position = 0;
         return output;
     }
+
 
     internal static async Task EncryptToStreamAsync(
         Stream input,
@@ -126,6 +128,7 @@ internal static class AES256
             ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
         }
     }
+
 
     internal static async Task DecryptToStreamAsync(
         Stream input,
@@ -203,6 +206,7 @@ internal static class AES256
         }
     }
 
+
     private static void InitializeAadBuffer(byte[] aadBuffer, byte[] header, byte[]? associatedData)
     {
         header.CopyTo(aadBuffer, 0);
@@ -210,11 +214,13 @@ internal static class AES256
             associatedData.CopyTo(aadBuffer, HeaderSize + FrameMetadataSize);
     }
 
+
     private static void WriteFrameMetadata(byte[] aadBuffer, int frameIndex, int chunkLength)
     {
         BinaryPrimitives.WriteInt32LittleEndian(aadBuffer.AsSpan(HeaderSize, sizeof(int)), frameIndex);
         BinaryPrimitives.WriteInt32LittleEndian(aadBuffer.AsSpan(HeaderSize + sizeof(int), sizeof(int)), chunkLength);
     }
+
 
     private static async Task ReadExactAsync(Stream stream, byte[] buffer, int offset, int count)
     {

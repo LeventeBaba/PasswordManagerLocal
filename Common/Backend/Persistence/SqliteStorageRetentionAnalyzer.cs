@@ -13,10 +13,8 @@ namespace PasswordManagerLocal.Common.Backend.Persistence;
 internal sealed class SqliteStorageRetentionAnalyzer(SqliteSession session,
     IUserMembershipAuthorizationService? membershipAuthorization = null)
 {
-    private sealed record EvidenceTable(string Name, string[] Keys, StorageRetentionReason Reason,
-        string[] References, string? Status = null);
 
-    private static readonly EvidenceTable[] Tables =
+    private static readonly StorageEvidenceTable[] Tables =
     [
         new("UserSyncSnapshots", ["Id"], StorageRetentionReason.RequiredBySnapshot,
             ["OriginDeviceId", "OriginInstanceId", "UserKeyEpoch", "OriginRevision", "MembershipEpoch", "SnapshotHash"], "Status"),
@@ -85,6 +83,7 @@ internal sealed class SqliteStorageRetentionAnalyzer(SqliteSession session,
             return result;
         }, ct);
 
+
     // One bounded page per category. AnalyzePageAsync supplies immutable-key continuation
     // for complete inspection without loading the whole history or decrypting user content.
     public Task<IReadOnlyList<StorageEvidenceRetentionDecision>> AnalyzeEvidenceAsync(
@@ -96,6 +95,7 @@ internal sealed class SqliteStorageRetentionAnalyzer(SqliteSession session,
                 result.AddRange((await AnalyzePageAsync(table.Name, userId, limit: 8, ct: ct)).Records);
             return result;
         }, ct);
+
 
     public Task<StorageEvidencePage> AnalyzePageAsync(string tableName, Guid? userId = null,
         StorageEvidenceCursor? after = null, int limit = 32, CancellationToken ct = default)
@@ -167,6 +167,7 @@ internal sealed class SqliteStorageRetentionAnalyzer(SqliteSession session,
         }, ct);
     }
 
+
     private static string Format(object value) => value switch
     {
         DBNull => "missing",
@@ -174,7 +175,8 @@ internal sealed class SqliteStorageRetentionAnalyzer(SqliteSession session,
         _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "missing"
     };
 
-    private static StorageRetentionReason Classify(EvidenceTable table, object status)
+
+    private static StorageRetentionReason Classify(StorageEvidenceTable table, object status)
     {
         var value = status is long number ? number : -1;
         return table.Name switch

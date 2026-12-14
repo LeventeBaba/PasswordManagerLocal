@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Endpoints;

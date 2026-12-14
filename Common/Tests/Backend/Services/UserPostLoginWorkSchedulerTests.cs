@@ -10,7 +10,7 @@ public sealed class UserPostLoginWorkSchedulerTests
     [TestMethod]
     public async Task IdleConsumer_WakesOnNewWorkAndCanBeCanceledWithoutPolling()
     {
-        var scheduler = new UserPostLoginWorkScheduler(TimeProvider.System);
+        var scheduler = new UserPostLoginWorkSchedulerService(TimeProvider.System);
         var waiting = scheduler.WaitForWorkAsync(TimeSpan.FromMinutes(1), CancellationToken.None);
         MSTestAssert.IsFalse(waiting.IsCompleted);
         scheduler.Schedule(Guid.NewGuid());
@@ -26,7 +26,7 @@ public sealed class UserPostLoginWorkSchedulerTests
     [TestMethod]
     public void InitialReadGate_CoalescesSyncAndRequiresTheIssuingToken()
     {
-        var scheduler = new UserPostLoginWorkScheduler(new ManualTime());
+        var scheduler = new UserPostLoginWorkSchedulerService(new ManualTime());
         var user = Guid.NewGuid();
         var token = Guid.NewGuid();
         scheduler.DeferUntilInitialRead(user, 2, 3, token);
@@ -49,7 +49,7 @@ public sealed class UserPostLoginWorkSchedulerTests
     public void MissingInitialRead_HasABoundedFallbackWithoutBlockingOtherUsers()
     {
         var time = new ManualTime();
-        var scheduler = new UserPostLoginWorkScheduler(time);
+        var scheduler = new UserPostLoginWorkSchedulerService(time);
         var waiting = Guid.NewGuid();
         var ready = Guid.NewGuid();
         scheduler.DeferUntilInitialRead(waiting, 1, 1, Guid.NewGuid());
@@ -57,7 +57,7 @@ public sealed class UserPostLoginWorkSchedulerTests
         var first = scheduler.TryTakeReady()!;
         MSTestAssert.AreEqual(ready, first.UserId);
         scheduler.Complete(first, retry: false);
-        time.Advance(UserPostLoginWorkScheduler.InitialReadTimeout);
+        time.Advance(UserPostLoginWorkSchedulerService.InitialReadTimeout);
         MSTestAssert.IsFalse(scheduler.IsInitialReadPending(waiting));
         var second = scheduler.TryTakeReady()!;
         MSTestAssert.AreEqual(waiting, second.UserId);
@@ -67,7 +67,7 @@ public sealed class UserPostLoginWorkSchedulerTests
     [TestMethod]
     public void Logout_CancelsRunningWorkAndOldCompletionCannotRetireANewSession()
     {
-        var scheduler = new UserPostLoginWorkScheduler(new ManualTime());
+        var scheduler = new UserPostLoginWorkSchedulerService(new ManualTime());
         var user = Guid.NewGuid();
         var oldToken = Guid.NewGuid();
         var newToken = Guid.NewGuid();
@@ -89,7 +89,7 @@ public sealed class UserPostLoginWorkSchedulerTests
     public void TriggersDuringWork_RequestOneFollowUpAndFailuresBackOff()
     {
         var time = new ManualTime();
-        var scheduler = new UserPostLoginWorkScheduler(time);
+        var scheduler = new UserPostLoginWorkSchedulerService(time);
         var user = Guid.NewGuid();
         scheduler.Schedule(user);
         var first = scheduler.TryTakeReady()!;

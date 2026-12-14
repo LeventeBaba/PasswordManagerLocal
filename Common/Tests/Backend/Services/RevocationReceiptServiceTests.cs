@@ -326,20 +326,20 @@ public sealed class RevocationReceiptServiceTests
         var fromA = RevocationDeliveryReceiptUtil.Create(scenario.Operation, scenario.Members[0], RevocationReceiptKind.Applied, scenario.Peers[0]);
         var inventory = await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId);
         var localUser = UserInventory(scenario, inventory);
-        var remoteUser = UserInventory(scenario, [RevocationReceiptService.ToInventory(fromA)]);
-        var missing = UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [remoteUser]);
+        var remoteUser = UserInventory(scenario, [RevocationReceiptRules.ToInventory(fromA)]);
+        var missing = RevocationReceiptRules.FindMissingReceipts([localUser], [remoteUser]);
         Assert.AreEqual(1, missing.Count);
         var allowed = new HashSet<Guid> { scenario.Operation.OperationId };
         await scenario.Receipts.StoreAsync([RevocationDeliveryReceiptUtil.Serialize(fromA)], allowed);
         localUser = UserInventory(scenario, await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId));
-        Assert.AreEqual(0, UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [remoteUser]).Count);
+        Assert.AreEqual(0, RevocationReceiptRules.FindMissingReceipts([localUser], [remoteUser]).Count);
         var payloads = await scenario.Receipts.BuildRequestedAsync(missing, allowed);
         Assert.AreEqual(1, payloads.Count);
         CollectionAssert.AreEqual(RevocationDeliveryReceiptUtil.Serialize(fromA), payloads[0]);
         var conflicting = remoteUser.Clone(); conflicting.Receipts[0].ReceiptHash = ByteString.CopyFrom(new byte[32]);
-        Assert.ThrowsExactly<InvalidDataException>(() => UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [conflicting]));
+        Assert.ThrowsExactly<InvalidDataException>(() => RevocationReceiptRules.FindMissingReceipts([localUser], [conflicting]));
         remoteUser.UserId = Guid.NewGuid().ToString("N");
-        Assert.ThrowsExactly<InvalidDataException>(() => UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [remoteUser]));
+        Assert.ThrowsExactly<InvalidDataException>(() => RevocationReceiptRules.FindMissingReceipts([localUser], [remoteUser]));
         await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => scenario.Receipts.BuildRequestedAsync(missing, new HashSet<Guid>()));
     }
 
@@ -369,7 +369,7 @@ public sealed class RevocationReceiptServiceTests
         {
             var entry = receipts[0].Clone(); entry.RecipientAuthorizationId = Guid.NewGuid().ToString("N"); remote.Receipts.Add(entry);
         }
-        Assert.AreEqual(SyncConstants.MaxRevocationReceiptsPerCall, UserControlOperationAntiEntropyService.FindMissingReceipts(
+        Assert.AreEqual(SyncConstants.MaxRevocationReceiptsPerCall, RevocationReceiptRules.FindMissingReceipts(
             [UserInventory(scenario, [])], [remote]).Count);
     }
 

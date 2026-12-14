@@ -172,7 +172,7 @@ public sealed class RecoveredOriginFaultCompactionTests
         public required SqliteRepositoryTestDatabase Db { get; init; }
         public Guid UserId => _material.UserId;
         public FakeDeviceIdentityService Origin { get; private set; } = null!;
-        public UserLifecycleCoordinator Lifecycle { get; } = new();
+        public UserLifecycleCoordinatorService Lifecycle { get; } = new();
         public UserSyncFault Fault { get; private set; } = null!;
         public UserSyncSnapshot HealthyRow { get; private set; } = null!;
         public UserSnapshotEnvelope HealthyEnvelope { get; private set; } = null!;

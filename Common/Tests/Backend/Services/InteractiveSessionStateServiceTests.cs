@@ -41,7 +41,7 @@ public sealed class InteractiveSessionStateServiceTests
         using var provider = services.BuildServiceProvider();
         var state = new InteractiveSessionStateService(
             provider.GetRequiredService<IServiceScopeFactory>());
-        var accessor = new InteractiveUserDataStateAccessor(
+        var accessor = new InteractiveUserDataStateService(
             provider.GetRequiredService<IServiceScopeFactory>(),
             state);
 

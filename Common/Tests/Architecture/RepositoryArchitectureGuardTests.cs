@@ -108,18 +108,27 @@ public sealed class RepositoryArchitectureGuardTests
     }
 
     [TestMethod]
-    public void DocumentationMarkdownRemainsUnderDocsExceptForRootReadme()
+    public void MarkdownIsInDocsOrAReadmeAtASolutionOrProjectRoot()
     {
         var root = TestRepository.Root;
-        var outsideDocs = TestRepository.EnumerateRepositoryFiles(root, "*.md")
+        var repositoryFiles = TestRepository.EnumerateRepositoryFiles(root, "*").ToArray();
+        var projectRoots = repositoryFiles
+            .Where(path => Path.GetExtension(path).EndsWith("proj", StringComparison.OrdinalIgnoreCase))
+            .Select(path => Path.GetDirectoryName(path)!)
+            .Append(root)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var docsPrefix = $"Docs{Path.DirectorySeparatorChar}";
+        var misplaced = repositoryFiles
+            .Where(path => Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase))
+            .Where(path => !Path.GetRelativePath(root, path).StartsWith(docsPrefix, StringComparison.Ordinal))
+            .Where(path => Path.GetFileName(path) != "README.md" ||
+                !projectRoots.Contains(Path.GetDirectoryName(path)!))
             .Select(path => Path.GetRelativePath(root, path))
-            .Where(path => !path.Equals("README.md", StringComparison.OrdinalIgnoreCase))
-            .Where(path => !path.StartsWith(
-                $"Docs{Path.DirectorySeparatorChar}",
-                StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
             .ToArray();
 
-        Assert.IsEmpty(outsideDocs, string.Join(Environment.NewLine, outsideDocs));
+        Assert.IsEmpty(misplaced, string.Join(Environment.NewLine, misplaced));
     }
 
     [TestMethod]

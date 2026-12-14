@@ -46,11 +46,12 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
     public async Task<IReadOnlyList<Device>> ListAllAsync(CancellationToken ct = default) =>
         await session.ReadAsync(Select, ReadDetached, ct);
 
+
     public async Task<Device?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
         if (_stagedDevices.TryGetValue(id, out var staged) &&
-            session.GetPendingOperation(staged) == SqliteMutation.Operation.Update)
+            session.GetPendingOperation(staged) == SqliteMutationOperation.Update)
             return staged;
 
         return await session.ReadSingleOrDefaultAsync($"""{Select} WHERE d."Id" = $id;""", Read, ct, ("$id", id));
@@ -65,20 +66,24 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "Devices" WHERE "Id" = $id""", ct, ("$id", id));
 
+
     public Task AddAsync(Device entity, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        StageWrite(entity, SqliteMutation.Operation.Insert);
+        StageWrite(entity, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(Device entity) => StageWrite(entity, SqliteMutation.Operation.Update);
+
+    public void Update(Device entity) => StageWrite(entity, SqliteMutationOperation.Update);
+
 
     public void Delete(Device entity)
     {
-        _rows.Stage(entity, SqliteMutation.Operation.Delete);
+        _rows.Stage(entity, SqliteMutationOperation.Delete);
         _stagedDevices[entity.Id] = entity;
     }
+
 
     public Device? GetObservationWriteTarget(Device observed)
     {
@@ -87,13 +92,15 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
         if (_stagedDevices.TryGetValue(observed.Id, out var staged) &&
             session.GetPendingOperation(staged) is { } operation)
         {
-            return operation == SqliteMutation.Operation.Delete ? null : staged;
+            return operation == SqliteMutationOperation.Delete ? null : staged;
         }
         return observed;
     }
 
+
     public async Task<IReadOnlyList<Device>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
         await session.ReadByIdsAsync(ids, Select + """ WHERE d."Id" IN ({ids});""", Read, ct);
+
 
     public async Task<IReadOnlyList<Device>> ListTrustedUnblockedWithPendingQueueAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""
@@ -102,14 +109,18 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
               AND EXISTS (SELECT 1 FROM "SyncQueueItems" q WHERE q."DeviceId" = d."Id" AND q."ProcessedAt" IS NULL);
             """, ReadDetached, ct);
 
+
     public Task<Device?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""{Select} WHERE d."Id" = $id;""", ReadDetached, ct, ("$id", id));
+
 
     public async Task<Device?> GetByIdWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
         (await ListWithLinksAsync($"""{SelectWithLinks} WHERE d."Id" = $id;""", true, ct, ("$id", id))).SingleOrDefault();
 
+
     public async Task<Device?> GetDetachedByIdWithUserDevicesAsync(Guid id, CancellationToken ct = default) =>
         (await ListWithLinksAsync($"""{SelectWithLinks} WHERE d."Id" = $id;""", false, ct, ("$id", id))).SingleOrDefault();
+
 
     public async Task<IReadOnlyList<Guid>> ListActiveUserIdsAsync(Guid deviceId, CancellationToken ct = default) =>
         await session.ReadAsync("""
@@ -117,16 +128,20 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
             WHERE ud."DeviceId" = $id AND ud."IsDeleted" = 0;
             """, row => row.GetGuid(0), ct, ("$id", deviceId));
 
+
     public async Task<IReadOnlyList<Device>> ListBySigningKeyHashAsync(byte[] hash, CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE d."SignPublicKeyHash" = $hash;""", Read, ct, ("$hash", hash));
+
 
     public Task<Device?> GetByNormalizedFingerprintAsync(string fingerprint, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""{Select} WHERE d."TlsCertFingerprint" = $fingerprint;""",
             Read, ct, ("$fingerprint", fingerprint));
 
+
     public async Task<Device?> GetByNormalizedFingerprintWithUserDevicesAsync(string fingerprint, CancellationToken ct = default) =>
         (await ListWithLinksAsync($"""{SelectWithLinks} WHERE d."TlsCertFingerprint" = $fingerprint;""",
             true, ct, ("$fingerprint", fingerprint))).SingleOrDefault();
+
 
     public async Task<IReadOnlyList<Device>> ListLocalIdentityCandidatesAsync(
         Guid localDeviceId, byte[] signingKeyHash, string fingerprint, CancellationToken ct = default) =>
@@ -138,10 +153,12 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
             """, true, ct, ("$id", localDeviceId), ("$hash", signingKeyHash.Length == 0 ? null : signingKeyHash),
             ("$fingerprint", fingerprint.Length == 0 ? null : fingerprint));
 
+
     public async Task<IReadOnlyList<Device>> ListTrustedUnblockedAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE d."IsTrusted" = 1 AND d."IsBlocked" = 0;""", ReadDetached, ct);
 
-    private void StageWrite(Device device, SqliteMutation.Operation operation)
+
+    private void StageWrite(Device device, SqliteMutationOperation operation)
     {
         device.LastSeen = UtcDateTimeUtil.ToUtc(device.LastSeen);
         device.LastSync = UtcDateTimeUtil.ToUtc(device.LastSync);
@@ -153,36 +170,19 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
         _stagedDevices[device.Id] = device;
     }
 
-    private Device Read(SqliteDataReader row) => _rows.Remember(ReadRow(row, 0));
-    private static Device ReadDetached(SqliteDataReader row) => ReadRow(row, 0);
 
-    internal static Device ReadRow(SqliteDataReader row, int offset) => new()
-    {
-        Id = row.GetGuid(offset),
-        BlockedAt = row.NullableUtcOffset(offset + 1),
-        BlockedReason = row.NullableText(offset + 2),
-        DeviceType = (DeviceType)row.GetByte(offset + 3),
-        IntegrityHash = row.Blob(offset + 4),
-        InvalidSyncAttemptCount = row.GetInt32(offset + 5),
-        IsBlocked = row.GetBoolean(offset + 6),
-        IsTrusted = row.GetBoolean(offset + 7),
-        LastInvalidSyncAttemptAt = row.NullableUtcOffset(offset + 8),
-        LastKnownHash = row.Blob(offset + 9),
-        LastModifiedAt = row.UtcOffset(offset + 10),
-        LastSeen = row.UtcDateTime(offset + 11),
-        LastSync = row.UtcDateTime(offset + 12),
-        PublicKey = row.Blob(offset + 13),
-        SignPublicKey = row.Blob(offset + 14),
-        SignPublicKeyHash = row.Blob(offset + 15),
-        TlsCertFingerprint = row.GetString(offset + 16)
-    };
+    private Device Read(SqliteDataReader row) => _rows.Remember(SqliteRowReaders.ReadDevice(row, 0));
 
-    private static (Device Device, UserDevice? Link) ReadWithLink(SqliteDataReader row) =>
-        (ReadRow(row, 0), row.IsDBNull(FieldCount) ? null : UserDeviceRepository.ReadRow(row, FieldCount));
+
+    private Device ReadDetached(SqliteDataReader row) => SqliteRowReaders.ReadDevice(row, 0);
+
+    private (Device Device, UserDevice? Link) ReadWithLink(SqliteDataReader row) =>
+        (SqliteRowReaders.ReadDevice(row, 0), row.IsDBNull(FieldCount) ? null : SqliteRowReaders.ReadUserDevice(row, FieldCount));
 
     private async Task<List<Device>> ListWithLinksAsync(
         string sql, bool remember, CancellationToken ct, params (string Name, object? Value)[] parameters) =>
         AttachLinks(await session.ReadAsync(sql, ReadWithLink, ct, parameters), remember);
+
 
     private List<Device> AttachLinks(IEnumerable<(Device Device, UserDevice? Link)> joined, bool remember)
     {

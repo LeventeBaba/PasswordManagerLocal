@@ -29,7 +29,7 @@ internal sealed class CoordinatorHarness : IDisposable
         RecoveryTestMaterial material,
         NSecKey localSigningKey,
         FakeDeviceIdentityService localIdentity,
-        UserDataRecoveryCoordinator coordinator,
+        UserDataRecoveryCoordinatorService coordinator,
         UserDataBundleVerificationService verification,
         FakeSyncQueueWriterService queue,
         ControllableQueueWriterService queueControl,
@@ -60,7 +60,7 @@ internal sealed class CoordinatorHarness : IDisposable
     public Guid UserId { get; }
     public EncryptionKey Key { get; }
     public FakeDeviceIdentityService LocalIdentity { get; }
-    public UserDataRecoveryCoordinator Coordinator { get; }
+    public UserDataRecoveryCoordinatorService Coordinator { get; }
     public UserDataBundleVerificationService Verification { get; }
     public FakeSyncQueueWriterService Queue { get; }
     public ControllableQueueWriterService QueueControl { get; }
@@ -102,7 +102,7 @@ internal sealed class CoordinatorHarness : IDisposable
             faults,
             localIdentity,
             database.DeletedUserBarriers);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
 
         using (var localBundle = material.CreateBundle(
                    "damaged-local-user",
@@ -216,7 +216,7 @@ internal sealed class CoordinatorHarness : IDisposable
             database.UnitOfWork,
             database.DeletedUserBarriers,
             canonicalHealth);
-        var coordinator = new UserDataRecoveryCoordinator(
+        var coordinator = new UserDataRecoveryCoordinatorService(
             database.Users,
             database.UserSyncSnapshots,
             database.UserRevisionKnowledge,

@@ -36,6 +36,7 @@ public static class UserDeviceLoginUtil
         device.GenerateIntegrityHash();
     }
 
+
     private static bool IsMeaningfulLoginDate(DateTime value) =>
         value != default && value != UtcDateTimeUtil.MinDateTime;
 }

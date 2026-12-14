@@ -22,7 +22,7 @@ public sealed class CriticalIngressStorageTests
     {
         await using var scenario = await RevocationReceiptScenario.CreateAsync();
         using var ingress = new CriticalControlIngressStore(scenario.Db.Connections);
-        var lifecycle = new UserLifecycleCoordinator(ingress);
+        var lifecycle = new UserLifecycleCoordinatorService(ingress);
         await using var connection = scenario.Db.Connections.CreateConnection();
         await connection.OpenAsync();
         var used = await ScalarAsync(connection, "SELECT UsedBytes FROM StorageBudgets WHERE Category='Control';");
@@ -41,7 +41,7 @@ public sealed class CriticalIngressStorageTests
         CollectionAssert.AreEqual(UserControlOperationEnvelopeUtil.Serialize(scenario.Operation), (await ingress.ReadAsync(key))!.EnvelopePayload);
         using var reopened = new CriticalControlIngressStore(scenario.Db.Connections);
         reopened.Initialize();
-        var resumedLifecycle = new UserLifecycleCoordinator(reopened);
+        var resumedLifecycle = new UserLifecycleCoordinatorService(reopened);
         await Assert.ThrowsExactlyAsync<PendingSecurityOperationException>(() =>
             resumedLifecycle.ExecuteAsync(scenario.User.UId, _ => Task.CompletedTask));
         var unaffectedRan = false;
@@ -68,7 +68,7 @@ public sealed class CriticalIngressStorageTests
         await using var connection = scenario.Db.Connections.CreateConnection();
         await connection.OpenAsync();
         await SetBudgetAsync(connection, "Ingress", 1);
-        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinator(ingress), membership: verifier);
+        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinatorService(ingress), membership: verifier);
         await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
         Assert.AreEqual(0, verifier.ControlAuthorVerificationCalls, "No author authority may be accepted before durable ingress.");
         Assert.AreEqual(0, (await ingress.ListKeysAsync()).Count);
@@ -97,7 +97,7 @@ public sealed class CriticalIngressStorageTests
         Assert.AreEqual(version, activity.EvidenceVersion, "An exact duplicate is not new persistent evidence.");
         await ingress.CompleteAsync(scenario.User.UId, scenario.Operation.OperationId, scenario.Operation.OperationHash);
         Assert.IsTrue(ingress.IsSuspended(scenario.User.UId), "Custody alone cannot remove a security fence.");
-        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinator(ingress));
+        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinatorService(ingress));
         Assert.AreEqual(UserControlOperationReceiptState.Applied,
             (await inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId)).State);
         var completedVersion = activity.EvidenceVersion;
@@ -115,7 +115,7 @@ public sealed class CriticalIngressStorageTests
         using var ingress = new CriticalControlIngressStore(scenario.Db.Connections);
         var invalid = UserControlOperationEnvelopeUtil.Deserialize(UserControlOperationEnvelopeUtil.Serialize(scenario.Operation));
         invalid.OriginSignature[0] ^= 1;
-        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinator(ingress));
+        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinatorService(ingress));
         var result = await inbox.StoreAndApplyAsync(invalid, scenario.Peers[0].LocalDeviceId);
         Assert.AreEqual(UserControlOperationReceiptState.Rejected, result.State);
         Assert.IsFalse(ingress.IsSuspended(scenario.User.UId));
@@ -136,7 +136,7 @@ public sealed class CriticalIngressStorageTests
             CREATE TRIGGER RejectIngressCleanup BEFORE DELETE ON CriticalControlIngress
             BEGIN SELECT RAISE(ABORT, 'pml_capacity:ingress-cleanup-test'); END;
             """);
-        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinator(ingress));
+        var inbox = scenario.CreateInbox(ingress: ingress, lifecycle: new UserLifecycleCoordinatorService(ingress));
         await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
         Assert.IsTrue(ingress.IsSuspended(scenario.User.UId));
         Assert.AreEqual(UserControlOperationStatus.Applied,
@@ -166,7 +166,7 @@ public sealed class CriticalIngressStorageTests
         Assert.IsFalse(await ingress.CanApplyPredecessorAsync(candidate));
         candidate.ResultingKeyEpoch = scenario.Operation.PreviousKeyEpoch;
         Assert.IsTrue(await ingress.CanApplyPredecessorAsync(candidate), "This additional bound must allow genuine historical prerequisites; it does not grant signature authority.");
-        var lifecycle = new UserLifecycleCoordinator(ingress);
+        var lifecycle = new UserLifecycleCoordinatorService(ingress);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Task? escaped = null;
         await lifecycle.ExecuteControlAsync(scenario.User.UId, async ct =>

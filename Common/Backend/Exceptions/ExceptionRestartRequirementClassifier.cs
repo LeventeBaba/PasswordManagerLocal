@@ -14,6 +14,7 @@ public static class ExceptionRestartRequirementClassifier
             new HashSet<Exception>(ReferenceEqualityComparer.Instance));
     }
 
+
     private static bool RequiresProcessRestart(
         Exception exception,
         ISet<Exception> visited)

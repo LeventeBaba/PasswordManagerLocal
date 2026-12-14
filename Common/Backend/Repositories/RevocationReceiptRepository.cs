@@ -83,14 +83,19 @@ internal sealed class RevocationReceiptRepository(SqliteSession session) : IRevo
                 OperationId = row.GetGuid(0), PeerDeviceId = row.GetGuid(1), PeerOriginInstanceId = row.GetGuid(2),
                 PeerAuthorizationId = row.GetGuid(3), ReceiptHash = row.Blob(4)
             }), ct, ("$id", operationId));
+
+
     public Task AddDebtAsync(RevocationEvidenceDebt debt, CancellationToken ct = default)
     {
-        RequireTransaction(ct); _debts.Stage(debt, SqliteMutation.Operation.Insert); return Task.CompletedTask;
+        RequireTransaction(ct); _debts.Stage(debt, SqliteMutationOperation.Insert); return Task.CompletedTask;
     }
+
+
     public void DeleteDebt(RevocationEvidenceDebt debt)
     {
-        RequireTransaction(default); _debts.Stage(debt, SqliteMutation.Operation.Delete);
+        RequireTransaction(default); _debts.Stage(debt, SqliteMutationOperation.Delete);
     }
+
 
     private RevocationReceiptEvidence ReadEvidence(Microsoft.Data.Sqlite.SqliteDataReader row) => _evidence.Remember(new()
     {
@@ -99,24 +104,27 @@ internal sealed class RevocationReceiptRepository(SqliteSession session) : IRevo
         HistoryResetBlocked = row.GetBoolean(5), HasReceiptConflict = row.GetBoolean(6), MembershipProofPayload = row.Blob(7)
     });
 
+
     public async Task<IReadOnlyList<RevocationReceiptEvidence>> ListEvidenceAsync(CancellationToken ct = default) =>
         await session.ReadAsync("""
             SELECT "OperationId", "UserId", "OperationHash", "EnvelopePayload", "AuthorizationPayload", "HistoryResetBlocked", "HasReceiptConflict", "MembershipProofPayload"
             FROM "RevocationReceiptEvidence" ORDER BY "UserId", "OperationId";
             """, ReadEvidence, ct);
 
+
     public void UpdateEvidence(RevocationReceiptEvidence evidence)
     {
         RequireTransaction(default);
-        _evidence.Stage(evidence, SqliteMutation.Operation.Update);
+        _evidence.Stage(evidence, SqliteMutationOperation.Update);
     }
+
 
     internal void StageCompactedEnvelope(RevocationReceiptEvidence original, byte[] compact)
     {
         RequireTransaction(default);
         // Representation-only maintenance: all logical evidence and runtime eligibility
         // remain identical, so there is no frontend or reconciliation notification.
-        session.Stage<RevocationReceiptEvidence>(SqliteMutation.Operation.Update, """
+        session.Stage<RevocationReceiptEvidence>(SqliteMutationOperation.Update, """
             UPDATE "RevocationReceiptEvidence" SET "EnvelopePayload" = $compact
             WHERE "OperationId" = $id AND "UserId" = $user AND "OperationHash" = $hash
               AND "EnvelopePayload" = $old AND "AuthorizationPayload" = $authorizations
@@ -126,11 +134,13 @@ internal sealed class RevocationReceiptRepository(SqliteSession session) : IRevo
             ("$authorizations", original.AuthorizationPayload), ("$proofs", original.MembershipProofPayload));
     }
 
+
     public Task<RevocationReceiptEvidence?> GetEvidenceAsync(Guid operationId, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync("""
             SELECT "OperationId", "UserId", "OperationHash", "EnvelopePayload", "AuthorizationPayload", "HistoryResetBlocked", "HasReceiptConflict", "MembershipProofPayload"
             FROM "RevocationReceiptEvidence" WHERE "OperationId" = $id;
             """, ReadEvidence, ct, ("$id", operationId));
+
 
     public async Task<IReadOnlyList<StoredRevocationReceipt>> ListAsync(Guid operationId, CancellationToken ct = default) =>
         await session.ReadAsync("""
@@ -145,19 +155,22 @@ internal sealed class RevocationReceiptRepository(SqliteSession session) : IRevo
                 AttestedReceiptHash = r.Blob(5), UserId = r.GetGuid(6), ReceiptHash = r.Blob(7), Payload = r.Blob(8)
             }, ct, ("$id", operationId));
 
+
     public Task AddEvidenceAsync(RevocationReceiptEvidence evidence, CancellationToken ct = default)
     {
         RequireTransaction(ct);
-        _evidence.Stage(evidence, SqliteMutation.Operation.Insert);
+        _evidence.Stage(evidence, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
+
 
     public Task AddAsync(StoredRevocationReceipt receipt, CancellationToken ct = default)
     {
         RequireTransaction(ct);
-        _receipts.Stage(receipt, SqliteMutation.Operation.Insert);
+        _receipts.Stage(receipt, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
+
 
     private void RequireTransaction(CancellationToken ct)
     {

@@ -12,8 +12,12 @@ public interface IBackendRuntimeLifetimeCoordinator
     Task<IBackendRuntimeLease> AcquireAsync(
         BackendLifetimeReason reason,
         CancellationToken cancellationToken = default);
+
+
     Task<IBackendRuntimeLease> ResetDatabaseAndAcquireAsync(
         BackendLifetimeReason reason,
         CancellationToken cancellationToken = default);
+
+
     Task RecoverRuntimeAsync(CancellationToken cancellationToken = default);
 }

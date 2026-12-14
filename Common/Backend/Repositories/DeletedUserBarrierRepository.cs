@@ -40,24 +40,30 @@ internal sealed class DeletedUserBarrierRepository(SqliteSession session) : IDel
         session.ReadSingleOrDefaultAsync($""" {Select} WHERE "UserId" = $user; """,
             ReadForWrite, ct, ("$user", userId));
 
+
     public Task<bool> ExistsAsync(Guid userId, CancellationToken ct = default) =>
         session.ExistsAsync(""" SELECT 1 FROM "DeletedUserBarriers" WHERE "UserId" = $user """, ct, ("$user", userId));
+
 
     public async Task<IReadOnlyList<DeletedUserBarrier>> ListAllAsync(CancellationToken ct = default) =>
         await session.ReadAsync($""" {Select} ORDER BY "UserId"; """, Read, ct);
 
+
     public Task AddAsync(DeletedUserBarrier barrier, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(barrier, SqliteMutation.Operation.Insert);
+        _rows.Stage(barrier, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(DeletedUserBarrier barrier) => _rows.Stage(barrier, SqliteMutation.Operation.Update);
+
+    public void Update(DeletedUserBarrier barrier) => _rows.Stage(barrier, SqliteMutationOperation.Update);
+
 
     private DeletedUserBarrier ReadForWrite(SqliteDataReader row) => _rows.Remember(Read(row));
 
-    private static DeletedUserBarrier Read(SqliteDataReader row) => new()
+
+    private DeletedUserBarrier Read(SqliteDataReader row) => new()
     {
         UserId = row.GetGuid(0),
         AppliedAtUtc = row.UtcOffset(1),

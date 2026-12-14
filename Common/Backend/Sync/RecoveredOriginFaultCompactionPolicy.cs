@@ -83,6 +83,7 @@ internal static class RecoveredOriginFaultCompactionPolicy
             Encoding.UTF8.GetByteCount(fault.DiagnosticCode));
     }
 
+
     internal static bool SameCapture(UserSyncFault left, UserSyncFault right) =>
         left.Id == right.Id && left.UserId == right.UserId && left.Scope == right.Scope && left.Kind == right.Kind &&
         left.Status == right.Status && left.AffectedComponent == right.AffectedComponent && left.DiagnosticCode == right.DiagnosticCode &&

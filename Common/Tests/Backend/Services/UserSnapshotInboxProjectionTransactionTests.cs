@@ -35,7 +35,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         var knowledge = database.UserRevisionKnowledge;
         var barriers = database.DeletedUserBarriers;
         var writes = database.UnitOfWork;
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var membership = new FakeUserMembershipAuthorizationService();
         var canonicalProjection = new UserLoginIdentityProjectionService(
             users,
@@ -108,7 +108,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         var knowledge = database.UserRevisionKnowledge;
         var barriers = database.DeletedUserBarriers;
         var writes = database.UnitOfWork;
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var membership = new FakeUserMembershipAuthorizationService();
         var projection = new UserLoginIdentityProjectionService(
             users,

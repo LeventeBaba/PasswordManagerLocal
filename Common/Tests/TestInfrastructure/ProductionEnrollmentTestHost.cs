@@ -79,7 +79,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
         }));
         services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
             new EnrollmentAwareFakeSyncRuntimeService(
-                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.State.IEnrollmentRuntimeState>())));
+                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.IEnrollmentRuntimeState>())));
         services.Replace(ServiceDescriptor.Singleton<IDeviceSyncTaskService, FakeDeviceSyncTaskService>());
         services.Replace(ServiceDescriptor.Singleton<ILocalDiscoveryTransport>(new FakeLocalDiscoveryTransport()));
 

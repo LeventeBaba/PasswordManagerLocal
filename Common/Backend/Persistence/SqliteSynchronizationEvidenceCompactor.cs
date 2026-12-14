@@ -17,6 +17,7 @@ internal sealed class SqliteSynchronizationEvidenceCompactor(SqliteSession sessi
         return revocations.ReclaimedBytes + faults.ReclaimedBytes;
     }
 
+
     public Task<EvidenceCompactionBatch> CompactBatchAsync(EvidenceCompactionCursor? cursor = null,
         Guid? userId = null, CancellationToken ct = default) => cursor?.Category switch
     {
@@ -25,11 +26,13 @@ internal sealed class SqliteSynchronizationEvidenceCompactor(SqliteSession sessi
         _ => throw new ArgumentException("Unknown evidence compaction cursor.", nameof(cursor))
     };
 
+
     private void RequireCleanScope()
     {
         if (session.HasActiveTransaction || session.HasPendingChanges)
             throw new InvalidOperationException("Evidence maintenance requires a clean unit-of-work scope.");
     }
+
 
     private async Task<EvidenceCompactionBatch> CompactRevocationsAsync(Guid? userId, string? afterKey, CancellationToken ct)
     {
@@ -68,6 +71,7 @@ internal sealed class SqliteSynchronizationEvidenceCompactor(SqliteSession sessi
         return new(reclaimed, captured.NextKey is null ? new("Faults") : new("Revocation", captured.NextKey));
     }
 
+
     private async Task<EvidenceCompactionBatch> CompactFaultsAsync(Guid? userId, string? afterKey, CancellationToken ct)
     {
         RequireCleanScope();
@@ -104,6 +108,7 @@ internal sealed class SqliteSynchronizationEvidenceCompactor(SqliteSession sessi
         return new(reclaimed, captured.NextKey is null ? null : new("Faults", captured.NextKey));
     }
 
+
     private async Task<long> UnderLifecycleAsync(Guid userId, Func<CancellationToken, Task<long>> action, CancellationToken ct)
     {
         try { return await lifecycle.ExecuteAsync(userId, action, ct); }
@@ -115,6 +120,7 @@ internal sealed class SqliteSynchronizationEvidenceCompactor(SqliteSession sessi
             return 0;
         }
     }
+
 
     private static bool SameCapture(RevocationReceiptEvidence captured, RevocationReceiptEvidence current) =>
         captured.OperationId == current.OperationId && captured.UserId == current.UserId &&

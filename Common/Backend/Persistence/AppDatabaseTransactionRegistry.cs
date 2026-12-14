@@ -40,21 +40,24 @@ internal static class AppDatabaseTransactionRegistry
         return Path.GetFullPath(dataSource);
     }
 
+
     public static IDisposable Enter(string databaseKey)
     {
         if (string.IsNullOrWhiteSpace(databaseKey))
             throw new ArgumentException("A database key is required.", nameof(databaseKey));
 
         ActiveTransactions.AddOrUpdate(databaseKey, 1, static (_, current) => checked(current + 1));
-        return new Lease(databaseKey);
+        return new AppDatabaseTransactionLease(databaseKey);
     }
+
 
     public static bool HasActiveTransaction(string databaseKey) =>
         !string.IsNullOrWhiteSpace(databaseKey) &&
         ActiveTransactions.TryGetValue(databaseKey, out var count) &&
         count > 0;
 
-    private static void Exit(string databaseKey)
+
+    internal static void Exit(string databaseKey)
     {
         while (ActiveTransactions.TryGetValue(databaseKey, out var current))
         {
@@ -70,20 +73,6 @@ internal static class AppDatabaseTransactionRegistry
             {
                 return;
             }
-        }
-    }
-
-    private sealed class Lease : IDisposable
-    {
-        private readonly string _databaseKey;
-        private int _disposed;
-
-        public Lease(string databaseKey) => _databaseKey = databaseKey;
-
-        public void Dispose()
-        {
-            if (Interlocked.Exchange(ref _disposed, 1) == 0)
-                Exit(_databaseKey);
         }
     }
 }

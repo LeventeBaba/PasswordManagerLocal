@@ -20,11 +20,12 @@ internal sealed class SyncItemRepository(SqliteSession session) : ISyncItemRepos
     ]);
 
     public async Task<IReadOnlyList<SyncItem>> ListAllAsync(CancellationToken ct = default) =>
-        await session.ReadAsync(Select, row => ReadRow(row, 0), ct);
+        await session.ReadAsync(Select, row => SqliteRowReaders.ReadSyncItem(row, 0), ct);
+
 
     public Task<SyncItem?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""{Select} WHERE s."Id" = $id;""",
-            row => _rows.Remember(ReadRow(row, 0)), ct, ("$id", id));
+            row => _rows.Remember(SqliteRowReaders.ReadSyncItem(row, 0)), ct, ("$id", id));
 
     public async Task<(bool found, SyncItem? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
     {
@@ -35,20 +36,25 @@ internal sealed class SyncItemRepository(SqliteSession session) : ISyncItemRepos
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "SyncItems" WHERE "Id" = $id""", ct, ("$id", id));
 
+
     public Task<SyncItem?> GetAsync(Guid modelId, SyncModelType modelType, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""{Select} WHERE s."ModelId" = $id AND s."ModelType" = $type;""",
-            row => _rows.Remember(ReadRow(row, 0)), ct, ("$id", modelId), ("$type", (byte)modelType));
+            row => _rows.Remember(SqliteRowReaders.ReadSyncItem(row, 0)), ct, ("$id", modelId), ("$type", (byte)modelType));
+
 
     public Task AddAsync(SyncItem entity, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(entity, SqliteMutation.Operation.Insert);
+        _rows.Stage(entity, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(SyncItem entity) => _rows.Stage(entity, SqliteMutation.Operation.Update);
 
-    public void Delete(SyncItem entity) => _rows.Stage(entity, SqliteMutation.Operation.Delete);
+    public void Update(SyncItem entity) => _rows.Stage(entity, SqliteMutationOperation.Update);
+
+
+    public void Delete(SyncItem entity) => _rows.Stage(entity, SqliteMutationOperation.Delete);
+
 
     public async Task<int> ClearSyncItemsAsync(CancellationToken ct = default)
     {
@@ -58,13 +64,4 @@ internal sealed class SyncItemRepository(SqliteSession session) : ISyncItemRepos
             """, ct);
         return await command.ExecuteNonQueryAsync(ct);
     }
-
-    internal static SyncItem ReadRow(SqliteDataReader row, int offset) => new()
-    {
-        Id = row.GetGuid(offset),
-        ModelId = row.GetGuid(offset + 1),
-        ModelType = (SyncModelType)row.GetByte(offset + 2),
-        ChangeType = (SyncChangeType)row.GetByte(offset + 3),
-        ChangedAtTs = row.GetInt64(offset + 4)
-    };
 }

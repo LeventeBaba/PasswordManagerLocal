@@ -1,5 +1,5 @@
+using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Backend.State;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 

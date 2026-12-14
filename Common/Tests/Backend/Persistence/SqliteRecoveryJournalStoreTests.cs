@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
@@ -65,7 +66,7 @@ public sealed class SqliteRecoveryJournalStoreTests
 
         otherJournal.Delete(stale);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => otherSession.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, conflict.Kind);
         var retained = (await baseline.UnitOfWork.ReadAsync("""
             SELECT "State", "EncryptedPayload" FROM "UserRecoveryJournals" WHERE "Id" = $id;
             """, reader => (State: (UserRecoveryJournalState)reader.GetByte(0), EncryptedPayload: reader.Blob(1)),

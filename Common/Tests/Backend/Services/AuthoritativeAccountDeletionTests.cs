@@ -138,7 +138,7 @@ public sealed class AuthoritativeAccountDeletionTests
             authorizations,
             cutoffs,
             identity);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var receiptRepository = new RevocationReceiptRepository(uow);
         var receipts = new RevocationReceiptService(receiptRepository, authorizations, operations, identity, lifecycle, uow);
         var writer = new UserControlOperationWriterService(
@@ -262,7 +262,7 @@ public sealed class AuthoritativeAccountDeletionTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(auth),
             database.UnitOfWork,
             membership,
@@ -288,7 +288,7 @@ public sealed class AuthoritativeAccountDeletionTests
             database.UserRevisionKnowledge,
             local,
             database.UnitOfWork,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             membership,
             database.DeletedUserBarriers);
         var staleReceipt = await snapshotInbox.StoreAsync(staleSnapshot, source.LocalDeviceId);
@@ -350,7 +350,7 @@ public sealed class AuthoritativeAccountDeletionTests
             database.UserMembershipAuthorizations,
             database.UserOriginRemovalCutoffs,
             identity);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var writer = new UserControlOperationWriterService(
             database.UserControlOperations,
             database.UserControlStates,
@@ -416,7 +416,7 @@ public sealed class AuthoritativeAccountDeletionTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(auth),
             database.UnitOfWork,
             membership,
@@ -484,7 +484,7 @@ public sealed class AuthoritativeAccountDeletionTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             membership,

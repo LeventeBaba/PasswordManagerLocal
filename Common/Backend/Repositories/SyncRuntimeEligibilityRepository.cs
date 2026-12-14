@@ -87,9 +87,9 @@ internal sealed class SyncRuntimeEligibilityRepository(SqliteSession session, ID
                     {EligiblePairs} LIMIT 1;
                     """, row =>
                     {
-                        _ = LocalUserDeviceRepository.ReadRow(row);
-                        _ = UserDeviceRepository.ReadRow(row, 4);
-                        var device = DeviceRepository.ReadRow(row, 12);
+                        _ = SqliteRowReaders.ReadLocalUserDevice(row);
+                        _ = SqliteRowReaders.ReadUserDevice(row, 4);
+                        var device = SqliteRowReaders.ReadDevice(row, 12);
                         device.VerifyIntegrity();
                         return true;
                     }, ct, parameters);

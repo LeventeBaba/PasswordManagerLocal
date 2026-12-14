@@ -40,6 +40,9 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
         _criticalIngress = criticalIngress;
     }
 
+
+
+
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -54,6 +57,7 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
             throw new DatabaseUnreadableException(exception);
         }
     }
+
 
     private async Task InitializeCoreAsync(CancellationToken cancellationToken)
     {
@@ -88,6 +92,7 @@ internal sealed class BackendInitializationService : IBackendInitializationServi
             $"DeviceId={_deviceIdentity.LocalDeviceId:N}, DeviceType={_deviceIdentity.DeviceType}, SyncEnabled={_deviceIdentity.IsSyncOn}.",
             "Initialization");
     }
+
 
     private void ValidateDatabaseImage()
     {

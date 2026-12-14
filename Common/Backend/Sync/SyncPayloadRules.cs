@@ -13,12 +13,14 @@ public static class SyncPayloadRules
         payload.ChangeType == SyncChangeType.Deleted &&
         payload.ModelId == sourceDevice.Id;
 
+
     public static bool IsRemoteUserDeviceDeletion(SyncDeltaPayload payload, IDeviceIdentityService identity) =>
         payload.ModelType == SyncModelType.UserDevice &&
         payload.ChangeType == SyncChangeType.Deleted &&
         payload.UserDevice is not null &&
         payload.UserDevice.IsDeleted &&
         payload.UserDevice.DeviceId != identity.LocalDeviceId;
+
 
     public static bool DeletesLocalUserProfile(SyncDeltaPayload payload, IDeviceIdentityService identity) =>
         payload.ModelType == SyncModelType.UserDevice &&
@@ -27,9 +29,11 @@ public static class SyncPayloadRules
         payload.UserDevice.IsDeleted &&
         payload.UserDevice.DeviceId == identity.LocalDeviceId;
 
+
     public static bool IsLocalDevicePayload(SyncDeltaPayload payload, IDeviceIdentityService identity) =>
         payload.ModelType == SyncModelType.Device &&
         (payload.ModelId == identity.LocalDeviceId || IsLocalDevicePayload(payload.Device, identity));
+
 
     public static bool IsLocalDevicePayload(DeviceSyncPayload? device, IDeviceIdentityService identity) =>
         device is not null &&
@@ -40,9 +44,11 @@ public static class SyncPayloadRules
              FingerprintUtil.NormalizeOrEmpty(identity.FingerprintHex),
              StringComparison.OrdinalIgnoreCase));
 
+
     public static bool ShouldPropagate(SyncDeltaPayload payload, IDeviceIdentityService identity) =>
         !DeletesLocalUserProfile(payload, identity) &&
         !IsLocalDevicePayload(payload, identity);
+
 
     public static void ValidateUserDevicePayload(SyncDeltaPayload payload)
     {

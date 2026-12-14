@@ -14,6 +14,7 @@ internal static class VaultItemRules
         }
     }
 
+
     internal static List<T> SelectForExport<T>(
         IReadOnlyList<Guid> ids,
         IReadOnlyList<T> items,
@@ -31,6 +32,7 @@ internal static class VaultItemRules
 
         return selected;
     }
+
 
     internal static string NormalizeColorCode(string colorCode) => colorCode.Trim().ToUpperInvariant();
 }

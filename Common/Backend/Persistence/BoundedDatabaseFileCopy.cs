@@ -39,6 +39,7 @@ internal static class BoundedDatabaseFileCopy
         }
     }
 
+
     internal static async Task CopyContentAsync(Stream source, Stream destination,
         long expectedBytes, long maximumBytes, CancellationToken ct)
     {
@@ -56,6 +57,7 @@ internal static class BoundedDatabaseFileCopy
         if (await source.ReadAsync(buffer.AsMemory(0, 1), ct) != 0)
             throw new IOException("The database changed during its staged copy.");
     }
+
 
     private static void ValidateLength(long length, long maximumBytes)
     {

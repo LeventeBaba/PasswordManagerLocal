@@ -39,7 +39,7 @@ public sealed class DatabaseResetAuthorizationTests
                     new DeviceIdentityService(provider.GetRequiredService<IServiceScopeFactory>(), () => DeviceType.WindowsPc)));
                 services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
                     new EnrollmentAwareFakeSyncRuntimeService(provider.GetRequiredService<
-                        PasswordManagerLocal.Common.Backend.Abstractions.State.IEnrollmentRuntimeState>())));
+                        PasswordManagerLocal.Common.Backend.Abstractions.Services.IEnrollmentRuntimeState>())));
                 activeServices = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
                 return new BackendServiceHost(activeServices);
             });

@@ -15,6 +15,7 @@ public static class DeviceTypeDetector
         return DeviceType.Unknown;
     }
 
+
     public static bool IsValid(DeviceType deviceType) =>
         deviceType is DeviceType.WindowsPc or DeviceType.AndroidMobile;
 }

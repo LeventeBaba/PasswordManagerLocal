@@ -19,6 +19,7 @@ public static class UserDataKeyUtil
         ReplaceUserDevicesDataKey(userData);
     }
 
+
     public static void ReplaceUserBlobKeys(UserData userData)
     {
         ReplaceGeneralUserDataKey(userData);
@@ -26,17 +27,20 @@ public static class UserDataKeyUtil
         ReplaceUserDevicesDataKey(userData);
     }
 
+
     private static void ReplaceGeneralUserDataKey(UserData userData)
     {
         CryptographicOperations.ZeroMemory(userData.GeneralUserDataKey);
         userData.GeneralUserDataKey = GenerateBlobKey();
     }
 
+
     private static void ReplaceUserPasswordsDataKey(UserData userData)
     {
         CryptographicOperations.ZeroMemory(userData.UserPasswordsDataKey);
         userData.UserPasswordsDataKey = GenerateBlobKey();
     }
+
 
     private static void ReplaceUserDevicesDataKey(UserData userData)
     {

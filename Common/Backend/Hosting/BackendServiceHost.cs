@@ -74,6 +74,7 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
         }
     }
 
+
     public async Task StartInteractiveAsync(CancellationToken cancellationToken = default)
     {
         await _lifecycleLock.WaitAsync(cancellationToken);
@@ -128,6 +129,7 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
         }
     }
 
+
     public async Task StopInteractiveAsync(CancellationToken cancellationToken = default)
     {
         await _lifecycleLock.WaitAsync(cancellationToken);
@@ -145,6 +147,7 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
             _lifecycleLock.Release();
         }
     }
+
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
@@ -196,11 +199,13 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
         }
     }
 
+
     public void Dispose()
     {
         DisposeAsync().AsTask().GetAwaiter().GetResult();
         GC.SuppressFinalize(this);
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -266,6 +271,7 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
         BackendDebugLog.OperationCompleted("Backend service host disposal", "Hosting");
     }
 
+
     private async Task StopStartedInteractiveServicesAsync(CancellationToken cancellationToken)
     {
         var failures = new List<Exception>();
@@ -292,6 +298,7 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
 
         ThrowStopFailures(failures);
     }
+
 
     private async Task StopStartedServicesAsync(CancellationToken cancellationToken)
     {
@@ -320,6 +327,7 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
         ThrowStopFailures(failures);
     }
 
+
     private static void ThrowStopFailures(IReadOnlyList<Exception> failures)
     {
         if (failures.Count == 1)
@@ -327,6 +335,7 @@ internal sealed class BackendServiceHost : IAsyncDisposable, IDisposable
         if (failures.Count > 1)
             throw new AggregateException(failures);
     }
+
 
     private void ThrowIfDisposed()
     {

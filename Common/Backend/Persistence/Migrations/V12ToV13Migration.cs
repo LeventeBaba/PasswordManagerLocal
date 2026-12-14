@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using Microsoft.Data.Sqlite;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence.Migrations;
@@ -68,6 +69,7 @@ internal sealed class V12ToV13Migration : IDatabaseSchemaMigration
         }
     }
 
+
     public async Task ApplyAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken ct)
     {
         using var stream = typeof(V12ToV13Migration).Assembly.GetManifestResourceStream(ScriptResource)
@@ -95,6 +97,7 @@ internal sealed class V12ToV13Migration : IDatabaseSchemaMigration
 
         await AppDatabaseInitializer.ExecuteAsync(connection, transaction, RebuiltIndexes, ct);
     }
+
 
     private static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }

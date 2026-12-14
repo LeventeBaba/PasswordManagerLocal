@@ -10,7 +10,6 @@ internal sealed class UserVaultMutations(
     IUserDataReaderService reader,
     IUserDataWriterService writer)
 {
-    internal delegate bool ValidateExport(out List<string> errors);
 
     public Task EditAsync(Guid token, Action<UserPasswordsData> edit, CancellationToken ct) =>
         EditAsync(token, editAsync: data =>
@@ -19,6 +18,7 @@ internal sealed class UserVaultMutations(
             return Task.CompletedTask;
         }, ct);
 
+
     public Task EditAsync(Guid token, Func<UserPasswordsData, Task> editAsync, CancellationToken ct) =>
         writer.ExecuteMutationAsync(token, async ownedToken =>
         {
@@ -26,6 +26,7 @@ internal sealed class UserVaultMutations(
             await editAsync(bundle.UserPasswordsData);
             await SaveAsync(bundle, token, ownedToken);
         }, ct);
+
 
     public Task DeleteAsync(
         Guid token,
@@ -43,6 +44,7 @@ internal sealed class UserVaultMutations(
             delete(ids, bundle.UserPasswordsData);
             await SaveAsync(bundle, token, ownedToken);
         }, ct);
+
 
     public Task ExportAsync(
         Guid sourceToken,
@@ -81,6 +83,7 @@ internal sealed class UserVaultMutations(
                 throw new MutationPartiallyCommittedException(sourceCleanupFailureMessage, innerException: ex);
             }
         }, ct);
+
 
     private Task SaveAsync(UserDataBundle bundle, Guid token, CancellationToken ct) =>
         writer.UpdateUserDataBundleAsync(bundle, token, UserDataBlobKind.Passwords, enqueueSync: true, ct);

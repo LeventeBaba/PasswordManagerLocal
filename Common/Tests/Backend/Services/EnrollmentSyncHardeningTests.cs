@@ -97,7 +97,7 @@ public sealed class EnrollmentSyncHardeningTests
     [TestMethod]
     public async Task IndependentWorkersStartedUnderAccountLock_WaitUntilParentReleases()
     {
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var userId = Guid.NewGuid();
         var checkedGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var entered = false;

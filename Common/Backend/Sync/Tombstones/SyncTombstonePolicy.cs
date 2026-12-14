@@ -8,6 +8,7 @@ internal static class SyncTombstonePolicy
             throw CapacityExceeded(capacity);
     }
 
+
     public static InvalidOperationException CapacityExceeded(int capacity) => capacity < 1
         ? new("Synchronization tombstone storage is disabled; deletion knowledge cannot be safely recorded.")
         : new("The synchronization tombstone safety limit was reached. Tombstones were preserved to prevent data resurrection; manual maintenance or causal garbage collection is required.");

@@ -46,7 +46,7 @@ public sealed class RevocationEvidenceCompactionTests
         CollectionAssert.AreEqual(original.EnvelopePayload,
             (await new RevocationReceiptRepository(session).GetEvidenceAsync(original.OperationId))!.EnvelopePayload,
             "Analysis must be read-only.");
-        var compactor = new SqliteSynchronizationEvidenceCompactor(session, new UserLifecycleCoordinator());
+        var compactor = new SqliteSynchronizationEvidenceCompactor(session, new UserLifecycleCoordinatorService());
         Assert.AreEqual(finding.ReclaimableBytes, await compactor.CompactAsync(scenario.User.UId));
         Assert.AreEqual(0L, await compactor.CompactAsync(scenario.User.UId));
         var after = await SqliteStorageMeasurement.CaptureAsync(author.Db.Connections, "");
@@ -58,7 +58,7 @@ public sealed class RevocationEvidenceCompactionTests
         var retained = (await new RevocationReceiptRepository(reopened).GetEvidenceAsync(original.OperationId))!;
         CollectionAssert.AreEqual(original.MembershipProofPayload, retained.MembershipProofPayload);
         CollectionAssert.AreEqual(original.AuthorizationPayload, retained.AuthorizationPayload);
-        var core = RevocationReceiptService.ReadEvidence(retained);
+        var core = RevocationReceiptRules.ReadEvidence(retained);
         CollectionAssert.AreEqual(scenario.Operation.OperationHash, core.Operation.OperationHash);
         CollectionAssert.AreEqual(scenario.Operation.OriginSignature, core.Operation.OriginSignature);
         Assert.AreEqual(1, RevocationDeliveryHistoryUtil.Validate(retained, core.Operation, core.Members).Count(m => m.StartedMembershipEpoch == 1));
@@ -299,7 +299,7 @@ public sealed class RevocationEvidenceCompactionTests
 
     private sealed class CompactionEntryCoordinator(Func<Task> beforeEntry) : IUserLifecycleCoordinator
     {
-        private readonly UserLifecycleCoordinator _inner = new();
+        private readonly UserLifecycleCoordinatorService _inner = new();
         public async Task<T> ExecuteAsync<T>(Guid userId, Func<CancellationToken, Task<T>> action, CancellationToken ct = default)
         {
             await beforeEntry();

@@ -6,7 +6,7 @@ Signed control operations determine account membership, installation authority, 
 
 Registration creates a user ID, initializes key/membership epochs at one, and records genesis authorization for the exact local device and installation origin. Control envelopes bind the account, operation ID/hash, author device/origin, sequence, type, payload, and base/resulting epochs.
 
-[UserControlOperationInboxService](../../Common/Backend/Services/UserControlOperationInboxService.cs) verifies historical authorization and applies transitions under per-user lifecycle ownership. Addition/removal advances the membership epoch by one. Missing predecessors remain pending. Incompatible transitions preserve the last uncontested authority and record a conflict.
+[UserControlOperationInboxService](../../Common/Backend/Services/Synchronization/UserControlOperationInboxService.cs) verifies historical authorization and applies transitions under per-user lifecycle ownership. Addition/removal advances the membership epoch by one. Missing predecessors remain pending. Incompatible transitions preserve the last uncontested authority and record a conflict.
 
 ## Profile fields
 
@@ -22,7 +22,7 @@ The source authenticates the target device/origin, signing and agreement keys, T
 
 The same target identity can retry that transfer. Removing the committed membership requires a signed removal. The bootstrap contains canonical encrypted state, authority history/cutoffs, revision knowledge, retained snapshot evidence, and the signed target addition. Source private keys, remembered local keys, sessions, and decrypted caches are excluded.
 
-The importer verifies the authority graph before persistence and initializes sequencing for the target's own installation identity. [DeviceEnrollmentRegistrationService](../../Common/Backend/Services/DeviceEnrollmentRegistrationService.cs) and the enrollment services implement this boundary.
+The importer verifies the authority graph before persistence and initializes sequencing for the target's own installation identity. [DeviceEnrollmentRegistrationService](../../Common/Backend/Services/Enrollment/DeviceEnrollmentRegistrationService.cs) and the enrollment services implement this boundary.
 
 ## Device removal
 
@@ -40,11 +40,11 @@ A signed key-epoch replacement re-encrypts canonical data while preserving logic
 
 ## Username projection and login
 
-[UserLoginIdentityProjectionService](../../Common/Backend/Services/UserLoginIdentityProjectionService.cs) stores salted username lookup metadata, the general-data version, and source evidence. The actual username remains inside encrypted general data. An authenticated pending snapshot can update effective lookup while the installation is locked; the inbox commits that projection with snapshot storage before acknowledging it.
+[UserLoginIdentityProjectionService](../../Common/Backend/Services/Authentication/UserLoginIdentityProjectionService.cs) stores salted username lookup metadata, the general-data version, and source evidence. The actual username remains inside encrypted general data. An authenticated pending snapshot can update effective lookup while the installation is locked; the inbox commits that projection with snapshot storage before acknowledging it.
 
 Projection selection uses current epochs, deterministic general-data versions, and eligible authenticated evidence. Bundle verification checks signed lookup metadata against the decrypted username/version. Conflicting or isolated evidence can block login. Multiple matching projections are ambiguous; lookup does not fall back to the older canonical username.
 
-[UserLoginService](../../Common/Backend/Services/UserLoginService.cs) resolves effective identity, rechecks it under lifecycle ownership, verifies key/canonical/security state, then resolves identity again before issuing a session. Local rename commits encrypted general data, effective lookup, and publication work together. Deferred post-login reconciliation waits for the initial read gate or its timeout; releasing the gate does not join that work.
+[UserLoginService](../../Common/Backend/Services/Authentication/UserLoginService.cs) resolves effective identity, rechecks it under lifecycle ownership, verifies key/canonical/security state, then resolves identity again before issuing a session. Local rename commits encrypted general data, effective lookup, and publication work together. Deferred post-login reconciliation waits for the initial read gate or its timeout; releasing the gate does not join that work.
 
 ## Local profile access
 
@@ -56,15 +56,15 @@ Cleanup does not create a fresh identity. The retired installation remains ineli
 
 ## Account deletion
 
-[UserDeletionService](../../Common/Backend/Services/UserDeletionService.cs) commits the signed deletion operation, permanent user-ID barrier, and mutable-state cleanup together for local deletion. A receiver can retain the authenticated barrier before cleanup completes; the barrier blocks access while application is retried.
+[UserDeletionService](../../Common/Backend/Services/Accounts/UserDeletionService.cs) commits the signed deletion operation, permanent user-ID barrier, and mutable-state cleanup together for local deletion. A receiver can retain the authenticated barrier before cleanup completes; the barrier blocks access while application is retried.
 
-[UserAccountDeletionCleanupService](../../Common/Backend/Services/UserAccountDeletionCleanupService.cs) removes mutable account data, local access, snapshots, ordinary queue work, and recovery journals. The deletion operation, barrier, and historical verification evidence survive. Offline copies remain until the instruction reaches them.
+[UserAccountDeletionCleanupService](../../Common/Backend/Services/Accounts/UserAccountDeletionCleanupService.cs) removes mutable account data, local access, snapshots, ordinary queue work, and recovery journals. The deletion operation, barrier, and historical verification evidence survive. Offline copies remain until the instruction reaches them.
 
 The barrier prevents snapshots, recovery, or enrollment from recreating that user ID. Reusing the username in a new registration creates a different user ID.
 
 ## Revocation delivery
 
-[RevocationDeliveryService](../../Common/Backend/Services/RevocationDeliveryService.cs) derives delivery progress for device removal and account deletion from signed evidence. Completion is not an independent boolean. Completed operations retain their removal cutoffs, historical authority, and deletion barriers.
+[RevocationDeliveryService](../../Common/Backend/Services/Synchronization/RevocationDeliveryService.cs) derives delivery progress for device removal and account deletion from signed evidence. Completion is not an independent boolean. Completed operations retain their removal cutoffs, historical authority, and deletion barriers.
 
 ### Required installations
 
@@ -83,7 +83,7 @@ Frozen public history is a receipt-verification context. It does not restore liv
 
 ### Receipt verification
 
-[RevocationReceiptService](../../Common/Backend/Services/RevocationReceiptService.cs) verifies format-2 receipts. Ed25519 signs domain-separated canonical fields; SHA-256 over those fields and the signature identifies the exact receipt.
+[RevocationReceiptService](../../Common/Backend/Services/Synchronization/RevocationReceiptService.cs) verifies format-2 receipts. Ed25519 signs domain-separated canonical fields; SHA-256 over those fields and the signature identifies the exact receipt.
 
 | Signed fields | Binding |
 | --- | --- |

@@ -18,6 +18,7 @@ internal sealed class PassiveDiscoveryHostedService(LocalDiscoveryHostedService 
         await network.StartPassiveAsync(ct);
     }
 
+
     public async Task StopAsync(CancellationToken ct = default)
     {
         var failures = new List<Exception>();

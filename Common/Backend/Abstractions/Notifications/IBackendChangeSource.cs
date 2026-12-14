@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 
 /// <summary>Provides bounded, runtime-scoped observation of backend change hints.</summary>

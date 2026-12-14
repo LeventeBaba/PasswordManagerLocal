@@ -28,6 +28,9 @@ internal sealed class SqliteConnectionFactory
         });
     }
 
+
+
+
     internal SqliteConnectionFactory(string connectionString,
         long walPressureBytes = StorageCapacityConstants.WalPressureBytes, TimeProvider? timeProvider = null,
         long maximumDatabaseBytes = StorageCapacityConstants.MainDatabaseBytes,
@@ -49,6 +52,7 @@ internal sealed class SqliteConnectionFactory
     internal static string CreateRuntimeConnectionString(string databasePath, string password) =>
         CreateEncryptedConnectionOptions(databasePath, password).ToString();
 
+
     internal static SqliteConnection CreateSchemaMigrationConnection(
         string path, string password, DatabaseMigrationStoragePolicy storage)
     {
@@ -60,6 +64,7 @@ internal sealed class SqliteConnectionFactory
         return new SqliteConnectionFactory(options.ToString(), maximumDatabaseBytes: storage.MaximumDatabaseBytes,
             physicalLimits: storage.PhysicalLimits).CreateConnection();
     }
+
 
     private static SqliteConnectionStringBuilder CreateEncryptedConnectionOptions(string databasePath, string password)
     {
@@ -76,6 +81,7 @@ internal sealed class SqliteConnectionFactory
     internal long WalPressureThresholdBytes => _walPressure.PressureBytes;
 
     internal void TryRelieveWalPressure(SqliteConnection connection) => _walPressure.TryCheckpoint(connection);
+
 
     public SqliteConnection CreateConnection(bool enforceForeignKeys = false)
     {

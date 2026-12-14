@@ -17,14 +17,20 @@ public sealed class Endpoints : IEndpoints
         _scopeFactory = scopeFactory;
     }
 
+
+
+
     public Task<Guid> RegisterAsync(RegistrationRequest request, CancellationToken ct = default) =>
         RunAsync<IUserRegistrationService, Guid>(service => service.RegisterAsync(request, ct));
+
 
     public Task<Guid> LoginAsync(LoginRequest request, CancellationToken ct = default) =>
         RunAsync<IUserLoginService, Guid>(service => service.LoginAsync(request, ct));
 
+
     public Task<Guid> RenewAuthSessionAsync(Guid token, CancellationToken ct = default) =>
         RunAsync<IAuthSessionService, Guid>(service => service.RenewSessionAsync(token, ct));
+
 
     public Task LogoutAsync(Guid token, CancellationToken ct = default)
     {
@@ -33,43 +39,55 @@ public sealed class Endpoints : IEndpoints
         return Task.CompletedTask;
     }
 
+
     public Task<AuthSessionStatusResponse> GetAuthSessionStatusAsync(Guid token, CancellationToken ct = default) =>
         RunAsync<IAuthSessionService, AuthSessionStatusResponse>(service =>
             Task.FromResult(service.GetSessionStatus(token)));
 
+
     public Task ChangeMasterPasswordAsync(MasterPasswordChangeRequest request, CancellationToken ct = default) =>
         RunAsync<IMasterPasswordRotationService>(service => service.ChangeMasterPasswordAsync(request, ct));
+
 
     public Task<UserProfileInfoResponse> GetUserProfileInfoAsync(Guid token, CancellationToken ct = default) =>
         RunAsync<IUserProfileService, UserProfileInfoResponse>(service =>
             service.GetUserProfileInfoAsync(token, ct));
 
+
     public Task DeleteUserAccountAsync(Guid token, byte[] password, CancellationToken ct = default) =>
         RunAsync<IUserProfileService>(service => service.DeleteUserAccountAsync(token, password, ct));
+
 
     public Task ChangeUsernameAsync(Guid token, string newUsername, CancellationToken ct = default) =>
         RunAsync<IUserProfileService>(service => service.ChangeUsernameAsync(token, newUsername, ct));
 
+
     public Task UpdateUserProfileInfoAsync(UpdateUserProfileRequest request, CancellationToken ct = default) =>
         RunAsync<IUserProfileService>(service => service.UpdateUserProfileInfoAsync(request, ct));
+
 
     public Task<LocalDeviceInfoResponse> GetLocalDeviceInfoAsync(CancellationToken ct = default) =>
         RunAsync<ILocalDeviceSettingsService, LocalDeviceInfoResponse>(service => service.GetLocalDeviceInfoAsync(ct));
 
+
     public Task<bool> GetLocalUserSyncOnAsync(Guid token, CancellationToken ct = default) =>
         RunAsync<ILocalDeviceSettingsService, bool>(service => service.GetLocalUserSyncOnAsync(token, ct));
+
 
     public Task SetLocalUserSyncOnAsync(Guid token, bool isSyncOn, CancellationToken ct = default) =>
         RunAsync<ILocalDeviceSettingsService>(service => service.SetLocalUserSyncOnAsync(token, isSyncOn, ct));
 
+
     public Task SetLocalDeviceNameAsync(Guid token, string name, CancellationToken ct = default) =>
         RunAsync<ILocalDeviceSettingsService>(service => service.SetLocalDeviceNameAsync(token, name, ct));
+
 
     public Task<IReadOnlyList<UserDeviceInfoResponse>> GetUserDevicesAsync(
         Guid token,
         CancellationToken ct = default) =>
         RunAsync<IUserDeviceQueryService, IReadOnlyList<UserDeviceInfoResponse>>(service =>
             service.GetUserDevicesAsync(token, ct));
+
 
     public Task SetUserDeviceNameAsync(
         Guid token,
@@ -78,6 +96,7 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserDeviceSettingsService>(service => service.SetUserDeviceNameAsync(token, deviceId, name, ct));
 
+
     public Task SetUserDeviceSyncOnAsync(
         Guid token,
         Guid deviceId,
@@ -85,8 +104,10 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserDeviceSettingsService>(service => service.SetUserDeviceSyncOnAsync(token, deviceId, isSyncOn, ct));
 
+
     public Task UnblockUserDeviceAsync(Guid token, Guid deviceId, CancellationToken ct = default) =>
         RunAsync<IUserDeviceSettingsService>(service => service.UnblockUserDeviceAsync(token, deviceId, ct));
+
 
     public Task<DeviceRemovalResultResponse> DisconnectUserDeviceAsync(
         Guid token,
@@ -96,36 +117,46 @@ public sealed class Endpoints : IEndpoints
         RunAsync<IUserDeviceDisconnectionService, DeviceRemovalResultResponse>(service =>
             service.DisconnectUserDeviceAsync(token, deviceId, masterPassword, ct));
 
+
     public Task<SelfDiagnosticsResultResponse> RunSelfDiagnosticsAndRepairAsync(Guid token, CancellationToken ct = default) =>
         RunAsync<ISelfDiagnosticsService, SelfDiagnosticsResultResponse>(service => service.RunAsync(token, ct));
 
+
     public Task<SelfDiagnosticsResultResponse> ConfirmSelfDiagnosticsRepairAsync(Guid token, string planId, byte[] masterPassword, CancellationToken ct = default) =>
         RunAsync<ISelfDiagnosticsService, SelfDiagnosticsResultResponse>(service => service.ConfirmRepairAsync(token, planId, masterPassword, ct));
+
 
     public Task<DeviceEnrollmentCodeResponse> StartDeviceEnrollmentAsync(CancellationToken ct = default) =>
         RunAsync<IDeviceEnrollmentService, DeviceEnrollmentCodeResponse>(service =>
             service.StartEnrollmentAsync(ct));
 
+
     public Task<DeviceEnrollmentStatusResponse> GetDeviceEnrollmentStatusAsync(CancellationToken ct = default) =>
         RunAsync<IDeviceEnrollmentService, DeviceEnrollmentStatusResponse>(service =>
             service.GetEnrollmentStatusAsync(ct));
 
+
     public Task CancelDeviceEnrollmentAsync(CancellationToken ct = default) =>
         RunAsync<IDeviceEnrollmentService>(service => service.CancelEnrollmentAsync(ct));
 
+
     public Task AddDeviceByCodeAsync(Guid token, string code, CancellationToken ct = default) =>
         RunAsync<IDeviceEnrollmentService>(service => service.AddDeviceByCodeAsync(token, code, ct));
+
 
     public Task<IReadOnlyList<Guid>> RestoreRememberedSessionsAsync(CancellationToken ct = default) =>
         RunAsync<IRememberMeService, IReadOnlyList<Guid>>(service =>
             service.RestoreRememberedSessionsAsync(ct));
 
+
     public Task<Guid> InitializeRememberMeSessionAsync(Guid userId, CancellationToken ct = default) =>
         RunAsync<IRememberMeService, Guid>(service =>
             service.InitializeRememberMeSessionAsync(userId, ct));
 
+
     public Task SetRememberMeAsync(Guid token, bool rememberMe, CancellationToken ct = default) =>
         RunAsync<IRememberMeService>(service => service.SetRememberMeAsync(token, rememberMe, ct));
+
 
     public Task<SavedPasswordsResponse> GetSavedPasswordsAsync(
         Guid token,
@@ -133,11 +164,13 @@ public sealed class Endpoints : IEndpoints
         RunAsync<IUserPasswordsService, SavedPasswordsResponse>(service =>
             service.GetSavedPasswordsAsync(token, ct));
 
+
     public Task AddNewPasswordAsync(
         Guid token,
         NewPasswordRequest request,
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordsService>(service => service.AddNewPasswordAsync(token, request, ct));
+
 
     public Task RemovePasswordsAsync(
         Guid token,
@@ -158,11 +191,13 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordsService>(service => service.UpdatePasswordAsync(token, request, ct));
 
+
     public Task ExportPasswordsToUserAsync(
         Guid sourceToken,
         ExportPasswordsToUserRequest request,
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordsService>(service => service.ExportPasswordsToUserAsync(sourceToken, request, ct));
+
 
     public Task AddCustomUserColorsAsync(
         Guid token,
@@ -170,11 +205,13 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserCustomColorService>(service => service.AddCustomUserColorsAsync(token, requests, ct));
 
+
     public Task DeleteCustomUserColorsAsync(
         Guid token,
         IReadOnlyList<Guid> customUserColorIds,
         CancellationToken ct = default) =>
         RunAsync<IUserCustomColorService>(service => service.DeleteCustomUserColorsAsync(token, customUserColorIds, ct));
+
 
     public Task ExportCustomUserColorsToUserAsync(
         Guid sourceToken,
@@ -182,6 +219,7 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserCustomColorService>(service =>
             service.ExportCustomUserColorsToUserAsync(sourceToken, request, ct));
+
 
     public Task UpdateCustomUserColorAsync(
         Guid token,
@@ -196,11 +234,13 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordTagService>(service => service.AddPasswordTagAsync(token, request, ct));
 
+
     public Task DeletePasswordTagAsync(
         Guid token,
         Guid passwordTagId,
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordTagService>(service => service.DeletePasswordTagAsync(token, passwordTagId, ct));
+
 
     public Task ExportPasswordTagsToUserAsync(
         Guid sourceToken,
@@ -208,6 +248,7 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordTagService>(service =>
             service.ExportPasswordTagsToUserAsync(sourceToken, request, ct));
+
 
     public Task UpdatePasswordTagAsync(
         Guid token,
@@ -247,6 +288,7 @@ public sealed class Endpoints : IEndpoints
         }
     }
 
+
     private async Task<TResult> RunAsync<TService, TResult>(
         Func<TService, Task<TResult>> action,
         [CallerMemberName] string operationName = "")
@@ -279,6 +321,7 @@ public sealed class Endpoints : IEndpoints
         }
     }
 
+
     private void Run<TService>(
         Action<TService> action,
         [CallerMemberName] string operationName = "")
@@ -310,6 +353,7 @@ public sealed class Endpoints : IEndpoints
         await action(service);
     }
 
+
     private async Task<TResult> RunAsync<TService, TResult>(Func<TService, Task<TResult>> action)
         where TService : notnull
     {
@@ -317,6 +361,7 @@ public sealed class Endpoints : IEndpoints
         var service = scope.ServiceProvider.GetRequiredService<TService>();
         return await action(service);
     }
+
 
     private void Run<TService>(Action<TService> action)
         where TService : notnull

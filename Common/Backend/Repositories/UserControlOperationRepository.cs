@@ -51,11 +51,13 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
         session.ReadSingleOrDefaultAsync($""" {Select} WHERE "OperationId" = $id; """,
             ReadForWrite, ct, ("$id", operationId));
 
+
     public Task<UserControlOperation?> GetByOriginSequenceAsync(
         Guid userId, Guid originDeviceId, Guid originInstanceId, long originSequence, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($""" {Select} WHERE {Origin} AND "OriginSequence" = $sequence; """,
             ReadForWrite, ct, ("$user", userId), ("$device", originDeviceId), ("$instance", originInstanceId),
             ("$sequence", originSequence));
+
 
     public async Task<IReadOnlyList<UserControlOperation>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         (await session.ReadAsync($""" {Select} WHERE "UserId" = $user; """, ReadForWrite, ct, ("$user", userId)))
@@ -65,10 +67,12 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
             .ThenBy(operation => operation.OriginSequence)
             .ToArray();
 
+
     public async Task<IReadOnlyList<UserControlOperation>> ListRelayableForUsersAsync(
         IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
         await session.ReadByIdsAsync(userIds, Select + """ WHERE "UserId" IN ({ids}) AND "Status" <> $rejected;""",
             Read, ct, ("$rejected", (byte)UserControlOperationStatus.Rejected));
+
 
     public async Task<IReadOnlyList<UserControlOperation>> ListAllRelayableAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""
@@ -76,14 +80,17 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
             ORDER BY "UserId", "OriginDeviceId", "OriginInstanceId", "OriginSequence";
             """, ReadForWrite, ct, ("$rejected", (byte)UserControlOperationStatus.Rejected));
 
+
     public Task<bool> HasAppliedAccountDeletionAsync(CancellationToken ct = default) =>
         session.ExistsAsync($""" SELECT 1 FROM "UserControlOperations" WHERE {AppliedDeletion} """, ct,
             ("$deletion", (byte)UserControlOperationType.AccountDeletion), ("$applied", (byte)UserControlOperationStatus.Applied));
+
 
     public Task<bool> HasAppliedRevocationAsync(CancellationToken ct = default) =>
         session.ExistsAsync($""" SELECT 1 FROM "UserControlOperations" WHERE {AppliedRevocation} """, ct,
             ("$removal", (byte)UserControlOperationType.DeviceRemoval), ("$deletion", (byte)UserControlOperationType.AccountDeletion),
             ("$applied", (byte)UserControlOperationStatus.Applied));
+
 
     public async Task<IReadOnlyList<Guid>> ListAppliedRevocationUserIdsAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""
@@ -91,12 +98,14 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
             """, row => row.GetGuid(0), ct, ("$removal", (byte)UserControlOperationType.DeviceRemoval),
             ("$deletion", (byte)UserControlOperationType.AccountDeletion), ("$applied", (byte)UserControlOperationStatus.Applied));
 
+
     public async Task<IReadOnlyList<UserControlOperation>> ListPendingAsync(CancellationToken ct = default) =>
         (await session.ReadAsync($""" {Select} WHERE "Status" = $pending; """,
             Read, ct, ("$pending", (byte)UserControlOperationStatus.StoredPending)))
             .OrderBy(operation => operation.ReceivedAtUtc)
             .ThenBy(operation => operation.OperationId)
             .ToArray();
+
 
     public async Task<IReadOnlyList<UserControlOperation>> ListKeyTransitionsFromAsync(
         Guid userId, long previousKeyEpoch, CancellationToken ct = default) =>
@@ -106,6 +115,7 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
             ORDER BY "OperationId";
             """, ReadForWrite, ct, ("$user", userId), ("$replacement", (byte)UserControlOperationType.KeyEpochReplacement),
             ("$epoch", previousKeyEpoch), ("$rejected", (byte)UserControlOperationStatus.Rejected));
+
 
     public async Task<IReadOnlyList<UserControlOperation>> ListMembershipTransitionsFromAsync(
         Guid userId, long previousMembershipEpoch, CancellationToken ct = default) =>
@@ -117,6 +127,7 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
             ("$removal", (byte)UserControlOperationType.DeviceRemoval), ("$epoch", previousMembershipEpoch),
             ("$rejected", (byte)UserControlOperationStatus.Rejected));
 
+
     public async Task<long> GetHighestOriginSequenceAsync(
         Guid userId, Guid originDeviceId, Guid originInstanceId, CancellationToken ct = default) =>
         (await session.ReadAsync($"""
@@ -124,24 +135,29 @@ internal sealed class UserControlOperationRepository(SqliteSession session) : IU
             """, row => row.GetInt64(0), ct, ("$user", userId), ("$device", originDeviceId),
             ("$instance", originInstanceId))).Single();
 
+
     public Task AddAsync(UserControlOperation operation, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(operation, SqliteMutation.Operation.Insert);
+        _rows.Stage(operation, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserControlOperation operation) => _rows.Stage(operation, SqliteMutation.Operation.Update);
+
+    public void Update(UserControlOperation operation) => _rows.Stage(operation, SqliteMutationOperation.Update);
+
 
     public void DeleteRange(IEnumerable<UserControlOperation> operations)
     {
         foreach (var row in operations)
-            _rows.Stage(row, SqliteMutation.Operation.Delete);
+            _rows.Stage(row, SqliteMutationOperation.Delete);
     }
+
 
     private UserControlOperation ReadForWrite(SqliteDataReader row) => _rows.Remember(Read(row));
 
-    private static UserControlOperation Read(SqliteDataReader row) => new()
+
+    private UserControlOperation Read(SqliteDataReader row) => new()
     {
         OperationId = row.GetGuid(0),
         AppliedAtUtc = row.NullableUtcOffset(1),

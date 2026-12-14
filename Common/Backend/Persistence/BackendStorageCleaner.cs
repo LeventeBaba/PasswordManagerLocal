@@ -12,7 +12,11 @@ internal sealed class BackendStorageCleaner
         _paths = paths ?? throw new ArgumentNullException(nameof(paths));
     }
 
+
+
+
     public void ClearSqlitePools() => SqliteConnection.ClearAllPools();
+
 
     public async Task DeleteDatabaseFilesAsync(CancellationToken cancellationToken)
     {
@@ -37,6 +41,7 @@ internal sealed class BackendStorageCleaner
         }
     }
 
+
     private void DeleteDatabaseFilesCore()
     {
         foreach (var path in _paths.EnumerateDatabaseImageFiles())
@@ -56,6 +61,7 @@ internal sealed class BackendStorageCleaner
             DeleteFileIfExists(temporaryConfigPath);
         }
     }
+
 
     private static void DeleteFileIfExists(string path)
     {

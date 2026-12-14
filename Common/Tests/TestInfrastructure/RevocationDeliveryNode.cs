@@ -10,7 +10,7 @@ namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 internal sealed class RevocationDeliveryNode : IAsyncDisposable
 {
     private readonly bool _owns;
-    private readonly UserLifecycleCoordinator _lifecycle = new();
+    private readonly UserLifecycleCoordinatorService _lifecycle = new();
     public SqliteRepositoryTestDatabase Db { get; }
     public FakeDeviceIdentityService Identity { get; }
     public RevocationReceiptService Receipts { get; }

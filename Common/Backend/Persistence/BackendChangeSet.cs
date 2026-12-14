@@ -25,6 +25,7 @@ internal sealed class BackendChangeSet
         _evidenceMaintenanceRequested |= requestMaintenance;
     }
 
+
     public void Add(Guid? userId, FrontendChangeScope scope)
     {
         if (scope == FrontendChangeScope.None)
@@ -40,6 +41,7 @@ internal sealed class BackendChangeSet
             : scope;
     }
 
+
     public void Merge(BackendChangeSet other)
     {
         _deliveryStateChanged |= other._deliveryStateChanged;
@@ -50,6 +52,7 @@ internal sealed class BackendChangeSet
         foreach (var change in other._userChanges)
             Add(change.Key, change.Value);
     }
+
 
     public void Publish(IBackendChangePublisher? publisher, IRevocationDeliveryActivity? activity = null,
         SynchronizationEvidenceMaintenanceState? evidenceMaintenance = null)
@@ -69,6 +72,7 @@ internal sealed class BackendChangeSet
             publisher.Publish(change.Value, change.Key);
         }
     }
+
 
     public void AddEntityMutation(object entity, bool addedOrDeleted, Func<string, bool> changed)
     {
@@ -124,6 +128,7 @@ internal sealed class BackendChangeSet
         }
     }
 
+
     private void CaptureUser(bool addedOrDeleted, Func<string, bool> changed, User user)
     {
         if (addedOrDeleted)
@@ -149,6 +154,7 @@ internal sealed class BackendChangeSet
         Add(user.UId, scope);
     }
 
+
     private void CaptureLoginIdentity(bool addedOrDeleted, Func<string, bool> changed, UserLoginIdentityState identity)
     {
         if (addedOrDeleted ||
@@ -162,6 +168,7 @@ internal sealed class BackendChangeSet
         }
     }
 
+
     private void CaptureUserDevice(bool addedOrDeleted, Func<string, bool> changed, UserDevice link)
     {
         if (addedOrDeleted ||
@@ -173,6 +180,7 @@ internal sealed class BackendChangeSet
         }
     }
 
+
     private void CaptureLocalUserDevice(bool addedOrDeleted, Func<string, bool> changed, LocalUserDevice link)
     {
         if (addedOrDeleted || changed(nameof(LocalUserDevice.IsSyncOn)))
@@ -182,6 +190,7 @@ internal sealed class BackendChangeSet
                 FrontendChangeScope.LocalDevice | FrontendChangeScope.Devices | FrontendChangeScope.BackgroundSync);
         }
     }
+
 
     private void CaptureDevice(bool addedOrDeleted, Func<string, bool> changed)
     {
@@ -204,6 +213,7 @@ internal sealed class BackendChangeSet
         }
     }
 
+
     private void CaptureLocalDeviceIdentity(bool addedOrDeleted, Func<string, bool> changed)
     {
         if (addedOrDeleted ||
@@ -218,6 +228,7 @@ internal sealed class BackendChangeSet
         }
     }
 
+
     private void CaptureEnrollmentCommit(bool addedOrDeleted, Func<string, bool> changed,
         DeviceEnrollmentCommit commit)
     {
@@ -227,6 +238,7 @@ internal sealed class BackendChangeSet
             Add(commit.UserId, FrontendChangeScope.Enrollment | FrontendChangeScope.Devices);
         }
     }
+
 
     private void CaptureMembershipAuthorization(bool addedOrDeleted, Func<string, bool> changed,
         UserMembershipAuthorization authorization)

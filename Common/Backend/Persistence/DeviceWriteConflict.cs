@@ -6,6 +6,6 @@ namespace PasswordManagerLocal.Common.Backend.Persistence;
 internal static class DeviceWriteConflict
 {
     public static bool IsStaleDevice(Exception exception) =>
-        exception is StorageWriteException { Kind: StorageWriteException.FailureKind.StaleRow } conflict &&
+        exception is StorageWriteException { Kind: StorageWriteFailureKind.StaleRow } conflict &&
         conflict.RowType == typeof(Device);
 }

@@ -18,6 +18,9 @@ public sealed class UserDeviceAccessor
         _userDevices = userDevices;
     }
 
+
+
+
     public async Task<UserDevice> GetActiveRemoteAsync(Guid userId, Guid deviceId, CancellationToken ct)
     {
         if (deviceId == Guid.Empty || deviceId == _identity.LocalDeviceId) throw new InvalidInputException();

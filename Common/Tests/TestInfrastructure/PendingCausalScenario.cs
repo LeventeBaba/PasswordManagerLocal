@@ -53,7 +53,7 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
     {
         var host = await ProductionSyncTestHost.CreateAsync(configureServices: services =>
             services.Replace(ServiceDescriptor.Singleton<IUserLifecycleCoordinator>(provider => new ObservedLifecycleCoordinator(
-                new UserLifecycleCoordinator(provider.GetRequiredService<ICriticalControlIngressStore>())))));
+                new UserLifecycleCoordinatorService(provider.GetRequiredService<ICriticalControlIngressStore>())))));
         var scope = host.Services.CreateAsyncScope();
         var scenario = new PendingCausalScenario(null, host, scope);
         scenario._observedLifecycle = (ObservedLifecycleCoordinator)host.Services.GetRequiredService<IUserLifecycleCoordinator>();

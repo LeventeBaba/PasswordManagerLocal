@@ -52,7 +52,8 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
     ], userId: row => row.UId, targetedColumn: nameof(User.SavedKey));
 
     public async Task<IReadOnlyList<User>> ListAllAsync(CancellationToken ct = default) =>
-        await session.ReadAsync(Select, ReadRow, ct);
+        await session.ReadAsync(Select, SqliteRowReaders.ReadUser, ct);
+
 
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
@@ -61,10 +62,11 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
         // The canonical update and its checkpoint can both be verified before the flush.
         // Reuse the staged user so a subsequent update retains the original concurrency values.
         var pending = session.GetPendingRows<User>().LastOrDefault(item => item.Row.UId == id);
-        return pending.Row is not null && pending.Operation == SqliteMutation.Operation.Update
+        return pending.Row is not null && pending.Operation == SqliteMutationOperation.Update
             ? Task.FromResult<User?>(pending.Row)
             : GetAsync(id, remember: true, ct);
     }
+
 
     public Task<User?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default) =>
         GetAsync(id, remember: false, ct);
@@ -78,50 +80,64 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "Users" WHERE "UId" = $id""", ct, ("$id", id));
 
+
     public async Task<IReadOnlyList<Guid>> ListUserIdsAsync(CancellationToken ct = default) =>
         await session.ReadAsync("""SELECT "UId" FROM "Users";""", row => row.GetGuid(0), ct);
+
 
     public async Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
         await session.ReadByIdsAsync(ids, Select + """ WHERE u."UId" IN ({ids});""", ReadForWrite, ct);
 
+
     public Task<User?> GetByIdWithRelationsAsync(Guid id, CancellationToken ct = default) =>
         GetWithRelationsAsync(id, remember: true, ct);
+
 
     public Task<User?> GetDetachedByIdWithRelationsAsync(Guid id, CancellationToken ct = default) =>
         GetWithRelationsAsync(id, remember: false, ct);
 
+
     public Task AddAsync(User entity, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(entity, SqliteMutation.Operation.Insert);
+        _rows.Stage(entity, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(User entity) => _rows.Stage(entity, SqliteMutation.Operation.Update);
 
-    public void Delete(User entity) => _rows.Stage(entity, SqliteMutation.Operation.Delete);
+    public void Update(User entity) => _rows.Stage(entity, SqliteMutationOperation.Update);
+
+
+    public void Delete(User entity) => _rows.Stage(entity, SqliteMutationOperation.Delete);
+
 
     public Task<IReadOnlyList<UserLoginLookupData>> ListLoginLookupDataAsync(CancellationToken ct = default) =>
         _login.ListLookupDataAsync(ct);
 
+
     public Task<IReadOnlyList<UserLoginIdentityState>> ListLoginIdentityStatesAsync(CancellationToken ct = default) =>
         _login.ListAsync(ct);
+
 
     public Task<UserLoginIdentityState?> GetLoginIdentityStateAsync(Guid userId, CancellationToken ct = default) =>
         _login.GetAsync(userId, ct);
 
+
     public Task AddLoginIdentityStateAsync(UserLoginIdentityState state, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _login.Stage(state, SqliteMutation.Operation.Insert);
+        _login.Stage(state, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
+
     public void UpdateLoginIdentityState(UserLoginIdentityState state) =>
-        _login.Stage(state, SqliteMutation.Operation.Update);
+        _login.Stage(state, SqliteMutationOperation.Update);
+
 
     public void DeleteLoginIdentityState(UserLoginIdentityState state) =>
-        _login.Stage(state, SqliteMutation.Operation.Delete);
+        _login.Stage(state, SqliteMutationOperation.Delete);
+
 
     public async Task UpdateSavedKeyAsync(Guid id, byte[]? savedKey, CancellationToken ct = default)
     {
@@ -136,12 +152,15 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
         }
     }
 
+
     public async Task<IReadOnlyList<User>> GetAllRememberMeEnabledUsersAsync(CancellationToken ct = default) =>
-        await session.ReadAsync($"""{Select} WHERE u."SavedKey" IS NOT NULL;""", ReadRow, ct);
+        await session.ReadAsync($"""{Select} WHERE u."SavedKey" IS NOT NULL;""", SqliteRowReaders.ReadUser, ct);
+
 
     private Task<User?> GetAsync(Guid id, bool remember, CancellationToken ct) =>
         session.ReadSingleOrDefaultAsync<User>($"""{Select} WHERE u."UId" = $id;""",
-            remember ? ReadForWrite : ReadRow, ct, ("$id", id));
+            remember ? ReadForWrite : SqliteRowReaders.ReadUser, ct, ("$id", id));
+
 
     private Task<User?> GetWithRelationsAsync(Guid id, bool remember, CancellationToken ct) =>
         session.ReadSnapshotAsync<User?>(async () =>
@@ -152,10 +171,10 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
 
             user.UserDevices = await session.ReadAsync($"""
                 SELECT {UserDeviceRepository.Projection} FROM "UserDevices" ud WHERE ud."UserId" = $id;
-                """, row => UserDeviceRepository.ReadRow(row, 0), ct, ("$id", id));
+                """, row => SqliteRowReaders.ReadUserDevice(row, 0), ct, ("$id", id));
             user.LocalUserDevices = await session.ReadAsync($"""
                 SELECT {LocalUserDeviceRepository.Projection} FROM "LocalUserDevices" lu WHERE lu."UserId" = $id;
-                """, LocalUserDeviceRepository.ReadRow, ct, ("$id", id));
+                """, SqliteRowReaders.ReadLocalUserDevice, ct, ("$id", id));
 
             foreach (var link in user.UserDevices)
                 link.User = user;
@@ -164,30 +183,6 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
             return user;
         }, ct);
 
-    private User ReadForWrite(SqliteDataReader row) => _rows.Remember(ReadRow(row));
 
-    internal static User ReadRow(SqliteDataReader row) => new()
-    {
-        UId = row.GetGuid(0),
-        EncryptedGeneralUserDataPayload = row.Blob(1),
-        EncryptedPayload = row.Blob(2),
-        EncryptedUserDevicesDataPayload = row.Blob(3),
-        EncryptedUserPasswordsDataPayload = row.Blob(4),
-        GeneralDataVersionLogicalCounter = row.GetInt64(5),
-        GeneralDataVersionOriginDeviceId = row.GetGuid(6),
-        GeneralDataVersionOriginInstanceId = row.GetGuid(7),
-        GeneralDataVersionPhysicalTimeUnixMilliseconds = row.GetInt64(8),
-        GeneralUserDataLastModifiedAt = row.UtcOffset(9),
-        IntegrityHash = row.Blob(10),
-        KeyEpoch = row.GetInt64(11),
-        LastModifiedAt = row.UtcOffset(12),
-        MembershipEpoch = row.GetInt64(13),
-        PasswordSalt = row.Blob(14),
-        SavedKey = row.IsDBNull(15) ? null : row.Blob(15),
-        UserDataLastModifiedAt = row.UtcOffset(16),
-        UserDevicesDataLastModifiedAt = row.UtcOffset(17),
-        UserPasswordsDataLastModifiedAt = row.UtcOffset(18),
-        UsernameHash = row.Blob(19),
-        UsernameSalt = row.Blob(20)
-    };
+    private User ReadForWrite(SqliteDataReader row) => _rows.Remember(SqliteRowReaders.ReadUser(row));
 }

@@ -448,7 +448,7 @@ public sealed class SyncPairIntegrationTests
         await AddPasswordAsync(pair.Source, pair.SourceToken, passwordName, Encoding.UTF8.GetBytes("deferred-sync-secret"));
         var delta = await BuildLatestUserDeltaAsync(pair.Source, pair.Target);
         var sentBefore = pair.Source.Transport.DeltaSendCalls;
-        var scheduler = pair.Target.Services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = pair.Target.Services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         var lifecycle = pair.Target.Services.GetRequiredService<IUserLifecycleCoordinator>();
 
         await lifecycle.ExecuteAsync(delta.SnapshotUserId, async ct =>

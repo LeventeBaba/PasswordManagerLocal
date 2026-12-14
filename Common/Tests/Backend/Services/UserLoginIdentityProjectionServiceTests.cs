@@ -265,7 +265,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
     public async Task HistoricalPreRemovalUsernameIsAccepted_PostCutoffChangeIsRejected()
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var identity = new FakeDeviceIdentityService
         {
             LocalDeviceId = Guid.NewGuid(),
@@ -486,7 +486,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             restartedUsers,
             new UserSyncSnapshotRepository(restartedSession),
             new FakeUserMembershipAuthorizationService(),
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             restartedSession,
             new DeletedUserBarrierRepository(restartedSession));
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.Matched,
@@ -506,7 +506,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             database.Users,
             database.UserSyncSnapshots,
             new FakeUserMembershipAuthorizationService(),
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             database.UnitOfWork,
             database.DeletedUserBarriers);
 

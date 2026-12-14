@@ -61,7 +61,11 @@ internal sealed class CanonicalUserState
         _devicesLastModifiedAt = user.UserDevicesDataLastModifiedAt;
     }
 
+
+
+
     public static CanonicalUserState Capture(User user) => new(user);
+
 
     public void Restore(User user)
     {
@@ -97,6 +101,7 @@ internal sealed class CanonicalUserState
         user.UserDevicesDataLastModifiedAt = _devicesLastModifiedAt;
     }
 
+
     public void ZeroCopies()
     {
         CryptographicOperations.ZeroMemory(_usernameHash);
@@ -110,6 +115,7 @@ internal sealed class CanonicalUserState
         if (_savedKey is not null)
             CryptographicOperations.ZeroMemory(_savedKey);
     }
+
 
     private static void ZeroIfDifferent(byte[] current, byte[] backup)
     {

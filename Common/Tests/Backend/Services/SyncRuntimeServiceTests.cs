@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
@@ -9,7 +10,6 @@ using PasswordManagerLocal.Common.Tests.Fakes;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
-using PasswordManagerLocal.Common.Backend.State;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

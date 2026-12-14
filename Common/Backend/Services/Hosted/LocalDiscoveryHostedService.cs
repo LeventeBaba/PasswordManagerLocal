@@ -3,7 +3,6 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Abstractions.State;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
@@ -152,15 +151,22 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
         catch { _passiveOwner = false; throw; }
     }
 
+
     internal async Task StopPassiveAsync(CancellationToken ct = default)
     {
         _passiveOwner = false;
         await StopAsync(ct);
     }
 
+
     public Task StopAsync(CancellationToken ct = default) => StopCoreAsync(ct, force: false);
+
+
     internal Task StopForNetworkRefreshAsync(CancellationToken ct) => StopCoreAsync(ct, force: true);
+
+
     internal Task RestorePassiveAsync(CancellationToken ct) => _passiveOwner ? StartAsync(ct) : Task.CompletedTask;
+
 
     private async Task StopCoreAsync(CancellationToken ct, bool force)
     {
@@ -386,6 +392,7 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
         _syncQueryLoopTask = null;
         cancellation.Dispose();
     }
+
 
     private async Task SyncQueryLoopAsync(CancellationToken ct)
     {

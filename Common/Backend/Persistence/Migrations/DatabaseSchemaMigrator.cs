@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Data.Sqlite;
@@ -117,6 +118,7 @@ internal static class DatabaseSchemaMigrator
         }
     }
 
+
     private static IReadOnlyList<IDatabaseSchemaMigration> GetChain(int source)
     {
         var chain = new List<IDatabaseSchemaMigration>();
@@ -132,6 +134,7 @@ internal static class DatabaseSchemaMigrator
         }
         return chain;
     }
+
 
     private static async Task PrepareSourceAsync(BackendStoragePaths paths, DatabaseMigrationStoragePolicy storage,
         string password, IDatabaseSchemaMigration first, CancellationToken ct)
@@ -150,6 +153,7 @@ internal static class DatabaseSchemaMigrator
         }
         RequireNoSidecars(paths.DatabasePath);
     }
+
 
     private static async Task UpgradeStageAsync(string path, DatabaseMigrationStoragePolicy storage, string password,
         IReadOnlyList<IDatabaseSchemaMigration> migrations, CancellationToken ct)
@@ -179,6 +183,7 @@ internal static class DatabaseSchemaMigrator
             stagedFile.Flush(flushToDisk: true);
         await VerifyTargetAsync(path, storage, password, DatabaseConstants.CurrentDbVersion, ct);
     }
+
 
     private static async Task ResumePromotionAsync(BackendStoragePaths paths, DatabaseMigrationStoragePolicy storage,
         PromotionIntent intent, int configurationVersion, byte[] targetConfiguration, string password, CancellationToken ct)
@@ -236,6 +241,7 @@ internal static class DatabaseSchemaMigrator
         File.Delete(paths.SchemaMigrationIntentPath);
     }
 
+
     private static async Task VerifyTargetAsync(string path, DatabaseMigrationStoragePolicy storage,
         string password, int targetVersion, CancellationToken ct)
     {
@@ -256,6 +262,7 @@ internal static class DatabaseSchemaMigrator
         await transaction.CommitAsync(ct);
     }
 
+
     private static async Task<int> ReadSchemaVersionAsync(SqliteConnection connection, SqliteTransaction? transaction, CancellationToken ct)
     {
         await using var command = connection.CreateCommand();
@@ -263,6 +270,7 @@ internal static class DatabaseSchemaMigrator
         command.CommandText = "PRAGMA user_version;";
         return Convert.ToInt32(await command.ExecuteScalarAsync(ct));
     }
+
 
     private static async Task CheckForeignKeysAsync(SqliteConnection connection, SqliteTransaction? transaction, CancellationToken ct)
     {
@@ -273,6 +281,7 @@ internal static class DatabaseSchemaMigrator
         if (await reader.ReadAsync(ct))
             throw new InvalidDataException("An existing database relationship failed migration verification.");
     }
+
 
     private static void ValidateRollbackSlot(BackendStoragePaths paths, int sourceVersion)
     {
@@ -285,6 +294,7 @@ internal static class DatabaseSchemaMigrator
         if (previousSource != sourceVersion)
             throw new IOException("A previous upgrade's rollback files must be resolved before a later upgrade.");
     }
+
 
     private static async Task CheckpointWalAsync(
         SqliteConnection connection,
@@ -303,14 +313,17 @@ internal static class DatabaseSchemaMigrator
         }
     }
 
+
     private static bool HasSidecars(string path) =>
         Path.Exists($"{path}-wal") || Path.Exists($"{path}-shm") || Path.Exists($"{path}-journal");
+
 
     private static void RequireNoSidecars(string path)
     {
         if (HasSidecars(path))
             throw new IOException("The database still has journal or WAL files after closing its migration connection.");
     }
+
 
     private static void DeleteStagingArtifacts(BackendStoragePaths paths)
     {
@@ -323,6 +336,7 @@ internal static class DatabaseSchemaMigrator
         File.Delete($"{paths.SchemaMigrationConfigBackupPath}.tmp");
         File.Delete($"{paths.SchemaMigrationIntentPath}.tmp");
     }
+
 
     private static async Task WriteAndMoveAsync(string temporaryPath, string destinationPath,
         byte[] content, bool overwrite, CancellationToken ct)
@@ -338,6 +352,7 @@ internal static class DatabaseSchemaMigrator
         File.Move(temporaryPath, destinationPath, overwrite);
     }
 
+
     private static string FingerprintConfiguration(string path)
     {
         var bytes = DbConfigManager.ReadConfiguration(path, out _);
@@ -345,7 +360,9 @@ internal static class DatabaseSchemaMigrator
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }
 
+
     private static string Fingerprint(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+
 
     private static async Task<string> FingerprintFileAsync(string path, DatabaseMigrationStoragePolicy storage, CancellationToken ct)
     {
@@ -354,6 +371,7 @@ internal static class DatabaseSchemaMigrator
             64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
         return Convert.ToHexString(await SHA256.HashDataAsync(stream, ct));
     }
+
 
     private static PromotionIntent ReadIntent(BackendStoragePaths paths)
     {
@@ -368,12 +386,5 @@ internal static class DatabaseSchemaMigrator
             parts.Skip(3).Any(part => part.Length != 64 || part.Any(c => c is not (>= '0' and <= '9' or >= 'A' and <= 'F'))))
             throw new InvalidDataException("The schema migration intent is invalid.");
         return new PromotionIntent(source, target, parts[3], parts[4], parts[5], parts[6]);
-    }
-
-    private sealed record PromotionIntent(int SourceVersion, int TargetVersion, string SourceDatabase, string TargetDatabase,
-        string SourceConfiguration, string TargetConfiguration)
-    {
-        public string Encode() => FormattableString.Invariant(
-            $"PML-schema-intent-1\n{SourceVersion}\n{TargetVersion}\n{SourceDatabase}\n{TargetDatabase}\n{SourceConfiguration}\n{TargetConfiguration}");
     }
 }

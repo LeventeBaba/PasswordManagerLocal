@@ -87,7 +87,7 @@ public sealed class BackendTestHost : IDisposable
         sc.AddSingleton<IBackendExecutionProfileProvider>(executionProfileProvider);
         sc.AddSingleton<IDeviceEnrollmentAvailability>(executionProfileProvider);
         sc.AddSingleton<IDevicePresenceProbeService, DevicePresenceProbeService>();
-        sc.AddSingleton<DeviceOnlineStatusEvaluator>();
+        sc.AddSingleton<DeviceOnlineStatusEvaluationService>();
         sc.AddSingleton<IUnitOfWork, FakeUnitOfWork>();
         sc.AddSingleton<IUserSyncSnapshotRepository, FakeUserSyncSnapshotRepository>();
         sc.AddSingleton<IUserSyncStateRepository, FakeUserSyncStateRepository>();
@@ -102,10 +102,10 @@ public sealed class BackendTestHost : IDisposable
         sc.AddSingleton<IDeletedUserBarrierRepository, FakeDeletedUserBarrierRepository>();
         sc.AddSingleton<IUserMembershipAuthorizationService, UserMembershipAuthorizationService>();
         sc.AddSingleton<IUserSyncKeyResolverService, UserSyncKeyResolverService>();
-        sc.AddSingleton<IUserLifecycleCoordinator, UserLifecycleCoordinator>();
+        sc.AddSingleton<IUserLifecycleCoordinator, UserLifecycleCoordinatorService>();
         sc.AddSingleton<IInteractiveSessionStateService, InteractiveSessionStateService>();
         sc.AddSingleton<IInteractiveSessionLifetime>(sp => (IInteractiveSessionLifetime)sp.GetRequiredService<IInteractiveSessionStateService>());
-        sc.AddSingleton<IInteractiveUserDataStateAccessor, InteractiveUserDataStateAccessor>();
+        sc.AddSingleton<IInteractiveUserDataStateAccessor, InteractiveUserDataStateService>();
         sc.AddSingleton<FakeUserDataRecoveryCoordinator>();
         sc.AddSingleton<IUserDataRecoveryCoordinator>(sp => sp.GetRequiredService<FakeUserDataRecoveryCoordinator>());
         sc.AddSingleton<IUserControlOperationWriterService, FakeUserControlOperationWriterService>();
@@ -119,7 +119,7 @@ public sealed class BackendTestHost : IDisposable
             sc.AddSingleton<IUserDataBundleVerificationService, UserDataBundleVerificationService>();
             sc.AddSingleton<IUserSnapshotBatchVerificationService, UserSnapshotBatchVerificationService>();
             sc.AddSingleton<IUserDataBundleSyncService, UserDataBundleSyncService>();
-            sc.AddSingleton<IUserSnapshotMergeCoordinator, UserSnapshotMergeCoordinator>();
+            sc.AddSingleton<IUserSnapshotMergeCoordinator, UserSnapshotMergeCoordinatorService>();
         }
         else
         {
@@ -132,9 +132,9 @@ public sealed class BackendTestHost : IDisposable
         sc.AddSingleton<IUserLoginIdentityProjectionService, UserLoginIdentityProjectionService>();
         sc.AddSingleton<IUserLookupService, UserLookupService>();
         sc.AddSingleton<IUserDataReaderService, UserDataReaderService>();
-        sc.AddSingleton<IUserDataPersistenceValidator, UserDataPersistenceValidator>();
+        sc.AddSingleton<IUserDataPersistenceValidator, UserDataPersistenceValidationService>();
         sc.AddSingleton<IUserDataWriterService, UserDataWriterService>();
-        sc.AddSingleton<IUserTombstoneGarbageCollector, UserTombstoneGarbageCollector>();
+        sc.AddSingleton<IUserTombstoneGarbageCollector, UserTombstoneGarbageCollectionService>();
         sc.AddSingleton<IUserAccountDeletionCleanupService, FakeUserAccountDeletionCleanupService>();
         sc.AddSingleton<IUserDeletionService, UserDeletionService>();
         sc.AddSingleton<IUserProfileService, UserProfileService>();
@@ -171,8 +171,8 @@ public sealed class BackendTestHost : IDisposable
             sc.AddSingleton<FakeUserControlOperationInboxService>();
             sc.AddSingleton<IUserControlOperationInboxService>(sp => sp.GetRequiredService<FakeUserControlOperationInboxService>());
             sc.AddSingleton<IUserLoginPreparationService, UserLoginPreparationService>();
-            sc.AddSingleton<UserPostLoginWorkScheduler>();
-            sc.AddSingleton<IUserPostLoginWorkScheduler>(sp => sp.GetRequiredService<UserPostLoginWorkScheduler>());
+            sc.AddSingleton<UserPostLoginWorkSchedulerService>();
+            sc.AddSingleton<IUserPostLoginWorkScheduler>(sp => sp.GetRequiredService<UserPostLoginWorkSchedulerService>());
         }
 
         _sp = sc.BuildServiceProvider(new ServiceProviderOptions

@@ -41,6 +41,7 @@ internal static class DbConfigManager
         }
     }
 
+
     internal static string UnprotectDatabasePassword(ReadOnlySpan<byte> configuration, IKeyProtector protector)
     {
         byte[] keyBytes;
@@ -69,8 +70,10 @@ internal static class DbConfigManager
         }
     }
 
+
     internal static void SetConfigurationVersion(Span<byte> configuration, int version) =>
         BinaryPrimitives.WriteInt32LittleEndian(configuration.Slice(DbConfigVersionOffset, sizeof(int)), version);
+
 
     private static void CreateDbConfig(BackendStoragePaths paths, IKeyProtector protector)
     {
@@ -101,6 +104,7 @@ internal static class DbConfigManager
             CryptographicOperations.ZeroMemory(keyBytes);
         }
     }
+
 
     private static void WriteDbConfig(string path, byte[] protectedBlob)
     {
@@ -195,6 +199,7 @@ internal static class DbConfigManager
             // Keep a usable vault available; this path never allocates another staging file.
         }
     }
+
 
     private static void DeleteTemporaryConfigurations(string path)
     {

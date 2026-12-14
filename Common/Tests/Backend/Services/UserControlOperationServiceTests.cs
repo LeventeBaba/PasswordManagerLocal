@@ -38,7 +38,7 @@ public sealed class UserControlOperationServiceTests
         await database.Devices.AddAsync(authorDevice);
         await database.UserDevices.AddAsync(link);
         await database.UnitOfWork.FlushWritesAsync();
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var membership = new FakeUserMembershipAuthorizationService();
         var loginIdentities = new UserLoginIdentityProjectionService(
             database.Users,
@@ -122,7 +122,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -187,7 +187,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -240,7 +240,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -265,7 +265,7 @@ public sealed class UserControlOperationServiceTests
             new DeviceRepository(restartedSession),
             new UserDeviceRepository(restartedSession),
             new UserSyncSnapshotRepository(restartedSession),
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             restartedSession,
             new FakeUserMembershipAuthorizationService(),
@@ -311,7 +311,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(auth),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -408,7 +408,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -452,7 +452,7 @@ public sealed class UserControlOperationServiceTests
             database.UserMembershipAuthorizations,
             new FakeUserMembershipAuthorizationService(),
             identity,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             database.UnitOfWork);
         var envelope = await writer.CreateAppliedKeyEpochReplacementAsync(user, previousKeyEpoch: 1);
 

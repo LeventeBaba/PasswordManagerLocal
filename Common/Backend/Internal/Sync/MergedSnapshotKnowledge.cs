@@ -35,6 +35,7 @@ internal sealed class MergedSnapshotKnowledge(IUserRevisionKnowledgeRepository k
         }
     }
 
+
     private async Task UpsertMergedAsync(
         Guid userId,
         Guid originDeviceId,

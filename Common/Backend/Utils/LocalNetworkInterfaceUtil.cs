@@ -22,12 +22,14 @@ internal static class LocalNetworkInterfaceUtil
         return bytes.Length == 4 && !(bytes[0] == 169 && bytes[1] == 254);
     }
 
+
     public static bool IsOperationalForLocalNetwork(NetworkInterface networkInterface)
     {
         var status = networkInterface.OperationalStatus;
         return status == OperationalStatus.Up ||
                (OperatingSystem.IsAndroid() && status == OperationalStatus.Unknown);
     }
+
 
     public static IReadOnlyList<IPAddress> GetRoutedLocalAddressFallbacks()
     {
@@ -40,6 +42,7 @@ internal static class LocalNetworkInterfaceUtil
             .Distinct()
             .ToList();
     }
+
 
     private static void TryAddRoutedLocalAddress(IPEndPoint endpoint, ICollection<IPAddress> addresses)
     {

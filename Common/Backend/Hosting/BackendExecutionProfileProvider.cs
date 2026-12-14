@@ -66,6 +66,7 @@ internal sealed class BackendExecutionProfileProvider :
     void IBackendExecutionProfileProviderLifecycle.InitializeCurrent() =>
         Refresh(publishChange: false);
 
+
     void IBackendExecutionProfileProviderLifecycle.OpenEnrollmentAdmission()
     {
         lock (_stateLock)
@@ -78,11 +79,13 @@ internal sealed class BackendExecutionProfileProvider :
         }
     }
 
+
     void IBackendExecutionProfileProviderLifecycle.CloseEnrollmentAdmission()
     {
         lock (_stateLock)
             _enrollmentAdmissionOpen = false;
     }
+
 
     void IBackendExecutionProfileProviderLifecycle.StopPublishing()
     {
@@ -102,8 +105,10 @@ internal sealed class BackendExecutionProfileProvider :
         ProfileChanged = null;
     }
 
+
     private void HandleActiveReasonsChanged(object? sender, EventArgs args) =>
         Refresh(publishChange: true);
+
 
     private void Refresh(bool publishChange)
     {

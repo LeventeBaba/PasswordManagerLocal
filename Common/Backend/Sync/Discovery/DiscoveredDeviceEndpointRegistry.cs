@@ -22,6 +22,9 @@ public sealed class DiscoveredDeviceEndpointRegistry : IDiscoveredDeviceEndpoint
         _utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
     }
 
+
+
+
     public void AddOrUpdate(DiscoveredDeviceEndpoint endpoint)
     {
         if (endpoint is null)
@@ -33,6 +36,7 @@ public sealed class DiscoveredDeviceEndpointRegistry : IDiscoveredDeviceEndpoint
 
         _endpointsByFingerprint[fingerprint] = (Clone(endpoint), _utcNow());
     }
+
 
     public bool TryGetByFingerprint(string tlsFingerprint, out DiscoveredDeviceEndpoint? endpoint)
     {
@@ -53,6 +57,7 @@ public sealed class DiscoveredDeviceEndpointRegistry : IDiscoveredDeviceEndpoint
         return true;
     }
 
+
     public bool IsRecentlyDiscovered(string tlsFingerprint, TimeSpan maximumAge)
     {
         if (maximumAge <= TimeSpan.Zero)
@@ -68,14 +73,17 @@ public sealed class DiscoveredDeviceEndpointRegistry : IDiscoveredDeviceEndpoint
         return age >= TimeSpan.Zero && age <= maximumAge;
     }
 
+
     public bool TryRemove(string tlsFingerprint)
     {
         var fingerprint = FingerprintUtil.NormalizeOrEmpty(tlsFingerprint);
         return fingerprint.Length != 0 && _endpointsByFingerprint.TryRemove(fingerprint, out _);
     }
 
+
     public void Clear() =>
         _endpointsByFingerprint.Clear();
+
 
     private static DiscoveredDeviceEndpoint Clone(DiscoveredDeviceEndpoint endpoint) =>
         new()

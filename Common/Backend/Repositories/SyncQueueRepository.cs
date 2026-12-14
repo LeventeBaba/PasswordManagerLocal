@@ -16,7 +16,7 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
         ORDER BY q."QueueId"
         """;
 
-    private readonly Dictionary<(Guid SyncItemId, Guid DeviceId), PendingEnqueue> _pending = [];
+    private readonly Dictionary<(Guid SyncItemId, Guid DeviceId), PendingSyncQueueEnqueue> _pending = [];
     private readonly SqliteRowWriter<SyncQueueItem> _rows = new(session, "SyncQueueItems", 1,
     [
         (nameof(SyncQueueItem.QueueId), row => row.QueueId),
@@ -32,13 +32,16 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
             SELECT 1 FROM "SyncQueueItems" WHERE "SyncItemId" = $item AND "DeviceId" = $device AND "ProcessedAt" IS NULL
             """, ct, ("$item", syncItemId), ("$device", deviceId));
 
+
     public Task<bool> HasPendingForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "SyncQueueItems" WHERE "DeviceId" = $device AND "ProcessedAt" IS NULL""",
             ct, ("$device", deviceId));
 
+
     public Task<bool> HasPendingForSyncItemAsync(Guid syncItemId, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "SyncQueueItems" WHERE "SyncItemId" = $item AND "ProcessedAt" IS NULL""",
             ct, ("$item", syncItemId));
+
 
     public Task<bool> HasPendingForModelAsync(Guid modelId, SyncModelType modelType, CancellationToken ct = default) =>
         session.ExistsAsync("""
@@ -46,8 +49,10 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
             WHERE s."ModelId" = $id AND s."ModelType" = $type AND q."ProcessedAt" IS NULL
             """, ct, ("$id", modelId), ("$type", (byte)modelType));
 
+
     public async Task<SyncQueueItem?> GetNextPendingForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
         (await GetNextPendingBatchForDeviceAsync(deviceId, 1, ct)).SingleOrDefault();
+
 
     public async Task<IReadOnlyList<SyncQueueItem>> GetNextPendingBatchForDeviceAsync(
         Guid deviceId, int limit, CancellationToken ct = default)
@@ -59,9 +64,11 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
             ("$device", deviceId), ("$limit", limit));
     }
 
+
     public async Task<IReadOnlyList<SyncQueueItem>> ListPendingForDeviceWithItemsAsync(
         Guid deviceId, CancellationToken ct = default) =>
         await session.ReadAsync(PendingForDevice, ReadForWrite, ct, ("$device", deviceId));
+
 
     public Task EnqueueAsync(Guid syncItemId, Guid deviceId, CancellationToken ct = default) =>
         EnqueueAsync([new SyncQueueItem
@@ -71,6 +78,7 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
             EnqueuedAt = SyncQueueGeneration.Next()
         }], ct);
 
+
     public Task EnqueueAsync(IEnumerable<SyncQueueItem> items, CancellationToken ct = default)
     {
         foreach (var item in items.DistinctBy(item => (item.SyncItemId, item.DeviceId)))
@@ -78,11 +86,11 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
             ct.ThrowIfCancellationRequested();
             var pair = (item.SyncItemId, item.DeviceId);
             if (!_pending.TryGetValue(pair, out var row))
-                _pending.Add(pair, row = new PendingEnqueue());
+                _pending.Add(pair, row = new PendingSyncQueueEnqueue());
             if (session.GetPendingOperation(row) is null)
                 row.Id = item.Id;
 
-            session.StageRow(new SqliteMutation(typeof(SyncQueueItem), SqliteMutation.Operation.Insert, null, null, """
+            session.StageRow(new SqliteMutation(typeof(SyncQueueItem), SqliteMutationOperation.Insert, null, null, """
                 INSERT INTO "SyncQueueItems" ("Id", "SyncItemId", "DeviceId", "EnqueuedAt", "ProcessedAt")
                 VALUES ($id, $item, $device, $at, NULL)
                 ON CONFLICT ("DeviceId", "SyncItemId") DO UPDATE
@@ -95,6 +103,7 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
         }
         return Task.CompletedTask;
     }
+
 
     public async Task<bool> TryAcknowledgeAsync(Guid queueItemId, DateTimeOffset expectedEnqueuedAt,
         DateTimeOffset processedAt, CancellationToken ct = default)
@@ -109,13 +118,16 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
         return await command.ExecuteNonQueryAsync(ct) == 1;
     }
 
-    public void Update(SyncQueueItem item) => _rows.Stage(item, SqliteMutation.Operation.Update);
 
-    public void Delete(SyncQueueItem item) => _rows.Stage(item, SqliteMutation.Operation.Delete);
+    public void Update(SyncQueueItem item) => _rows.Stage(item, SqliteMutationOperation.Update);
+
+
+    public void Delete(SyncQueueItem item) => _rows.Stage(item, SqliteMutationOperation.Delete);
+
 
     private SyncQueueItem ReadForWrite(SqliteDataReader row)
     {
-        var syncItem = SyncItemRepository.ReadRow(row, 6);
+        var syncItem = SqliteRowReaders.ReadSyncItem(row, 6);
         var item = new SyncQueueItem
         {
             QueueId = row.GetInt64(0),
@@ -130,7 +142,8 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
         return _rows.Remember(item);
     }
 
-    private static async Task BindGenerationAsync(SqliteCommand write, CancellationToken ct)
+
+    private async Task BindGenerationAsync(SqliteCommand write, CancellationToken ct)
     {
         // The writer transaction serializes the indexed read and the pair upsert.
         var connection = (SqliteConnection)write.Connection!;
@@ -145,10 +158,5 @@ internal sealed class SyncQueueRepository(SqliteSession session) : ISyncQueueRep
         var previous = await rows.ReadAsync(ct) ? rows.UtcOffset(0) : (DateTimeOffset?)null;
         var proposed = (DateTimeOffset)write.Parameters["$at"].Value!;
         write.Parameters["$at"].Value = SyncQueueGeneration.Next(previous, proposed);
-    }
-
-    private sealed class PendingEnqueue
-    {
-        public Guid Id { get; set; }
     }
 }

@@ -32,7 +32,7 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
             item.Row.UserId == userId && item.Row.OriginDeviceId == originDeviceId &&
             item.Row.OriginInstanceId == originInstanceId && item.Row.UserKeyEpoch == userKeyEpoch);
         if (pending.Row is not null)
-            return pending.Operation == SqliteMutation.Operation.Delete ? null : pending.Row;
+            return pending.Operation == SqliteMutationOperation.Delete ? null : pending.Row;
 
         return await session.ReadSingleOrDefaultAsync($"""
             {Select} WHERE "UserId" = $user AND "OriginDeviceId" = $device
@@ -40,6 +40,7 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
             """, ReadForWrite, ct, ("$user", userId), ("$device", originDeviceId), ("$instance", originInstanceId),
             ("$epoch", userKeyEpoch));
     }
+
 
     public async Task<IReadOnlyList<UserRevisionKnowledge>> ListAsync(Guid userId, long userKeyEpoch, CancellationToken ct = default) =>
         await session.ReadAsync($"""
@@ -61,7 +62,7 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
             WHERE k."UserId" = $user AND k."UserKeyEpoch" = $epoch;
             """, row =>
         {
-            var knowledge = Read(row);
+            var knowledge = SqliteRowReaders.ReadUserRevisionKnowledge(row);
             var retained = row.IsDBNull(8) ? null : new UserSnapshotInventoryMetadata(
                 knowledge.UserId, knowledge.OriginDeviceId, knowledge.OriginInstanceId, knowledge.UserKeyEpoch,
                 row.GetInt64(8), row.GetInt64(9), (UserSyncSnapshotStatus)row.GetByte(10),
@@ -74,6 +75,7 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
             {Select} WHERE "UserId" = $user ORDER BY "OriginDeviceId", "OriginInstanceId", "UserKeyEpoch";
             """, ReadForWrite, ct, ("$user", userId));
 
+
     public async Task<IReadOnlyList<UserRevisionKnowledge>> ListForOriginAsync(Guid userId, Guid originDeviceId,
         Guid originInstanceId, CancellationToken ct = default) =>
         await session.ReadAsync($"""
@@ -81,32 +83,24 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
             ORDER BY "UserKeyEpoch";
             """, ReadForWrite, ct, ("$user", userId), ("$device", originDeviceId), ("$instance", originInstanceId));
 
+
     public Task AddAsync(UserRevisionKnowledge knowledge, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(knowledge, SqliteMutation.Operation.Insert);
+        _rows.Stage(knowledge, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserRevisionKnowledge knowledge) => _rows.Stage(knowledge, SqliteMutation.Operation.Update);
+
+    public void Update(UserRevisionKnowledge knowledge) => _rows.Stage(knowledge, SqliteMutationOperation.Update);
+
 
     public void DeleteRange(IEnumerable<UserRevisionKnowledge> knowledge)
     {
         foreach (var row in knowledge)
-            _rows.Stage(row, SqliteMutation.Operation.Delete);
+            _rows.Stage(row, SqliteMutationOperation.Delete);
     }
 
-    private UserRevisionKnowledge ReadForWrite(SqliteDataReader row) => _rows.Remember(Read(row));
 
-    internal static UserRevisionKnowledge Read(SqliteDataReader row) => new()
-    {
-        UserId = row.GetGuid(0),
-        OriginDeviceId = row.GetGuid(1),
-        OriginInstanceId = row.GetGuid(2),
-        UserKeyEpoch = row.GetInt64(3),
-        HighestMergedRevision = row.GetInt64(4),
-        HighestStoredRevision = row.GetInt64(5),
-        HighestStoredSnapshotHash = row.Blob(6),
-        LastUpdatedAtUtc = row.UtcOffset(7)
-    };
+    private UserRevisionKnowledge ReadForWrite(SqliteDataReader row) => _rows.Remember(SqliteRowReaders.ReadUserRevisionKnowledge(row));
 }
