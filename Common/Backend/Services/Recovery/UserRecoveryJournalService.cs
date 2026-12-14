@@ -14,8 +14,15 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Recovery;
 
 /// <summary>Temporary installation-local recovery journal; never exported or synchronized.</summary>
 public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
@@ -79,11 +86,13 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
         }
     }
 
+
     private byte[] AssociatedData(UserRecoveryJournal row) => Hashing.SHA256Hash(hash =>
     {
         hash.WriteString("PasswordManagerLocal.DeviceRecoveryJournal.v1");
         hash.Write(row.Id); hash.Write(row.UserId); hash.Write((int)row.State);
     });
+
 
     private async Task ProtectPayloadAsync(UserRecoveryJournal row, byte[] payload)
     {
@@ -96,6 +105,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
         row.EncryptedPayload = await AES256.EncryptAsync(payload, key, AssociatedData(row));
         row.PayloadHash = SHA256.HashData(payload);
     }
+
 
     private async Task<byte[]> ReadPayloadAsync(UserRecoveryJournal row)
     {
@@ -113,6 +123,7 @@ public sealed class UserRecoveryJournalService : IUserRecoveryJournalService
         }
         finally { CryptographicOperations.ZeroMemory(raw); }
     }
+
 
     private async Task VerifyPersistedPayloadAsync(Guid id, byte[] expected, CancellationToken ct)
     {

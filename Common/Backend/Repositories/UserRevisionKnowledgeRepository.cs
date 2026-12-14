@@ -48,6 +48,7 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
             ORDER BY "OriginDeviceId", "OriginInstanceId";
             """, ReadForWrite, ct, ("$user", userId), ("$epoch", userKeyEpoch));
 
+
     public async Task<IReadOnlyList<(UserRevisionKnowledge Knowledge, UserSnapshotInventoryMetadata? Retained)>> ListForInventoryAsync(
         Guid userId, long userKeyEpoch, CancellationToken ct = default) =>
         await session.ReadAsync("""
@@ -69,6 +70,7 @@ internal sealed class UserRevisionKnowledgeRepository(SqliteSession session) : I
                 row.Blob(11), row.Blob(12), row.NullableBlob(13));
             return (knowledge, retained);
         }, ct, ("$user", userId), ("$epoch", userKeyEpoch));
+
 
     public async Task<IReadOnlyList<UserRevisionKnowledge>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""

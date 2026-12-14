@@ -3,7 +3,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Internal.Devices;
 
 internal static class DeviceStorageQueries
 {

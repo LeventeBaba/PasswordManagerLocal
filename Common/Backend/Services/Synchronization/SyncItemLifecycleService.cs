@@ -2,8 +2,11 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 /// <summary>
 /// Owns synchronization-item coalescing, local model timestamps, and non-user tombstones.

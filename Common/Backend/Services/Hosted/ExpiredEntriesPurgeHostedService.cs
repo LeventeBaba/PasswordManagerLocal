@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using static PasswordManagerLocal.Common.Backend.Constants.EntryExpirationConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;

@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Sync;
 

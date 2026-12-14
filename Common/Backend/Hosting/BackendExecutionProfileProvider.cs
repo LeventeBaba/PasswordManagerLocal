@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Contracts.Runtime;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Backend.Hosting;
 

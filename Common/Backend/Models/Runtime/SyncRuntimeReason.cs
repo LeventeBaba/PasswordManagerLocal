@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Models;
+namespace PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 [Flags]
 public enum SyncRuntimeReason

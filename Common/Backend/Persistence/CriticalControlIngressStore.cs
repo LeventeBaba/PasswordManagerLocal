@@ -7,6 +7,8 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Contracts.Errors;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
@@ -67,6 +69,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         if (IsSuspended(userId)) throw new PendingSecurityOperationException();
     }
 
+
     public async Task<byte[]> RetainAsync(UserControlOperationEnvelope envelope, Guid transportPeerDeviceId, CancellationToken ct = default)
     {
         UserControlOperationEnvelopeUtil.ValidateStructureAndHash(envelope);
@@ -126,6 +129,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         finally { _writer.Release(); }
     }
 
+
     public Task DiscardAsync(byte[] envelopeHash, CancellationToken ct = default) =>
         DeleteAsync("EnvelopeHash = $hash", ct, ("$hash", envelopeHash));
 
@@ -166,6 +170,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         finally { _writer.Release(); }
     }
 
+
     public async Task<IReadOnlyList<byte[]>> ListKeysAsync(CancellationToken ct = default)
     {
         Initialize();
@@ -178,6 +183,7 @@ internal sealed class CriticalControlIngressStore(SqliteConnectionFactory connec
         while (await reader.ReadAsync(ct)) result.Add(reader.GetFieldValue<byte[]>(0));
         return result;
     }
+
 
     public async Task<CriticalControlIngressEntry?> ReadAsync(byte[] envelopeHash, CancellationToken ct = default)
     {

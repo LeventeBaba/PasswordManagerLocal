@@ -193,11 +193,13 @@ internal sealed class SessionBoundEndpoints : IEndpoints
         CancellationToken ct = default) =>
         _session.ExecuteAsync(endpoints => endpoints.RemovePasswordsAsync(token, passwordIds, ct));
 
+
     public Task<byte[]> GetUnsecurePasswordAsync(
         Guid token,
         Guid passwordId,
         CancellationToken ct = default) =>
         _session.ExecuteAsync(endpoints => endpoints.GetUnsecurePasswordAsync(token, passwordId, ct));
+
 
     public Task UpdatePasswordAsync(
         Guid token,

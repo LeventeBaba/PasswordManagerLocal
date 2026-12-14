@@ -2,7 +2,7 @@
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Responses;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 
 public interface IPasswordService
 {
@@ -16,11 +16,19 @@ public interface IPasswordService
 
 
     SecurePassword GetAndVerifyPasswordById(Guid passwordId, UserPasswordsData passwords);
+
+
     Task<byte[]> GetUnsecurePasswordAsync(Guid passwordId, UserPasswordsData passwords);
+
+
     Task UpdatePasswordAsync(UpdatePasswordRequest request, UserPasswordsData passwords);
 
 
     Task ExportPasswordsAsync(IReadOnlyList<Guid> passwordIds, UserPasswordsData sourcePasswords, UserPasswordsData targetPasswords);
+
+
     Task<byte[]> EncryptPasswordAsync(byte[] raw, UserPasswordsData passwords);
+
+
     Task<byte[]> DecryptPasswordAsync(byte[] password, UserPasswordsData passwords);
 }

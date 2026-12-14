@@ -9,8 +9,13 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class RevocationReceiptService(
     IRevocationReceiptRepository receipts,
@@ -136,6 +141,7 @@ public sealed class RevocationReceiptService(
         return result;
     }
 
+
     public async Task<IReadOnlyList<byte[]>> BuildRequestedAsync(IEnumerable<RevocationReceiptInventoryEntry> requests,
         IReadOnlySet<Guid> allowedOperations, CancellationToken ct = default)
     {
@@ -160,6 +166,7 @@ public sealed class RevocationReceiptService(
         }
         return result;
     }
+
 
     public async Task ObservePeerInventoryAsync(Guid peerDeviceId, IEnumerable<UserControlOperationUserInventory> inventory, CancellationToken ct = default)
     {
@@ -291,6 +298,7 @@ public sealed class RevocationReceiptService(
         }
     }
 
+
     private UserMembershipAuthorization[] BuildReceiptContext(UserControlOperationEnvelope operation,
         UserMembershipAuthorization[] known)
     {
@@ -327,6 +335,7 @@ public sealed class RevocationReceiptService(
         result.AddRange(known.Where(m => !result.Any(r => r.AuthorizationId == m.AuthorizationId)));
         return result.OrderBy(m => m.AuthorizationId).ToArray();
     }
+
 
     private async Task StageCustodyAsync(RevocationReceiptEvidence evidence, UserControlOperationEnvelope operation,
         UserMembershipAuthorization[] members, CancellationToken ct)

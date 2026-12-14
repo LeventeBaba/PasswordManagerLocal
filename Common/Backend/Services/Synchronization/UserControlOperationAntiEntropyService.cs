@@ -8,9 +8,12 @@ using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using System.Security.Cryptography;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 internal sealed class UserControlOperationAntiEntropyService : IUserControlOperationAntiEntropyService
 {
@@ -372,6 +375,7 @@ internal sealed class UserControlOperationAntiEntropyService : IUserControlOpera
         return row.ResultingMembershipEpoch <= bound.Membership && row.ResultingKeyEpoch <= bound.Key;
     }
 
+
     private (long Membership, long Key) GetHistoricalRelayBound(IEnumerable<UserControlOperation> rows, Guid peerDeviceId)
     {
         var operations = rows.ToArray();
@@ -389,6 +393,7 @@ internal sealed class UserControlOperationAntiEntropyService : IUserControlOpera
         }
         return (memberBound, keyBound);
     }
+
 
     private long GetHistoricalRevocationCutoff(IEnumerable<UserControlOperation> operations, Guid peerDeviceId)
     {

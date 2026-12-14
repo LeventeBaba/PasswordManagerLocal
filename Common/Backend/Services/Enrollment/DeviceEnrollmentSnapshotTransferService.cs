@@ -19,8 +19,12 @@ using System.Net;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 public sealed class DeviceEnrollmentSnapshotTransferService : IDeviceEnrollmentSnapshotTransferService
 {
@@ -37,6 +41,9 @@ public sealed class DeviceEnrollmentSnapshotTransferService : IDeviceEnrollmentS
         _syncTransport = syncTransport;
         _snapshotService = snapshotService;
     }
+
+
+
 
     public async Task<(bool Ok, DeviceEnrollmentErrorCode ErrorCode, string? Error)> SendAsync(EnrollmentEndpoint endpoint, string sessionId, byte[] secret, byte[] proof, DeviceEnrollmentSnapshot snapshot, CancellationToken ct = default)
     {

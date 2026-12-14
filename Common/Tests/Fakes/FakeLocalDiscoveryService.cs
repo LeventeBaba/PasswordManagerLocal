@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;
 

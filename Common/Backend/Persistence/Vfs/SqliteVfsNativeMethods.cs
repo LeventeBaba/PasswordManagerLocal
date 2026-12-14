@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace PasswordManagerLocal.Common.Backend.Persistence;
+namespace PasswordManagerLocal.Common.Backend.Persistence.Vfs;
 
 internal static unsafe class SqliteVfsNativeMethods
 {

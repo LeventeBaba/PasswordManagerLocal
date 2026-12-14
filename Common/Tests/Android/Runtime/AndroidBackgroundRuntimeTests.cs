@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Android.Runtime;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using static PasswordManagerLocal.Common.Tests.Android.Runtime.AndroidRuntimeServiceHostFixture;
 
 namespace PasswordManagerLocal.Common.Tests.Android.Runtime;

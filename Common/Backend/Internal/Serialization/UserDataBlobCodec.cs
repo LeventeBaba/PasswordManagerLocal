@@ -2,9 +2,9 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using System.Security.Cryptography;
 using System.Text.Json.Serialization.Metadata;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 internal static class UserDataBlobCodec
 {
@@ -87,6 +87,7 @@ internal static class UserDataBlobCodec
             throw;
         }
     }
+
 
     private static async Task<byte[]> EncryptChildAsync<T>(
         T value,

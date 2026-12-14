@@ -5,8 +5,10 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Utils;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 public static class RevocationDeliveryReceiptUtil
 {
@@ -66,6 +68,7 @@ public static class RevocationDeliveryReceiptUtil
             throw new InvalidDataException("The revocation receipt signature is invalid.");
     }
 
+
     // No clock or mutable transport fields: retries by an installation have one deterministic signed content.
     public static byte[] SigningBytes(RevocationDeliveryReceipt r)
     {
@@ -82,6 +85,7 @@ public static class RevocationDeliveryReceiptUtil
         return stream.ToArray();
     }
 
+
     public static byte[] Hash(RevocationDeliveryReceipt receipt)
     {
         Validate(receipt);
@@ -92,6 +96,7 @@ public static class RevocationDeliveryReceiptUtil
         return Hashing.SHA256Hash(stream.ToArray());
     }
 
+
     public static byte[] Serialize(RevocationDeliveryReceipt receipt)
     {
         Validate(receipt);
@@ -100,6 +105,7 @@ public static class RevocationDeliveryReceiptUtil
             throw new InvalidDataException("The revocation receipt is too large.");
         return bytes;
     }
+
 
     public static RevocationDeliveryReceipt Deserialize(ReadOnlySpan<byte> bytes)
     {

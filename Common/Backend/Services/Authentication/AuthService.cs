@@ -3,8 +3,10 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 
 public sealed class AuthService : IAuthService
 {

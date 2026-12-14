@@ -8,7 +8,6 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
@@ -16,6 +15,13 @@ using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
+using PasswordManagerLocal.Common.Backend;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using System.Text;
 
@@ -105,7 +111,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         }));
         services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
             new EnrollmentAwareFakeSyncRuntimeService(
-                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.IEnrollmentRuntimeState>())));
+                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment.IEnrollmentRuntimeState>())));
         services.Replace(ServiceDescriptor.Singleton<ILocalDiscoveryTransport>(discoveryTransport ?? new FakeLocalDiscoveryTransport()));
         services.AddSingleton<PeerPenaltyRecorder>();
         services.AddScoped<DeviceSecurityService>();

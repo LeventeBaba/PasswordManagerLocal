@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Contracts.Runtime;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 

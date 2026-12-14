@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
 namespace PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 

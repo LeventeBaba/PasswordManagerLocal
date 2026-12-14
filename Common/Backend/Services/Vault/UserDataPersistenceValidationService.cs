@@ -3,11 +3,12 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Constants;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 using static PasswordManagerLocal.Common.Backend.Constants.TombstoneConstants;
 using static PasswordManagerLocal.Common.Contracts.Validation.DataValidation;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Vault;
 
 /// <summary>
 /// Validates structural limits and cross-reference invariants before encrypted user data is persisted.

@@ -6,6 +6,12 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
 

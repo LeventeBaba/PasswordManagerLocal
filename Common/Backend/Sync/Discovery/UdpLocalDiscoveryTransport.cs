@@ -1,10 +1,10 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using System.Net;
 using System.Net.Sockets;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 
-namespace PasswordManagerLocal.Common.Backend.Services.Discovery;
+namespace PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
 internal sealed class UdpLocalDiscoveryTransport : ILocalDiscoveryTransport, ISyncRuntimeHealth, IDisposable
 {

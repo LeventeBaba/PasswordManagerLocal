@@ -3,6 +3,8 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 

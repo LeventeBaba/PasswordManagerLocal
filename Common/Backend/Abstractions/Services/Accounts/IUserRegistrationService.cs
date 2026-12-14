@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Contracts.Requests;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 
 public interface IUserRegistrationService
 {

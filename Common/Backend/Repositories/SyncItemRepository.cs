@@ -27,11 +27,13 @@ internal sealed class SyncItemRepository(SqliteSession session) : ISyncItemRepos
         session.ReadSingleOrDefaultAsync($"""{Select} WHERE s."Id" = $id;""",
             row => _rows.Remember(SqliteRowReaders.ReadSyncItem(row, 0)), ct, ("$id", id));
 
+
     public async Task<(bool found, SyncItem? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var row = await GetByIdAsync(id, ct);
         return (row is not null, row);
     }
+
 
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "SyncItems" WHERE "Id" = $id""", ct, ("$id", id));

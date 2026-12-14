@@ -66,6 +66,7 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         return _key.AsSpan();
     }
 
+
     internal byte[] ExportCopy()
     {
         ThrowIfDisposed();
@@ -73,6 +74,7 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         Buffer.BlockCopy(_key, 0, copy, 0, _key.Length);
         return copy;
     }
+
 
     public void Dispose()
     {
@@ -90,6 +92,7 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         if (_disposed)
             throw new ObjectDisposedException(nameof(EncryptionKey));
     }
+
 
     // === IEquatable and operators ===
 

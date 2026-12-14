@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 
@@ -79,6 +80,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         _pending.Add(new SqliteMutation(rowType, operation, userId, changes, sql, parameters));
     }
 
+
     public IEnumerable<(T Row, SqliteMutationOperation Operation)> GetPendingRows<T>() where T : class
     {
         foreach (var mutation in _pending)
@@ -87,6 +89,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
                 yield return (row, mutation.Kind);
         }
     }
+
 
     public SqliteMutationOperation? GetPendingOperation(object row) =>
         _pending.Find(mutation => ReferenceEquals(mutation.Row, row))?.Kind;

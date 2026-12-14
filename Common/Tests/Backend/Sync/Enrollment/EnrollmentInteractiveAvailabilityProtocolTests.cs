@@ -5,6 +5,8 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Tests.Fakes;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Enrollment;

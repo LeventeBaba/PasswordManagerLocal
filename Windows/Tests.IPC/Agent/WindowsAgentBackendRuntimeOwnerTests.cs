@@ -5,6 +5,7 @@ using PasswordManagerLocal.Common.Contracts.BackgroundSync;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;
 

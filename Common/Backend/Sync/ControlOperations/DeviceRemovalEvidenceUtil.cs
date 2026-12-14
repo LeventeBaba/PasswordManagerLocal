@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 /// <summary>Validates the complete removal projection before any membership row is changed.</summary>
 internal static class DeviceRemovalEvidenceUtil

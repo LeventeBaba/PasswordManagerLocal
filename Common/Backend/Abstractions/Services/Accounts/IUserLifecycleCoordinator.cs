@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 
 /// <summary>
 /// Serializes lifecycle-sensitive work for one user while allowing nested calls in the same

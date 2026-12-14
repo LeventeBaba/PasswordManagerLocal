@@ -11,6 +11,7 @@ using System.Text.Json;
 
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 

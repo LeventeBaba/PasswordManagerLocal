@@ -3,6 +3,8 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Vault;
 using System.Security.Cryptography;
 using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 

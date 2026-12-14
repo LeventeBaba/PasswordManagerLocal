@@ -11,7 +11,12 @@ using PasswordManagerLocal.Common.Backend.Utils;
 using System.Text.Json;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
-namespace PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 /// <summary>
 /// Removes encrypted deletion tombstones only after every installation that was authorized when

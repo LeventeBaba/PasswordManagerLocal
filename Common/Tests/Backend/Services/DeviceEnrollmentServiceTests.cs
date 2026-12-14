@@ -10,6 +10,8 @@ using PasswordManagerLocal.Common.Tests.Fakes;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;

@@ -9,10 +9,12 @@ using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 using PasswordManagerLocal.Common.Backend.Utils;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 
 using static PasswordManagerLocal.Common.Backend.Internal.Vault.VaultItemRules;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Vault;
 
 public sealed class CustomUserColorService : ICustomUserColorService
 {

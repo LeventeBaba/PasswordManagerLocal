@@ -10,10 +10,14 @@ using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using static PasswordManagerLocal.Common.Contracts.Constants.DataLengthConstants;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class NetworkDeltaProtocolService : INetworkDeltaProtocolService
 {

@@ -29,6 +29,7 @@ public sealed class DeletedPasswordData : IntegrityCheckableBase, IDisposable
         GC.SuppressFinalize(this);
     }
 
+
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>
         {

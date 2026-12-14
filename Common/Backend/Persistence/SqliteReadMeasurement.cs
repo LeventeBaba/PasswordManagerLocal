@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Repositories;
+namespace PasswordManagerLocal.Common.Backend.Persistence;
 
 internal sealed class SqliteReadMeasurement
 {
@@ -28,6 +28,7 @@ internal sealed class SqliteReadMeasurement
             Active.Value = previous;
         }
     }
+
 
     internal void RecordRead(int rows)
     {

@@ -14,8 +14,16 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
 using static PasswordManagerLocal.Common.Contracts.Validation.DataValidation;
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Internal.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Devices;
 
 public sealed class UserDeviceDisconnectionService : IUserDeviceDisconnectionService
 {

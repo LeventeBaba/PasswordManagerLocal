@@ -2,6 +2,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;
 

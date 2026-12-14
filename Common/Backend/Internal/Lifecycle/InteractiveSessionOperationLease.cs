@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Lifecycle;
 

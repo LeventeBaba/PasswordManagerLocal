@@ -6,7 +6,11 @@ public interface IGenericRepository<T> where T : class
 
 
     Task<T?> GetByIdAsync(Guid id, CancellationToken ct = default);
+
+
     Task<(bool found, T? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default);
+
+
     Task AddAsync(T entity, CancellationToken ct = default);
 
 

@@ -1,11 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 using PasswordManagerLocal.Common.Backend.Utils;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
-using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Tombstones;
 

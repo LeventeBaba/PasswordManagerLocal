@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 internal static class UserDataBundleCopy
 {

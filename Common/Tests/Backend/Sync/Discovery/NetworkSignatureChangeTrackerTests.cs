@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
+using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 

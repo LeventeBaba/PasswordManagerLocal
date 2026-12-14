@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 public interface ISyncTransportClientService
 {

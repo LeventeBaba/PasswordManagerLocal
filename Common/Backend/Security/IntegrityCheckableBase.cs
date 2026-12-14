@@ -10,6 +10,7 @@ public abstract class IntegrityCheckableBase : IIntegrityCheckable
 
     public abstract byte[] CalculateIntegrityHash();
 
+
     public virtual bool IsIntegrityValid()
     {
         if (IntegrityHash.Length != CryptographyConstants.Sha256HashSizeInBytes)

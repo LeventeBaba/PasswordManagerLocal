@@ -7,8 +7,11 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Revocation;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 /// <summary>Derives delivery obligations from the original signed historical declaration, never current links or transport ACKs.</summary>
 public sealed class RevocationDeliveryService(IRevocationReceiptRepository evidence, IUserControlOperationRepository operations,

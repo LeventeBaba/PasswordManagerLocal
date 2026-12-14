@@ -13,6 +13,11 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

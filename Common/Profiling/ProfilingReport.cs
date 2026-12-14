@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Repositories;
+using PasswordManagerLocal.Common.Backend.Persistence;
 
 namespace PasswordManagerLocal.Common.Profiling;
 

@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Contracts.Errors;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 /// <summary>Limits bytes crossing a codec boundary, including decompressed data and trailing input.</summary>
 internal sealed class CapacityLimitedStream(Stream inner, long capacity, bool leaveOpen = true) : Stream

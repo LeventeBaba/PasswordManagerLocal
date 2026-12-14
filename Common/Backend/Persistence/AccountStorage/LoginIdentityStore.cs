@@ -1,8 +1,7 @@
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Backend.Persistence;
 
-namespace PasswordManagerLocal.Common.Backend.Repositories;
+namespace PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
 
 internal sealed class LoginIdentityStore(SqliteSession session)
 {

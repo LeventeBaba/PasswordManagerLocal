@@ -6,8 +6,10 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Recovery;
 using System.Text;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 

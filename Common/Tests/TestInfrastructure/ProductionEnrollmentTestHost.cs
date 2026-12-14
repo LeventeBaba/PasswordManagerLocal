@@ -4,11 +4,19 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
+using PasswordManagerLocal.Common.Backend;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using System.Text;
 
@@ -79,7 +87,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
         }));
         services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
             new EnrollmentAwareFakeSyncRuntimeService(
-                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.IEnrollmentRuntimeState>())));
+                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment.IEnrollmentRuntimeState>())));
         services.Replace(ServiceDescriptor.Singleton<IDeviceSyncTaskService, FakeDeviceSyncTaskService>());
         services.Replace(ServiceDescriptor.Singleton<ILocalDiscoveryTransport>(new FakeLocalDiscoveryTransport()));
 

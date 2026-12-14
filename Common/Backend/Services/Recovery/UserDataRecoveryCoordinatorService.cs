@@ -14,7 +14,13 @@ using System.Text.Json;
 
 using PasswordManagerLocal.Common.Backend.Internal.Recovery;
 using PasswordManagerLocal.Common.Backend.Sync.Recovery;
-namespace PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+namespace PasswordManagerLocal.Common.Backend.Services.Recovery;
 
 /// <summary>
 /// Reconstructs an unhealthy local canonical user row only from freshly authenticated,
@@ -117,6 +123,7 @@ public sealed class UserDataRecoveryCoordinatorService : IUserDataRecoveryCoordi
             ct);
     }
 
+
     public Task<byte[]?> TryResolvePasswordSaltAsync(Guid userId, CancellationToken ct = default)
     {
         if (userId == Guid.Empty)
@@ -127,6 +134,7 @@ public sealed class UserDataRecoveryCoordinatorService : IUserDataRecoveryCoordi
             token => TryResolvePasswordSaltUnderLifecycleAsync(userId, token),
             ct);
     }
+
 
     private async Task<byte[]?> TryResolvePasswordSaltUnderLifecycleAsync(
         Guid userId,
@@ -192,6 +200,7 @@ public sealed class UserDataRecoveryCoordinatorService : IUserDataRecoveryCoordi
             System.Security.Cryptography.CryptographicOperations.ZeroMemory(salt);
         return null;
     }
+
 
     private async Task<UserDataRecoveryResult> TryRecoverUnderLifecycleAsync(
         Guid userId,
@@ -809,6 +818,7 @@ public sealed class UserDataRecoveryCoordinatorService : IUserDataRecoveryCoordi
         catch { _uow.DiscardPendingWrites(); }
     }
 
+
     private byte[] CaptureLocalIdentity() => Hashing.SHA256Hash(hash =>
     {
         hash.Write(_identity.IsInitialized);
@@ -819,6 +829,7 @@ public sealed class UserDataRecoveryCoordinatorService : IUserDataRecoveryCoordi
         hash.WriteString(_identity.FingerprintHex);
         hash.Write((byte)_identity.DeviceType);
     });
+
 
     private async Task RecordPreparationConflictAsync(Guid userId, string diagnosticCode, bool deterministic, CancellationToken ct)
     {

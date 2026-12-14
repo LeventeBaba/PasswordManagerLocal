@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Contracts.Errors;
 
-namespace PasswordManagerLocal.Common.Backend.Persistence;
+namespace PasswordManagerLocal.Common.Backend.Persistence.Migrations;
 
 /// <summary>Finite copy admission and a conservative free-space check for schema upgrades.</summary>
 internal sealed class DatabaseMigrationStoragePolicy

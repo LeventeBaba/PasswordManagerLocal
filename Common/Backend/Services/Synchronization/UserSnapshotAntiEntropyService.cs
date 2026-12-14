@@ -11,10 +11,16 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 /// <summary>
 /// Builds compact stored/merged inventories and serves exact immutable user snapshots.
@@ -708,8 +714,10 @@ public sealed class UserSnapshotAntiEntropyService : IUserSnapshotAntiEntropySer
 
     private Guid ParseUserId(UserSnapshotUserInventory user) => ParseGuid(user.UserId, "user");
 
+
     private (Guid OriginDeviceId, Guid OriginInstanceId, long KeyEpoch) ParseRevisionKey(UserSnapshotRevisionInventory entry) =>
         (ParseGuid(entry.OriginDeviceId, "origin device"), ParseGuid(entry.OriginInstanceId, "origin instance"), entry.UserKeyEpoch);
+
 
     private Guid ParseGuid(string value, string fieldName)
     {

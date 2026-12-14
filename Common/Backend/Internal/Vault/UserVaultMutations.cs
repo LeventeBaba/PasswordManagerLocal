@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using System.Runtime.CompilerServices;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Vault;

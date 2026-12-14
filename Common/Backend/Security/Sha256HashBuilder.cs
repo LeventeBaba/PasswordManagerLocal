@@ -130,12 +130,14 @@ public sealed class Sha256HashBuilder : IDisposable
         }
     }
 
+
     public byte[] GetHashAndReset()
     {
         EnsureWritable();
         _finalized = true;
         return _hash.GetHashAndReset();
     }
+
 
     public void Dispose()
     {

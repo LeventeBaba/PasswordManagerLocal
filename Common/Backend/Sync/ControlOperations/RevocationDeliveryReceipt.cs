@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Models;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 /// <summary>Original installation evidence; the forwarding peer is never the acknowledging identity.</summary>
 public sealed class RevocationDeliveryReceipt

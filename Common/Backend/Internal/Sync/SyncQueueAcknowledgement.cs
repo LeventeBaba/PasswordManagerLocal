@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Internal.Sync;
 
 internal static class SyncQueueAcknowledgement
 {

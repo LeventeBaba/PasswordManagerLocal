@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using System.Collections.Concurrent;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;

@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 using static PasswordManagerLocal.Common.Contracts.Constants.DataLengthConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Utils;

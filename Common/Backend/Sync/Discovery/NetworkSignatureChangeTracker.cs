@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
+namespace PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
 /// <summary>
 /// Tracks the last successfully applied networking configuration independently of

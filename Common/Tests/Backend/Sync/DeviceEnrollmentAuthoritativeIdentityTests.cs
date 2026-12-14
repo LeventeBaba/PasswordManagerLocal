@@ -11,6 +11,7 @@ using System.Text;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync;
 

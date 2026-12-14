@@ -2,11 +2,12 @@ using PasswordManagerLocal.Common.Backend.Internal.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using static PasswordManagerLocal.Common.Backend.Constants.TokenConstants;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 
 public sealed class KeyVaultService : IKeyVaultService
 {

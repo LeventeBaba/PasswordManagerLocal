@@ -8,13 +8,14 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Devices;
 
 public sealed class DeviceIdentityService : IDeviceIdentityService
 {
@@ -456,7 +457,6 @@ public sealed class DeviceIdentityService : IDeviceIdentityService
             : X509KeyStorageFlags.EphemeralKeySet;
 
 
-
     private (X509Certificate2 Cert, byte[] PfxBytes) CreateCertificateAndPfx()
     {
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -496,8 +496,6 @@ public sealed class DeviceIdentityService : IDeviceIdentityService
 
         return (cert, pfx);
     }
-
-
 
 
     private SubjectAlternativeNameBuilder BuildSan()

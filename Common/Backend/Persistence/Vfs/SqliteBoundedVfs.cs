@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Contracts.Errors;
 
-namespace PasswordManagerLocal.Common.Backend.Persistence;
+namespace PasswordManagerLocal.Common.Backend.Persistence.Vfs;
 
 /// <summary>
 /// A file-I/O shim BELOW SQLite3MC's encryption shim. Native writes, including commit,

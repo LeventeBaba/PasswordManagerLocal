@@ -10,6 +10,7 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Persistence.Migrations;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 

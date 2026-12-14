@@ -2,8 +2,9 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class UserSyncFaultService : IUserSyncFaultService
 {
@@ -143,6 +144,9 @@ public sealed class UserSyncFaultService : IUserSyncFaultService
         CancellationToken ct = default) =>
         _faults.HasTerminalOriginFaultAsync(userId, originDeviceId, originInstanceId, keyEpoch, ct);
 
+
     private byte[] CopyHash(byte[] value) => value.Length == 0 ? [] : value.ToArray();
+
+
     private string Limit(string value, int length) => value.Length <= length ? value : value[..length];
 }

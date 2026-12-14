@@ -3,7 +3,7 @@ using PasswordManagerLocal.Common.Contracts.Responses;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 
 public interface IDeviceEnrollmentService
 {
@@ -20,6 +20,8 @@ public interface IDeviceEnrollmentService
 
 
     Task<DeviceEnrollmentInfoResponse> GetIncomingEnrollmentInfoAsync(string sessionId, byte[] codeProof, CancellationToken ct = default);
+
+
     Task<(bool Ok, DeviceEnrollmentErrorCode ErrorCode, string? Error)> CompleteIncomingEnrollmentAsync(
         string sessionId,
         byte[] codeProof,

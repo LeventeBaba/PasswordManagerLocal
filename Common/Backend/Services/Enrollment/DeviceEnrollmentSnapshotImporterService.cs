@@ -13,7 +13,16 @@ using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
-namespace PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
+namespace PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 /// <summary>
 /// Validates an authoritative enrollment graph before persistence, preserves the target installation's

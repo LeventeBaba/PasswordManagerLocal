@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Windows.Ipc.Validation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Runtime;

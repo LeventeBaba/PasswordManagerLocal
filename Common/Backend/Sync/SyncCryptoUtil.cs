@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -186,7 +188,6 @@ public static class SyncCryptoUtil
         });
 
 
-
     public static byte[] CalculateDeviceHash(DeviceSyncPayload payload, long timestamp) =>
         Hashing.SHA256Hash(hash =>
         {
@@ -209,7 +210,6 @@ public static class SyncCryptoUtil
             foreach (var userId in payload.UserIds.Where(id => id != Guid.Empty).Distinct().OrderBy(id => id))
                 hash.Write(userId);
         });
-
 
 
     public static void WriteString(BinaryWriter writer, string? value)

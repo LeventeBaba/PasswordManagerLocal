@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Sync.Versioning;
 
 public sealed class SyncVersionStampComparer : IComparer<SyncVersionStamp>, IEqualityComparer<SyncVersionStamp>
 {

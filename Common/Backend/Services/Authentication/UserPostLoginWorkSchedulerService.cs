@@ -1,7 +1,8 @@
 using PasswordManagerLocal.Common.Backend.Internal.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 
 /// <summary>
 /// Coalesced, metadata-only work. Durable pending snapshots remain the recovery source of truth.

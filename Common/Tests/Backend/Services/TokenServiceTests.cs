@@ -4,6 +4,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
 using PasswordManagerLocal.Common.Contracts.Notifications;
 using static PasswordManagerLocal.Common.Backend.Constants.TokenConstants;
 

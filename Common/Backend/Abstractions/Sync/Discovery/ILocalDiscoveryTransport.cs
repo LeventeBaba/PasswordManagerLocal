@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using System.Net;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 
 internal interface ILocalDiscoveryTransport
 {

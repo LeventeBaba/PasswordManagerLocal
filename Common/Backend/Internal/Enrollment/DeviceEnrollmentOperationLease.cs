@@ -1,4 +1,6 @@
-namespace PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
+
+namespace PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 
 internal sealed class DeviceEnrollmentOperationLease : IDisposable
 {

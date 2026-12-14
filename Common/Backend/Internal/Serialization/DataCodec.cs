@@ -1,10 +1,11 @@
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Utils;
 using System.Buffers;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 internal static class DataCodec
 {
@@ -57,6 +58,7 @@ internal static class DataCodec
             throw;
         }
     }
+
 
     private static async Task EncryptFromPipeAsync(ChannelStream producer, Stream output, EncryptionKey key,
         byte[]? associatedData, int frameSize)

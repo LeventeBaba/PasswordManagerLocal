@@ -3,7 +3,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using System.Collections.Concurrent;
 
 using PasswordManagerLocal.Common.Backend.Internal.Lifecycle;
-namespace PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+namespace PasswordManagerLocal.Common.Backend.Services.Accounts;
 
 /// <summary>
 /// Reference-counted keyed lifecycle execution. The callback form keeps the async-flow context

@@ -3,6 +3,9 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;

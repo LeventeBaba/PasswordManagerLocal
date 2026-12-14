@@ -4,8 +4,10 @@ using PasswordManagerLocal.Common.Backend.Models;
 using System.Threading;
 
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class SyncDeviceIdentityService : ISyncDeviceIdentityService, IDisposable
 {

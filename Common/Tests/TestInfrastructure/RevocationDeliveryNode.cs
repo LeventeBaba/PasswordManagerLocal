@@ -1,6 +1,9 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
@@ -26,7 +29,7 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         Inbox = new(Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices, Db.UserSyncSnapshots,
             _lifecycle, new FakeInteractiveSessionStateService(new FakeAuthService()), Db.UnitOfWork, membership,
             Db.UserMembershipAuthorizations, identity, new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
-            new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Repositories.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
+            new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Persistence.AccountStorage.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
             revocationReceipts: Receipts);
         Writer = new(Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices,
             Db.UserMembershipAuthorizations, membership, identity, _lifecycle, Db.UnitOfWork, revocationReceipts: Receipts);
@@ -58,7 +61,7 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         var operation = await Writer.CreateAppliedAccountDeletionUnderLifecycleAsync(user);
         var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation.OperationPayload);
         await Db.DeletedUserBarriers.AddAsync(DeletedUserBarrierUtil.Create(operation, payload, DateTimeOffset.UtcNow));
-        await new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Repositories.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users)
+        await new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Persistence.AccountStorage.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users)
             .DeleteCanonicalAndPendingStateAsync(user.UId);
         await Receipts.StageAppliedAsync(operation); await Db.UnitOfWork.FlushWritesAsync(); await transaction.CommitAsync();
         return operation;

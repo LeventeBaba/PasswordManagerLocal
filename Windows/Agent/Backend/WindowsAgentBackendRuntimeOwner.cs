@@ -5,6 +5,7 @@ using PasswordManagerLocal.Windows.Backend;
 using PasswordManagerLocal.Common.Contracts.Runtime;
 using PasswordManagerLocal.Common.Contracts.BackgroundSync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Windows.Agent.Backend;
 

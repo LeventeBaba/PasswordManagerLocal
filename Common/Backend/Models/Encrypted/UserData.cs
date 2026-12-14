@@ -44,6 +44,7 @@ public sealed class UserData : IntegrityCheckableBase, IDisposable
         _disposed = true;
     }
 
+
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>
         {

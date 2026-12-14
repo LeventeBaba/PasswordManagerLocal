@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 
 public interface IDeviceEnrollmentLocalLinkService
 {

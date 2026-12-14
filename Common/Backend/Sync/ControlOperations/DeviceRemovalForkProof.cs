@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 /// <summary>Two immutable signed publications bound into an explicitly authorized removal.</summary>
 public sealed class DeviceRemovalForkProof

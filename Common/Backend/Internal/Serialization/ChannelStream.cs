@@ -1,7 +1,7 @@
 ﻿using System.Buffers;
 using System.Threading.Channels;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 internal sealed class ChannelStream : Stream
 {

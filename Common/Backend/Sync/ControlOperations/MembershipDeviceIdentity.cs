@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Security;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 internal static class MembershipDeviceIdentity
 {

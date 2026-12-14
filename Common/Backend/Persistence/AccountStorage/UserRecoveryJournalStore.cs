@@ -1,9 +1,9 @@
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Repositories;
 
-namespace PasswordManagerLocal.Common.Backend.Repositories;
+namespace PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
 
 internal sealed class UserRecoveryJournalStore(SqliteSession session) : IUserRecoveryJournalStore
 {
@@ -63,11 +63,13 @@ internal sealed class UserRecoveryJournalStore(SqliteSession session) : IUserRec
             SELECT {LocalUserDeviceRepository.Projection} FROM "LocalUserDevices" lu WHERE lu."UserId" = $user;
             """, SqliteRowReaders.ReadLocalUserDevice, ct, ("$user", userId));
 
+
     public Task<byte[]?> ReadActiveSigningKeyAsync(Guid userId, Guid deviceId, Guid originInstanceId, CancellationToken ct) =>
         session.ReadSingleOrDefaultAsync("""
             SELECT "SignPublicKey" FROM "UserMembershipAuthorizations"
             WHERE "UserId" = $user AND "DeviceId" = $device AND "OriginInstanceId" = $instance AND "IsActive" = 1;
             """, row => row.Blob(0), ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId));
+
 
     public async Task<IReadOnlyList<Guid>> ListActiveDeviceIdsAsync(Guid userId, CancellationToken ct) =>
         await session.ReadAsync("""
@@ -91,12 +93,14 @@ internal sealed class UserRecoveryJournalStore(SqliteSession session) : IUserRec
             """, SqliteRowReaders.ReadUserRevisionKnowledge, ct, ("$user", userId), ("$device", deviceId),
             ("$instance", originInstanceId), ("$epoch", keyEpoch));
 
+
     public Task<byte[]?> ReadRejectedOperationHashAsync(Guid userId, Guid operationId, CancellationToken ct) =>
         session.ReadSingleOrDefaultAsync("""
             SELECT "OperationHash" FROM "UserControlOperations"
             WHERE "UserId" = $user AND "OperationId" = $operation AND "Status" = $rejected;
             """, row => row.Blob(0), ct, ("$user", userId), ("$operation", operationId),
             ("$rejected", (byte)UserControlOperationStatus.Rejected));
+
 
     private static UserRecoveryJournal Read(SqliteDataReader row) => new()
     {

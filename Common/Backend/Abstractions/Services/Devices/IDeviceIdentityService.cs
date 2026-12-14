@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using System.Security.Cryptography.X509Certificates;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 
 public interface IDeviceIdentityService
 {
@@ -17,7 +17,11 @@ public interface IDeviceIdentityService
     Guid OriginInstanceId { get; }
     string DeviceIdHex { get; }
     byte[] Sign(ReadOnlySpan<byte> data);
+
+
     byte[] EncryptForDevice(byte[] plaintext, byte[] recipientAgreementPublicKey, byte[] associatedData, out byte[] ephemeralPublicKey, out byte[] nonce, out byte[] tag);
+
+
     byte[] DecryptFromDevice(byte[] ciphertext, byte[] senderEphemeralPublicKey, byte[] nonce, byte[] tag, byte[] associatedData);
 
     X509Certificate2 Certificate { get; }

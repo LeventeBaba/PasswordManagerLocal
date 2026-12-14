@@ -8,7 +8,7 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Security.Cryptography;
 using System.Text.Json;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Recovery;
 

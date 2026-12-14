@@ -4,7 +4,8 @@ using System.Collections.Concurrent;
 using System.Threading.Channels;
 
 using PasswordManagerLocal.Common.Backend.Sync.Recovery;
-namespace PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+namespace PasswordManagerLocal.Common.Backend.Services.Recovery;
 
 public sealed class UserDataRecoverySchedulerService : IUserDataRecoveryScheduler
 {

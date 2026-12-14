@@ -3,8 +3,9 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 /// <summary>Verifies frozen, receipt-only historical identities and cutoffs without restoring them into live authority.</summary>
 internal static class RevocationDeliveryHistoryUtil
@@ -112,6 +113,7 @@ internal static class RevocationDeliveryHistoryUtil
         }
         return required;
     }
+
 
     private static bool SameDeclaredIdentity(AccountDeletionKnownMember a, AccountDeletionKnownMember b) =>
         a.AuthorizationId == b.AuthorizationId && a.DeviceId == b.DeviceId && a.OriginInstanceId == b.OriginInstanceId &&

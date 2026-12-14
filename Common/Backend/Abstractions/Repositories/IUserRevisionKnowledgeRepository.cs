@@ -8,8 +8,12 @@ public interface IUserRevisionKnowledgeRepository
 
 
     Task<IReadOnlyList<UserRevisionKnowledge>> ListAsync(Guid userId, long userKeyEpoch, CancellationToken ct = default);
+
+
     Task<IReadOnlyList<(UserRevisionKnowledge Knowledge, UserSnapshotInventoryMetadata? Retained)>> ListForInventoryAsync(
         Guid userId, long userKeyEpoch, CancellationToken ct = default);
+
+
     Task<IReadOnlyList<UserRevisionKnowledge>> ListForUserAsync(Guid userId, CancellationToken ct = default);
 
 

@@ -5,9 +5,12 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync.Compatibility;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 using System.Text.Json;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 public static class UserControlOperationEnvelopeUtil
 {
@@ -63,6 +66,7 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The control-operation signature is invalid.");
     }
 
+
     public static byte[] Serialize(UserControlOperationEnvelope envelope)
     {
         ValidateStructureAndHash(envelope);
@@ -73,6 +77,7 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The control-operation envelope size is invalid.");
         return serialized;
     }
+
 
     public static UserControlOperationEnvelope Deserialize(ReadOnlySpan<byte> bytes)
     {
@@ -87,6 +92,7 @@ public static class UserControlOperationEnvelopeUtil
         return envelope;
     }
 
+
     public static byte[] SerializeKeyEpochReplacementPayload(KeyEpochReplacementPayload payload)
     {
         ValidateKeyEpochReplacementPayload(payload);
@@ -97,6 +103,7 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The key-epoch replacement payload size is invalid.");
         return bytes;
     }
+
 
     public static KeyEpochReplacementPayload DeserializeKeyEpochReplacementPayload(ReadOnlySpan<byte> bytes)
     {
@@ -203,6 +210,7 @@ public static class UserControlOperationEnvelopeUtil
         return bytes;
     }
 
+
     public static DeviceAdditionPayload DeserializeDeviceAdditionPayload(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length == 0 || bytes.Length > SyncConstants.MaxUserControlOperationPayloadBytes)
@@ -213,6 +221,7 @@ public static class UserControlOperationEnvelopeUtil
         return payload;
     }
 
+
     public static byte[] SerializeDeviceRemovalPayload(DeviceRemovalPayload payload)
     {
         ValidateDeviceRemovalPayload(payload);
@@ -221,6 +230,7 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The device-removal payload size is invalid.");
         return bytes;
     }
+
 
     public static DeviceRemovalPayload DeserializeDeviceRemovalPayload(ReadOnlySpan<byte> bytes)
     {
@@ -232,6 +242,7 @@ public static class UserControlOperationEnvelopeUtil
         return payload;
     }
 
+
     public static byte[] SerializeAccountDeletionPayload(AccountDeletionPayload payload)
     {
         ValidateAccountDeletionPayload(payload);
@@ -240,6 +251,7 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The account-deletion payload size is invalid.");
         return bytes;
     }
+
 
     public static AccountDeletionPayload DeserializeAccountDeletionPayload(ReadOnlySpan<byte> bytes) =>
         DecodeAccountDeletionPayload(bytes, legacy: false);
@@ -424,6 +436,7 @@ public static class UserControlOperationEnvelopeUtil
             throw new InvalidDataException("The device-removal payload integrity hash is invalid.");
     }
 
+
     private static byte[] CalculateAccountDeletionMembershipHistoryHash(IEnumerable<AccountDeletionKnownMember> members)
     {
         using var stream = new MemoryStream();
@@ -454,6 +467,7 @@ public static class UserControlOperationEnvelopeUtil
         return Hashing.SHA256Hash(stream.ToArray());
     }
 
+
     private static byte[] CalculateAccountDeletionPayloadIntegrityHash(AccountDeletionPayload payload)
     {
         using var stream = new MemoryStream();
@@ -467,6 +481,7 @@ public static class UserControlOperationEnvelopeUtil
         return Hashing.SHA256Hash(stream.ToArray());
     }
 
+
     private static byte[] CalculateDeviceAdditionPayloadIntegrityHash(DeviceAdditionPayload payload)
     {
         using var stream = new MemoryStream();
@@ -478,6 +493,7 @@ public static class UserControlOperationEnvelopeUtil
         writer.Write(SyncIdentityUtil.NormalizeFingerprint(payload.TlsCertFingerprint)); writer.Write((byte)payload.DeviceType);
         return Hashing.SHA256Hash(stream.ToArray());
     }
+
 
     private static byte[] CalculateDeviceRemovalPayloadIntegrityHash(DeviceRemovalPayload payload)
     {
@@ -507,7 +523,9 @@ public static class UserControlOperationEnvelopeUtil
         return Hashing.SHA256Hash(stream.ToArray());
     }
 
+
     internal static bool IsLegacy(UserControlOperationEnvelope envelope) => envelope.FormatVersion is null;
+
 
     public static byte[] CalculateOperationHash(UserControlOperationEnvelope envelope)
     {
@@ -534,6 +552,7 @@ public static class UserControlOperationEnvelopeUtil
         return Hashing.SHA256Hash(stream.ToArray());
     }
 
+
     private static byte[] BuildSignatureBytes(UserControlOperationEnvelope envelope)
     {
         using var stream = new MemoryStream();
@@ -547,6 +566,7 @@ public static class UserControlOperationEnvelopeUtil
         SyncCryptoUtil.WriteBytes(writer, envelope.OperationHash);
         return stream.ToArray();
     }
+
 
     public static UserControlOperationEnvelope CopyCoreProof(UserControlOperationEnvelope proof) => new()
     {

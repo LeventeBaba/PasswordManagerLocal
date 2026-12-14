@@ -2,8 +2,9 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 
 public interface IDeviceEnrollmentSnapshotService
 {
@@ -19,6 +20,8 @@ public interface IDeviceEnrollmentSnapshotService
         SyncVersionStamp version,
         DateTimeOffset linkedAtUtc,
         CancellationToken ct = default);
+
+
     (byte[] Ciphertext, byte[] Nonce, byte[] Tag) Encrypt(
         string sessionId,
         byte[] secret,
@@ -29,6 +32,8 @@ public interface IDeviceEnrollmentSnapshotService
         string sourceTlsFingerprint,
         Guid targetDeviceId,
         Guid targetOriginInstanceId);
+
+
     DeviceEnrollmentSnapshot DecryptAndDeserialize(
         string sessionId,
         byte[] secret,

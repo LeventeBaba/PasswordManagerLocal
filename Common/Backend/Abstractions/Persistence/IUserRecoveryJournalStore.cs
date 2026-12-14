@@ -31,7 +31,11 @@ public interface IUserRecoveryJournalStore
 
 
     Task<LocalUserDevice?> ReadLocalLinkAsync(Guid userId, CancellationToken ct);
+
+
     Task<byte[]?> ReadActiveSigningKeyAsync(Guid userId, Guid deviceId, Guid originInstanceId, CancellationToken ct);
+
+
     Task<IReadOnlyList<Guid>> ListActiveDeviceIdsAsync(Guid userId, CancellationToken ct);
 
 
@@ -39,5 +43,7 @@ public interface IUserRecoveryJournalStore
 
 
     Task<UserRevisionKnowledge?> ReadKnowledgeAsync(Guid userId, Guid deviceId, Guid originInstanceId, long keyEpoch, CancellationToken ct);
+
+
     Task<byte[]?> ReadRejectedOperationHashAsync(Guid userId, Guid operationId, CancellationToken ct);
 }

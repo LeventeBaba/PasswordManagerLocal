@@ -19,8 +19,12 @@ using PasswordManagerLocal.Common.Backend.Utils;
 using System.Text.Json;
 
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 public sealed class DeviceEnrollmentEndpointService : IDeviceEnrollmentEndpointService
 {

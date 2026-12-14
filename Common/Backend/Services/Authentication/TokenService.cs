@@ -6,9 +6,10 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using static PasswordManagerLocal.Common.Backend.Constants.TokenConstants;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Contracts.Notifications;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 
 public sealed class TokenService : ITokenService
 {

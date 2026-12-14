@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Models;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 public interface ISyncChangeQueueService
 {

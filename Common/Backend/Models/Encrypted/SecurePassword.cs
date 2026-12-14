@@ -47,7 +47,6 @@ public sealed class SecurePassword : IntegrityCheckableBase, IDisposable
     }
 
 
-
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>
         {

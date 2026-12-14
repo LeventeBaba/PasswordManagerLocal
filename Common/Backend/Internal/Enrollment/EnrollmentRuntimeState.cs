@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 namespace PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 
 public sealed class EnrollmentRuntimeState : IEnrollmentRuntimeState

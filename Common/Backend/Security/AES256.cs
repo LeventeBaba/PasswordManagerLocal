@@ -20,6 +20,7 @@ internal static class AES256
         return key;
     }
 
+
     internal static async Task<byte[]> EncryptAsync(
         byte[] data,
         EncryptionKey key,
@@ -33,6 +34,7 @@ internal static class AES256
         return output.ToArray();
     }
 
+
     internal static async Task<byte[]> DecryptAsync(byte[] blob, EncryptionKey key, byte[]? associatedData = null)
     {
         using var input = new MemoryStream(blob, writable: false);
@@ -40,6 +42,7 @@ internal static class AES256
         await DecryptToStreamAsync(input, output, key, associatedData);
         return output.ToArray();
     }
+
 
     internal static async Task<Stream> EncryptAsync(
         Stream input,

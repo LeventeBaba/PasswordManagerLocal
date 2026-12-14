@@ -9,7 +9,7 @@ using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Security;
 using System.Security.Cryptography;
 using System.Text;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 using PasswordManagerLocal.Common.Backend.Utils;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Authentication;

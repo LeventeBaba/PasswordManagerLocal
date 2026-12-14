@@ -4,6 +4,8 @@ using Microsoft.Extensions.Primitives;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using System.Collections.Concurrent;
 using static PasswordManagerLocal.Common.Backend.Constants.DataCachingConstants;
 

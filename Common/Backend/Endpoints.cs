@@ -3,6 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Responses;
 
@@ -178,12 +184,14 @@ public sealed class Endpoints : IEndpoints
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordsService>(service => service.RemovePasswordsAsync(token, passwordIds, ct));
 
+
     public Task<byte[]> GetUnsecurePasswordAsync(
         Guid token,
         Guid passwordId,
         CancellationToken ct = default) =>
         RunAsync<IUserPasswordsService, byte[]>(service =>
             service.GetUnsecurePasswordAsync(token, passwordId, ct));
+
 
     public Task UpdatePasswordAsync(
         Guid token,

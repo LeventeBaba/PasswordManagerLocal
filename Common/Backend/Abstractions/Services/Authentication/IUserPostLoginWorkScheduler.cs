@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 
 public interface IUserPostLoginWorkScheduler
 {

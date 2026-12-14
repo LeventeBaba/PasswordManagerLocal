@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using System.Net;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;

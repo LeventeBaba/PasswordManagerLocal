@@ -5,9 +5,12 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
 using PasswordManagerLocal.Common.Contracts.Enrollment;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Runtime;
@@ -39,7 +42,7 @@ public sealed class DatabaseResetAuthorizationTests
                     new DeviceIdentityService(provider.GetRequiredService<IServiceScopeFactory>(), () => DeviceType.WindowsPc)));
                 services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
                     new EnrollmentAwareFakeSyncRuntimeService(provider.GetRequiredService<
-                        PasswordManagerLocal.Common.Backend.Abstractions.Services.IEnrollmentRuntimeState>())));
+                        PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment.IEnrollmentRuntimeState>())));
                 activeServices = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
                 return new BackendServiceHost(activeServices);
             });

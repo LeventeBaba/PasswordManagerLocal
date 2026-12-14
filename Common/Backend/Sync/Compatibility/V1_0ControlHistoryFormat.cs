@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Sync.Compatibility;
 
@@ -22,6 +23,7 @@ internal static class V1_0ControlHistoryFormat
             _ = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(envelope);
     }
 
+
     internal static byte[] CalculateOperationHash(UserControlOperationEnvelope envelope)
     {
         using var stream = new MemoryStream();
@@ -43,6 +45,7 @@ internal static class V1_0ControlHistoryFormat
         return Hashing.SHA256Hash(stream.ToArray());
     }
 
+
     internal static byte[] BuildSignatureBytes(UserControlOperationEnvelope envelope)
     {
         using var stream = new MemoryStream();
@@ -56,6 +59,7 @@ internal static class V1_0ControlHistoryFormat
         SyncCryptoUtil.WriteBytes(writer, envelope.OperationHash);
         return stream.ToArray();
     }
+
 
     internal static byte[] CalculateAccountDeletionMembershipHistoryHash(IEnumerable<AccountDeletionKnownMember> members)
     {
@@ -83,6 +87,7 @@ internal static class V1_0ControlHistoryFormat
         }
         return Hashing.SHA256Hash(stream.ToArray());
     }
+
 
     internal static byte[] CalculateAccountDeletionPayloadIntegrityHash(AccountDeletionPayload payload)
     {

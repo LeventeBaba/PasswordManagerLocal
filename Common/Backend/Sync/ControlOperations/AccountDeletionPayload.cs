@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 public sealed class AccountDeletionPayload
 {

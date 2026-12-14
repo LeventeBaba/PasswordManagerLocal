@@ -2,11 +2,12 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
-namespace PasswordManagerLocal.Common.Backend.Services.Discovery;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 internal sealed class LocalNetworkAddressService : ILocalNetworkAddressService
 {

@@ -9,6 +9,11 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
@@ -294,7 +299,7 @@ public sealed class AuthenticatedForkRemovalTests
         var (token, userId, first, second) = await PrepareAsync([source, faulty, healthy]);
         using (var scope = source.Services.CreateScope())
         {
-            var failing = ActivatorUtilities.CreateInstance<PasswordManagerLocal.Common.Backend.Services.UserDeviceDisconnectionService>(
+            var failing = ActivatorUtilities.CreateInstance<PasswordManagerLocal.Common.Backend.Services.Devices.UserDeviceDisconnectionService>(
                 scope.ServiceProvider, new FailCommitUnitOfWork(scope.ServiceProvider.GetRequiredService<IUnitOfWork>()));
             await Assert.ThrowsExactlyAsync<IOException>(() => failing.DisconnectUserDeviceAsync(token, faulty.Identity.LocalDeviceId, Password()));
         }

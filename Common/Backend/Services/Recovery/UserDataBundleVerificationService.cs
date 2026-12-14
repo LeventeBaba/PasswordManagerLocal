@@ -7,10 +7,13 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Security.Cryptography;
 using System.Text.Json;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 
 using PasswordManagerLocal.Common.Backend.Internal.Recovery;
-namespace PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+namespace PasswordManagerLocal.Common.Backend.Services.Recovery;
 
 public sealed class UserDataBundleVerificationService : IUserDataBundleVerificationService
 {

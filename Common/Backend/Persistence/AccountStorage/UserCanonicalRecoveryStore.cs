@@ -2,11 +2,11 @@ using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Internal.Recovery;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Repositories;
 using System.Security.Cryptography;
 
-namespace PasswordManagerLocal.Common.Backend.Repositories;
+namespace PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
 
 internal sealed class UserCanonicalRecoveryStore(SqliteSession session) : IUserCanonicalRecoveryStore
 {
@@ -85,6 +85,7 @@ internal sealed class UserCanonicalRecoveryStore(SqliteSession session) : IUserC
         var currentCommitment = await ReadCommitmentAsync(input.UserId, ct);
         return Hashing.Verify(input.Commitment, currentCommitment);
     }
+
 
     private async Task<byte[]> ReadCommitmentAsync(Guid userId, CancellationToken ct)
     {

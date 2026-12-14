@@ -1,9 +1,8 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Backend.Persistence;
 
-namespace PasswordManagerLocal.Common.Backend.Repositories;
+namespace PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
 
 internal sealed class UserAccountDeletionStore(
     SqliteSession session,

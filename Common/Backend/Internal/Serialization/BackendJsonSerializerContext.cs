@@ -3,8 +3,10 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using System.Text.Json.Serialization;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 [JsonSourceGenerationOptions(WriteIndented = false)]
 [JsonSerializable(typeof(PasswordManagerLocal.Common.Backend.Internal.Recovery.UserRecoveryJournalSnapshot))]

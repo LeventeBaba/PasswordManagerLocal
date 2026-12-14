@@ -4,9 +4,12 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 using System.Text.Json;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
 public static class UserSnapshotEnvelopeUtil
 {
@@ -87,8 +90,10 @@ public static class UserSnapshotEnvelopeUtil
             throw new InvalidDataException("User snapshot origin signature is invalid.");
     }
 
+
     public static byte[] CalculateSnapshotHash(UserSnapshotEnvelope envelope) =>
         Hashing.SHA256Hash(BuildCanonicalContent(envelope));
+
 
     public static byte[] BuildCanonicalContent(UserSnapshotEnvelope envelope)
     {
@@ -124,6 +129,7 @@ public static class UserSnapshotEnvelopeUtil
         return stream.ToArray();
     }
 
+
     private static byte[] BuildSignatureBytes(UserSnapshotEnvelope envelope)
     {
         using var stream = new MemoryStream();
@@ -139,6 +145,7 @@ public static class UserSnapshotEnvelopeUtil
         SyncCryptoUtil.WriteBytes(writer, envelope.SnapshotHash);
         return stream.ToArray();
     }
+
 
     private static void WriteUserPayload(BinaryWriter writer, UserSyncPayload payload)
     {

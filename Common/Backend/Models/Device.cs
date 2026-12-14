@@ -41,6 +41,7 @@ public sealed class Device : IntegrityCheckableBase
         return Hashing.Verify(SignPublicKeyHash, expectedHash) && base.IsIntegrityValid();
     }
 
+
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>
         {

@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Sync;
 
@@ -33,6 +34,7 @@ public static class UserCanonicalCheckpointUtil
             hash.Write(user.UserDevicesDataLastModifiedAt);
             hash.WriteBytes(user.IntegrityHash);
         });
+
 
     public static UserCanonicalCheckpoint Create(
         User user,
@@ -110,6 +112,7 @@ public static class UserCanonicalCheckpointUtil
         if (!Hashing.Verify(checkpoint.CanonicalContentHash, expectedContentHash))
             throw new InvalidDataException("The canonical checkpoint content commitment does not match.");
     }
+
 
     private static byte[] BuildSignatureBytes(UserCanonicalCheckpoint checkpoint) =>
         Hashing.SHA256Hash(hash =>

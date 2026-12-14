@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using System.Text.Json.Serialization;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 public sealed class UserControlOperationEnvelope
 {

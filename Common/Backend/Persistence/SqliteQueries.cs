@@ -1,8 +1,7 @@
 using Microsoft.Data.Sqlite;
-using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Utils;
 
-namespace PasswordManagerLocal.Common.Backend.Repositories;
+namespace PasswordManagerLocal.Common.Backend.Persistence;
 
 internal static class SqliteQueries
 {
@@ -93,7 +92,9 @@ internal static class SqliteQueries
         return rows;
     }
 
+
     public static byte[] Blob(this SqliteDataReader row, int ordinal) => row.GetFieldValue<byte[]>(ordinal);
+
 
     public static byte[] EnvelopeBlob(this SqliteDataReader row, int ordinal)
     {
@@ -102,8 +103,10 @@ internal static class SqliteQueries
         return payload;
     }
 
+
     public static byte[]? NullableBlob(this SqliteDataReader row, int ordinal) =>
         row.IsDBNull(ordinal) ? null : row.Blob(ordinal);
+
 
     public static Guid? NullableGuid(this SqliteDataReader row, int ordinal) =>
         row.IsDBNull(ordinal) ? null : row.GetGuid(ordinal);

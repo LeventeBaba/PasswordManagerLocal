@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
 
 public interface IUserDataRecoveryCoordinator
 {
@@ -11,6 +11,7 @@ public interface IUserDataRecoveryCoordinator
         UserSyncKeyConfidence keyConfidence,
         UserDataRecoveryTrigger trigger,
         CancellationToken ct = default);
+
 
     /// <summary>
     /// Returns a unique password salt only when it is carried by authenticated, historically

@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
-using PasswordManagerLocal.Common.Backend.Persistence;
 
-namespace PasswordManagerLocal.Common.Backend.Repositories;
+namespace PasswordManagerLocal.Common.Backend.Persistence;
 
 /// <summary>Stages explicit writes for one table and retains original values on materialized rows.</summary>
 internal sealed class SqliteRowWriter<T>(
@@ -116,7 +115,9 @@ internal sealed class SqliteRowWriter<T>(
         }
     }
 
+
     private object?[] ReadValues(T row) => fields.Select(field => field.GetValue(row)).ToArray();
+
 
     private object?[] SnapshotOriginal(object?[] values)
     {
@@ -129,6 +130,7 @@ internal sealed class SqliteRowWriter<T>(
         }
         return snapshot;
     }
+
 
     private void SetOriginal(T row, object?[]? values)
     {

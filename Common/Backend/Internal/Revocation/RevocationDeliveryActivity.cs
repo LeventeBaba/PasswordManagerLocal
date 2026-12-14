@@ -1,7 +1,8 @@
 using System.Threading.Channels;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Internal.Revocation;
 
 public sealed class RevocationDeliveryActivity : IRevocationDeliveryActivity
 {

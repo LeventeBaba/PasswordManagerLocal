@@ -142,6 +142,7 @@ internal static class DbConfigManager
         }
     }
 
+
     internal static byte[] ReadConfiguration(string path, out int version)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -175,6 +176,7 @@ internal static class DbConfigManager
         }
     }
 
+
     private static byte[] CreateHeader()
     {
         var header = new byte[DbConfigHeaderLength];
@@ -184,6 +186,7 @@ internal static class DbConfigManager
         BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(DbConfigHeaderLengthOffset, sizeof(int)), DbConfigHeaderLength);
         return header;
     }
+
 
     // Call only after the current configuration's key has opened the vault and passed quick_check.
     // Unwrapping a key alone does not prove that an orphan is redundant for database recovery.

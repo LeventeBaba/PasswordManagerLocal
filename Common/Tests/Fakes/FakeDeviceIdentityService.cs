@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using System.Security.Cryptography.X509Certificates;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;

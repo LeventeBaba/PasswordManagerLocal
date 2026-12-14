@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 /// <summary>
 /// Public historical membership declaration authenticated by the original control author. Delivery

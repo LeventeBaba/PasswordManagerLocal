@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Models;
+namespace PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 public enum InteractiveSessionLifecycleState
 {

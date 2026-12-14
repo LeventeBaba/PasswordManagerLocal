@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 
 namespace PasswordManagerLocal.Common.Backend.Hosting;
 
@@ -168,6 +169,7 @@ internal sealed class InteractiveBackendSession : IInteractiveBackendSession
         }
     }
 
+
     private (IEndpoints Endpoints, IDisposable StateLease) BeginOperation()
     {
         lock (_operationLock)
@@ -180,6 +182,7 @@ internal sealed class InteractiveBackendSession : IInteractiveBackendSession
             return (_endpoints, stateLease);
         }
     }
+
 
     private void EndOperation()
     {

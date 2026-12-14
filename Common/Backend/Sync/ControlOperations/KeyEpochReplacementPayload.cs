@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 /// <summary>
 /// Complete encrypted canonical account replacement. It contains no plaintext password,

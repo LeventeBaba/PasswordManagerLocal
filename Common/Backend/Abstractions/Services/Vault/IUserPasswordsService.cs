@@ -1,7 +1,7 @@
 ﻿using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Responses;
 
-namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
+namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 
 public interface IUserPasswordsService
 {
@@ -12,7 +12,11 @@ public interface IUserPasswordsService
 
 
     Task RemovePasswordsAsync(Guid token, IReadOnlyList<Guid> passwordIds, CancellationToken ct = default);
+
+
     Task<byte[]> GetUnsecurePasswordAsync(Guid token, Guid passwordId, CancellationToken ct = default);
+
+
     Task UpdatePasswordAsync(Guid token, UpdatePasswordRequest request, CancellationToken ct = default);
 
 

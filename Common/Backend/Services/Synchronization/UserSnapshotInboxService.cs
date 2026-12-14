@@ -6,9 +6,16 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Text.Json;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
 {
@@ -565,6 +572,7 @@ public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
         _snapshots.Update(row);
     }
 
+
     private byte[] SerializeEnvelope(UserSnapshotEnvelope envelope)
     {
         var serialized = JsonSerializer.SerializeToUtf8Bytes(
@@ -574,6 +582,7 @@ public sealed class UserSnapshotInboxService : IUserSnapshotInboxService
             throw new InvalidDataException("The snapshot envelope size is invalid.");
         return serialized;
     }
+
 
     private bool CoverageDominates(
         UserSnapshotEnvelope candidate,

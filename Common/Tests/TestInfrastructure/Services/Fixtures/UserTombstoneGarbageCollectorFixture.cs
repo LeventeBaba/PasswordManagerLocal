@@ -8,6 +8,7 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.Backend.Services;
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
 

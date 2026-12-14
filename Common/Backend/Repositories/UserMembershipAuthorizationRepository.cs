@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Repositories;
 
@@ -100,9 +101,11 @@ internal sealed class UserMembershipAuthorizationRepository(SqliteSession sessio
         (await session.ReadAsync($""" {IdentitySelect} WHERE a."UserId" = $user AND a."DeviceId" = $device; """,
             ReadIdentityMatch, ct, ("$user", userId), ("$device", deviceId))).Any(row => row.Matches);
 
+
     private (Guid UserId, Guid DeviceId, bool Matches) ReadIdentityMatch(SqliteDataReader row) =>
         (row.GetGuid(0), row.GetGuid(1), MembershipDeviceIdentity.Matches(
             row.Blob(2), row.GetString(3), row.Blob(4), row.GetString(5)));
+
 
     public Task AddAsync(UserMembershipAuthorization authorization, CancellationToken ct = default)
     {

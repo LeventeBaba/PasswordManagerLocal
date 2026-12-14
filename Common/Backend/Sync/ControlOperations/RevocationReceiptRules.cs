@@ -5,8 +5,9 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
-namespace PasswordManagerLocal.Common.Backend.Sync;
+namespace PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 internal static class RevocationReceiptRules
 {
@@ -23,6 +24,7 @@ internal static class RevocationReceiptRules
             !IsRequired(operation, custody.RecipientAuthorizationId) || !IsRequired(operation, applied.RecipientAuthorizationId))
             throw new InvalidDataException("Custody must be attested by a distinct required historical installation.");
     }
+
 
     internal static (UserControlOperationEnvelope Operation, UserMembershipAuthorization[] Members) ReadEvidence(RevocationReceiptEvidence evidence)
     {
@@ -42,6 +44,7 @@ internal static class RevocationReceiptRules
         UserControlOperationEnvelopeUtil.VerifyWithSigningKey(operation, author.SignPublicKey);
         return (operation, members);
     }
+
 
     internal static RevocationDeliveryReceipt VerifyStored(StoredRevocationReceipt stored, UserControlOperationEnvelope operation,
         UserMembershipAuthorization[] members)
@@ -67,6 +70,7 @@ internal static class RevocationReceiptRules
         Kind = (int)r.Kind, AttestedReceiptHash = ByteString.CopyFrom(r.AttestedReceiptHash), ReceiptHash = ByteString.CopyFrom(RevocationDeliveryReceiptUtil.Hash(r))
     };
 
+
     public static (Guid, Guid, Guid, Guid, int, string) Key(RevocationReceiptInventoryEntry e)
     {
         if (!Guid.TryParse(e.OperationId, out var operation) || operation == Guid.Empty ||
@@ -79,6 +83,7 @@ internal static class RevocationReceiptRules
             throw new InvalidDataException("The revocation receipt inventory identity is invalid.");
         return (operation, device, instance, authorization, e.Kind, Convert.ToHexString(e.AttestedReceiptHash.Span));
     }
+
 
     public static IReadOnlyList<RevocationReceiptInventoryEntry> FindMissingReceipts(
         IEnumerable<UserControlOperationUserInventory> localUsers, IEnumerable<UserControlOperationUserInventory> remoteUsers)

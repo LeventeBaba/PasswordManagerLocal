@@ -3,8 +3,9 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Accounts;
 
 /// <summary>Removes mutable state while retaining authoritative deletion and membership evidence.</summary>
 public sealed class UserAccountDeletionCleanupService(IUserAccountDeletionStore store, IUserRepository users)

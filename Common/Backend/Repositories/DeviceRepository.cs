@@ -57,11 +57,13 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
         return await session.ReadSingleOrDefaultAsync($"""{Select} WHERE d."Id" = $id;""", Read, ct, ("$id", id));
     }
 
+
     public async Task<(bool found, Device? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var row = await GetByIdAsync(id, ct);
         return (row is not null, row);
     }
+
 
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "Devices" WHERE "Id" = $id""", ct, ("$id", id));
@@ -176,8 +178,10 @@ internal sealed class DeviceRepository(SqliteSession session) : IDeviceRepositor
 
     private Device ReadDetached(SqliteDataReader row) => SqliteRowReaders.ReadDevice(row, 0);
 
+
     private (Device Device, UserDevice? Link) ReadWithLink(SqliteDataReader row) =>
         (SqliteRowReaders.ReadDevice(row, 0), row.IsDBNull(FieldCount) ? null : SqliteRowReaders.ReadUserDevice(row, FieldCount));
+
 
     private async Task<List<Device>> ListWithLinksAsync(
         string sql, bool remember, CancellationToken ct, params (string Name, object? Value)[] parameters) =>

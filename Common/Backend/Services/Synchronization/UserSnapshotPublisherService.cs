@@ -8,8 +8,14 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Sync.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class UserSnapshotPublisherService : IUserSnapshotPublisherService
 {
@@ -363,6 +369,7 @@ public sealed class UserSnapshotPublisherService : IUserSnapshotPublisherService
         return payload;
     }
 
+
     private byte[] CalculatePublishedContentHash(User user, IReadOnlyList<UserSnapshotCoverageEntry> coverage) =>
         Hashing.SHA256Hash(hash =>
         {
@@ -393,6 +400,7 @@ public sealed class UserSnapshotPublisherService : IUserSnapshotPublisherService
                 hash.Write(item.OriginRevision);
             }
         });
+
 
     private void CopyEnvelopeToRow(UserSnapshotEnvelope envelope, byte[] serialized, UserSyncSnapshot row)
     {

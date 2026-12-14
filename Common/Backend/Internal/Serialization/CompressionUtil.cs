@@ -1,6 +1,6 @@
 ﻿using System.IO.Compression;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 internal static class CompressionUtil
 {

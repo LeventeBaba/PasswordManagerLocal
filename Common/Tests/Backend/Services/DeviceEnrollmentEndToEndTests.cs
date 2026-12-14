@@ -9,6 +9,9 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.EnrollmentIntegrationTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
@@ -32,8 +35,8 @@ public sealed class DeviceEnrollmentEndToEndTests
         await using var target = await ProductionEnrollmentTestHost.CreateAsync();
         Connect(source, target);
 
-        Assert.IsInstanceOfType<PasswordManagerLocal.Common.Backend.Services.SyncVersionClockService>(
-            source.Services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.ISyncVersionClockService>());
+        Assert.IsInstanceOfType<PasswordManagerLocal.Common.Backend.Services.Synchronization.SyncVersionClockService>(
+            source.Services.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization.ISyncVersionClockService>());
 
         var username = $"enrolle2e{Guid.NewGuid().ToString("N")[..16]}";
         var sourceToken = await source.Endpoints.RegisterAsync(source.CreateRegistrationRequest(username));

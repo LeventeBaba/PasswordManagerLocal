@@ -22,8 +22,11 @@ using System.Security.Cryptography.X509Certificates;
 using PasswordManagerLocal.Common.Backend.Utils;
 
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class TcpSyncClientService : ISyncTransportClientService
 {

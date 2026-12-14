@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
 
 namespace PasswordManagerLocal.Common.Backend.Repositories;
 
@@ -71,11 +72,13 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
     public Task<User?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default) =>
         GetAsync(id, remember: false, ct);
 
+
     public async Task<(bool found, User? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var user = await GetByIdAsync(id, ct);
         return (user is not null, user);
     }
+
 
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "Users" WHERE "UId" = $id""", ct, ("$id", id));

@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 using System.Security.Cryptography;
 
 namespace PasswordManagerLocal.Common.Backend.Utils;
@@ -60,6 +61,7 @@ internal static class GeneralUserDataMergeUtil
         existingUser.SetGeneralUserDataVersion(incoming.Version);
         return true;
     }
+
 
     private static byte[] CalculateCandidateHash(GeneralUserData data, byte[] usernameHash, byte[] usernameSalt) =>
         Hashing.SHA256Hash(hash =>

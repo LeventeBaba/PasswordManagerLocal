@@ -2,7 +2,7 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
-namespace PasswordManagerLocal.Common.Backend.Utils;
+namespace PasswordManagerLocal.Common.Backend.Sync.Versioning;
 
 public static class SyncVersionStampTraversal
 {

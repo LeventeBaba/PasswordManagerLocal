@@ -4,9 +4,16 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Internal.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Vault;
 
 /// <summary>
 /// Decrypts, verifies, and caches user-data aggregates for authenticated callers.

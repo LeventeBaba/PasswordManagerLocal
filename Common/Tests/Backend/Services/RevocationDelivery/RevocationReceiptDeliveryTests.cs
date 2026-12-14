@@ -5,6 +5,11 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Revocation;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.RevocationReceiptTestSupport;
 
@@ -141,7 +146,7 @@ public sealed class RevocationReceiptDeliveryTests
         var delta = await builder.BuildUserControlOperationRelayAsync(stored, target);
         // The focused fake identity returns plaintext; production uses the existing encrypted relay.
         var payload = System.Text.Json.JsonSerializer.Deserialize(delta.Payload,
-            PasswordManagerLocal.Common.Backend.Utils.BackendJsonSerializerContext.Default.SyncDeltaPayload)!;
+            PasswordManagerLocal.Common.Backend.Internal.Serialization.BackendJsonSerializerContext.Default.SyncDeltaPayload)!;
         var sent = payload.UserControlOperation!;
         Assert.AreEqual(1, sent.RevocationHistoryProofs.Count);
         CollectionAssert.AreEqual(scenario.Operation.OperationHash, sent.OperationHash);

@@ -52,6 +52,7 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         GetOriginAsync(userId, originDeviceId, originInstanceId, userKeyEpoch,
             $"""{OriginKey} AND "OriginRevision" = $revision""", ct, ("$revision", originRevision));
 
+
     public Task<byte[]?> ReadInventoryEnvelopeAsync(UserSnapshotInventoryMetadata selected, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""
             SELECT "EnvelopePayload" FROM "UserSyncSnapshots"
@@ -61,6 +62,7 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             ("$instance", selected.OriginInstanceId), ("$epoch", selected.UserKeyEpoch), ("$revision", selected.OriginRevision),
             ("$membership", selected.MembershipEpoch), ("$status", (byte)selected.Status), ("$hash", selected.SnapshotHash),
             ("$signKey", selected.OriginSignPublicKey));
+
 
     public Task<UserSyncSnapshot?> GetLatestLocalAsync(Guid userId, Guid originDeviceId, Guid originInstanceId, long userKeyEpoch,
         CancellationToken ct = default) =>

@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;

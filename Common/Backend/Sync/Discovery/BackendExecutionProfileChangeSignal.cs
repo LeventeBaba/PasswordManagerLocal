@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 
-namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
+namespace PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
 internal sealed class BackendExecutionProfileChangeSignal : IDisposable
 {

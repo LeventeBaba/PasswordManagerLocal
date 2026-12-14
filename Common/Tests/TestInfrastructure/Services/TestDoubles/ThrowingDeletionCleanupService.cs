@@ -12,7 +12,7 @@ using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 
-internal sealed class ThrowingDeletionCleanupService : PasswordManagerLocal.Common.Backend.Abstractions.Services.IUserAccountDeletionCleanupService
+internal sealed class ThrowingDeletionCleanupService : PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts.IUserAccountDeletionCleanupService
 {
     public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
         throw new InvalidOperationException("Injected cleanup failure.");

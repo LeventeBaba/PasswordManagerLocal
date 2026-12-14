@@ -55,6 +55,7 @@ public sealed class UserPasswordsData : IntegrityCheckableBase, IDisposable
         _disposed = true;
     }
 
+
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>
         {

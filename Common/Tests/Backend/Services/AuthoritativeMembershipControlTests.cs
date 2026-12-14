@@ -7,6 +7,10 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
@@ -192,7 +196,7 @@ public sealed class AuthoritativeMembershipControlTests
     }
 
     private sealed class InterruptibleDisconnectionCleanup(UserAccountDeletionCleanupService inner)
-        : PasswordManagerLocal.Common.Backend.Abstractions.Services.IUserAccountDeletionCleanupService
+        : PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts.IUserAccountDeletionCleanupService
     {
         public bool FailAfterStaging { get; set; }
 

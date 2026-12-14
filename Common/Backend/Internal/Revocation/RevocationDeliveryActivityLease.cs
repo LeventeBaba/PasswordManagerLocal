@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Internal.Revocation;
 
 internal sealed class RevocationDeliveryActivityLease(RevocationDeliveryActivity owner) : IDisposable
 {

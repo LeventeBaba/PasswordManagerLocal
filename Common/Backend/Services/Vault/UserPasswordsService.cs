@@ -1,9 +1,11 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Internal.Vault;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Contracts.Responses;
 
-namespace PasswordManagerLocal.Common.Backend.Services;
+namespace PasswordManagerLocal.Common.Backend.Services.Vault;
 
 public sealed class UserPasswordsService : IUserPasswordsService
 {
@@ -58,11 +60,13 @@ public sealed class UserPasswordsService : IUserPasswordsService
     public Task RemovePasswordsAsync(Guid token, IReadOnlyList<Guid> passwordIds, CancellationToken ct = default) =>
         _mutations.DeleteAsync(token, passwordIds, _passwordService.RemovePasswords, ct);
 
+
     public async Task<byte[]> GetUnsecurePasswordAsync(Guid token, Guid passwordId, CancellationToken ct = default)
     {
         using var bundle = await _reader.GetLoadAndVerifyUserDataBundleAsync(token, ct);
         return await _passwordService.GetUnsecurePasswordAsync(passwordId, bundle.UserPasswordsData);
     }
+
 
     public Task UpdatePasswordAsync(Guid token, UpdatePasswordRequest request, CancellationToken ct = default) =>
         _mutations.EditAsync(token, editAsync: data => _passwordService.UpdatePasswordAsync(request, data), ct);
