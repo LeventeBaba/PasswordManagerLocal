@@ -14,5 +14,6 @@ internal sealed class UiTestProgress(Action<string>? writeLine = null)
         catch { /* Late cleanup must not throw through an expired test context. */ }
     }
 
+
     public string Describe() => string.Join(Environment.NewLine, _entries.ToArray());
 }

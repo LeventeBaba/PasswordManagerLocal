@@ -1,6 +1,6 @@
 # Common.Tests
 
-Common.Tests is the platform-independent MSTest project. It covers shared backend and frontend behavior, Android runtime coordination, and Windows packaging tools that can be tested without launching a platform app. The repository's Ubuntu CI runs this project. Windows IPC and Endpoint RPC have separate platform test projects.
+Common.Tests is the platform-independent MSTest project. It covers shared backend and frontend behavior, Android runtime coordination, and Windows packaging tools that can be tested without launching a platform app. The repository's Ubuntu CI runs this project. The [Windows.Tests project](../../Windows/Tests/README.md) covers Windows IPC, Endpoint RPC, and platform integrations.
 
 ## Where to look
 

@@ -62,7 +62,7 @@ public sealed class RepositoryArchitectureGuardTests
     }
 
     [TestMethod]
-    public void ProcessTestHostIsReferencedOnlyByTheWindowsIpcTestProject()
+    public void ProcessTestHostIsReferencedOnlyByTheWindowsTestProject()
     {
         var root = TestRepository.Root;
         var referencingProjects = TestRepository.EnumerateRepositoryFiles(root, "*.csproj")
@@ -74,7 +74,7 @@ public sealed class RepositoryArchitectureGuardTests
             .ToArray();
 
         CollectionAssert.AreEqual(
-            new[] { Path.Combine("Windows", "Tests.IPC", "PasswordManagerLocal.Windows.Tests.IPC.csproj") },
+            new[] { Path.Combine("Windows", "Tests", "PasswordManagerLocal.Windows.Tests.csproj") },
             referencingProjects);
     }
 

@@ -154,7 +154,7 @@ The signing helper creates a `.test-signed.msix` copy. Keep the original unsigne
 
 ## Validation before submitting
 
-1. On Windows, [build the solution and run its tests](../../Docs/INDEX.md#build-and-test), including the IPC and Endpoint RPC suites.
+1. On Windows, [build the solution and run its tests](../../Docs/INDEX.md#build-and-test), including the [Windows test suite](../Tests/README.md).
 2. Run `publish -M -StoreTest` to validate packaging before reserving the app. Resolve any AOT or Windows projection diagnostics.
 3. Install a test-signed MSIX on clean Windows without developer runtimes. Check native DLL dependencies, profile creation, DPAPI persistence, tray and IPC.
 4. Enable/disable background sync, sign out/in, and test Windows Startup user/policy states.

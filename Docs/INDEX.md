@@ -8,6 +8,7 @@
 | [Common.Core project guide](../Common/Core/README.md) | Shared endpoints, models, validation, and application preference storage |
 | Android project guides for [Backend](../Android/Backend/README.md), [Frontend](../Android/Frontend/README.md), and [Runtime](../Android/Runtime/README.md) | Android adapters, app integration, and runtime folder layout |
 | [Common.Tests project guide](../Common/Tests/README.md) | Test suites, shared fakes, fixtures, and source architecture checks |
+| Windows test guides for [Windows.Tests](../Windows/Tests/README.md) and [Windows.Tests.Host](../Windows/Tests.Host/README.md) | Windows IPC, Endpoint RPC, and cross-process integration tests |
 | [Common.Profiling project guide](../Common/Profiling/README.md) | Backend inventory workloads, synthetic fixtures, and result reporting |
 | [Common.Frontend project guide](../Common/Frontend/README.md) | Shared Avalonia UI, view models, and frontend services |
 | [Windows IPC project guide](../Windows/IPC/README.md) | Named-pipe transport, control messages, and Windows process coordination |

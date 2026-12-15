@@ -29,7 +29,7 @@ public sealed class CommonSourceArchitectureTests
         var rootNamespace = "PasswordManagerLocal." + project.Replace('/', '.');
         var violations = new List<string>();
 
-        foreach (var path in SourceFiles(projectRoot))
+        foreach (var path in SourceFiles(projectRoot, project))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
             if (IsDeclarationFreeSourceFile(project, relativePath))
@@ -61,12 +61,14 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
+    [DataRow("Windows/Tests")]
+    [DataRow("Windows/Tests.Host")]
     public void SourceFilesDeclareOneMatchingType(string project)
     {
         var projectRoot = ProjectRoot(project);
         var names = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var path in SourceFiles(projectRoot))
+        foreach (var path in SourceFiles(projectRoot, project))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
             var expected = Path.GetFileNameWithoutExtension(path);
@@ -96,11 +98,15 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
+    [DataRow("Windows/Tests")]
+    [DataRow("Windows/Tests.Host")]
     public void SourceFoldersHaveAtLeastTwoProjectFiles(string project)
     {
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        var isTestProject = project == "Common/Tests";
+        var countDirectEntries = IsWindowsTestProject(project);
+        var isTestProject = project == "Common/Tests" || countDirectEntries;
+        var countedEntries = new HashSet<string>(StringComparer.Ordinal);
         var includeAllProjectAssets = isTestProject ||
             project is "Common/Frontend" or "Windows/IPC" or "Windows/Packaging" or "Windows/Installer" or "Windows/MicrosoftStore" ||
             project.StartsWith("Android/", StringComparison.Ordinal);
@@ -111,11 +117,14 @@ public sealed class CommonSourceArchitectureTests
 
         foreach (var path in assets)
         {
+            var entry = path;
             for (var directory = Path.GetDirectoryName(path)!;
                  directory != projectRoot;
                  directory = Path.GetDirectoryName(directory)!)
             {
-                counts[directory] = counts.GetValueOrDefault(directory) + 1;
+                if (!countDirectEntries || countedEntries.Add(entry))
+                    counts[directory] = counts.GetValueOrDefault(directory) + 1;
+                entry = directory;
             }
         }
 
@@ -141,12 +150,14 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
+    [DataRow("Windows/Tests")]
+    [DataRow("Windows/Tests.Host")]
     public void AdjacentMethodsAndConstructorsHaveTheRequiredBlankLines(string project)
     {
         var projectRoot = ProjectRoot(project);
         var violations = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var path in SourceFiles(projectRoot))
+        foreach (var path in SourceFiles(projectRoot, project))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
             foreach (var tree in ParseSourceFile(path))
@@ -167,7 +178,7 @@ public sealed class CommonSourceArchitectureTests
         var abstractions = "Abstractions" + Path.DirectorySeparatorChar;
         var violations = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var path in SourceFiles(projectRoot))
+        foreach (var path in SourceFiles(projectRoot, project))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
             var inAbstractions = relativePath.StartsWith(abstractions, StringComparison.Ordinal);
@@ -199,7 +210,7 @@ public sealed class CommonSourceArchitectureTests
         var projectRoot = ProjectRoot(project);
         var violations = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var path in SourceFiles(projectRoot))
+        foreach (var path in SourceFiles(projectRoot, project))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
             foreach (var tree in ParseSourceFile(path))
@@ -352,13 +363,27 @@ public sealed class CommonSourceArchitectureTests
 
     private static bool IsDeclarationFreeSourceFile(string project, string relativePath) => relativePath switch
     {
-        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" ||
+        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" or "Windows/Tests" ||
             project.StartsWith("Android/", StringComparison.Ordinal),
         "AssemblyInfo.cs" => project == "Android/Runtime",
-        "IpcOrganization.GlobalUsings.cs" => project == "Windows/IPC",
+        "IpcOrganization.GlobalUsings.cs" => project is "Windows/IPC" or "Windows/Tests.Host",
+        "GlobalUsings.Ipc.cs" => project == "Windows/Tests",
         _ => false
     };
 
-    private static IEnumerable<string> SourceFiles(string projectRoot) =>
-        TestRepository.EnumerateProductionFiles(projectRoot, "*.cs");
+    private static bool IsWindowsTestProject(string project) => project is "Windows/Tests" or "Windows/Tests.Host";
+
+    private static IEnumerable<string> SourceFiles(string projectRoot, string project)
+    {
+        if (!IsWindowsTestProject(project))
+            return TestRepository.EnumerateProductionFiles(projectRoot, "*.cs");
+
+        var projectPath = Directory.EnumerateFiles(projectRoot, "*.csproj").Single();
+        var linkedSources = XDocument.Load(projectPath).Descendants("Compile")
+            .Where(item => item.Attribute("Link") is not null)
+            .Select(item => (string?)item.Attribute("Include"))
+            .OfType<string>()
+            .Select(path => Path.GetFullPath(Path.Combine(projectRoot, path.Replace('\\', Path.DirectorySeparatorChar))));
+        return TestRepository.EnumerateRepositoryFiles(projectRoot, "*.cs").Concat(linkedSources);
+    }
 }
