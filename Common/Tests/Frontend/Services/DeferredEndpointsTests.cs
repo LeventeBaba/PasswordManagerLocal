@@ -3,7 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Android.Runtime.Hosting;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Hosting;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
 using PasswordManagerLocal.Common.Tests.Fakes.Android;
 using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
 using PasswordManagerLocal.Common.Tests.Fakes.Hosting;

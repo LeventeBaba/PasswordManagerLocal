@@ -63,6 +63,7 @@ public sealed class PasswordStrengthEstimator
         return new PasswordStrengthResult(score, estimatedBits);
     }
 
+
     private static double CalculateBaseEntropyBits(IReadOnlyCollection<Rune> runes)
     {
         var hasLowercase = false;
@@ -111,6 +112,7 @@ public sealed class PasswordStrengthEstimator
         return runes.Count * Math.Log2(poolSize);
     }
 
+
     private static double CalculatePatternPenalty(
         string password,
         string normalized,
@@ -140,6 +142,7 @@ public sealed class PasswordStrengthEstimator
         return penalty;
     }
 
+
     private static double CalculateRepeatedCharacterPenalty(IReadOnlyList<Rune> runes)
     {
         var penalty = 0d;
@@ -164,6 +167,7 @@ public sealed class PasswordStrengthEstimator
 
         return penalty;
     }
+
 
     private static double CalculateSequencePenalty(string normalized)
     {
@@ -196,6 +200,7 @@ public sealed class PasswordStrengthEstimator
         return penalty;
     }
 
+
     private static double CalculateKeyboardPenalty(string normalized)
     {
         var longestMatch = 0;
@@ -208,6 +213,7 @@ public sealed class PasswordStrengthEstimator
 
         return longestMatch >= 4 ? (longestMatch - 3) * 6 : 0;
     }
+
 
     private static int FindLongestContainedRun(string value, string row)
     {
@@ -225,6 +231,7 @@ public sealed class PasswordStrengthEstimator
         return longest;
     }
 
+
     private static double CalculateLowVarietyPenalty(IReadOnlyList<Rune> runes)
     {
         var distinctCount = runes.Distinct().Count();
@@ -236,6 +243,7 @@ public sealed class PasswordStrengthEstimator
         var ratio = distinctCount / (double)runes.Count;
         return ratio < 0.35 ? (0.35 - ratio) * runes.Count * 6 : 0;
     }
+
 
     private static double ApplyRepeatedPatternLimit(double estimatedBits, IReadOnlyList<Rune> runes)
     {
@@ -268,6 +276,7 @@ public sealed class PasswordStrengthEstimator
 
         return estimatedBits;
     }
+
 
     private static bool ContainsCommonPassword(string normalized)
     {
@@ -310,6 +319,7 @@ public sealed class PasswordStrengthEstimator
         return CalculateSequencePenalty(value) >= Math.Max(5, (value.Length - 2) * 4);
     }
 
+
     private static bool ContainsRelatedTerm(string normalizedPassword, IEnumerable<string?>? relatedTerms)
     {
         if (relatedTerms is null || normalizedPassword.Length < 3)
@@ -339,6 +349,7 @@ public sealed class PasswordStrengthEstimator
         return false;
     }
 
+
     private static int MapEntropyToScore(double estimatedBits) => estimatedBits switch
     {
         < 12 => 1,
@@ -353,6 +364,7 @@ public sealed class PasswordStrengthEstimator
         _ => 10
     };
 
+
     private static int ApplyLengthLimit(int score, int length) => length switch
     {
         <= 4 => Math.Min(score, 1),
@@ -363,6 +375,7 @@ public sealed class PasswordStrengthEstimator
         <= 14 => Math.Min(score, 9),
         _ => score
     };
+
 
     private static string Normalize(string value, bool convertLeet)
     {
@@ -393,6 +406,7 @@ public sealed class PasswordStrengthEstimator
         return builder.ToString();
     }
 
+
     private static bool ShouldConvertLeet(string value, int index)
     {
         var character = char.ToLowerInvariant(value[index]);
@@ -403,6 +417,7 @@ public sealed class PasswordStrengthEstimator
         var hasLetterAfter = index + 1 < value.Length && char.IsLetter(value[index + 1]);
         return hasLetterBefore || hasLetterAfter;
     }
+
 
     private static char GetLeetReplacement(char character) => character switch
     {
@@ -418,6 +433,7 @@ public sealed class PasswordStrengthEstimator
         '+' => 't',
         _ => '\0'
     };
+
 
     private static string Reverse(string value)
     {

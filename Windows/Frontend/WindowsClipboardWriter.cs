@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Platform;
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;

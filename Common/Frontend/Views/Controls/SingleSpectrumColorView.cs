@@ -29,6 +29,7 @@ public sealed class SingleSpectrumColorView : ColorView
             DispatcherPriority.Background);
     }
 
+
     private static void HideSingleTabHeader(TabControl tabControl)
     {
         ItemsPresenter? tabHeaderPresenter = tabControl

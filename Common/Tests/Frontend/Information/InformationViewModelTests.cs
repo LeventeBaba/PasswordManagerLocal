@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
-using PasswordManagerLocal.Common.Frontend.Information;
+using PasswordManagerLocal.Common.Frontend.Information.Legal;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Information;
 using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
@@ -107,7 +107,7 @@ public sealed class InformationViewModelTests
         Assert.IsTrue(viewModel.PackageLinks.All(item => item.SourceUri.Scheme == Uri.UriSchemeHttps));
     }
 
-    private static Task<PasswordManagerLocal.Common.Frontend.Services.UiPreferencesService>
+    private static Task<PasswordManagerLocal.Common.Frontend.Services.Preferences.UiPreferencesService>
         CreateLocalizedPreferencesAsync() =>
         TestUiPreferencesFactory.CreateAsync(
             resourceLoader: new ShippedLocalizationLoader());

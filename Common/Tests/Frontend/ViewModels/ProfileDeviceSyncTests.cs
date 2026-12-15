@@ -2,7 +2,8 @@ using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Responses.Devices;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
-using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Devices;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile;
 using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
@@ -303,7 +304,7 @@ public sealed class ProfileDeviceSyncTests
     }
 
     private static ProfileViewModel CreateModel(
-        PasswordManagerLocal.Common.Frontend.Services.UiPreferencesService preferences, IEndpoints endpoints) =>
+        PasswordManagerLocal.Common.Frontend.Services.Preferences.UiPreferencesService preferences, IEndpoints endpoints) =>
         new(preferences, endpoints, () => Task.FromResult(true), () => Task.CompletedTask);
 
     private static (IEndpoints Endpoints, SyncEndpoints Fake) CreateEndpoints()

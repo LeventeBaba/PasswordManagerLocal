@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Preferences;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 
 namespace PasswordManagerLocal.Windows.Frontend.Settings;

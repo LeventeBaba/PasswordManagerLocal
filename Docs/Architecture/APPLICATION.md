@@ -8,7 +8,7 @@ PasswordManagerLocal maintains an encrypted local vault on each installation and
 | --- | --- |
 | [Common/Core](../../Common/Core) | Endpoint interfaces, DTOs, notifications, shared validation, and application preference storage |
 | [Common/Backend](../../Common/Backend) | Domain services, direct SQLite persistence, security, peer protocols, and runtime hosting |
-| [Common/Frontend](../../Common/Frontend) | Avalonia views/view models, UI sessions, localization, themes, and refresh coordination |
+| [Common/Frontend](../../Common/Frontend/README.md) | Avalonia views/view models, UI sessions, localization, themes, and refresh coordination |
 | [Windows](../../Windows) | Frontend, Agent, IPC, Endpoint RPC, OS integration, and packaging |
 | [Android/Frontend](../../Android/Frontend/README.md) | Android app, activity, and private bound and foreground service |
 | [Android/Runtime](../../Android/Runtime/README.md) | Backend composition, interactive attachments, and background ownership |
@@ -252,6 +252,6 @@ Database reset has a scrollable warning, an initially unchecked acknowledgement,
 
 ## Frontend state
 
-The backend publishes scoped, sequenced change notifications. Windows carries them over IPC; Android delivers them through the authorized activity attachment. [FrontendRefreshCoordinator](../../Common/Frontend/Services/FrontendRefreshCoordinator.cs) coalesces refreshes, handles missed notifications/runtime replacement, and preserves in-progress edits. Device views consume cached presence; backend discovery/probing owns network work.
+The backend publishes scoped, sequenced change notifications. Windows carries them over IPC; Android delivers them through the authorized activity attachment. [FrontendRefreshCoordinator](../../Common/Frontend/Services/Refresh/FrontendRefreshCoordinator.cs) coalesces refreshes, handles missed notifications/runtime replacement, and preserves in-progress edits. Device views consume cached presence; backend discovery/probing owns network work.
 
 [ApplicationPreferences](../../Common/Core/Models/Preferences/ApplicationPreferences.cs) stores language, theme, and presentation settings. The frontend applies localization/theme per UI session. The Agent reads its language independently for tray text. Presentation preferences, background configuration, and vault state remain separate stores.

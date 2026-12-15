@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages"
+             xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile"
              xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
              x:Class="PasswordManagerLocal.Common.Frontend.Views.Pages.Profile.DeviceHistoryRecoveryDialogView"
              x:DataType="vm:ProfileViewModel"

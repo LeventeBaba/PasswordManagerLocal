@@ -1,7 +1,11 @@
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using PasswordManagerLocal.Common.Frontend.Helpers;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions;
+using PasswordManagerLocal.Common.Frontend.Security;
+using PasswordManagerLocal.Common.Frontend.Services.Firewall;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.QrCodes;
+using PasswordManagerLocal.Common.Frontend.Services.Scheduling;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -380,6 +384,7 @@ public sealed class LoginViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(BusyText));
     }
 
+
     public override void OnNavigatedFrom()
     {
         base.OnNavigatedFrom();
@@ -388,6 +393,7 @@ public sealed class LoginViewModel : ViewModelBase
         AbandonActiveDeviceTransfer();
         ResetDeviceTransferState(true);
     }
+
 
     public void Reset()
     {
@@ -424,9 +430,9 @@ public sealed class LoginViewModel : ViewModelBase
     }
 
 
-
     internal void SetBackendInitialized(bool isInitialized) =>
         IsBackendInitialized = isInitialized;
+
 
     public void SetBackNavigation(bool isVisible, Func<Task>? navigateBackAsync)
     {
@@ -446,6 +452,7 @@ public sealed class LoginViewModel : ViewModelBase
         if (_navigateBackAsync is not null)
             await _navigateBackAsync();
     }
+
 
     private async Task ExecutePrimaryActionAsync()
     {
@@ -524,6 +531,7 @@ public sealed class LoginViewModel : ViewModelBase
         }
     }
 
+
     private void ShowDeviceTransferIntro()
     {
         ClearStatusMessage();
@@ -532,6 +540,7 @@ public sealed class LoginViewModel : ViewModelBase
         IsDeviceTransferFinished = false;
         DeviceTransferStatus.Clear();
     }
+
 
     private async Task StartDeviceTransferAsync()
     {
@@ -587,7 +596,6 @@ public sealed class LoginViewModel : ViewModelBase
     }
 
 
-
     private async Task CopyDeviceTransferCodeAsync()
     {
         try
@@ -608,6 +616,7 @@ public sealed class LoginViewModel : ViewModelBase
         }
     }
 
+
     private void ShowDeviceTransferCodeCopiedFeedback()
     {
         if (IsDisposed)
@@ -621,12 +630,14 @@ public sealed class LoginViewModel : ViewModelBase
         }, TimeSpan.FromSeconds(5));
     }
 
+
     private void ResetDeviceTransferCodeCopiedFeedback()
     {
         _deviceTransferCopyFeedbackTimer?.Dispose();
         _deviceTransferCopyFeedbackTimer = null;
         IsDeviceTransferCodeCopied = false;
     }
+
 
     private async Task CancelDeviceTransferAsync()
     {
@@ -640,7 +651,9 @@ public sealed class LoginViewModel : ViewModelBase
         }
     }
 
+
     private void FinishDeviceTransfer() => ResetDeviceTransferState(true);
+
 
     private void AbandonActiveDeviceTransfer()
     {
@@ -650,11 +663,13 @@ public sealed class LoginViewModel : ViewModelBase
         _ = CancelEnrollmentBestEffortAsync();
     }
 
+
     private async Task CancelEnrollmentBestEffortAsync()
     {
         try { await _endpoints.CancelDeviceEnrollmentAsync(); }
         catch { }
     }
+
 
     private void ScheduleEnrollmentExpiration(DateTimeOffset expiresAt)
     {
@@ -677,6 +692,7 @@ public sealed class LoginViewModel : ViewModelBase
         });
         _deviceTransferExpirationTimer = scheduled;
     }
+
 
     private async Task RefreshEnrollmentAtExpirationAsync()
     {
@@ -716,6 +732,7 @@ public sealed class LoginViewModel : ViewModelBase
         ApplyDeviceTransferStatus(status);
         return true;
     }
+
 
     private void ApplyDeviceTransferStatus(DeviceEnrollmentStatusResponse status)
     {
@@ -757,6 +774,7 @@ public sealed class LoginViewModel : ViewModelBase
         }
     }
 
+
     private void ResetDeviceTransferState(bool clearCode)
     {
         ResetDeviceTransferCodeCopiedFeedback();
@@ -772,11 +790,13 @@ public sealed class LoginViewModel : ViewModelBase
             DeviceTransferCode = string.Empty;
     }
 
+
     private void StopEnrollmentExpirationTimer()
     {
         _deviceTransferExpirationTimer?.Dispose();
         _deviceTransferExpirationTimer = null;
     }
+
 
     private void RaiseDeviceTransferViewStateChanged()
     {
@@ -793,12 +813,16 @@ public sealed class LoginViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(CanLogin));
     }
 
+
     private static string BuildReadableCode(string code) =>
         string.IsNullOrEmpty(code)
             ? string.Empty
             : code.Replace("0", "0\u0338", StringComparison.Ordinal);
 
+
     private void TogglePasswordVisibility() => IsPasswordVisible = !IsPasswordVisible;
+
+
     protected override void DisposeManaged()
     {
         Reset();

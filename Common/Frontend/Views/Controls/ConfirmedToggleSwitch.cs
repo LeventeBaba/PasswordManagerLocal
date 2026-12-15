@@ -31,12 +31,14 @@ public sealed class ConfirmedToggleSwitch : ToggleSwitch
     // They must not move the switch before that command has committed the change.
     protected override void Toggle() { }
 
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ConfirmedIsCheckedProperty)
             SetCurrentValue(IsCheckedProperty, ConfirmedIsChecked);
     }
+
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -50,6 +52,7 @@ public sealed class ConfirmedToggleSwitch : ToggleSwitch
         _knobsPanel?.AddHandler(PointerReleasedEvent, HandleKnobReleased,
             RoutingStrategies.Bubble, handledEventsToo: true);
     }
+
 
     private void HandleKnobReleased(object? sender, PointerReleasedEventArgs e)
     {

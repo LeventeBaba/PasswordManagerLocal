@@ -11,6 +11,8 @@ using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
 using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 using ReactiveUI;
 using ReactiveUI.Primitives;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 

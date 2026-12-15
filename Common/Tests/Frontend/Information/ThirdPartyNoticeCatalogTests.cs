@@ -2,7 +2,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Frontend.Information;
+using PasswordManagerLocal.Common.Frontend.Information.Legal;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;
 

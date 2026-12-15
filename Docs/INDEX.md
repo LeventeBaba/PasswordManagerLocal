@@ -8,6 +8,8 @@
 | [Common.Core project guide](../Common/Core/README.md) | Shared endpoints, models, validation, and application preference storage |
 | Android project guides for [Backend](../Android/Backend/README.md), [Frontend](../Android/Frontend/README.md), and [Runtime](../Android/Runtime/README.md) | Android adapters, app integration, and runtime folder layout |
 | [Common.Tests project guide](../Common/Tests/README.md) | Test suites, shared fakes, fixtures, and source architecture checks |
+| [Common.Profiling project guide](../Common/Profiling/README.md) | Backend inventory workloads, synthetic fixtures, and result reporting |
+| [Common.Frontend project guide](../Common/Frontend/README.md) | Shared Avalonia UI, view models, and frontend services |
 | [Application architecture](Architecture/APPLICATION.md) | Project boundaries, backend ownership, Windows IPC, Android service hosting, persistence, and frontend state |
 | [Synchronization](Architecture/SYNCHRONIZATION.md) | Eligibility, runtime supervision, discovery, transport, snapshot relay/merge, and causal tombstone collection |
 | [Account and device lifecycle](Architecture/ACCOUNT_LIFECYCLE.md) | Enrollment, removal, key rotation, login projection, account deletion, and authenticated revocation delivery |

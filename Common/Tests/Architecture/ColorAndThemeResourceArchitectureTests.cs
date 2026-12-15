@@ -228,7 +228,7 @@ public sealed class ColorAndThemeResourceArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var keys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)

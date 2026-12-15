@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 

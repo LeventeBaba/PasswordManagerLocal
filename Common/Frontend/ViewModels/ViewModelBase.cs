@@ -1,6 +1,7 @@
-using PasswordManagerLocal.Common.Frontend.Exceptions;
+using PasswordManagerLocal.Common.Frontend.Services.Platform;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
 using PasswordManagerLocal.Common.Frontend.Localization;
-using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.Theming;
 using ReactiveUI;
 using System.ComponentModel;
@@ -87,34 +88,45 @@ public abstract class ViewModelBase : DisposableReactiveObject
     internal Func<string>? CaptureStatusMessageFactory() =>
         OperationMessage.CaptureMessageFactory();
 
+
     protected string GetTranslation(string key) => UiPreferences.GetString(key);
+
 
     protected void ShowInformationMessage(string message, bool autoDismiss = false) =>
         OperationMessage.ShowInformation(message, autoDismiss);
 
+
     protected void ShowInformationMessage(Func<string> messageFactory, bool autoDismiss = false) =>
         OperationMessage.ShowInformation(messageFactory, autoDismiss);
+
 
     protected void ShowLocalizedInformationMessage(string key, bool autoDismiss = false) =>
         OperationMessage.ShowInformation(() => GetTranslation(key), autoDismiss);
 
+
     protected void ShowSuccessMessage(string message) =>
         OperationMessage.ShowSuccess(message);
+
 
     protected void ShowSuccessMessage(Func<string> messageFactory) =>
         OperationMessage.ShowSuccess(messageFactory);
 
+
     protected void ShowLocalizedSuccessMessage(string key) =>
         OperationMessage.ShowSuccess(() => GetTranslation(key));
+
 
     protected void ShowErrorMessage(string message) =>
         OperationMessage.ShowError(message);
 
+
     protected void ShowErrorMessage(Func<string> messageFactory) =>
         OperationMessage.ShowError(messageFactory);
 
+
     protected void ShowLocalizedErrorMessage(string key) =>
         OperationMessage.ShowError(() => GetTranslation(key));
+
 
     protected void ShowSafeErrorMessage(Exception exception)
     {
@@ -123,12 +135,16 @@ public abstract class ViewModelBase : DisposableReactiveObject
         OperationMessage.ShowError(messageFactory);
     }
 
+
     public void ClearStatusMessage() => OperationMessage.Clear();
+
 
     public virtual void OnNavigatedFrom() => ClearStatusMessage();
 
+
     protected string GetSafeErrorMessage(Exception exception) =>
         CreateSafeErrorMessageFactory(exception)();
+
 
     protected Func<string> CreateSafeErrorMessageFactory(Exception exception)
     {
@@ -170,6 +186,7 @@ public abstract class ViewModelBase : DisposableReactiveObject
         return () => GetDeviceEnrollmentErrorMessage(errorCode, detail);
     }
 
+
     private Func<string> CreateEndpointFailureMessageFactory(EndpointFailureException exception)
     {
         if (exception.FailureKind == EndpointFailureKind.DeviceEnrollment)
@@ -199,10 +216,12 @@ public abstract class ViewModelBase : DisposableReactiveObject
         return () => GetTranslation(key);
     }
 
+
     protected string GetDeviceEnrollmentErrorMessage(DeviceEnrollmentException exception)
     {
         return GetDeviceEnrollmentErrorMessage(exception.ErrorCode, exception.Message?.Trim());
     }
+
 
     private string GetDeviceEnrollmentErrorMessage(
         DeviceEnrollmentErrorCode errorCode,
@@ -219,6 +238,7 @@ public abstract class ViewModelBase : DisposableReactiveObject
 
         return $"{message}\n\n{GetTranslation("Error_TechnicalDetails")}: {detail}";
     }
+
 
     protected string GetDeviceEnrollmentErrorMessage(DeviceEnrollmentErrorCode errorCode) =>
         errorCode switch
@@ -238,8 +258,10 @@ public abstract class ViewModelBase : DisposableReactiveObject
             _ => GetTranslation("Error_DeviceEnrollment_Generic")
         };
 
+
     protected Task<bool> TryCopyTextToClipboardAsync(string? text) =>
         PlatformServices.Clipboard.TrySetTextAsync(text);
+
 
     protected void RaisePropertiesChanged(IEnumerable<string> propertyNames)
     {
@@ -247,21 +269,26 @@ public abstract class ViewModelBase : DisposableReactiveObject
             this.RaisePropertyChanged(propertyName);
     }
 
+
     protected virtual void OnLanguageChanged()
     {
     }
+
 
     protected virtual void OnThemeChanged()
     {
     }
 
+
     protected virtual void OnInterfaceMotionChanged()
     {
     }
 
+
     protected virtual void OnStatusMessageChanged()
     {
     }
+
 
     protected override void DisposeManaged()
     {
@@ -271,6 +298,7 @@ public abstract class ViewModelBase : DisposableReactiveObject
         OperationMessage.Dispose();
         base.DisposeManaged();
     }
+
 
     private void HandleOperationMessageChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -299,11 +327,13 @@ public abstract class ViewModelBase : DisposableReactiveObject
         OnStatusMessageChanged();
     }
 
+
     private void HandleInterfaceMotionChanged(object? sender, EventArgs e)
     {
         this.RaisePropertyChanged(nameof(EffectiveInterfaceAnimationsEnabled));
         OnInterfaceMotionChanged();
     }
+
 
     private void HandlePreferencesChanged(object? sender, UiPreferencesChangedEventArgs e)
     {

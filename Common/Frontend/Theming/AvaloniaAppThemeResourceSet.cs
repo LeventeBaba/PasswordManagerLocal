@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Styling;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 
@@ -28,6 +29,7 @@ internal sealed class AvaloniaAppThemeResourceSet : IAppThemeResourceSet
 
         return _resources.TryGetResource(name, ThemeVariant.Default, out value);
     }
+
 
     public void Dispose()
     {

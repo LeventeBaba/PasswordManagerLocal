@@ -66,7 +66,7 @@ public sealed class SemanticStyleArchitectureTests
             if (relativePath.StartsWith("obj/", StringComparison.OrdinalIgnoreCase) ||
                 relativePath.StartsWith("bin/", StringComparison.OrdinalIgnoreCase) ||
                 relativePath.StartsWith("Assets/Themes/", StringComparison.OrdinalIgnoreCase) ||
-                relativePath.StartsWith("Assets/Icons/", StringComparison.OrdinalIgnoreCase) ||
+                relativePath.Equals("Assets/IconGeometries.axaml", StringComparison.OrdinalIgnoreCase) ||
                 approvedResourceFiles.Contains(fullPath))
             {
                 continue;

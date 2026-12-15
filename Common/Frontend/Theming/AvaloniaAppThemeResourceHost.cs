@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Styling;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 
@@ -23,6 +24,7 @@ public sealed class AvaloniaAppThemeResourceHost : IAppThemeResourceHost
         if (ownerId == Guid.Empty || !_owners.Add(ownerId))
             throw new InvalidOperationException("The theme resource owner is already registered or invalid.");
     }
+
 
     public void Replace(
         Guid ownerId,
@@ -62,6 +64,7 @@ public sealed class AvaloniaAppThemeResourceHost : IAppThemeResourceHost
 
         previousResources?.Dispose();
     }
+
 
     public void Release(Guid ownerId)
     {

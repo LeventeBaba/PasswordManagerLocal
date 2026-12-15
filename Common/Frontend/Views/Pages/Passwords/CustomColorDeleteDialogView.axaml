@@ -2,7 +2,7 @@
 <UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages"
+    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Passwords"
     x:Class="PasswordManagerLocal.Common.Frontend.Views.Pages.Passwords.CustomColorDeleteDialogView"
     x:DataType="vm:PasswordsViewModel"
     IsVisible="{Binding IsCustomColorDeleteConfirmationOpen}">

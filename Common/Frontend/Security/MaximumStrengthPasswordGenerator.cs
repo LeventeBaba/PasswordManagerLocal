@@ -19,6 +19,9 @@ public sealed class MaximumStrengthPasswordGenerator
         _strengthEstimator = strengthEstimator;
     }
 
+
+
+
     public string Generate(IEnumerable<string?>? relatedTerms = null)
     {
         for (var length = MinimumLength; ; length++)
@@ -31,6 +34,7 @@ public sealed class MaximumStrengthPasswordGenerator
             }
         }
     }
+
 
     private static string GenerateCandidate(int length)
     {
@@ -49,8 +53,10 @@ public sealed class MaximumStrengthPasswordGenerator
         return password;
     }
 
+
     private static char SelectCharacter(string characters) =>
         characters[RandomNumberGenerator.GetInt32(characters.Length)];
+
 
     private static void Shuffle(char[] characters)
     {

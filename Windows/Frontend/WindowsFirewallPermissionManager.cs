@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Platform;
+using PasswordManagerLocal.Common.Frontend.Services.Firewall;
 using PasswordManagerLocal.Windows.Frontend.Diagnostics;
 using PasswordManagerLocal.Windows.Frontend.Firewall;
 using PasswordManagerLocal.Windows.Ipc.Constants.Launch;

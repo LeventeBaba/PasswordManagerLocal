@@ -1,4 +1,9 @@
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Refresh;
+using PasswordManagerLocal.Common.Frontend.Services.Platform;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Refresh;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.Views;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
@@ -65,6 +70,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
         return _presentation ??= PreparePresentationCoreAsync();
     }
 
+
     /// <summary>Joins presentation, connection and automatic session restoration.</summary>
     public Task InitializeAsync()
     {
@@ -72,6 +78,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
             return Task.CompletedTask;
         return _initialization ??= InitializeCoreAsync();
     }
+
 
     private async Task InitializeCoreAsync()
     {
@@ -87,6 +94,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
                 _refreshCoordinator?.Start(model.GetVisiblePages(), _changeNotificationForwarder?.CurrentPosition);
         }
     }
+
 
     private async Task PreparePresentationCoreAsync()
     {
@@ -129,6 +137,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
 
+
     public async Task ResumeAsync()
     {
         var initializedBeforeResume = _initialization?.IsCompleted == true;
@@ -146,6 +155,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
             _refreshCoordinator?.RequestAuthoritativeRefresh();
         }
     }
+
 
     public ValueTask DisposeAsync()
     {
@@ -178,6 +188,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
             return new ValueTask(_disposal);
         }
     }
+
 
     private async Task CompleteDisposalAsync()
     {
@@ -223,6 +234,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
         }
     }
 
+
     private Guid? GetCurrentUserId()
     {
         if (ViewModel?.IsAuthenticated != true)
@@ -232,6 +244,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
         var userId = Authentication.GetSession(token)?.UserId;
         return userId is { } value && value != Guid.Empty ? value : null;
     }
+
 
     private void HandleChangeHintReceived(FrontendChangeStreamDelivery delivery)
     {
@@ -251,6 +264,7 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
         }
     }
 
+
     private void HandleBackendInitializationCompleted(object? sender, EventArgs args)
     {
         if (IsDisposed)
@@ -259,11 +273,14 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
         BackendInitializationCompleted?.Invoke(this, EventArgs.Empty);
     }
 
+
     private void HandleRefreshNavigationChanged(object? sender, EventArgs args) =>
         _refreshCoordinator?.OnNavigationChanged(ViewModel?.GetVisiblePages() ?? []);
 
+
     private void HandleRefreshPageStateChanged(object? sender, EventArgs args) =>
         _refreshCoordinator?.OnPageStateChanged();
+
 
     private void HandleRefreshAuthenticationChanged(object? sender, EventArgs args)
     {

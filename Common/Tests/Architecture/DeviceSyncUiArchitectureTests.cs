@@ -60,7 +60,7 @@ public sealed class DeviceSyncUiArchitectureTests
     [TestMethod]
     public void RefreshDoesNotProjectTheDeviceWideFlagAndEnterRespectsTheFocusedButton()
     {
-        var main = Read("Common", "Frontend", "ViewModels", "MainViewModel.cs");
+        var main = Read("Common", "Frontend", "ViewModels", "Shell", "MainViewModel.cs");
         var start = main.IndexOf("case FrontendRefreshPage.LocalDevice:", StringComparison.Ordinal);
         var end = main.IndexOf("case FrontendRefreshPage.Enrollment:", start, StringComparison.Ordinal);
         var localRefresh = main[start..end];
@@ -69,7 +69,7 @@ public sealed class DeviceSyncUiArchitectureTests
         StringAssert.Contains(main, "\"IsChangingDeviceSync\"");
         var keyboard = Read("Common", "Frontend", "Views", "Behaviors", "MainViewKeyboardHandler.cs");
         StringAssert.Contains(keyboard, "source is Button || source.GetVisualAncestors().OfType<Button>().Any()");
-        var dialog = Read("Common", "Frontend", "Views", "Pages", "Profile", "LocalSyncDialogView.axaml.cs");
+        var dialog = Read("Common", "Frontend", "Views", "Pages", "Profile", "LocalSyncDialogView.cs");
         StringAssert.Contains(dialog, "FindControl<Button>(\"LocalSyncCancelButton\")?.Focus()");
     }
 

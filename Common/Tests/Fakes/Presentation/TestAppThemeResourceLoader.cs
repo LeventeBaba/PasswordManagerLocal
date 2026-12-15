@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Theming;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 

@@ -6,13 +6,15 @@
     xmlns:authViews="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Auth"
     xmlns:authVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Auth"
     xmlns:pagesViews="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Pages"
-    xmlns:pagesVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages"
+    xmlns:pagesVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Passwords"
+    xmlns:profileVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile"
     xmlns:settingsViews="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Settings"
     xmlns:informationViews="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Information"
     xmlns:informationVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Information"
     xmlns:styling="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Styling"
     xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
-    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels"
+    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Shell"
+    xmlns:settingsVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Settings"
     x:DataType="vm:MainViewModel">
 
   <UserControl.DataTemplates>
@@ -28,10 +30,10 @@
     <DataTemplate x:DataType="pagesVm:PasswordsViewModel">
       <pagesViews:PasswordListView />
     </DataTemplate>
-    <DataTemplate x:DataType="pagesVm:ProfileViewModel">
+    <DataTemplate x:DataType="profileVm:ProfileViewModel">
       <pagesViews:ProfileView />
     </DataTemplate>
-    <DataTemplate x:DataType="vm:SettingsViewModel">
+    <DataTemplate x:DataType="settingsVm:SettingsViewModel">
       <settingsViews:SettingsView />
     </DataTemplate>
     <DataTemplate x:DataType="informationVm:HelpPageViewModel">

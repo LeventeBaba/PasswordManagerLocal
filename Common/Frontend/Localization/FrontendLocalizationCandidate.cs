@@ -25,6 +25,7 @@ internal sealed class FrontendLocalizationCandidate : IDisposable
 
     public void MarkCommitted() => Interlocked.Exchange(ref _committed, 1);
 
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)

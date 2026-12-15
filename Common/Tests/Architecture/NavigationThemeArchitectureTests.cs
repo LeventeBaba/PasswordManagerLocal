@@ -277,7 +277,7 @@ public sealed class NavigationThemeArchitectureTests
                 .Contains("ghost", StringComparer.Ordinal) == true));
 
         var codeBehind = File.ReadAllText(Path.Combine(
-            root, "Common", "Frontend", "Views", "MainView.axaml.cs"));
+            root, "Common", "Frontend", "Views", "MainView.cs"));
         StringAssert.Contains(codeBehind, "ConfigureWindowsMainNavigationVisualStates();");
         StringAssert.Contains(codeBehind, "if (!OperatingSystem.IsWindows())");
         StringAssert.Contains(codeBehind,
@@ -330,7 +330,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -421,7 +421,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -516,7 +516,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             Assert.IsTrue(themeDictionary.Descendants().Attributes(xaml + "Key")
                 .Any(attribute => attribute.Value == "AppBrush.Border.Subtle"),
                 $"{themeName} is missing the TabControl semantic border brush.");
@@ -634,7 +634,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var availableResources = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -704,7 +704,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -821,7 +821,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -899,7 +899,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -927,7 +927,7 @@ public sealed class NavigationThemeArchitectureTests
                 $"The view Flyout should use the application-owned default presenter in {flyout.BaseUri}.");
         }
         var codeFlyoutSource = File.ReadAllText(Path.Combine(
-            viewRoot, "Controls", "PasswordStrengthInfoButton.axaml.cs"));
+            viewRoot, "Controls", "PasswordStrengthInfoButton.cs"));
         StringAssert.Contains(codeFlyoutSource, "new Flyout");
     }
 
@@ -1011,7 +1011,7 @@ public sealed class NavigationThemeArchitectureTests
         Assert.IsTrue(scrollViewers.All(control => control.Attribute("Theme") is null),
             "All view ScrollViewers should inherit the application-owned default theme without an instance override.");
         var codeScrollerSource = File.ReadAllText(Path.Combine(
-            viewRoot, "Controls", "PasswordStrengthInfoButton.axaml.cs"));
+            viewRoot, "Controls", "PasswordStrengthInfoButton.cs"));
         StringAssert.Contains(codeScrollerSource, "new ScrollViewer");
 
         var commonStyles = XDocument.Load(Path.Combine(
@@ -1026,7 +1026,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -1235,7 +1235,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)

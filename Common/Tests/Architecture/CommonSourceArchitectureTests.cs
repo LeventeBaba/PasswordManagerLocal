@@ -54,6 +54,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Backend")]
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
+    [DataRow("Common/Profiling")]
+    [DataRow("Common/Frontend")]
     public void SourceFilesDeclareOneMatchingType(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -84,12 +86,14 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
     [DataRow("Common/Tests")]
+    [DataRow("Common/Frontend")]
     public void SourceFoldersHaveAtLeastTwoProjectFiles(string project)
     {
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         var isTestProject = project == "Common/Tests";
-        var includeAllProjectAssets = isTestProject || project.StartsWith("Android/", StringComparison.Ordinal);
+        var includeAllProjectAssets = isTestProject || project == "Common/Frontend" ||
+            project.StartsWith("Android/", StringComparison.Ordinal);
         var files = isTestProject
             ? TestRepository.EnumerateRepositoryFiles(projectRoot, "*")
             : TestRepository.EnumerateProductionFiles(projectRoot, "*");
@@ -121,6 +125,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Backend")]
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
+    [DataRow("Common/Profiling")]
+    [DataRow("Common/Frontend")]
     public void AdjacentMethodsAndConstructorsHaveTheRequiredBlankLines(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -140,7 +146,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Backend")]
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
-    public void AndroidInterfacesLiveInAbstractions(string project)
+    [DataRow("Common/Frontend")]
+    public void InterfacesLiveInAbstractions(string project)
     {
         var projectRoot = ProjectRoot(project);
         var abstractions = "Abstractions" + Path.DirectorySeparatorChar;
@@ -149,12 +156,18 @@ public sealed class CommonSourceArchitectureTests
         foreach (var path in SourceFiles(projectRoot))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
-            if (relativePath.StartsWith(abstractions, StringComparison.Ordinal))
-                continue;
-
+            var inAbstractions = relativePath.StartsWith(abstractions, StringComparison.Ordinal);
             foreach (var tree in ParseSourceFile(path))
             {
-                foreach (var declaration in tree.GetRoot().DescendantNodes().OfType<InterfaceDeclarationSyntax>())
+                var interfaces = tree.GetRoot().DescendantNodes().OfType<InterfaceDeclarationSyntax>().ToArray();
+                if (inAbstractions)
+                {
+                    if (project == "Common/Frontend" && (interfaces.Length != 1 || DeclaredTypeNames(tree).Length != 1))
+                        violations.Add($"{relativePath}: Abstractions files must declare one interface.");
+                    continue;
+                }
+
+                foreach (var declaration in interfaces)
                     violations.Add($"{relativePath}: move {declaration.Identifier.ValueText} under Abstractions.");
             }
         }
@@ -166,7 +179,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Backend")]
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
-    public void AndroidCommentsAvoidRecognizableNonEnglishProse(string project)
+    [DataRow("Common/Frontend")]
+    public void CommentsAvoidRecognizableNonEnglishProse(string project)
     {
         var projectRoot = ProjectRoot(project);
         var violations = new HashSet<string>(StringComparer.Ordinal);
@@ -188,7 +202,7 @@ public sealed class CommonSourceArchitectureTests
         }
 
         var xmlFiles = TestRepository.EnumerateProductionFiles(projectRoot, "*")
-            .Where(path => Path.GetExtension(path) is ".xml" or ".csproj");
+            .Where(path => Path.GetExtension(path) is ".xml" or ".axaml" or ".csproj");
         foreach (var path in xmlFiles)
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
@@ -320,7 +334,8 @@ public sealed class CommonSourceArchitectureTests
 
     private static bool IsDeclarationFreeSourceFile(string project, string relativePath) => relativePath switch
     {
-        "GlobalUsings.Contracts.cs" => project == "Common/Backend" || project.StartsWith("Android/", StringComparison.Ordinal),
+        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" ||
+            project.StartsWith("Android/", StringComparison.Ordinal),
         "AssemblyInfo.cs" => project == "Android/Runtime",
         _ => false
     };

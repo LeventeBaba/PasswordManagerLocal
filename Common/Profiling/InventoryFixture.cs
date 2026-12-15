@@ -20,6 +20,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
 
     internal Guid NextId() => new(NextBytes(16));
 
+
     internal async Task<HashSet<string>> SeedAsync(IServiceProvider services, FixtureDeviceIdentity local,
         FixtureDeviceIdentity peer, CancellationToken ct)
     {
@@ -103,6 +104,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
         return expectedUsers;
     }
 
+
     private User CreateUser(FixtureDeviceIdentity local)
     {
         var user = new User
@@ -131,6 +133,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
         });
         return user;
     }
+
 
     private async Task SeedControlHistoryAsync(IUserControlOperationRepository operations, User user,
         FixtureDeviceIdentity local, CancellationToken ct)
@@ -161,6 +164,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
             await operations.AddAsync(storedOperation, ct);
         }
     }
+
 
     private UserSyncSnapshot CreateSnapshot(User user, FixtureDeviceIdentity origin, List<Guid> deviceIds)
     {
@@ -214,6 +218,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
             Status = UserSyncSnapshotStatus.Pending
         };
     }
+
 
     private byte[] NextBytes(int length)
     {

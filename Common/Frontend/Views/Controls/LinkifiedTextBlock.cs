@@ -53,6 +53,7 @@ public sealed class LinkifiedTextBlock : TextBlock
         }
     }
 
+
     private void RebuildInlines()
     {
         (Inlines ??= new InlineCollection()).Clear();
@@ -71,6 +72,7 @@ public sealed class LinkifiedTextBlock : TextBlock
             (Inlines ??= new InlineCollection()).Add(new Run(text));
         }
     }
+
 
     private void AddParsedInlines(string text)
     {
@@ -108,6 +110,7 @@ public sealed class LinkifiedTextBlock : TextBlock
         }
     }
 
+
     private void AddLinkInline(string displayedUrl, int startIndex, Uri uri)
     {
         var linkRun = new Run(displayedUrl)
@@ -121,6 +124,7 @@ public sealed class LinkifiedTextBlock : TextBlock
         _links.Add(new LinkTextRange(startIndex, startIndex + displayedUrl.Length, uri));
     }
 
+
     private void HandleTapped(object? sender, TappedEventArgs args)
     {
         var link = GetLinkAtPoint(args.GetPosition(this));
@@ -133,15 +137,18 @@ public sealed class LinkifiedTextBlock : TextBlock
         _ = LaunchUriAsync(link.Uri);
     }
 
+
     private void HandlePointerMoved(object? sender, PointerEventArgs args)
     {
         Cursor = GetLinkAtPoint(args.GetPosition(this)) is null ? null : LinkCursor;
     }
 
+
     private void HandlePointerExited(object? sender, PointerEventArgs args)
     {
         Cursor = null;
     }
+
 
     private LinkTextRange? GetLinkAtPoint(Point point)
     {
@@ -165,6 +172,7 @@ public sealed class LinkifiedTextBlock : TextBlock
         return GetLinkContainingCharacter(characterIndex);
     }
 
+
     private LinkTextRange? GetLinkContainingCharacter(int characterIndex)
     {
         foreach (var link in _links)
@@ -177,6 +185,7 @@ public sealed class LinkifiedTextBlock : TextBlock
 
         return null;
     }
+
 
     private async Task LaunchUriAsync(Uri uri)
     {
@@ -197,6 +206,7 @@ public sealed class LinkifiedTextBlock : TextBlock
         }
     }
 
+
     private static bool TryCreateWebUri(string displayedUrl, out Uri uri)
     {
         var uriText = displayedUrl.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
@@ -214,6 +224,7 @@ public sealed class LinkifiedTextBlock : TextBlock
         uri = null!;
         return false;
     }
+
 
     private static int GetUrlLengthWithoutTrailingPunctuation(string value)
     {
@@ -243,6 +254,7 @@ public sealed class LinkifiedTextBlock : TextBlock
         return length;
     }
 
+
     private static bool HasMoreClosingCharacters(string value, int length, char opening, char closing)
     {
         var balance = 0;
@@ -260,14 +272,5 @@ public sealed class LinkifiedTextBlock : TextBlock
         }
 
         return balance < 0;
-    }
-
-    private sealed class LinkTextRange(int startIndex, int endIndex, Uri uri)
-    {
-        public int StartIndex { get; } = startIndex;
-
-        public int EndIndex { get; } = endIndex;
-
-        public Uri Uri { get; } = uri;
     }
 }

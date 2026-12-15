@@ -1,5 +1,6 @@
 using System.Text.Json;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Common.Frontend.Localization;
 
@@ -45,6 +46,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
         return CreateDiagnosticMarker(key);
     }
 
+
     public async Task<FrontendLocalizationChangeResult> SetLanguageAsync(
         AppLanguage language,
         CancellationToken cancellationToken = default)
@@ -64,6 +66,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
                         : FrontendLocalizationChangeStatus.Superseded);
         }
     }
+
 
     internal async Task<FrontendLocalizationPreparation> PrepareLanguageChangeAsync(
         AppLanguage language,
@@ -176,6 +179,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
         }
     }
 
+
     internal bool IsCurrent(FrontendLocalizationCandidate candidate)
     {
         ArgumentNullException.ThrowIfNull(candidate);
@@ -186,6 +190,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
                 ReferenceEquals(_pendingRequest, candidate.RequestCancellation);
         }
     }
+
 
     internal bool TryActivate(FrontendLocalizationCandidate candidate)
     {
@@ -208,6 +213,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
         return true;
     }
 
+
     internal void Abandon(FrontendLocalizationCandidate candidate)
     {
         lock (_gate)
@@ -216,6 +222,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
                 _pendingRequest = null;
         }
     }
+
 
     public void Deactivate()
     {
@@ -232,6 +239,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
 
         CancelSafely(pending);
     }
+
 
     public ValueTask DisposeAsync()
     {
@@ -258,6 +266,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
             : FrontendLocalizationChangeStatus.Superseded;
     }
 
+
     private void ClearPendingRequest(CancellationTokenSource request)
     {
         lock (_gate)
@@ -266,6 +275,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
                 _pendingRequest = null;
         }
     }
+
 
     private static void CancelSafely(CancellationTokenSource? request)
     {
@@ -278,6 +288,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
         }
     }
 
+
     private void ReportLoadFailure(
         AppLanguage language,
         FrontendLocalizationFailureKind kind,
@@ -289,6 +300,7 @@ public sealed class FrontendLocalizationService : IAsyncDisposable
             // A diagnostic observer cannot turn a failed resource load into a late mutation.
         }
     }
+
 
     private static string CreateDiagnosticMarker(string? key)
     {

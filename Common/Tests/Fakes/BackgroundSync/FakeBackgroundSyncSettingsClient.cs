@@ -1,4 +1,3 @@
-using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;

@@ -1,7 +1,9 @@
 using System.Text;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Localization;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using PasswordManagerLocal.Common.Frontend.Theming;
 using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 using PasswordManagerLocal.Common.Tests.Fakes.Presentation;

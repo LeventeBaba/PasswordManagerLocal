@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using System.ComponentModel;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.Views;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 
 namespace PasswordManagerLocal.Common.Frontend.Views.Behaviors;
 
@@ -17,6 +18,9 @@ internal sealed class MainViewKeyboardHandler
     {
         _view = view;
     }
+
+
+
 
     public async Task HandleTopLevelKeyDownAsync(KeyEventArgs e)
     {
@@ -34,6 +38,7 @@ internal sealed class MainViewKeyboardHandler
         e.Handled = true;
         await _view.HandleBackRequestAsync();
     }
+
 
     public async Task HandleKeyDownAsync(KeyEventArgs e)
     {
@@ -62,17 +67,20 @@ internal sealed class MainViewKeyboardHandler
             await TextBoxClipboardHandler.CutSelectedTextAsync(textBox, e, _view.PlatformServices?.Clipboard);
     }
 
+
     public async Task HandleCopyingToClipboardAsync(RoutedEventArgs e)
     {
         if (!e.Handled && e.Source is TextBox textBox)
             await TextBoxClipboardHandler.CopySelectedTextAsync(textBox, e, _view.PlatformServices?.Clipboard);
     }
 
+
     public async Task HandleCuttingToClipboardAsync(RoutedEventArgs e)
     {
         if (!e.Handled && e.Source is TextBox textBox)
             await TextBoxClipboardHandler.CutSelectedTextAsync(textBox, e, _view.PlatformServices?.Clipboard);
     }
+
 
     private async Task<bool> TryHandleConfirmationShortcutAsync(KeyEventArgs e)
     {
@@ -98,6 +106,7 @@ internal sealed class MainViewKeyboardHandler
         await viewModel.ConfirmOpenDialogAsync();
         return true;
     }
+
 
     internal async Task<bool> HandleBackRequestCoreAsync()
     {
@@ -146,6 +155,7 @@ internal sealed class MainViewKeyboardHandler
 
         return true;
     }
+
 
     private async Task<bool> ShowConfirmationDialogAsync(
         MainViewModel viewModel,

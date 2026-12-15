@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Information.Legal;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -65,6 +65,7 @@ public sealed class ThirdPartyLicenseDetailViewModel : ViewModelBase
         RaiseNoticeProperties();
     }
 
+
     protected override void OnLanguageChanged()
     {
         RaisePropertiesChanged(
@@ -88,6 +89,7 @@ public sealed class ThirdPartyLicenseDetailViewModel : ViewModelBase
         ]);
     }
 
+
     private void RaiseNoticeProperties() =>
         RaisePropertiesChanged(
         [
@@ -105,6 +107,7 @@ public sealed class ThirdPartyLicenseDetailViewModel : ViewModelBase
             nameof(LicenseText),
             nameof(SourceUri)
         ]);
+
 
     private string GetPlatformText(ThirdPartyPlatform platforms) => platforms switch
     {

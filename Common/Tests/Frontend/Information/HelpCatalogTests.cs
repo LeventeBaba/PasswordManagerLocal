@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
-using PasswordManagerLocal.Common.Frontend.Information;
+using PasswordManagerLocal.Common.Frontend.Information.Help;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;
 

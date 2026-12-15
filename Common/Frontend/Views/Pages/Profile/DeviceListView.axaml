@@ -3,7 +3,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
-    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages"
+    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile"
+    xmlns:devicesVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Devices"
     x:Class="PasswordManagerLocal.Common.Frontend.Views.Pages.Profile.DeviceListView"
     x:DataType="vm:ProfileViewModel">
   <Grid RowDefinitions="Auto,*">
@@ -45,7 +46,7 @@
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:DeviceItemViewModel">
+        <DataTemplate x:DataType="devicesVm:DeviceItemViewModel">
           <Border
               Classes="interactiveListItem"
               PointerEntered="InteractiveListItem_PointerEntered"

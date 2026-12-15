@@ -1,6 +1,6 @@
 ﻿using Android.App;
 using Android.Content;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Platform;
 using AndroidClipboardManager = Android.Content.ClipboardManager;
 using System;
 using System.Threading.Tasks;

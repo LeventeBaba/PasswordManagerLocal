@@ -26,6 +26,7 @@ public sealed class WatermarkWidthTextBox : TextBox
         return new Size(desiredWidth, desiredSize.Height);
     }
 
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -41,6 +42,7 @@ public sealed class WatermarkWidthTextBox : TextBox
             InvalidateMeasure();
         }
     }
+
 
     private double MeasureWatermarkDesiredWidth()
     {

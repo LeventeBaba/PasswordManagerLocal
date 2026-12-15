@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Theming;
 using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Theming;
 
@@ -216,5 +217,5 @@ public sealed class AppThemeManagerTests
     }
 
     private static string ThemePath(string theme) =>
-        Path.Combine(TestRepository.Root, "Common", "Frontend", "Assets", "Themes", theme, "Theme.axaml");
+        Path.Combine(TestRepository.Root, "Common", "Frontend", "Assets", "Themes", theme + "Theme.axaml");
 }

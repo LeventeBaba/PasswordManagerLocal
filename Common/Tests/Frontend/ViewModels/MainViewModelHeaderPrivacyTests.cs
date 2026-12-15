@@ -11,6 +11,8 @@ using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
 using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 

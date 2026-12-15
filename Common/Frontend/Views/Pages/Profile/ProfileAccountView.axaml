@@ -2,11 +2,12 @@
 <UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages"
+    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile.Transitions"
+    xmlns:profileVm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile"
     xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
     xmlns:profile="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Pages.Profile"
     x:Class="PasswordManagerLocal.Common.Frontend.Views.Pages.Profile.ProfileAccountView"
-    x:DataType="vm:ProfileViewModel">
+    x:DataType="profileVm:ProfileViewModel">
 
   <UserControl.DataTemplates>
     <DataTemplate x:DataType="vm:ProfileTabsPaneTransitionViewModel">

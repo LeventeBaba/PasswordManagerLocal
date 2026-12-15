@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Platform;
 
 namespace PasswordManagerLocal.Android.Frontend;
 

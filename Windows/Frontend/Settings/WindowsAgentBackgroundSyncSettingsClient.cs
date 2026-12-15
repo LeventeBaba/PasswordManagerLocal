@@ -1,4 +1,3 @@
-using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;

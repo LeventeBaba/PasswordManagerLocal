@@ -55,6 +55,7 @@ internal sealed class MainViewLongPressToolTipHandler
         _ = OpenToolTipAfterDelayAsync(button, delay.Token);
     }
 
+
     public void HandlePointerMoved(PointerEventArgs e)
     {
         var button = _pressedButton;
@@ -84,6 +85,7 @@ internal sealed class MainViewLongPressToolTipHandler
         }
     }
 
+
     public void HandlePointerReleased(PointerReleasedEventArgs e)
     {
         if (!IsTrackedPointer(e))
@@ -100,6 +102,7 @@ internal sealed class MainViewLongPressToolTipHandler
         e.Handled = true;
     }
 
+
     public void HandlePointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         if (!Equals(_trackedPointer, e.Pointer))
@@ -109,6 +112,7 @@ internal sealed class MainViewLongPressToolTipHandler
         ResetTrackedPress();
     }
 
+
     public void DismissOpenToolTip()
     {
         if (_openToolTipButton is not null)
@@ -116,6 +120,7 @@ internal sealed class MainViewLongPressToolTipHandler
 
         _openToolTipButton = null;
     }
+
 
     public void HandleButtonDetached(Button button)
     {
@@ -129,12 +134,14 @@ internal sealed class MainViewLongPressToolTipHandler
             DismissOpenToolTip();
     }
 
+
     public void Reset()
     {
         CancelPendingLongPress();
         ResetTrackedPress();
         DismissOpenToolTip();
     }
+
 
     private async Task OpenToolTipAfterDelayAsync(Button button, CancellationToken cancellationToken)
     {
@@ -150,6 +157,7 @@ internal sealed class MainViewLongPressToolTipHandler
         }
     }
 
+
     private void OpenTrackedToolTip(Button button, CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested || !ReferenceEquals(_pressedButton, button))
@@ -159,6 +167,7 @@ internal sealed class MainViewLongPressToolTipHandler
         _openToolTipButton = button;
         _longPressActivated = true;
     }
+
 
     private void CancelPendingLongPress()
     {
@@ -170,6 +179,7 @@ internal sealed class MainViewLongPressToolTipHandler
         _longPressDelay = null;
     }
 
+
     private void ResetTrackedPress()
     {
         _pressedButton = null;
@@ -178,8 +188,10 @@ internal sealed class MainViewLongPressToolTipHandler
         _longPressActivated = false;
     }
 
+
     private bool IsTrackedPointer(PointerEventArgs e) =>
         Equals(_trackedPointer, e.Pointer);
+
 
     private static bool IsPrimaryTouchOrPenPress(PointerPressedEventArgs e, Button button)
     {
@@ -188,6 +200,7 @@ internal sealed class MainViewLongPressToolTipHandler
 
         return e.GetCurrentPoint(button).Properties.IsLeftButtonPressed;
     }
+
 
     private static Button? FindButtonWithToolTip(object? source)
     {

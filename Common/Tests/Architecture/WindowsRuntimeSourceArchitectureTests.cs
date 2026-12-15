@@ -70,7 +70,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
     public void DesktopShowsPreparedPresentationBeforeContinuingBackendInitialization()
     {
         var app = File.ReadAllText(Path.Combine(
-            TestRepository.Root, "Common", "Frontend", "App.axaml.cs"));
+            TestRepository.Root, "Common", "Frontend", "App.cs"));
         var prepareIndex = app.IndexOf("await session.PreparePresentationAsync();", StringComparison.Ordinal);
         var showIndex = app.IndexOf("mainWindow.Show();", StringComparison.Ordinal);
         var continueIndex = app.IndexOf("_ = CompleteDesktopInitializationAsync(session);", StringComparison.Ordinal);
@@ -283,7 +283,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
     public void DesktopWindowCloseWiresExplicitShutdownAndIndependentProcessExit()
     {
         var root = TestRepository.Root;
-        var app = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "App.axaml.cs"));
+        var app = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "App.cs"));
         var context = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "FrontendApplicationContext.cs"));
         var program = File.ReadAllText(Path.Combine(root, "Windows", "Frontend", "Program.cs"));
         var exit = File.ReadAllText(Path.Combine(root, "Windows", "Frontend", "Lifecycle", "WindowsUiProcessExitController.cs"));

@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 

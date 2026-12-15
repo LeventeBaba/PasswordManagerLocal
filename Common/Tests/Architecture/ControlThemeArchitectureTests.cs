@@ -50,7 +50,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -192,7 +192,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -298,7 +298,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -459,7 +459,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -525,7 +525,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)

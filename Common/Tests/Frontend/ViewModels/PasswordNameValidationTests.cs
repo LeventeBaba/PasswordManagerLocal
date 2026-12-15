@@ -9,8 +9,10 @@ using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Core.Models;
 using PasswordManagerLocal.Common.Frontend.Localization;
-using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Passwords;
 using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;

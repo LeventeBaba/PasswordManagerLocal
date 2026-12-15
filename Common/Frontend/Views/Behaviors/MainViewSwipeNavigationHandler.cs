@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using System.Diagnostics;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.Views;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 
 namespace PasswordManagerLocal.Common.Frontend.Views.Behaviors;
 
@@ -32,6 +33,9 @@ internal sealed class MainViewSwipeNavigationHandler
         _view = view;
     }
 
+
+
+
     public void HandlePointerPressed(PointerPressedEventArgs e)
     {
         // A second contact must not steal/reset an active primary swipe.
@@ -55,6 +59,7 @@ internal sealed class MainViewSwipeNavigationHandler
         _lastVelocityTimestamp = Stopwatch.GetTimestamp();
     }
 
+
     public void HandlePointerMoved(PointerEventArgs e)
     {
         if (!CanContinueTracking(e))
@@ -69,6 +74,7 @@ internal sealed class MainViewSwipeNavigationHandler
         UpdateVelocity(currentPoint);
         e.Handled = true;
     }
+
 
     public void HandlePointerReleased(PointerReleasedEventArgs e)
     {
@@ -102,6 +108,7 @@ internal sealed class MainViewSwipeNavigationHandler
             Navigate(navigateForward);
     }
 
+
     public void HandlePointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         if (Equals(_nativeSwipeSuppressedPointer, e.Pointer))
@@ -111,12 +118,14 @@ internal sealed class MainViewSwipeNavigationHandler
             ResetState();
     }
 
+
     public void Reset()
     {
         RestoreNativeSwipeIfSuppressed();
         ReleasePointerCapture();
         ResetState();
     }
+
 
     private bool TrySuppressNativeSwipeForExcludedControl(PointerPressedEventArgs e)
     {
@@ -139,6 +148,7 @@ internal sealed class MainViewSwipeNavigationHandler
         return true;
     }
 
+
     private void RestoreNativeSwipeIfSuppressed()
     {
         if (_nativeSwipeSuppressedCarousel is { } carousel)
@@ -154,6 +164,7 @@ internal sealed class MainViewSwipeNavigationHandler
         _nativeSwipeSuppressedCarousel = null;
     }
 
+
     private bool CanStartTracking(PointerPressedEventArgs e) =>
         e.Pointer.Type is PointerType.Touch or PointerType.Pen
         && IsNavigationEnabled()
@@ -161,11 +172,13 @@ internal sealed class MainViewSwipeNavigationHandler
         && IsPointerInsideMobileMainPager(e.Source)
         && !IsExcludedInputSource(e.Source);
 
+
     private bool CanContinueTracking(PointerEventArgs e) =>
         _startPoint is not null
         && !_trackingCancelled
         && Equals(_trackedPointer, e.Pointer)
         && IsNavigationEnabled();
+
 
     private bool TryLockDirection(Vector movement, PointerEventArgs e)
     {
@@ -182,6 +195,7 @@ internal sealed class MainViewSwipeNavigationHandler
         return false;
     }
 
+
     private void BeginHorizontalSwipe(PointerEventArgs e)
     {
         _isHorizontalSwipe = true;
@@ -190,6 +204,7 @@ internal sealed class MainViewSwipeNavigationHandler
         e.PreventGestureRecognition();
         e.Handled = true;
     }
+
 
     private void UpdateVelocity(Point currentPoint)
     {
@@ -212,6 +227,7 @@ internal sealed class MainViewSwipeNavigationHandler
         _lastVelocityTimestamp = timestamp;
     }
 
+
     private bool ShouldNavigate(double horizontalDistance)
     {
         var distanceThreshold = Math.Clamp(_view.Bounds.Width * 0.16, 52, 88);
@@ -222,6 +238,7 @@ internal sealed class MainViewSwipeNavigationHandler
 
         return completedByDistance || completedByFlick;
     }
+
 
     private void Navigate(bool forward)
     {
@@ -234,6 +251,7 @@ internal sealed class MainViewSwipeNavigationHandler
             viewModel.NavigateToPreviousMainPage();
     }
 
+
     private void ReleasePointerCapture()
     {
         if (!_hasCapturedPointer || _trackedPointer is null)
@@ -242,6 +260,7 @@ internal sealed class MainViewSwipeNavigationHandler
         _hasCapturedPointer = false;
         _trackedPointer.Capture(null);
     }
+
 
     private void ResetState()
     {
@@ -255,14 +274,18 @@ internal sealed class MainViewSwipeNavigationHandler
         _trackingCancelled = false;
     }
 
+
     private bool IsPointerInsideView(PointerEventArgs e) =>
         new Rect(0, 0, _view.Bounds.Width, _view.Bounds.Height).Contains(e.GetPosition(_view));
+
 
     private bool IsNavigationEnabled() =>
         _view.DataContext is MainViewModel { IsCustomMobileMainPageSwipeEnabled: true };
 
+
     private bool IsPointerInsideMobileMainPager(object? source) =>
         FindMobileMainCarousel(source) is not null;
+
 
     private Carousel? FindMobileMainCarousel(object? source)
     {
@@ -277,6 +300,7 @@ internal sealed class MainViewSwipeNavigationHandler
             ? carousel
             : null;
     }
+
 
     private static bool IsExcludedInputSource(object? source)
     {
@@ -294,6 +318,7 @@ internal sealed class MainViewSwipeNavigationHandler
             || IsWithin<TabItem>(sourceControl)
             || IsWithin<MenuItem>(sourceControl);
     }
+
 
     private static bool IsWithin<TControl>(Control sourceControl)
         where TControl : Control =>

@@ -49,7 +49,7 @@ public sealed class ThemeArchitectureTests
                 SearchOption.AllDirectories)
             .Select(File.ReadAllText));
         var preferences = File.ReadAllText(Path.Combine(
-            root, "Common", "Frontend", "Services", "UiPreferencesService.cs"));
+            root, "Common", "Frontend", "Services", "Preferences", "UiPreferencesService.cs"));
         var activity = File.ReadAllText(Path.Combine(root, "Android", "Frontend", "MainActivity.cs"));
         var session = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "FrontendUiSession.cs"));
 

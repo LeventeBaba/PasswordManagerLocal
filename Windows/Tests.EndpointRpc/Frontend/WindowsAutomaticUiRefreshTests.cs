@@ -21,7 +21,6 @@ using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Frontend;
-using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.Views;
 using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Ui;

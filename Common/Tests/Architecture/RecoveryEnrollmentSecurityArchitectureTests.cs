@@ -45,7 +45,7 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
         {
             "Common/Backend/Persistence/BackendStorageCleaner.cs",
             "Common/Backend/Hosting/BackendRuntime.cs",
-            "Common/Frontend/ViewModels/MainViewModel.cs",
+            "Common/Frontend/ViewModels/Shell/MainViewModel.cs",
             "Windows/Agent/DatabaseReset/WindowsAgentDatabaseResetCoordinator.cs"
         })
         {

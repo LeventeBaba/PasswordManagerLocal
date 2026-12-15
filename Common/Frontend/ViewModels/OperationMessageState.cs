@@ -35,23 +35,30 @@ public sealed class OperationMessageState : ReactiveObject, IDisposable
         return string.IsNullOrWhiteSpace(captured) ? null : () => captured;
     }
 
+
     public void ShowInformation(string message, bool autoDismiss = false) =>
         Show(message, OperationMessageKind.Information, autoDismiss ? DefaultSuccessDuration : null);
+
 
     public void ShowInformation(Func<string> messageFactory, bool autoDismiss = false) =>
         Show(messageFactory, OperationMessageKind.Information, autoDismiss ? DefaultSuccessDuration : null);
 
+
     public void ShowSuccess(string message) =>
         Show(message, OperationMessageKind.Success, DefaultSuccessDuration);
+
 
     public void ShowSuccess(Func<string> messageFactory) =>
         Show(messageFactory, OperationMessageKind.Success, DefaultSuccessDuration);
 
+
     public void ShowError(string message) =>
         Show(message, OperationMessageKind.Error, null);
 
+
     public void ShowError(Func<string> messageFactory) =>
         Show(messageFactory, OperationMessageKind.Error, null);
+
 
     public void Refresh()
     {
@@ -60,6 +67,7 @@ public sealed class OperationMessageState : ReactiveObject, IDisposable
         Update(Evaluate(_messageFactory), _kind);
     }
 
+
     public void Clear()
     {
         CancelAutoDismiss();
@@ -67,11 +75,13 @@ public sealed class OperationMessageState : ReactiveObject, IDisposable
         Update(null, OperationMessageKind.None);
     }
 
+
     public void Dispose()
     {
         _disposed = true;
         Clear();
     }
+
 
     private void Show(string message, OperationMessageKind kind, TimeSpan? duration)
     {
@@ -99,6 +109,7 @@ public sealed class OperationMessageState : ReactiveObject, IDisposable
         }, autoDismissAfter);
     }
 
+
     private void Show(
         Func<string> messageFactory,
         OperationMessageKind kind,
@@ -122,17 +133,20 @@ public sealed class OperationMessageState : ReactiveObject, IDisposable
         }, autoDismissAfter);
     }
 
+
     private static string Evaluate(Func<string> messageFactory)
     {
         try { return messageFactory(); }
         catch { return "[LocalizationError]"; }
     }
 
+
     private void CancelAutoDismiss()
     {
         _autoDismissTimer?.Dispose();
         _autoDismissTimer = null;
     }
+
 
     private void Update(string? message, OperationMessageKind kind)
     {

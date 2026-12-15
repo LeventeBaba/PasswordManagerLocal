@@ -7,7 +7,8 @@ using Android.Views.InputMethods;
 using Android.Util;
 using Avalonia.Android;
 using PasswordManagerLocal.Common.Frontend;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Platform;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.Views;
 

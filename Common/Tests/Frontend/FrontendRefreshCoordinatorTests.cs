@@ -2,7 +2,8 @@ using System.Collections.Concurrent;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Refresh;
+using PasswordManagerLocal.Common.Frontend.Services.Refresh;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend;
 

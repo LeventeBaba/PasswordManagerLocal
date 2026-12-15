@@ -4,7 +4,7 @@ using PasswordManagerLocal.Common.Core.Models.Enrollment;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Core.Responses.Enrollment;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
 using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 

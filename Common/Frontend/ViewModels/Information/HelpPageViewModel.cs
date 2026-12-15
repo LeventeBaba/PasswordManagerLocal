@@ -1,6 +1,7 @@
 using System.Globalization;
-using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Information.Help;
+using PasswordManagerLocal.Common.Frontend.Information.Navigation;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -111,7 +112,9 @@ public sealed class HelpPageViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(IsTopicUnavailable));
     }
 
+
     protected override void OnLanguageChanged() => RefreshContent();
+
 
     private void RefreshContent()
     {
@@ -177,8 +180,10 @@ public sealed class HelpPageViewModel : ViewModelBase
         ]);
     }
 
+
     private HelpLinkItemViewModel CreateTopicLink(HelpTopic topic) => new(
         new InformationRoute(InformationDestination.HelpTopic, topic.Id), topic.Title, topic.Summary, _navigate);
+
 
     protected override void DisposeManaged()
     {
