@@ -40,7 +40,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
 
         try
         {
-            var network = automaticDiscovery ? new PasswordManagerLocal.Common.Tests.Fakes.InProcessDiscoveryNetwork() : null;
+            var network = automaticDiscovery ? new PasswordManagerLocal.Common.Tests.Fakes.Discovery.InProcessDiscoveryNetwork() : null;
             // A and C have no direct discovery route. Their first endpoint must be
             // relayed by B after signed membership reaches both devices.
             network?.BlockPair("192.168.50.1", "192.168.50.3");

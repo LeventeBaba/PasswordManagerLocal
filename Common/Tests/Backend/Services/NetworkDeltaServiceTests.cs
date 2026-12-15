@@ -11,7 +11,15 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Services.Synchronization;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Persistence;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Snapshots;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.State;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;

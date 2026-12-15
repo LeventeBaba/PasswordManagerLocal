@@ -4,7 +4,9 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;

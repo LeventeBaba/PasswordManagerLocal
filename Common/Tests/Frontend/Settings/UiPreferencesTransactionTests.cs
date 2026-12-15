@@ -5,7 +5,7 @@ using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Settings;
 

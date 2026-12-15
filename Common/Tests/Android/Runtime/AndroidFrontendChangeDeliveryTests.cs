@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 using static PasswordManagerLocal.Common.Tests.Android.Runtime.AndroidRuntimeServiceHostFixture;
 
 namespace PasswordManagerLocal.Common.Tests.Android.Runtime;

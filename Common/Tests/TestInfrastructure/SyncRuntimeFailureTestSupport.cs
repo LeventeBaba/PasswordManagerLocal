@@ -5,7 +5,9 @@ using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Internal.Revocation;
 using PasswordManagerLocal.Common.Backend.Services.Synchronization;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

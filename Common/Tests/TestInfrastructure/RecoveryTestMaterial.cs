@@ -10,7 +10,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Backend.Services.Recovery;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;

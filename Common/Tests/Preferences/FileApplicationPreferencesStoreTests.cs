@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Constants;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Core.Preferences;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 using System.Globalization;
 using System.Text.Json;
 

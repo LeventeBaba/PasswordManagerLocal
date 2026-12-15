@@ -5,7 +5,7 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Persistence;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Persistence;
 using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Exceptions.Database;
 

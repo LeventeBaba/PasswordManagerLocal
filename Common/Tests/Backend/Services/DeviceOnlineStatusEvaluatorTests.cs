@@ -4,7 +4,8 @@ using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Services.Devices;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

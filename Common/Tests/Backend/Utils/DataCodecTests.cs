@@ -7,7 +7,6 @@ using System.Text;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Serialization;
 namespace PasswordManagerLocal.Common.Tests.Backend.Utils;
 
 [TestClass]

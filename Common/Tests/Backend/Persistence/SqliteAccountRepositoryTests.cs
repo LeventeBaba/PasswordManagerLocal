@@ -9,7 +9,8 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Services.Authentication;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Core.Exceptions;
 

@@ -2,7 +2,9 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Android.Runtime.Hosting;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Android;
+using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 

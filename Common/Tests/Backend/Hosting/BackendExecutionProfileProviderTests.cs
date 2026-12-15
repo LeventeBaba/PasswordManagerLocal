@@ -5,7 +5,7 @@ using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;

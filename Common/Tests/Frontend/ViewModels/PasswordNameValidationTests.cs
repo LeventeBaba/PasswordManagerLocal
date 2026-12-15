@@ -11,7 +11,7 @@ using PasswordManagerLocal.Common.Core.Models;
 using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 

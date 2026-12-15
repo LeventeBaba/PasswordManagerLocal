@@ -31,7 +31,7 @@ public sealed class CommonSourceArchitectureTests
         foreach (var path in SourceFiles(projectRoot))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
-            if (IsGlobalUsingsFile(project, relativePath))
+            if (IsDeclarationFreeSourceFile(project, relativePath))
                 continue;
 
             var relativeDirectory = Path.GetDirectoryName(relativePath);
@@ -51,6 +51,9 @@ public sealed class CommonSourceArchitectureTests
     [TestMethod]
     [DataRow("Common/Backend")]
     [DataRow("Common/Core")]
+    [DataRow("Android/Backend")]
+    [DataRow("Android/Frontend")]
+    [DataRow("Android/Runtime")]
     public void SourceFilesDeclareOneMatchingType(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -60,19 +63,17 @@ public sealed class CommonSourceArchitectureTests
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
             var expected = Path.GetFileNameWithoutExtension(path);
-            var source = File.ReadAllText(path);
-            var release = CSharpSyntaxTree.ParseText(source, ReleaseSyntax);
+            var declarationFree = IsDeclarationFreeSourceFile(project, relativePath);
+            if (!declarationFree)
+                Assert.IsTrue(names.Add(expected), $"Duplicate source filename {relativePath}.");
 
-            if (IsGlobalUsingsFile(project, relativePath))
+            foreach (var tree in ParseSourceFile(path))
             {
-                Assert.IsEmpty(DeclaredTypeNames(release), relativePath);
-                continue;
+                if (declarationFree)
+                    Assert.IsEmpty(DeclaredTypeNames(tree), relativePath);
+                else
+                    AssertMatchingType(tree, expected, relativePath);
             }
-
-            Assert.IsTrue(names.Add(expected), $"Duplicate source filename {relativePath}.");
-            AssertMatchingType(release, expected, relativePath);
-            if (release.GetRoot().ContainsDirectives)
-                AssertMatchingType(CSharpSyntaxTree.ParseText(source, DebugSyntax), expected, relativePath);
         }
     }
 
@@ -82,13 +83,17 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Backend")]
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
+    [DataRow("Common/Tests")]
     public void SourceFoldersHaveAtLeastTwoProjectFiles(string project)
     {
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        var isAndroidProject = project.StartsWith("Android/", StringComparison.Ordinal);
-        var assets = TestRepository.EnumerateProductionFiles(projectRoot, "*")
-            .Where(path => isAndroidProject || Path.GetExtension(path) is ".cs" or ".sql" or ".proto");
+        var isTestProject = project == "Common/Tests";
+        var includeAllProjectAssets = isTestProject || project.StartsWith("Android/", StringComparison.Ordinal);
+        var files = isTestProject
+            ? TestRepository.EnumerateRepositoryFiles(projectRoot, "*")
+            : TestRepository.EnumerateProductionFiles(projectRoot, "*");
+        var assets = files.Where(path => includeAllProjectAssets || Path.GetExtension(path) is ".cs" or ".sql" or ".proto");
 
         foreach (var path in assets)
         {
@@ -313,8 +318,12 @@ public sealed class CommonSourceArchitectureTests
     private static string ProjectRoot(string project) =>
         Path.Combine(TestRepository.Root, project.Replace('/', Path.DirectorySeparatorChar));
 
-    private static bool IsGlobalUsingsFile(string project, string relativePath) =>
-        project == "Common/Backend" && relativePath == "GlobalUsings.Contracts.cs";
+    private static bool IsDeclarationFreeSourceFile(string project, string relativePath) => relativePath switch
+    {
+        "GlobalUsings.Contracts.cs" => project == "Common/Backend" || project.StartsWith("Android/", StringComparison.Ordinal),
+        "AssemblyInfo.cs" => project == "Android/Runtime",
+        _ => false
+    };
 
     private static IEnumerable<string> SourceFiles(string projectRoot) =>
         TestRepository.EnumerateProductionFiles(projectRoot, "*.cs");

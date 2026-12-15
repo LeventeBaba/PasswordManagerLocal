@@ -11,7 +11,9 @@ using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Backend.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Recovery;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 

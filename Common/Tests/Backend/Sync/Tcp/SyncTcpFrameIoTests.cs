@@ -4,7 +4,6 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
 using System.Buffers.Binary;
 
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.Tcp;
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Tcp;
 
 [TestClass]

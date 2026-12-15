@@ -57,7 +57,7 @@ Each activity attachment has a generation. Replacement/detachment revokes the ol
 
 The [manifest](../../Android/Frontend/Properties/AndroidManifest.xml) declares a non-exported `connectedDevice` foreground service and boot/package-replacement receivers. Restoration respects the saved preference, protected-storage availability, first unlock, and Android service-start restrictions.
 
-The Android projects use English source comments, two empty lines between adjacent methods, and four between an adjacent constructor and method. Put interfaces under `Abstractions` and keep at least two files in each source folder. The frontend keeps the manifest in `Properties` and resource files in Android's required `Resources` hierarchy, including folders with a single file. The [source architecture tests](../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout and spacing and flag common non-English markers in comments.
+The Android projects use English source comments, two empty lines between adjacent methods, and four between an adjacent constructor and method. Give each handwritten type its own matching filename. Put interfaces under `Abstractions` and keep at least two files in each source folder. The frontend keeps the manifest in `Properties` and resource files in Android's required `Resources` hierarchy, including folders with a single file. The [source architecture tests](../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout and spacing and flag common non-English markers in comments.
 
 ## Background ownership and health
 

@@ -8,7 +8,7 @@ using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend;
 

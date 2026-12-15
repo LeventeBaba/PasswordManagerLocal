@@ -6,7 +6,7 @@ using PasswordManagerLocal.Common.Core.Models;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 using System.Reflection;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;

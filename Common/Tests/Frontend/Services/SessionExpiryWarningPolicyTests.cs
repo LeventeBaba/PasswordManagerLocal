@@ -23,7 +23,7 @@ public sealed class SessionExpiryWarningPolicyTests
     [TestMethod]
     public void OneShotDeadlineRunsOnceAndCanBeCancelled()
     {
-        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler();
+        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler();
         var deadline = scheduler.NowUtc.AddMinutes(1);
         var calls = 0;
         var timer = scheduler.Schedule(deadline, () => calls++);

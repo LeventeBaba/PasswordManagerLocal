@@ -6,7 +6,7 @@ using PasswordManagerLocal.Common.Core.Responses.Enrollment;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 
@@ -16,7 +16,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
     [TestMethod]
     public async Task ExpirationDeadlineQueriesOnceAndAppliesAuthoritativeExpiredState()
     {
-        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler();
+        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler();
         var endpoints = CreateEndpoints();
         var recording = (EnrollmentStatusEndpoints)(object)endpoints;
         recording.StatusResponse = new DeviceEnrollmentStatusResponse
@@ -42,7 +42,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
     [TestMethod]
     public async Task AbandoningEnrollmentCancelsItsTimerAndBackendSession()
     {
-        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler();
+        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler();
         var endpoints = CreateEndpoints();
         var recording = (EnrollmentStatusEndpoints)(object)endpoints;
         using var viewModel = await CreateViewModelAsync(endpoints, scheduler);
@@ -78,7 +78,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
             recording.StatusResponse = new DeviceEnrollmentStatusResponse { State = terminalState };
             using var viewModel = await CreateViewModelAsync(
                 endpoints,
-                new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler());
+                new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler());
             SetPrivateField(viewModel, "_isDeviceTransferCodeVisible", true);
 
             Assert.IsTrue(await viewModel.RefreshEnrollmentAutomaticallyAsync(() => true, CancellationToken.None));
@@ -95,7 +95,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
         var recording = (EnrollmentStatusEndpoints)(object)endpoints;
         using var viewModel = await CreateViewModelAsync(
             endpoints,
-            new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler());
+            new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler());
         var changedProperties = new List<string?>();
         viewModel.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName);
 
