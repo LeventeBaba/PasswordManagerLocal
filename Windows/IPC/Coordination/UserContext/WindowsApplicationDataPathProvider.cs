@@ -10,6 +10,9 @@ public sealed class WindowsApplicationDataPathProvider
         _applicationFolderName = applicationFolderName;
     }
 
+
+
+
     public string GetApplicationDataDirectory()
     {
 #if PML_WINDOWS_STORE

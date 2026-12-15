@@ -20,6 +20,9 @@ public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
         _fileOpener = fileOpener;
     }
 
+
+
+
     public ProcessInstanceLockProbeResult Probe()
     {
         if (_fileOpener is not null)
@@ -51,6 +54,7 @@ public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
         }
     }
 
+
     private ProcessInstanceLockProbeResult ProbeWithInjectedOpener()
     {
         try
@@ -65,6 +69,7 @@ public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
             return ProcessInstanceLockProbeResult.Uncertain;
         }
     }
+
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern SafeFileHandle CreateFile(

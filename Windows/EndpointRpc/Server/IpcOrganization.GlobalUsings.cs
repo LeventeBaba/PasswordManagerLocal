@@ -12,4 +12,3 @@ global using PasswordManagerLocal.Windows.Ipc.Serialization;
 global using PasswordManagerLocal.Windows.Ipc.Server.Dispatching;
 global using PasswordManagerLocal.Windows.Ipc.Server.Hosting;
 global using PasswordManagerLocal.Windows.Ipc.Server.Sessions;
-global using PasswordManagerLocal.Windows.Ipc.Validation;

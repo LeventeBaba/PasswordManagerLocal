@@ -8,6 +8,7 @@ public static class BackendRuntimeFailureStatusKindExtensions
             BackendRuntimeFailureStatusKind.StorageUnavailable or
             BackendRuntimeFailureStatusKind.StartupFailure;
 
+
     public static bool RequiresDatabaseReset(this BackendRuntimeFailureStatusKind kind) => kind is
         BackendRuntimeFailureStatusKind.DatabaseCompatibility or
         BackendRuntimeFailureStatusKind.DatabaseConfigurationInvalid or

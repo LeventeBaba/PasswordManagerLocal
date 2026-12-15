@@ -12,7 +12,6 @@ using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Lifecycle;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
-using PasswordManagerLocal.Windows.Ipc.Validation;
 using System.Reflection;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;

@@ -23,6 +23,7 @@ public sealed class WindowsIpcSerializer
         }
     }
 
+
     public T Deserialize<T>(ReadOnlySpan<byte> payload, JsonTypeInfo<T> typeInfo)
     {
         ArgumentNullException.ThrowIfNull(typeInfo);

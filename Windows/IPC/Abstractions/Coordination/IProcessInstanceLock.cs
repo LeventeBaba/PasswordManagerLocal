@@ -6,5 +6,7 @@ public interface IProcessInstanceLock : IDisposable
     bool IsOwner { get; }
 
     bool TryAcquire();
+
+
     void EnsureOwnership();
 }

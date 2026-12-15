@@ -23,6 +23,7 @@ public sealed class ProcessInstanceLockFileOpener : IProcessInstanceLockFileOpen
         }
     }
 
+
     private static bool IsOwnershipUnavailable(IOException exception)
     {
         var nativeErrorCode = exception.HResult & 0xFFFF;

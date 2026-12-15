@@ -5,7 +5,6 @@ using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Validation;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Payload;
 

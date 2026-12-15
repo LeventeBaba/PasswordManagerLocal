@@ -43,6 +43,7 @@ public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
         return Task.CompletedTask;
     }
 
+
     public Task StopAsync(CancellationToken cancellationToken = default)
     {
         Task stopTask;
@@ -54,8 +55,10 @@ public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
             : stopTask;
     }
 
+
     public Task CloseActiveSessionsAsync(CancellationToken cancellationToken = default) =>
         CloseActiveSessionsCoreAsync(cancellationToken);
+
 
     public async ValueTask DisposeAsync()
     {
@@ -64,6 +67,7 @@ public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
         _connectionCapacity.Dispose();
         GC.SuppressFinalize(this);
     }
+
 
     private async Task RunAcceptLoopAsync(CancellationToken cancellationToken)
     {
@@ -124,6 +128,7 @@ public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
         }
     }
 
+
     private async Task ObserveSessionAsync(
         IWindowsIpcServerSession session,
         WindowsIpcServerSessionLifetime lifetime)
@@ -131,6 +136,7 @@ public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
         await lifetime.Completion;
         RemoveSession(session, lifetime);
     }
+
 
     private async Task StopCoreAsync()
     {
@@ -146,6 +152,7 @@ public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
 
         await CloseActiveSessionsCoreAsync(CancellationToken.None);
     }
+
 
     private async Task CloseActiveSessionsCoreAsync(CancellationToken cancellationToken)
     {
@@ -172,6 +179,7 @@ public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
                 RemoveSession(entry.Key, entry.Value);
         }
     }
+
 
     private void RemoveSession(
         IWindowsIpcServerSession session,

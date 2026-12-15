@@ -1,9 +1,8 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 
-namespace PasswordManagerLocal.Windows.Ipc.Validation;
+namespace PasswordManagerLocal.Windows.Ipc.Contracts;
 
 public sealed class WindowsIpcContractValidator
 {
@@ -79,6 +78,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     public void Validate(IpcHandshakeRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -92,6 +92,7 @@ public sealed class WindowsIpcContractValidator
             throw new IpcPayloadException("The IPC handshake request is semantically invalid.");
         }
     }
+
 
     public void Validate(IpcHandshakeResponse response)
     {
@@ -110,6 +111,7 @@ public sealed class WindowsIpcContractValidator
             Validate(response.Error);
     }
 
+
     public void Validate(IpcRequestEnvelope request, long correlationId = 0)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -124,6 +126,7 @@ public sealed class WindowsIpcContractValidator
                 correlationId);
         }
     }
+
 
     public void Validate(IpcResponseEnvelope response, long correlationId = 0)
     {
@@ -159,12 +162,14 @@ public sealed class WindowsIpcContractValidator
             Validate(response.Error);
     }
 
+
     public void Validate(SetChangeNotificationUserRequestDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.UserId == Guid.Empty || (!request.Enabled && request.UserId is not null))
             throw new IpcPayloadException("The change-notification user identity is invalid.");
     }
+
 
     public void Validate(IpcChangeNotificationDto notification)
     {
@@ -183,6 +188,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     public void ValidateSerializedRequestPayload(
         long correlationId,
         ReadOnlySpan<byte> serializedPayload)
@@ -193,6 +199,7 @@ public sealed class WindowsIpcContractValidator
             "The IPC request payload exceeds the permitted frame size.");
     }
 
+
     public void ValidateSerializedResponsePayload(
         long correlationId,
         ReadOnlySpan<byte> serializedPayload)
@@ -202,6 +209,7 @@ public sealed class WindowsIpcContractValidator
             serializedPayload,
             "The IPC response payload exceeds the permitted frame size.");
     }
+
 
     public void Validate(IpcError error)
     {
@@ -251,6 +259,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     public void Validate(IpcFailureDto failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
@@ -268,6 +277,7 @@ public sealed class WindowsIpcContractValidator
             throw new IpcPayloadException("The IPC failure restart requirement is invalid.");
         }
     }
+
 
     public void Validate(AgentStatusDto status)
     {
@@ -348,6 +358,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     public void Validate(BackendRuntimeStatusDto status)
     {
         ArgumentNullException.ThrowIfNull(status);
@@ -415,6 +426,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     public void Validate(InteractiveSessionStatusDto status)
     {
         ArgumentNullException.ThrowIfNull(status);
@@ -449,6 +461,7 @@ public sealed class WindowsIpcContractValidator
                 throw new IpcPayloadException("The IPC interactive cleanup failure kind is invalid.");
         }
     }
+
 
     public void Validate(SynchronizationStatusDto status)
     {
@@ -525,6 +538,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     public void Validate(DatabaseResetResultDto result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -537,6 +551,7 @@ public sealed class WindowsIpcContractValidator
         if (result.SafeMessage is { Length: > IpcContractLimits.MaximumSafeMessageLength })
             throw new IpcPayloadException("The database reset message is too long.");
     }
+
 
     public void Validate(UiActivationRequestDto request)
     {
@@ -551,6 +566,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     public void Validate(UiOpenRequestDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -558,12 +574,14 @@ public sealed class WindowsIpcContractValidator
             throw new IpcPayloadException("The IPC UI open reason is invalid.");
     }
 
+
     public void Validate(AgentExitRequestDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (!Enum.IsDefined(request.Reason))
             throw new IpcPayloadException("The IPC agent exit reason is invalid.");
     }
+
 
     private void ValidateSerializedFramePayload(
         long correlationId,
@@ -582,6 +600,7 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     private static IpcFailureKind MapFailureKind(BackendRuntimeFailureStatusKind failureKind) =>
         failureKind switch
         {
@@ -598,6 +617,7 @@ public sealed class WindowsIpcContractValidator
             _ => IpcFailureKind.None
         };
 
+
     private static void ValidateSafeMessage(string safeMessage)
     {
         if (string.IsNullOrWhiteSpace(safeMessage) ||
@@ -607,11 +627,13 @@ public sealed class WindowsIpcContractValidator
         }
     }
 
+
     private static void ValidateTimestamp(DateTimeOffset timestamp, string errorMessage)
     {
         if (timestamp == default || timestamp.Offset != TimeSpan.Zero)
             throw new IpcPayloadException(errorMessage);
     }
+
 
     private static bool HasUnknownCapabilities(IpcCapabilities capabilities)
     {

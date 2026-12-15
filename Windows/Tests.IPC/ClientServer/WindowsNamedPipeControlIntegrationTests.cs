@@ -6,7 +6,6 @@ using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
 using PasswordManagerLocal.Windows.Ipc.Server;
 using PasswordManagerLocal.Windows.Ipc.Transport;
-using PasswordManagerLocal.Windows.Ipc.Validation;
 using System.Diagnostics;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;

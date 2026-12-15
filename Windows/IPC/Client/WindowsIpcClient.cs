@@ -2,7 +2,6 @@ using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
 using PasswordManagerLocal.Windows.Ipc.Transport;
-using PasswordManagerLocal.Windows.Ipc.Validation;
 using System.Collections.Concurrent;
 
 namespace PasswordManagerLocal.Windows.Ipc.Client;
@@ -87,6 +86,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
     public IAsyncEnumerable<IpcChangeNotificationDto> ReadChangeNotificationsAsync(
         CancellationToken cancellationToken = default) =>
         _changeNotifications.ReadAllAsync(cancellationToken);
+
 
     public void ClearPendingChangeNotifications() => _changeNotifications.ClearPending();
 
@@ -192,6 +192,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     public async Task<IpcResponseEnvelope> SendAsync(
         IpcOperationId operationId,
         byte[]? payload = null,
@@ -213,6 +214,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
             throw;
         }
     }
+
 
     public async Task<IpcTransmissionAwareResponse> SendWithTransmissionStateAsync(
         IpcOperationId operationId,
@@ -366,6 +368,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     public ValueTask DisposeAsync()
     {
         lock (_disposeGate)
@@ -379,6 +382,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
             return new ValueTask(_disposeTask);
         }
     }
+
 
     private async Task DisposeCoreAsync()
     {
@@ -413,6 +417,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         if (cleanupFailure is not null)
             throw cleanupFailure;
     }
+
 
     private async Task RunReadLoopAsync()
     {
@@ -536,11 +541,13 @@ public sealed class WindowsIpcClient : IAsyncDisposable
             RecordTerminationFailure(terminalFailure);
     }
 
+
     private void CancelPendingRequest(PendingIpcRequest pending)
     {
         if (pending.RequestCallerCancellation())
             TrackBackgroundWrite(SendCancellationBestEffortAsync(pending.CorrelationId));
     }
+
 
     private async Task SubmitRequestAsync(
         PendingIpcRequest pending,
@@ -572,6 +579,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     private async Task SendCancellationBestEffortAsync(long correlationId)
     {
         try
@@ -587,6 +595,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         {
         }
     }
+
 
     private async Task WaitForPendingRequestCapacityAsync(
         CancellationToken callerCancellationToken)
@@ -612,6 +621,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     private void TrackBackgroundWrite(Task task)
     {
         ArgumentNullException.ThrowIfNull(task);
@@ -624,6 +634,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
             TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
     }
+
 
     private async Task AwaitBackgroundWritesAsync()
     {
@@ -640,6 +651,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     private void ReleasePendingRequest(PendingIpcRequest expected)
     {
         var pair = new KeyValuePair<long, PendingIpcRequest>(
@@ -649,11 +661,13 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         _pendingRequestCapacity.Release();
     }
 
+
     private void FailAllPending(Exception exception)
     {
         foreach (var pending in _pendingRequests.Values.ToArray())
             pending.TrySetException(exception);
     }
+
 
     private Task DisposeConnectionOnceAsync()
     {
@@ -662,6 +676,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
             return _connectionDisposalTask ??= _connection.DisposeAsync().AsTask();
         }
     }
+
 
     private async Task<Exception?> CaptureConnectionDisposalFailureAsync()
     {
@@ -675,6 +690,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
             return exception;
         }
     }
+
 
     private void ValidateHandshakeResponse(IpcHandshakeResponse response)
     {
@@ -700,6 +716,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     private void ValidateResponse(IpcResponseEnvelope response)
     {
         try
@@ -716,11 +733,13 @@ public sealed class WindowsIpcClient : IAsyncDisposable
 
     }
 
+
     private static void ClearResponsePayload(IpcResponseEnvelope response)
     {
         if (response.Result is not null)
             Array.Clear(response.Result);
     }
+
 
     private long GetNextCorrelationId()
     {
@@ -730,6 +749,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
 
         return correlationId;
     }
+
 
     private static void ValidateFrame(IpcFrame frame)
     {
@@ -747,6 +767,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     private static IpcFrame CreateFrame(
         IpcMessageKind messageKind,
         long correlationId,
@@ -758,6 +779,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
                 correlationId,
                 payload.Length),
             payload);
+
 
     private static Exception? CaptureCancellationFailure(CancellationTokenSource source)
     {
@@ -772,17 +794,20 @@ public sealed class WindowsIpcClient : IAsyncDisposable
         }
     }
 
+
     private void RecordTerminationFailure(Exception exception)
     {
         lock (_failureGate)
             _terminationFailure = CombineFailures(_terminationFailure, exception);
     }
 
+
     private void RecordCleanupFailure(Exception exception)
     {
         lock (_failureGate)
             _cleanupFailure = CombineFailures(_cleanupFailure, exception);
     }
+
 
     private static Exception CombineFailures(Exception? first, Exception? second)
     {
@@ -793,6 +818,7 @@ public sealed class WindowsIpcClient : IAsyncDisposable
 
         return new AggregateException(first, second);
     }
+
 
     private void ThrowIfDisposed()
     {

@@ -31,4 +31,3 @@ global using PasswordManagerLocal.Windows.Ipc.Server.Sessions;
 global using PasswordManagerLocal.Windows.Ipc.Transport.Connections;
 global using PasswordManagerLocal.Windows.Ipc.Transport.NamedPipes;
 global using PasswordManagerLocal.Windows.Ipc.Transport;
-global using PasswordManagerLocal.Windows.Ipc.Validation;

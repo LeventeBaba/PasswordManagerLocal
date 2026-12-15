@@ -14,6 +14,7 @@ public sealed class CommonSourceArchitectureTests
 {
     private static readonly CSharpParseOptions ReleaseSyntax = new(LanguageVersion.Latest, DocumentationMode.Parse);
     private static readonly CSharpParseOptions DebugSyntax = ReleaseSyntax.WithPreprocessorSymbols("DEBUG");
+    private static readonly CSharpParseOptions WindowsStoreSyntax = ReleaseSyntax.WithPreprocessorSymbols("PML_WINDOWS_STORE");
     // These markers catch common cases. Code review covers the rest of the English requirement.
     private static readonly Regex NonEnglishCommentMarkers = new(
         @"\b(?:hogy|illetve|nincs|ennél|ebben|ezért|mivel|függvény|metódus|jelszó|indítás|beállítás)\b|[\u0400-\u052f\u3040-\u30ff\u3400-\u9fff]{2,}",
@@ -56,6 +57,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Runtime")]
     [DataRow("Common/Profiling")]
     [DataRow("Common/Frontend")]
+    [DataRow("Windows/IPC")]
     public void SourceFilesDeclareOneMatchingType(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -87,12 +89,13 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Runtime")]
     [DataRow("Common/Tests")]
     [DataRow("Common/Frontend")]
+    [DataRow("Windows/IPC")]
     public void SourceFoldersHaveAtLeastTwoProjectFiles(string project)
     {
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         var isTestProject = project == "Common/Tests";
-        var includeAllProjectAssets = isTestProject || project == "Common/Frontend" ||
+        var includeAllProjectAssets = isTestProject || project is "Common/Frontend" or "Windows/IPC" ||
             project.StartsWith("Android/", StringComparison.Ordinal);
         var files = isTestProject
             ? TestRepository.EnumerateRepositoryFiles(projectRoot, "*")
@@ -127,6 +130,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Runtime")]
     [DataRow("Common/Profiling")]
     [DataRow("Common/Frontend")]
+    [DataRow("Windows/IPC")]
     public void AdjacentMethodsAndConstructorsHaveTheRequiredBlankLines(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -318,7 +322,11 @@ public sealed class CommonSourceArchitectureTests
         var releaseTree = CSharpSyntaxTree.ParseText(source, ReleaseSyntax);
         yield return releaseTree;
         if (releaseTree.GetRoot().ContainsDirectives)
+        {
             yield return CSharpSyntaxTree.ParseText(source, DebugSyntax);
+            if (source.Contains("PML_WINDOWS_STORE", StringComparison.Ordinal))
+                yield return CSharpSyntaxTree.ParseText(source, WindowsStoreSyntax);
+        }
     }
 
     private static bool IsComment(SyntaxTrivia trivia) => trivia.Kind() is
@@ -337,6 +345,7 @@ public sealed class CommonSourceArchitectureTests
         "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" ||
             project.StartsWith("Android/", StringComparison.Ordinal),
         "AssemblyInfo.cs" => project == "Android/Runtime",
+        "IpcOrganization.GlobalUsings.cs" => project == "Windows/IPC",
         _ => false
     };
 

@@ -9,7 +9,11 @@ public interface IWindowsIpcConnection : IAsyncDisposable
     bool IsConnected { get; }
 
     ValueTask<IpcFrame?> ReadFrameAsync(CancellationToken cancellationToken = default);
+
+
     ValueTask WriteFrameAsync(IpcFrame frame, CancellationToken cancellationToken = default);
+
+
     ValueTask<IpcFrameWriteResult> TryWriteFrameAsync(
         IpcFrame frame,
         Func<bool> tryBeginWrite,

@@ -1,7 +1,6 @@
 using PasswordManagerLocal.Windows.Ipc.Lifecycle;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
 using PasswordManagerLocal.Windows.Ipc.Transport;
-using PasswordManagerLocal.Windows.Ipc.Validation;
 
 namespace PasswordManagerLocal.Windows.Ipc.Server.Sessions;
 
@@ -35,6 +34,9 @@ public sealed class WindowsIpcServerConnectionSessionFactory : IWindowsIpcServer
         _handshakeAuthorizer = handshakeAuthorizer;
         _notificationSessionRegistry = notificationSessionRegistry;
     }
+
+
+
 
     public IWindowsIpcServerSession Create(IWindowsIpcConnection connection) =>
         new WindowsIpcServerConnectionSession(

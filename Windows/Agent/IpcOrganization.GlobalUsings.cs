@@ -22,4 +22,3 @@ global using PasswordManagerLocal.Windows.Ipc.Server.Handlers;
 global using PasswordManagerLocal.Windows.Ipc.Server.Hosting;
 global using PasswordManagerLocal.Windows.Ipc.Server.Sessions;
 global using PasswordManagerLocal.Windows.Ipc.Transport.NamedPipes;
-global using PasswordManagerLocal.Windows.Ipc.Validation;

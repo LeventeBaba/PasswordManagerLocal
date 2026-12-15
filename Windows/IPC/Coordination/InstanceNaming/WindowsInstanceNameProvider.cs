@@ -33,6 +33,9 @@ public sealed class WindowsInstanceNameProvider
         _usePackageIdentity = usePackageIdentity;
     }
 
+
+
+
     public WindowsInstanceNames GetNames()
     {
         var userIdentifier = _userIdentityProvider.GetStableUserIdentifier();

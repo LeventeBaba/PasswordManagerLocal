@@ -22,6 +22,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
             return _sessions.ContainsKey(connectionId);
     }
 
+
     public bool IsEnabled(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -29,6 +30,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         lock (_gate)
             return _sessions.TryGetValue(connectionId, out var target) && target.Enabled;
     }
+
 
     public bool Enable(Guid connectionId)
     {
@@ -43,6 +45,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         }
     }
 
+
     public void Disable(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -56,6 +59,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         }
     }
 
+
     public void ClearPending(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -66,6 +70,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
                 target.Queue.ClearPending();
         }
     }
+
 
     public bool TryRegister(Guid connectionId, IpcChangeNotificationQueue queue)
     {
@@ -81,6 +86,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         }
     }
 
+
     public void Unregister(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -89,17 +95,12 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
             _sessions.Remove(connectionId);
     }
 
+
     public bool TryEnqueue(Guid connectionId, IpcChangeNotificationDto notification)
     {
         ArgumentNullException.ThrowIfNull(notification);
         lock (_gate)
             return _sessions.TryGetValue(connectionId, out var target) &&
                 target.Enabled && target.Queue.TryEnqueue(notification);
-    }
-
-    private sealed class NotificationTarget(IpcChangeNotificationQueue queue)
-    {
-        public IpcChangeNotificationQueue Queue { get; } = queue;
-        public bool Enabled { get; set; }
     }
 }

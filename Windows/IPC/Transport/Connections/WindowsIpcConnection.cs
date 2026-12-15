@@ -35,6 +35,7 @@ public sealed class WindowsIpcConnection : IWindowsIpcConnection
         return _frameCodec.ReadAsync(_stream, cancellationToken);
     }
 
+
     public async ValueTask WriteFrameAsync(
         IpcFrame frame,
         CancellationToken cancellationToken = default)
@@ -52,6 +53,7 @@ public sealed class WindowsIpcConnection : IWindowsIpcConnection
             _writeLock.Release();
         }
     }
+
 
     public async ValueTask<IpcFrameWriteResult> TryWriteFrameAsync(
         IpcFrame frame,
@@ -95,6 +97,7 @@ public sealed class WindowsIpcConnection : IWindowsIpcConnection
         }
     }
 
+
     public ValueTask DisposeAsync()
     {
         lock (_disposeGate)
@@ -108,6 +111,7 @@ public sealed class WindowsIpcConnection : IWindowsIpcConnection
             return new ValueTask(_disposeTask);
         }
     }
+
 
     private async ValueTask WriteFrameUnderLockAsync(
         IpcFrame frame,
@@ -137,11 +141,13 @@ public sealed class WindowsIpcConnection : IWindowsIpcConnection
         }
     }
 
+
     private async Task DisposeCoreAsync()
     {
         await _stream.DisposeAsync();
         GC.SuppressFinalize(this);
     }
+
 
     private void ThrowIfDisposed()
     {

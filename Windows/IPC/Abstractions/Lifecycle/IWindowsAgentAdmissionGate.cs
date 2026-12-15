@@ -8,7 +8,13 @@ public interface IWindowsAgentAdmissionGate
     bool IsOpen { get; }
 
     void Open();
+
+
     void ClosePermanently();
+
+
     bool TryEnter(out IDisposable? lease);
+
+
     Task WaitForDrainAsync(CancellationToken cancellationToken = default);
 }

@@ -16,6 +16,9 @@ public sealed class WindowsNamedPipeServer : IWindowsIpcConnectionListener
         _frameCodec = frameCodec ?? throw new ArgumentNullException(nameof(frameCodec));
     }
 
+
+
+
     public async Task<IWindowsIpcConnection> AcceptAsync(
         CancellationToken cancellationToken = default)
     {

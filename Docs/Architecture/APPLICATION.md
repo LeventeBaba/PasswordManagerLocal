@@ -37,7 +37,7 @@ Both layouts retain separate instance locks and the same IPC boundary. Windows f
 
 ### IPC and commit outcomes
 
-[Windows/IPC](../../Windows/IPC) owns named-pipe transport, framing, handshake/authorization, instance coordination, and UI registration. [Windows/EndpointRpc](../../Windows/EndpointRpc) owns endpoint payloads, client/proxy behavior, and server dispatch. [EndpointOperationManifest](../../Windows/EndpointRpc/Contracts/Metadata/EndpointOperationManifest.cs) assigns stable operation IDs and commit models.
+[Windows/IPC](../../Windows/IPC/README.md) owns named-pipe transport, framing, handshake/authorization, instance coordination, and UI registration. [Windows/EndpointRpc](../../Windows/EndpointRpc) owns endpoint payloads, client/proxy behavior, and server dispatch. [EndpointOperationManifest](../../Windows/EndpointRpc/Contracts/Metadata/EndpointOperationManifest.cs) assigns stable operation IDs and commit models.
 
 | Commit model | Boundary |
 | --- | --- |

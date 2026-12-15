@@ -1,7 +1,6 @@
 using PasswordManagerLocal.Windows.Ipc.Authorization;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Validation;
 
 namespace PasswordManagerLocal.Windows.Ipc.Server.Dispatching;
 
@@ -34,6 +33,9 @@ public sealed class WindowsIpcRequestDispatcher
         _contractValidator = contractValidator ?? new WindowsIpcContractValidator();
         _authorizer = authorizer;
     }
+
+
+
 
     public async Task<IpcResponseEnvelope> DispatchAsync(
         IpcRequestContext context,
@@ -121,12 +123,14 @@ public sealed class WindowsIpcRequestDispatcher
         }
     }
 
+
     private static IpcResponseEnvelope InvalidHandlerResponse() =>
         Failure(
             IpcErrorCode.InvalidEnvelope,
             IpcErrorCategory.Internal,
             "The IPC handler returned an invalid response.",
             isRetryable: false);
+
 
     private static IpcResponseEnvelope Failure(
         IpcErrorCode code,

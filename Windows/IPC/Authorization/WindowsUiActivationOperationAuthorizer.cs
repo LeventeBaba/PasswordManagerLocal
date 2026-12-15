@@ -13,6 +13,9 @@ public sealed class WindowsUiActivationOperationAuthorizer : IWindowsIpcOperatio
         Func<int?>? trustedAgentProcessIdProvider = null) =>
         _trustedAgentProcessIdProvider = trustedAgentProcessIdProvider ?? (() => null);
 
+
+
+
     public IpcAuthorizationDecision Authorize(IpcRequestContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

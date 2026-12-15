@@ -14,6 +14,9 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
         _uiCoordinator = uiCoordinator ?? throw new ArgumentNullException(nameof(uiCoordinator));
     }
 
+
+
+
     public IpcAuthorizationDecision Authorize(IpcRequestContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -41,6 +44,7 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
         };
     }
 
+
     private static IpcAuthorizationDecision AuthorizeRegistration(IpcRequestContext context) =>
         context.Connection.PeerRole == IpcPeerRole.Ui
             ? IpcAuthorizationDecision.Allowed
@@ -48,6 +52,7 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
                 IpcErrorCode.UnauthorizedOperation,
                 IpcErrorCategory.Validation,
                 "Only a UI connection can register as the interactive UI.");
+
 
     private IpcAuthorizationDecision AuthorizeRegisteredUi(IpcRequestContext context)
     {
@@ -63,6 +68,7 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
 
         return IpcAuthorizationDecision.Allowed;
     }
+
 
     private IpcAuthorizationDecision AuthorizeChangeNotificationUser(IpcRequestContext context)
     {
