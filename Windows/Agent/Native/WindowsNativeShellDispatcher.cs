@@ -9,7 +9,7 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
     private readonly int _ownerManagedThreadId;
     private readonly int _capacity;
     private readonly object _gate = new();
-    private readonly Queue<PendingAction> _pending = new();
+    private readonly Queue<PendingShellAction> _pending = new();
     private bool _wakePending;
     private bool _accepting = true;
     private int _disposed;
@@ -28,11 +28,15 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
         _capacity = capacity;
     }
 
+
+
+
     internal bool TryPost(Action action)
     {
         ArgumentNullException.ThrowIfNull(action);
-        return TryPost(new PendingAction(action, static () => { }));
+        return TryPost(new PendingShellAction(action, static () => { }));
     }
+
 
     internal Task InvokeAsync(Action action, CancellationToken cancellationToken = default)
     {
@@ -51,7 +55,7 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
         }
 
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var pendingAction = new PendingAction(
+        var pendingAction = new PendingShellAction(
             () =>
             {
                 try
@@ -77,9 +81,10 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
         return completion.Task;
     }
 
+
     internal void DrainPendingActions()
     {
-        PendingAction[] actions;
+        PendingShellAction[] actions;
         lock (_gate)
         {
             if (_pending.Count == 0)
@@ -103,9 +108,10 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
         }
     }
 
+
     internal void StopAccepting()
     {
-        PendingAction[] rejected;
+        PendingShellAction[] rejected;
         lock (_gate)
         {
             _accepting = false;
@@ -117,6 +123,7 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
         Reject(rejected);
     }
 
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -125,9 +132,10 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private bool TryPost(PendingAction action)
+
+    private bool TryPost(PendingShellAction action)
     {
-        PendingAction[] rejected;
+        PendingShellAction[] rejected;
         lock (_gate)
         {
             if (!_accepting || Volatile.Read(ref _disposed) != 0 || _pending.Count >= _capacity)
@@ -150,7 +158,8 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
         return false;
     }
 
-    private static void Reject(IEnumerable<PendingAction> actions)
+
+    private static void Reject(IEnumerable<PendingShellAction> actions)
     {
         foreach (var action in actions)
         {
@@ -160,17 +169,5 @@ internal sealed class WindowsNativeShellDispatcher : IDisposable
                 Trace.TraceError($"A rejected native shell action failed to complete: {exception.GetType().Name}");
             }
         }
-    }
-
-    private sealed class PendingAction
-    {
-        internal PendingAction(Action execute, Action reject)
-        {
-            Execute = execute ?? throw new ArgumentNullException(nameof(execute));
-            Reject = reject ?? throw new ArgumentNullException(nameof(reject));
-        }
-
-        internal Action Execute { get; }
-        internal Action Reject { get; }
     }
 }

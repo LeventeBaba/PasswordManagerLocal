@@ -8,6 +8,7 @@ namespace PasswordManagerLocal.Windows.Packaging.Product;
 public sealed class WindowsProductValidator
 {
     private const string RemovedHostingAssembly = "PasswordManagerLocal.Common.Backend.Hosting";
+    private const string RemovedWindowsBackendAssembly = "PasswordManagerLocal.Windows.Backend";
 
     private static readonly string[] FrontendRequiredFiles =
     [
@@ -33,7 +34,6 @@ public sealed class WindowsProductValidator
         "PasswordManagerLocal.Windows.Agent.runtimeconfig.json",
         "PasswordManagerLocal.Common.Backend.dll",
         "PasswordManagerLocal.Common.Core.dll",
-        "PasswordManagerLocal.Windows.Backend.dll",
         "PasswordManagerLocal.Windows.EndpointRpc.Contracts.dll",
         "PasswordManagerLocal.Windows.EndpointRpc.Server.dll",
         "PasswordManagerLocal.Windows.Ipc.dll",
@@ -51,7 +51,8 @@ public sealed class WindowsProductValidator
     private static readonly string[] FrontendForbiddenDependencies =
     [
         "PasswordManagerLocal.Common.Backend",
-        "PasswordManagerLocal.Windows.Backend",
+        "PasswordManagerLocal.Windows.Agent",
+        RemovedWindowsBackendAssembly,
         "PasswordManagerLocal.Windows.EndpointRpc.Server",
         "Microsoft.Data.Sqlite",
         "SQLitePCLRaw",
@@ -69,6 +70,7 @@ public sealed class WindowsProductValidator
     private static readonly string[] AgentForbiddenDependencies =
     [
         RemovedHostingAssembly,
+        RemovedWindowsBackendAssembly,
         "PasswordManagerLocal.Common.Frontend",
         "Avalonia",
         "ReactiveUI",
@@ -85,7 +87,6 @@ public sealed class WindowsProductValidator
             "PasswordManagerLocal.Windows.Agent.exe",
             "PasswordManagerLocal.Windows.Agent.dll",
             "PasswordManagerLocal.Common.Backend.dll",
-            "PasswordManagerLocal.Windows.Backend.dll",
             "PasswordManagerLocal.Windows.EndpointRpc.Server.dll"
         ], "frontend staging");
         AssertNoForbiddenArtifacts(root);
@@ -246,6 +247,7 @@ public sealed class WindowsProductValidator
             {
                 var name = Path.GetFileName(path);
                 return name.Equals(RemovedHostingAssembly + ".dll", StringComparison.OrdinalIgnoreCase) ||
+                       name.Equals(RemovedWindowsBackendAssembly + ".dll", StringComparison.OrdinalIgnoreCase) ||
                        name.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase) ||
                        name.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) ||
                        name.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) ||

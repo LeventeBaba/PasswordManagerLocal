@@ -12,6 +12,9 @@ public sealed class WindowsAgentApplicationPreferencesReader
         _store = store ?? throw new ArgumentNullException(nameof(store));
     }
 
+
+
+
     public async Task<AppLanguage> ReadLanguageAsync(
         CancellationToken cancellationToken = default)
     {

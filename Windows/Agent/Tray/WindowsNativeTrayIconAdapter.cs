@@ -67,6 +67,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
             }
         }, cancellationToken);
 
+
     public Task SetVisibleAsync(
         bool isVisible,
         CancellationToken cancellationToken = default) =>
@@ -104,6 +105,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
         }, cancellationToken);
     }
 
+
     public Task ShowErrorAsync(
         string safeMessage,
         CancellationToken cancellationToken = default)
@@ -126,6 +128,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
         }, cancellationToken);
     }
 
+
     public Task HideAndDisposeAsync(CancellationToken cancellationToken = default)
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -142,6 +145,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
             _messageWindow.MessageReceived -= HandleWindowMessage;
         }, cancellationToken);
     }
+
 
     private nint? HandleWindowMessage(uint message, nuint wParam, nint lParam)
     {
@@ -181,6 +185,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
         return 0;
     }
 
+
     private void AddIconIfNeeded()
     {
         if (_isAdded)
@@ -206,6 +211,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
             Trace.TraceWarning("The tray icon could not enable NOTIFYICON_VERSION_4 semantics.");
     }
 
+
     private void RemoveIconIfNeeded(bool throwOnFailure)
     {
         if (!_isAdded)
@@ -220,6 +226,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
         if (!removed)
             Trace.TraceWarning("The native tray icon could not be removed cleanly.");
     }
+
 
     private void ShowContextMenu(TrayCallback callback)
     {
@@ -289,20 +296,22 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
             Publish(ExitCommandSelected);
     }
 
-    private static WindowsNativeMethods.Point ResolveMenuPosition(TrayCallback callback)
+
+    private static NativePoint ResolveMenuPosition(TrayCallback callback)
     {
         if (callback.X is { } x && callback.Y is { } y)
-            return new WindowsNativeMethods.Point { X = x, Y = y };
+            return new NativePoint { X = x, Y = y };
 
         if (!WindowsNativeMethods.GetCursorPosition(out var cursor))
             throw new Win32Exception(Marshal.GetLastWin32Error());
         return cursor;
     }
 
-    private WindowsNativeMethods.NotifyIconData CreateNotifyIconData(uint flags) =>
+
+    private NotifyIconData CreateNotifyIconData(uint flags) =>
         new()
         {
-            Size = (uint)Marshal.SizeOf<WindowsNativeMethods.NotifyIconData>(),
+            Size = (uint)Marshal.SizeOf<NotifyIconData>(),
             Window = _messageWindow.WindowHandle,
             Id = IconId,
             Flags = flags,
@@ -313,11 +322,13 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
             InfoTitle = string.Empty
         };
 
+
     private static void AppendMenu(nint menu, uint flags, uint id, string? text)
     {
         if (!WindowsNativeMethods.AppendMenu(menu, flags, (nuint)id, text))
             throw new Win32Exception(Marshal.GetLastWin32Error());
     }
+
 
     private void PublishMouseClick(TrayIconMouseButton button)
     {
@@ -335,6 +346,7 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
         }
     }
 
+
     private void Publish(EventHandler? handlers)
     {
         if (handlers is null)
@@ -349,8 +361,10 @@ internal sealed class WindowsNativeTrayIconAdapter : ITrayIconAdapter
         }
     }
 
+
     private static string Truncate(string value, int maximumLength) =>
         value.Length <= maximumLength ? value : value[..maximumLength];
+
 
     private void ThrowIfDisposed()
     {

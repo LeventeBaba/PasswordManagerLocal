@@ -11,12 +11,14 @@ public sealed class WindowsPackagedStartupRegistration(IWindowsStartupTask task)
         return new(true, IsEnabled(state), null) { IsPackageManaged = true, TaskState = state };
     }
 
+
     public async Task RestoreAtStartupAsync(CancellationToken cancellationToken = default)
     {
         var state = await _task.ReadAsync(cancellationToken).ConfigureAwait(false);
         if (!IsEnabled(state))
             throw new WindowsStartupTaskUnavailableException(state);
     }
+
 
     public async Task RegisterAsync(CancellationToken cancellationToken = default)
     {
@@ -28,6 +30,7 @@ public sealed class WindowsPackagedStartupRegistration(IWindowsStartupTask task)
             throw new WindowsStartupTaskUnavailableException(state);
     }
 
+
     public async Task UnregisterAsync(CancellationToken cancellationToken = default)
     {
         var state = await _task.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -36,6 +39,7 @@ public sealed class WindowsPackagedStartupRegistration(IWindowsStartupTask task)
         if (state == WindowsStartupTaskState.Enabled)
             await _task.DisableAsync(cancellationToken).ConfigureAwait(false);
     }
+
 
     public async Task RestoreAsync(WindowsStartupRegistrationSnapshot snapshot, CancellationToken cancellationToken = default)
     {
@@ -50,6 +54,7 @@ public sealed class WindowsPackagedStartupRegistration(IWindowsStartupTask task)
         else
             await UnregisterAsync(cancellationToken).ConfigureAwait(false);
     }
+
 
     private static bool IsEnabled(WindowsStartupTaskState state) =>
         state is WindowsStartupTaskState.Enabled or WindowsStartupTaskState.EnabledByPolicy;

@@ -167,6 +167,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
         await _lifecycleGate.WaitAsync(cancellationToken);
@@ -221,6 +222,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -266,6 +268,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
             throw failure;
     }
 
+
     private void HandleRegistrationChanged(
         object? sender,
         UiConnectionRegistrationChangedEventArgs args)
@@ -280,6 +283,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         lock (_registrationTaskGate)
             _registrationChangeTask = InvalidateSessionsAfterAsync(_registrationChangeTask);
     }
+
 
     private async Task InvalidateSessionsAfterAsync(Task previous)
     {
@@ -306,6 +310,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     private async Task ObserveHostAsync(IWindowsIpcServerHost host)
     {
         try
@@ -321,6 +326,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         if (ReferenceEquals(_host, host) && host.ListenerFailure is { } listenerFailure)
             Publish(WindowsAgentEndpointHostState.Failed, listenerFailure);
     }
+
 
     private void Publish(WindowsAgentEndpointHostState state, Exception? failure)
     {
@@ -341,11 +347,13 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     private void ThrowIfDisposed()
     {
         if (Volatile.Read(ref _disposed) != 0)
             throw new ObjectDisposedException(nameof(WindowsAgentEndpointHost));
     }
+
 
     private Exception Combine(Exception? first, Exception second) =>
         first is null ? second : new AggregateException(first, second);

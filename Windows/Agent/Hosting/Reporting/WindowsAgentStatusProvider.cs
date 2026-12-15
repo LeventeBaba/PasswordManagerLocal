@@ -9,12 +9,11 @@ using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Background;
 using PasswordManagerLocal.Windows.Agent.DatabaseReset;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
-using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Lifecycle;
 using PasswordManagerLocal.Windows.Ipc.Server;
 
-namespace PasswordManagerLocal.Windows.Agent.Status;
+namespace PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 
 public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
 {
@@ -50,6 +49,9 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
         _resetCoordinator = resetCoordinator ?? throw new ArgumentNullException(nameof(resetCoordinator));
         _localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
     }
+
+
+
 
     public async Task<AgentStatusDto> GetAgentStatusAsync(CancellationToken cancellationToken)
     {
@@ -91,6 +93,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
             HasInteractiveUiLease: (owner.ActiveReasons & BackendLifetimeReason.InteractiveUi) != 0,
             HasBackgroundSyncLease: backgroundState.IsBackgroundLeaseActive);
     }
+
 
     public Task<BackendRuntimeStatusDto> GetBackendRuntimeStatusAsync(
         CancellationToken cancellationToken)
@@ -134,6 +137,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
                 owner.Runtime.Failure)));
     }
 
+
     public Task<InteractiveSessionStatusDto> GetInteractiveSessionStatusAsync(
         CancellationToken cancellationToken)
     {
@@ -168,6 +172,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
             ChangedAtUtc: owner.InteractiveSession.ChangedAtUtc));
     }
 
+
     public Task<SynchronizationStatusDto> GetSynchronizationStatusAsync(
         CancellationToken cancellationToken)
     {
@@ -192,6 +197,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
         return Task.FromResult(new SynchronizationStatusDto(state, failure));
     }
 
+
     private BackendRuntimeStatusState MapRuntimeState(BackendRuntimeState state) => state switch
     {
         BackendRuntimeState.NotStarted => BackendRuntimeStatusState.NotStarted,
@@ -203,6 +209,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
         BackendRuntimeState.Stopped => BackendRuntimeStatusState.Stopped,
         _ => BackendRuntimeStatusState.Unavailable
     };
+
 
     private static BackendRuntimeFailureStatusKind MapRuntimeFailureKind(
         BackendRuntimeFailureKind kind) => kind switch
@@ -221,6 +228,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
         _ => BackendRuntimeFailureStatusKind.StartupFailure
     };
 
+
     private static DatabaseCompatibilityStatusDto? CreateDatabaseCompatibilityStatus(
         BackendRuntimeFailureStatusKind kind,
         Exception? failure)
@@ -234,6 +242,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
             compatibilityFailure?.OldestSupportedVersion ?? DatabaseConstants.OldestSupportedDbVersion,
             compatibilityFailure?.CurrentVersion ?? DatabaseConstants.CurrentDbVersion);
     }
+
 
     private static DatabaseVersionNotSupportedException? FindDatabaseCompatibilityFailure(
         Exception? exception)
@@ -258,6 +267,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
 
         return null;
     }
+
 
     private IpcFailureDto CreateRuntimeFailure(
         BackendRuntimeFailureStatusKind kind,
@@ -306,6 +316,7 @@ public sealed class WindowsAgentStatusProvider : IWindowsIpcStatusProvider
             retryable: kind != BackendRuntimeFailureStatusKind.DatabaseCompatibility,
             requiresRestart)
     };
+
 
     private static IpcFailureDto CreateFailure(
         IpcFailureKind kind,

@@ -28,6 +28,7 @@ public sealed class AgentLocalizer : IAgentLocalizer
         return $"[{key}]";
     }
 
+
     public static async Task<AgentLocalizer> CreateAsync(
         AppLanguage language,
         IAgentLocalizationResourceLoader? resourceLoader = null,
@@ -38,16 +39,19 @@ public sealed class AgentLocalizer : IAgentLocalizer
         return new AgentLocalizer(loader, snapshot);
     }
 
+
     internal Task<AgentLocalizationSnapshot> LoadCandidateAsync(
         AppLanguage language,
         CancellationToken cancellationToken = default) =>
         LoadSnapshotAsync(_resourceLoader, language, cancellationToken);
+
 
     internal void Activate(AgentLocalizationSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         Volatile.Write(ref _active, snapshot);
     }
+
 
     private static async Task<AgentLocalizationSnapshot> LoadSnapshotAsync(
         IAgentLocalizationResourceLoader loader,

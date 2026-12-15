@@ -58,6 +58,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Profiling")]
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
+    [DataRow("Windows/Agent")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -73,15 +74,21 @@ public sealed class CommonSourceArchitectureTests
             var relativePath = Path.GetRelativePath(projectRoot, path);
             var expected = Path.GetFileNameWithoutExtension(path);
             var declarationFree = IsDeclarationFreeSourceFile(project, relativePath);
-            if (!declarationFree)
-                Assert.IsTrue(names.Add(expected), $"Duplicate source filename {relativePath}.");
-
-            foreach (var tree in ParseSourceFile(path))
+            var declarations = ParseSourceFile(path).Select(DeclaredTypeNames);
+            if (declarationFree)
             {
-                if (declarationFree)
-                    Assert.IsEmpty(DeclaredTypeNames(tree), relativePath);
-                else
-                    AssertMatchingType(tree, expected, relativePath);
+                Assert.IsEmpty(declarations.SelectMany(types => types), relativePath);
+                continue;
+            }
+
+            Assert.IsTrue(names.Add(expected), $"Duplicate source filename {relativePath}.");
+            // A platform-specific source file can be inactive in other build configurations.
+            var activeDeclarations = declarations.Where(types => types.Length > 0).ToArray();
+            Assert.IsNotEmpty(activeDeclarations, $"{relativePath}: expected a type declaration.");
+            foreach (var types in activeDeclarations)
+            {
+                Assert.HasCount(1, types, $"{relativePath}: {string.Join(", ", types)}");
+                Assert.AreEqual(expected, types[0], relativePath);
             }
         }
     }
@@ -95,6 +102,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Tests")]
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
+    [DataRow("Windows/Agent")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -104,10 +112,11 @@ public sealed class CommonSourceArchitectureTests
     {
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        var countDirectEntries = IsWindowsTestProject(project);
-        var isTestProject = project == "Common/Tests" || countDirectEntries;
+        var isWindowsTestProject = IsWindowsTestProject(project);
+        var countDirectEntries = isWindowsTestProject || project == "Windows/Agent";
+        var isTestProject = isWindowsTestProject || project == "Common/Tests";
         var countedEntries = new HashSet<string>(StringComparer.Ordinal);
-        var includeAllProjectAssets = isTestProject ||
+        var includeAllProjectAssets = isTestProject || countDirectEntries ||
             project is "Common/Frontend" or "Windows/IPC" or "Windows/Packaging" or "Windows/Installer" or "Windows/MicrosoftStore" ||
             project.StartsWith("Android/", StringComparison.Ordinal);
         var files = isTestProject
@@ -147,6 +156,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Profiling")]
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
+    [DataRow("Windows/Agent")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -268,13 +278,6 @@ public sealed class CommonSourceArchitectureTests
         Assert.HasCount(expectedViolations, FindSpacingViolations(tree, "IExample.cs").ToArray());
     }
 
-    private static void AssertMatchingType(SyntaxTree tree, string expected, string path)
-    {
-        var declarations = DeclaredTypeNames(tree);
-        Assert.HasCount(1, declarations, $"{path}: {string.Join(", ", declarations)}");
-        Assert.AreEqual(expected, declarations[0], path);
-    }
-
     private static string[] DeclaredTypeNames(SyntaxTree tree) => tree.GetRoot()
         .DescendantNodes()
         .Select(node => node switch
@@ -363,10 +366,10 @@ public sealed class CommonSourceArchitectureTests
 
     private static bool IsDeclarationFreeSourceFile(string project, string relativePath) => relativePath switch
     {
-        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" or "Windows/Tests" ||
+        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" or "Windows/Agent" or "Windows/Tests" ||
             project.StartsWith("Android/", StringComparison.Ordinal),
         "AssemblyInfo.cs" => project == "Android/Runtime",
-        "IpcOrganization.GlobalUsings.cs" => project is "Windows/IPC" or "Windows/Tests.Host",
+        "IpcOrganization.GlobalUsings.cs" => project is "Windows/IPC" or "Windows/Agent" or "Windows/Tests.Host",
         "GlobalUsings.Ipc.cs" => project == "Windows/Tests",
         _ => false
     };

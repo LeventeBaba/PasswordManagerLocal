@@ -183,6 +183,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         ExceptionDispatchInfo.Capture(startupFailure).Throw();
     }
 
+
     public async Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
         var result = await RequestShutdownAsync(
@@ -191,6 +192,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         if (result.Kind == WindowsAgentShutdownResultKind.Failed && result.Failure is not null)
             ExceptionDispatchInfo.Capture(result.Failure).Throw();
     }
+
 
     public Task<WindowsAgentShutdownResult> RequestShutdownAsync(
         WindowsAgentShutdownReason reason,
@@ -206,6 +208,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
             ? task.WaitAsync(cancellationToken)
             : task;
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -238,6 +241,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
             ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
+
     private Task<WindowsAgentShutdownResult> GetOrStartUserExitTask()
     {
         lock (_shutdownGate)
@@ -253,6 +257,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
             return userExitTask;
         }
     }
+
 
     private async Task ClearCompletedUserExitTaskAsync(
         Task<WindowsAgentShutdownResult> userExitTask)
@@ -277,6 +282,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
                 _userExitTask = null;
         }
     }
+
 
     private async Task<WindowsAgentShutdownResult> CoordinateUserExitAsync()
     {
@@ -416,11 +422,13 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private Task<WindowsAgentShutdownResult>? GetExistingShutdownTask()
     {
         lock (_shutdownGate)
             return _shutdownTask;
     }
+
 
     private Task<WindowsAgentShutdownResult> GetOrStartDestructiveShutdownTask(
         WindowsAgentShutdownReason reason)
@@ -431,6 +439,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
             return _shutdownTask ??= Task.Run(
                 () => CoordinateDestructiveShutdownAsync(reason));
     }
+
 
     private async Task<WindowsAgentShutdownResult> CoordinateDestructiveShutdownAsync(
         WindowsAgentShutdownReason reason)
@@ -448,6 +457,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
             _shutdownCoordinationGate.Release();
         }
     }
+
 
     private async Task<WindowsAgentShutdownResult> ShutdownCoreAsync(
         WindowsAgentShutdownReason reason)
@@ -577,6 +587,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private void EnsureBackendOwnerReadyForEndpointStart()
     {
         var snapshot = _backendOwner.Snapshot;
@@ -592,6 +603,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private async Task ObserveControlServerAsync()
     {
         try { await _controlServer.Completion; } catch { }
@@ -604,6 +616,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private async Task ObserveEndpointHostAsync()
     {
         try { await _endpointHost.Completion; } catch { }
@@ -615,6 +628,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
             _shutdownCoordinator.RequestShutdown(WindowsAgentShutdownReason.FatalLifecycleFailure);
         }
     }
+
 
     private void HandleBackendOwnerStateChanged(object? sender, EventArgs args)
     {
@@ -637,6 +651,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private void HandleEndpointHostStateChanged(object? sender, EventArgs args)
     {
         if (_endpointHost.Snapshot.State == WindowsAgentEndpointHostState.Failed &&
@@ -648,16 +663,20 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private void HandleShutdownRequested(
         object? sender,
         WindowsAgentShutdownRequestedEventArgs args) =>
         _ = ObserveRequestedShutdownAsync(args.Reason);
 
+
     private void HandleExitRequested(object? sender, EventArgs args) =>
         _ = Task.Run(ObserveTrayExitAsync);
 
+
     private void HandleOpenRequested(object? sender, EventArgs args) =>
         _ = OpenUiFromTrayAsync();
+
 
     private async Task ObserveRequestedShutdownAsync(WindowsAgentShutdownReason reason)
     {
@@ -670,6 +689,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private async Task ObserveTrayExitAsync()
     {
         try
@@ -681,6 +701,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         }
     }
 
+
     private async Task ShowExitFailureAsync(string safeMessage)
     {
         try
@@ -691,6 +712,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
         {
         }
     }
+
 
     private async Task<TrayExitRegistrationPreflight> ResolveTrayExitRegistrationAsync()
     {
@@ -724,6 +746,7 @@ public sealed class WindowsAgentHost : IWindowsAgentHost
                 _localizer.GetString(AgentLocalizationKeys.ExitUiReconnecting));
         }
     }
+
 
     private async Task OpenUiFromTrayAsync()
     {

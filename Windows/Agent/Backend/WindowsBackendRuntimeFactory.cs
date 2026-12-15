@@ -1,13 +1,12 @@
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Hosting;
-using PasswordManagerLocal.Windows.Backend.Security;
+using PasswordManagerLocal.Common.Core.Constants;
 using System.Runtime.Versioning;
 
-namespace PasswordManagerLocal.Windows.Backend;
+namespace PasswordManagerLocal.Windows.Agent.Backend;
 
 [SupportedOSPlatform("windows")]
-public static class WindowsBackendRuntimeFactory
+internal static class WindowsBackendRuntimeFactory
 {
     public static BackendRuntimeComposition Create()
     {
@@ -26,6 +25,7 @@ public static class WindowsBackendRuntimeFactory
         return Create(Path.Combine(localApplicationData, ApplicationFileNames.AppFolderName));
 #endif
     }
+
 
     public static BackendRuntimeComposition Create(string applicationDataDirectory)
     {

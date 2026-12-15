@@ -57,6 +57,9 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(uiPresencePollInterval));
     }
 
+
+
+
     public void Start()
     {
         ThrowIfDisposed();
@@ -71,6 +74,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
                 : TimeSpan.Zero);
         }
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -103,6 +107,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
+
     private void HandleRegistrationChanged(
         object? sender,
         UiConnectionRegistrationChangedEventArgs args)
@@ -118,6 +123,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
 
         ScheduleEvaluation(_uiDisconnectGracePeriod);
     }
+
 
     private void ScheduleEvaluation(TimeSpan delay)
     {
@@ -135,11 +141,13 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
         }
     }
 
+
     private void CancelEvaluation()
     {
         lock (_gate)
             _evaluationSource?.Cancel();
     }
+
 
     private async Task EvaluateAsync(TimeSpan delay, CancellationToken cancellationToken)
     {
@@ -182,6 +190,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
             }
         }
     }
+
 
     private void ThrowIfDisposed()
     {

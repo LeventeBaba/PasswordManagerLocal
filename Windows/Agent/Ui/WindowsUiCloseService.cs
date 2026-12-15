@@ -22,6 +22,9 @@ public sealed class WindowsUiCloseService : IWindowsUiCloseService
             throw new ArgumentOutOfRangeException(nameof(acknowledgementTimeout));
     }
 
+
+
+
     public async Task<WindowsUiCloseResult> RequestIntentionalShutdownAsync(
         CancellationToken cancellationToken = default)
     {

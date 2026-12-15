@@ -50,91 +50,18 @@ internal static class WindowsNativeMethods
 
     internal static readonly nint IdcArrow = new(32512);
 
-    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
-    internal delegate nint WindowProcedure(nint window, uint message, nuint wParam, nint lParam);
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    internal struct WindowClassEx
-    {
-        internal uint Size;
-        internal uint Style;
-        internal nint WindowProcedure;
-        internal int ClassExtraBytes;
-        internal int WindowExtraBytes;
-        internal nint Instance;
-        internal nint Icon;
-        internal nint Cursor;
-        internal nint BackgroundBrush;
-        [MarshalAs(UnmanagedType.LPWStr)] internal string? MenuName;
-        [MarshalAs(UnmanagedType.LPWStr)] internal string ClassName;
-        internal nint SmallIcon;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct Message
-    {
-        internal nint Window;
-        internal uint Id;
-        internal nuint WParam;
-        internal nint LParam;
-        internal uint Time;
-        internal Point Point;
-        internal uint Private;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct Point
-    {
-        internal int X;
-        internal int Y;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct CreateStruct
-    {
-        internal nint CreateParameters;
-        internal nint Instance;
-        internal nint Menu;
-        internal nint Parent;
-        internal int Height;
-        internal int Width;
-        internal int Y;
-        internal int X;
-        internal int Style;
-        internal nint Name;
-        internal nint Class;
-        internal uint ExtendedStyle;
-    }
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    internal struct NotifyIconData
-    {
-        internal uint Size;
-        internal nint Window;
-        internal uint Id;
-        internal uint Flags;
-        internal uint CallbackMessage;
-        internal nint Icon;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] internal string Tip;
-        internal uint State;
-        internal uint StateMask;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] internal string Info;
-        internal uint TimeoutOrVersion;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] internal string InfoTitle;
-        internal uint InfoFlags;
-        internal Guid GuidItem;
-        internal nint BalloonIcon;
-    }
-
     [DllImport("kernel32.dll", EntryPoint = "GetModuleHandleW", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern nint GetModuleHandle(string? moduleName);
+
 
     [DllImport("user32.dll", EntryPoint = "RegisterClassExW", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern ushort RegisterClassEx(ref WindowClassEx windowClass);
 
+
     [DllImport("user32.dll", EntryPoint = "UnregisterClassW", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool UnregisterClass(string className, nint instance);
+
 
     [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern nint CreateWindowEx(
@@ -151,44 +78,57 @@ internal static class WindowsNativeMethods
         nint instance,
         nint parameter);
 
+
     [DllImport("user32.dll", EntryPoint = "DefWindowProcW", SetLastError = true)]
     internal static extern nint DefWindowProc(nint window, uint message, nuint wParam, nint lParam);
+
 
     [DllImport("user32.dll", EntryPoint = "DestroyWindow", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool DestroyWindow(nint window);
 
+
     [DllImport("user32.dll", EntryPoint = "GetMessageW", SetLastError = true)]
-    internal static extern int GetMessage(out Message message, nint window, uint minimum, uint maximum);
+    internal static extern int GetMessage(out NativeMessage message, nint window, uint minimum, uint maximum);
+
 
     [DllImport("user32.dll", EntryPoint = "TranslateMessage")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool TranslateMessage(ref Message message);
+    internal static extern bool TranslateMessage(ref NativeMessage message);
+
 
     [DllImport("user32.dll", EntryPoint = "DispatchMessageW")]
-    internal static extern nint DispatchMessage(ref Message message);
+    internal static extern nint DispatchMessage(ref NativeMessage message);
+
 
     [DllImport("user32.dll", EntryPoint = "PostMessageW", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool PostMessage(nint window, uint message, nuint wParam, nint lParam);
 
+
     [DllImport("user32.dll", EntryPoint = "PostQuitMessage")]
     internal static extern void PostQuitMessage(int exitCode);
+
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
     private static extern nint SetWindowLongPtr64(nint window, int index, nint value);
 
+
     [DllImport("user32.dll", EntryPoint = "SetWindowLongW", SetLastError = true)]
     private static extern int SetWindowLong32(nint window, int index, int value);
+
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     private static extern nint GetWindowLongPtr64(nint window, int index);
 
+
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
     private static extern int GetWindowLong32(nint window, int index);
 
+
     [DllImport("user32.dll", EntryPoint = "LoadCursorW", SetLastError = true)]
     internal static extern nint LoadCursor(nint instance, nint cursorName);
+
 
     [DllImport("user32.dll", EntryPoint = "LoadImageW", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern nint LoadImage(
@@ -199,6 +139,7 @@ internal static class WindowsNativeMethods
         int desiredHeight,
         uint loadFlags);
 
+
     [DllImport("shell32.dll", EntryPoint = "ExtractIconExW", CharSet = CharSet.Unicode, ExactSpelling = true)]
     internal static extern uint ExtractIconEx(
         string path,
@@ -207,23 +148,29 @@ internal static class WindowsNativeMethods
         out nint smallIcon,
         uint iconCount);
 
+
     [DllImport("user32.dll", EntryPoint = "DestroyIcon", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool DestroyIcon(nint icon);
+
 
     [DllImport("shell32.dll", EntryPoint = "Shell_NotifyIconW", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool ShellNotifyIcon(uint message, ref NotifyIconData data);
 
+
     [DllImport("user32.dll", EntryPoint = "RegisterWindowMessageW", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern uint RegisterWindowMessage(string messageName);
+
 
     [DllImport("user32.dll", EntryPoint = "CreatePopupMenu", SetLastError = true)]
     internal static extern nint CreatePopupMenu();
 
+
     [DllImport("user32.dll", EntryPoint = "AppendMenuW", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool AppendMenu(nint menu, uint flags, nuint item, string? text);
+
 
     [DllImport("user32.dll", EntryPoint = "TrackPopupMenuEx", SetLastError = true)]
     internal static extern uint TrackPopupMenuEx(
@@ -234,25 +181,31 @@ internal static class WindowsNativeMethods
         nint window,
         nint parameters);
 
+
     [DllImport("user32.dll", EntryPoint = "DestroyMenu", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool DestroyMenu(nint menu);
 
+
     [DllImport("user32.dll", EntryPoint = "GetCursorPos", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool GetCursorPosition(out Point point);
+    internal static extern bool GetCursorPosition(out NativePoint point);
+
 
     [DllImport("user32.dll", EntryPoint = "SetForegroundWindow")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool SetForegroundWindow(nint window);
 
+
     [DllImport("user32.dll", EntryPoint = "MessageBoxW", CharSet = CharSet.Unicode)]
     internal static extern int MessageBox(nint owner, string text, string caption, uint type);
+
 
     internal static nint SetWindowUserData(nint window, nint value) =>
         IntPtr.Size == 8
             ? SetWindowLongPtr64(window, GwlpUserData, value)
             : new nint(SetWindowLong32(window, GwlpUserData, value.ToInt32()));
+
 
     internal static nint GetWindowUserData(nint window) =>
         IntPtr.Size == 8

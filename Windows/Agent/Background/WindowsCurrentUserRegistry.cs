@@ -21,12 +21,14 @@ public sealed class WindowsCurrentUserRegistry : IWindowsCurrentUserRegistry
         return new WindowsCurrentUserRegistryValue(true, value as string);
     }
 
+
     public void WriteString(string keyPath, string valueName, string value)
     {
         using var key = Registry.CurrentUser.CreateSubKey(keyPath, writable: true)
             ?? throw new UnauthorizedAccessException("The current-user registry key is unavailable.");
         key.SetValue(valueName, value, RegistryValueKind.String);
     }
+
 
     public void DeleteValue(string keyPath, string valueName)
     {

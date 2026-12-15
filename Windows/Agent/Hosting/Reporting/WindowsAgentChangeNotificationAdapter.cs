@@ -5,7 +5,7 @@ using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Lifecycle;
 using PasswordManagerLocal.Windows.Ipc.Server;
 
-namespace PasswordManagerLocal.Windows.Agent.Notifications;
+namespace PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 
 /// <summary>
 /// Bridges the backend's bounded user-filtered source to the already-registered UI IPC session.
@@ -46,6 +46,9 @@ public sealed class WindowsAgentChangeNotificationAdapter :
         _uiCoordinator.RegistrationChanged += HandleRegistrationChanged;
         ScheduleReconfigure();
     }
+
+
+
 
     public async Task<bool> SetUserFilterAsync(
         Guid connectionId,
@@ -88,11 +91,13 @@ public sealed class WindowsAgentChangeNotificationAdapter :
         }
     }
 
+
     internal Task WaitForScheduledTransitionsAsync()
     {
         lock (_scheduleGate)
             return _scheduledTransition;
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -120,7 +125,9 @@ public sealed class WindowsAgentChangeNotificationAdapter :
         GC.SuppressFinalize(this);
     }
 
+
     private void HandleBackendStateChanged(object? sender, EventArgs args) => ScheduleReconfigure();
+
 
     private void HandleRegistrationChanged(
         object? sender,
@@ -132,6 +139,7 @@ public sealed class WindowsAgentChangeNotificationAdapter :
         }
         ScheduleReconfigure();
     }
+
 
     private void ScheduleReconfigure()
     {
@@ -145,6 +153,7 @@ public sealed class WindowsAgentChangeNotificationAdapter :
             TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
     }
+
 
     private async Task ReconfigureAfterAsync(Task previous)
     {
@@ -162,6 +171,7 @@ public sealed class WindowsAgentChangeNotificationAdapter :
             _transitionGate.Release();
         }
     }
+
 
     private async Task ConfigureSubscriptionLockedAsync(
         bool forceRestart,
@@ -258,6 +268,7 @@ public sealed class WindowsAgentChangeNotificationAdapter :
         source?.Dispose();
     }
 
+
     private void CancelCurrentPump()
     {
         lock (_pumpGate)
@@ -265,6 +276,7 @@ public sealed class WindowsAgentChangeNotificationAdapter :
             try { _pumpSource?.Cancel(); } catch (ObjectDisposedException) { }
         }
     }
+
 
     private async Task PumpAsync(
         Guid connectionId,
@@ -330,6 +342,7 @@ public sealed class WindowsAgentChangeNotificationAdapter :
             ScheduleReconfigure();
         }
     }
+
 
     private void ThrowIfDisposed()
     {

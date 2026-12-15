@@ -57,7 +57,6 @@ Assert-Files @(
     'PasswordManagerLocal.Common.Frontend.dll',
     'PasswordManagerLocal.Common.Backend.dll',
     'PasswordManagerLocal.Common.Core.dll',
-    'PasswordManagerLocal.Windows.Backend.dll',
     'PasswordManagerLocal.Windows.EndpointRpc.Contracts.dll',
     'PasswordManagerLocal.Windows.EndpointRpc.Client.dll',
     'PasswordManagerLocal.Windows.EndpointRpc.Server.dll',
@@ -96,10 +95,10 @@ foreach ($executable in @('PasswordManagerLocal.exe', 'PasswordManagerLocal.Wind
 
 $frontendDeps = Get-Content -LiteralPath (Join-Path $publish 'PasswordManagerLocal.deps.json') -Raw
 $agentDeps = Get-Content -LiteralPath (Join-Path $publish 'PasswordManagerLocal.Windows.Agent.deps.json') -Raw
-foreach ($name in @('PasswordManagerLocal.Common.Backend', 'PasswordManagerLocal.Windows.Backend', 'PasswordManagerLocal.Windows.EndpointRpc.Server', 'Microsoft.Data.Sqlite', 'SQLitePCLRaw', 'SQLite3MC.PCLRaw')) {
+foreach ($name in @('PasswordManagerLocal.Common.Backend', 'PasswordManagerLocal.Windows.Agent', 'PasswordManagerLocal.Windows.Backend', 'PasswordManagerLocal.Windows.EndpointRpc.Server', 'Microsoft.Data.Sqlite', 'SQLitePCLRaw', 'SQLite3MC.PCLRaw')) {
     if ($frontendDeps.IndexOf($name, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "Frontend manifest contains backend-only dependency: $name" }
 }
-foreach ($name in @('PasswordManagerLocal.Common.Backend.Hosting', 'PasswordManagerLocal.Common.Frontend', 'Avalonia', 'ReactiveUI', 'System.Windows.Forms', 'PresentationFramework', 'WindowsBase')) {
+foreach ($name in @('PasswordManagerLocal.Common.Backend.Hosting', 'PasswordManagerLocal.Windows.Backend', 'PasswordManagerLocal.Common.Frontend', 'Avalonia', 'ReactiveUI', 'System.Windows.Forms', 'PresentationFramework', 'WindowsBase')) {
     if ($agentDeps.IndexOf($name, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "Agent manifest contains a forbidden dependency: $name" }
 }
 foreach ($name in @('PasswordManagerLocal.Common.Backend', 'PasswordManagerLocal.Windows.EndpointRpc.Server', 'Microsoft.Data.Sqlite', 'SQLite3MC.PCLRaw')) {
@@ -110,7 +109,7 @@ if ($frontendDeps.Contains('AgentRuntime') -or $agentDeps.Contains('AgentRuntime
 $forbiddenNames = @(
     'Avalonia.DesignerSupport.dll', 'Avalonia.Remote.Protocol.dll', 'createdump.exe',
     'mscordaccore.dll', 'mscordbi.dll', 'Microsoft.DiaSymReader.Native.amd64.dll',
-    'PasswordManagerLocal.Common.Backend.Hosting.dll'
+    'PasswordManagerLocal.Common.Backend.Hosting.dll', 'PasswordManagerLocal.Windows.Backend.dll'
 )
 foreach ($file in Get-ChildItem -LiteralPath $publish -Recurse -File) {
     if ($file.Extension -in @('.ps1', '.bat', '.cmd') -or $file.Extension -ieq '.pdb' -or $file.Name -match '\.Tests?(\.|$)' -or $forbiddenNames -contains $file.Name -or $file.Name -like 'mscordaccore_*.dll') {

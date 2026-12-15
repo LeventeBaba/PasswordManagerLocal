@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Activation;
+using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
@@ -11,16 +12,22 @@ public sealed class WindowsRuntimeOwnershipArchitectureTests
     [TestMethod]
     public void AgentReferencesBackendAndEndpointServerWithoutManagedUiDependencies()
     {
-        var references = typeof(WindowsAgentHost).Assembly.GetReferencedAssemblies()
+        var agent = typeof(WindowsAgentHost).Assembly;
+        Assert.AreEqual(agent, typeof(WindowsBackendRuntimeFactory).Assembly);
+        Assert.AreEqual(agent, typeof(WindowsLocalDiscoveryNetworkLease).Assembly);
+        Assert.AreEqual(agent, typeof(DpapiKeyProtector).Assembly);
+
+        var references = agent.GetReferencedAssemblies()
             .Select(reference => reference.Name ?? string.Empty).ToArray();
         foreach (var required in new[]
         {
             "PasswordManagerLocal.Common.Backend",
-            "PasswordManagerLocal.Windows.Backend", "PasswordManagerLocal.Windows.EndpointRpc.Server"
+            "PasswordManagerLocal.Windows.EndpointRpc.Server"
         })
             CollectionAssert.Contains(references, required);
         foreach (var forbidden in new[]
         {
+            "PasswordManagerLocal.Windows.Backend",
             "PasswordManagerLocal.Windows.EndpointRpc.Client", "PasswordManagerLocal.Common.Frontend",
             "PasswordManagerLocal.Windows.Frontend", "System.Windows.Forms", "PresentationCore", "PresentationFramework"
         })
@@ -63,6 +70,6 @@ public sealed class WindowsRuntimeOwnershipArchitectureTests
         Assert.IsTrue(references.Contains("PasswordManagerLocal.Windows.Ipc"));
         Assert.IsFalse(references.Contains("PasswordManagerLocal.Windows.EndpointRpc.Server"));
         Assert.IsFalse(references.Contains("PasswordManagerLocal.Common.Backend"));
-        Assert.IsFalse(references.Contains("PasswordManagerLocal.Windows.Backend"));
+        Assert.IsFalse(references.Contains("PasswordManagerLocal.Windows.Agent"));
     }
 }

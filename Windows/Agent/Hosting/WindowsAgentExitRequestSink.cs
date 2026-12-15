@@ -20,6 +20,9 @@ public sealed class WindowsAgentExitRequestSink : IAgentExitRequestSink
             throw new ArgumentOutOfRangeException(nameof(responseGracePeriod));
     }
 
+
+
+
     public Task<bool> RequestExitAsync(
         AgentExitRequestDto request,
         CancellationToken cancellationToken)
@@ -32,12 +35,14 @@ public sealed class WindowsAgentExitRequestSink : IAgentExitRequestSink
         return Task.FromResult(true);
     }
 
+
     private async Task RequestShutdownAfterResponseAsync(WindowsAgentShutdownReason reason)
     {
         if (_responseGracePeriod > TimeSpan.Zero)
             await Task.Delay(_responseGracePeriod);
         _shutdownCoordinator.RequestShutdown(reason);
     }
+
 
     private WindowsAgentShutdownReason MapReason(AgentExitReason reason) => reason switch
     {

@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
-using PasswordManagerLocal.Windows.Agent.Notifications;
+using PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 using PasswordManagerLocal.Windows.Ipc.Server;
 using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 

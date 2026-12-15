@@ -27,6 +27,7 @@ public static class AgentLocalizationResourceParser
         return new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(translations);
     }
 
+
     public static void ValidateDictionary(IReadOnlyDictionary<string, string> translations)
     {
         ArgumentNullException.ThrowIfNull(translations);
@@ -44,6 +45,7 @@ public static class AgentLocalizationResourceParser
             _ = CompositeFormat.Parse(pair.Value);
         }
     }
+
 
     public static IReadOnlySet<int> GetPlaceholderSet(string value)
     {
@@ -74,6 +76,7 @@ public static class AgentLocalizationResourceParser
         }
         return result;
     }
+
 
     private static string ReadValue(JsonProperty property)
     {

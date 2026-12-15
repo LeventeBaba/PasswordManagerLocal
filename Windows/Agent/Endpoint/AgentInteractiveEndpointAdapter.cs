@@ -63,12 +63,14 @@ public sealed class AgentInteractiveEndpointAdapter :
         }
     }
 
+
     public bool IsReady(IpcConnectionContext connection)
     {
         ArgumentNullException.ThrowIfNull(connection);
         lock (_gate)
             return _connectionId == connection.ConnectionId && _binding is not null && _openingFailure is null;
     }
+
 
     public async ValueTask OnConnectionLifecycleChangedAsync(
         IpcConnectionLifecycleNotification notification,
@@ -95,12 +97,14 @@ public sealed class AgentInteractiveEndpointAdapter :
         _backendOwner.RequireProcessRestart(failure);
     }
 
+
     public Task CloseAllAsync(CancellationToken cancellationToken = default)
     {
         if (Volatile.Read(ref _disposed) != 0)
             return Task.CompletedTask;
         return CloseAllCoreAsync(cancellationToken);
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -111,6 +115,7 @@ public sealed class AgentInteractiveEndpointAdapter :
         _transitionGate.Dispose();
         GC.SuppressFinalize(this);
     }
+
 
     private async Task CloseAllCoreAsync(CancellationToken cancellationToken)
     {
@@ -134,6 +139,7 @@ public sealed class AgentInteractiveEndpointAdapter :
             _transitionGate.Release();
         }
     }
+
 
     private async Task OpenAsync(Guid connectionId, CancellationToken cancellationToken)
     {
@@ -192,6 +198,7 @@ public sealed class AgentInteractiveEndpointAdapter :
             _transitionGate.Release();
         }
     }
+
 
     private async Task CloseIfCurrentAsync(Guid connectionId)
     {

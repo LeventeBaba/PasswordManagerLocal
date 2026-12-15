@@ -7,5 +7,7 @@ public interface IWindowsAgentEndpointHost : IAsyncDisposable
     event EventHandler? StateChanged;
 
     Task StartAsync(CancellationToken cancellationToken = default);
+
+
     Task StopAsync(CancellationToken cancellationToken = default);
 }

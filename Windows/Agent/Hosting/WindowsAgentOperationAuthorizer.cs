@@ -32,6 +32,9 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
         _localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
     }
 
+
+
+
     public IpcAuthorizationDecision Authorize(IpcRequestContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -65,6 +68,7 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
         return LocalizeInnerDecision(context, _innerAuthorizer.Authorize(context));
     }
 
+
     private IpcAuthorizationDecision LocalizeInnerDecision(
         IpcRequestContext context,
         IpcAuthorizationDecision decision)
@@ -85,6 +89,7 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
             decision.IsRetryable);
     }
 
+
     private static bool IsFailedBackendRecoveryOperation(IpcOperationId operationId) =>
         operationId is IpcOperationId.RegisterUiConnection or
             IpcOperationId.UnregisterUiConnection or
@@ -92,6 +97,7 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
             IpcOperationId.RequestUiOpen or
             IpcOperationId.RequestUiActivation or
             IpcOperationId.ReloadApplicationPreferences;
+
 
     private static bool IsStatusOperation(IpcOperationId operationId) =>
         operationId is IpcOperationId.Ping or

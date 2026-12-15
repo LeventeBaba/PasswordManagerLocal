@@ -23,7 +23,7 @@ public sealed class NativeAgentShellArchitectureTests
         StringAssert.Contains(window, "WindowsNativeMethods.DispatchMessage");
         StringAssert.Contains(methods, "EntryPoint = \"PostMessageW\"");
         StringAssert.Contains(dispatcher, "TryPostMessage(_dispatchMessage)");
-        StringAssert.Contains(dispatcher, "Queue<PendingAction>");
+        StringAssert.Contains(dispatcher, "Queue<PendingShellAction>");
         Assert.IsFalse(nativeShellSource.Contains("Task.Delay", StringComparison.Ordinal));
         Assert.IsFalse(nativeShellSource.Contains("Thread.Sleep", StringComparison.Ordinal));
         Assert.IsFalse(nativeShellSource.Contains("Timer", StringComparison.Ordinal));

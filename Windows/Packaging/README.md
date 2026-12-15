@@ -42,7 +42,7 @@ Commands run from the repository root on Windows x64.
 | `publish.cmd -W -ReadyToRun` | `PasswordManagerLocal.Windows-ReadyToRun` | ReadyToRun UI and Agent executables |
 | `publish.cmd -W -NativeAOT` | `PasswordManagerLocal.Windows-NativeAot\win-x64` | One executable with separate UI and Agent process roles |
 
-See [Microsoft Store publishing](../MicrosoftStore/README.md) for MSIX configuration, outputs, and local test signing.
+Managed and ReadyToRun builds compile the Windows backend adapters into `PasswordManagerLocal.Windows.Agent.dll`. The Agent still uses the shared `PasswordManagerLocal.Common.Backend.dll`. Native AOT builds link the Agent into the unified executable. See the [Microsoft Store publishing guide](../MicrosoftStore/README.md) for MSIX configuration, outputs, and local test signing.
 
 Each `-W` output root uses this layout.
 

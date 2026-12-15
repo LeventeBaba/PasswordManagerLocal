@@ -94,6 +94,7 @@ public sealed class WindowsPublicationArchitectureTests
             "PasswordManagerLocal.deps.json", "PasswordManagerLocal.Windows.Agent.deps.json"
         })
             StringAssert.Contains(verifier, required);
+        Assert.IsFalse(packager.Contains("PasswordManagerLocal.Windows.Backend.dll", StringComparison.Ordinal));
     }
 
     [TestMethod]

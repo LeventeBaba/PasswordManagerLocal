@@ -48,7 +48,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Windows.EndpointRpc.Client.csproj");
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Windows.EndpointRpc.Contracts.csproj");
         CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Common.Backend.csproj");
-        CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Windows.Backend.csproj");
+        CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Windows.Agent.csproj");
         CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Windows.EndpointRpc.Server.csproj");
     }
 
@@ -64,9 +64,15 @@ public sealed class EndpointRpcSeparationArchitectureTests
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Windows.EndpointRpc.Server.csproj");
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Windows.EndpointRpc.Contracts.csproj");
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Common.Backend.csproj");
-        CollectionAssert.Contains(closure, "PasswordManagerLocal.Windows.Backend.csproj");
+        CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Windows.Backend.csproj");
         CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Windows.EndpointRpc.Client.csproj");
         CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Common.Frontend.csproj");
+
+        var packages = XDocument.Load(agent).Descendants("PackageReference")
+            .Select(reference => (string?)reference.Attribute("Include"))
+            .OfType<string>()
+            .ToArray();
+        CollectionAssert.Contains(packages, "System.Security.Cryptography.ProtectedData");
     }
 
     [TestMethod]

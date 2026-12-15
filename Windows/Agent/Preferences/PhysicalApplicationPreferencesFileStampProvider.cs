@@ -14,6 +14,9 @@ public sealed class PhysicalApplicationPreferencesFileStampProvider : IApplicati
             ApplicationFileNames.ApplicationPreferencesFileName);
     }
 
+
+
+
     public ApplicationPreferencesFileStamp GetStamp()
     {
         var info = new FileInfo(_path);

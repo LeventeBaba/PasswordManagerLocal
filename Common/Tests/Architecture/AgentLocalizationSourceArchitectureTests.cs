@@ -61,7 +61,7 @@ public sealed class AgentLocalizationSourceArchitectureTests
         var root = TestRepository.Root;
         var source = ReadSources(Path.Combine(root, "Windows", "Agent"));
         foreach (var file in Directory.EnumerateFiles(
-            Path.Combine(root, "Windows", "Agent", "Assets", "Localization"),
+            Path.Combine(root, "Windows", "Agent", "Localization"),
             "*.json"))
         {
             using var document = JsonDocument.Parse(File.ReadAllText(file));

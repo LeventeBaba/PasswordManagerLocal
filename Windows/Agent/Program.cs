@@ -3,7 +3,6 @@ using PasswordManagerLocal.Windows.Agent.Background;
 using PasswordManagerLocal.Windows.Agent.Lifecycle;
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Windows.Agent.Native;
-using PasswordManagerLocal.Windows.Agent.Notifications;
 using PasswordManagerLocal.Windows.Agent.Preferences;
 using PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
@@ -11,7 +10,7 @@ using PasswordManagerLocal.Common.Core.Preferences;
 using PasswordManagerLocal.Windows.Agent.DatabaseReset;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Hosting;
-using PasswordManagerLocal.Windows.Agent.Status;
+using PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 using PasswordManagerLocal.Windows.Agent.Tray;
 using PasswordManagerLocal.Windows.Agent.Ui;
 using PasswordManagerLocal.Windows.Ipc.Authorization;
@@ -30,6 +29,7 @@ internal sealed class Program
 {
     [STAThread]
     public static int Main(string[] args) => Run(args, unifiedExecutable: false);
+
 
     internal static int Run(string[] args, bool unifiedExecutable)
     {
@@ -426,6 +426,7 @@ internal sealed class Program
 
         return (int)exitCode;
     }
+
 
     private static void TryShowStartupFailure(
         IAgentLocalizer? localizer,

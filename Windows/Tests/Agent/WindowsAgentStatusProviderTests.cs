@@ -5,7 +5,7 @@ using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Hosting;
-using PasswordManagerLocal.Windows.Agent.Status;
+using PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using System.Reflection;
 

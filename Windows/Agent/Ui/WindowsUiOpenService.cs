@@ -27,6 +27,9 @@ public sealed class WindowsUiOpenService : IWindowsUiOpenService
             throw new ArgumentOutOfRangeException(nameof(launchCoalescingWindow));
     }
 
+
+
+
     public async Task<UiOpenResult> OpenAsync(
         UiActivationReason reason,
         CancellationToken cancellationToken = default)

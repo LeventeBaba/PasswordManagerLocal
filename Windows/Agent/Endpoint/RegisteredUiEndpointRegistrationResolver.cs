@@ -48,6 +48,7 @@ public sealed class RegisteredUiEndpointRegistrationResolver :
         return true;
     }
 
+
     public bool IsCurrent(
         int processId,
         int windowsSessionId,
@@ -60,6 +61,7 @@ public sealed class RegisteredUiEndpointRegistrationResolver :
             instanceId,
             registrationGeneration);
 
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -69,6 +71,7 @@ public sealed class RegisteredUiEndpointRegistrationResolver :
         RegistrationChanged = null;
         GC.SuppressFinalize(this);
     }
+
 
     private void HandleRegistrationChanged(
         object? sender,

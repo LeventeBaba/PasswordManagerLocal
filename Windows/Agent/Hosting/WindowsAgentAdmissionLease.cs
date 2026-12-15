@@ -8,6 +8,9 @@ internal sealed class WindowsAgentAdmissionLease : IDisposable
     public WindowsAgentAdmissionLease(Action release) =>
         _release = release ?? throw new ArgumentNullException(nameof(release));
 
+
+
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 0)

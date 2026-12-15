@@ -13,6 +13,9 @@ public sealed class WindowsRunStartupRegistration : IWindowsStartupRegistration
         _registry = registry ?? new WindowsCurrentUserRegistry();
     }
 
+
+
+
     public Task<WindowsStartupRegistrationSnapshot> ReadAsync(
         CancellationToken cancellationToken = default)
     {
@@ -22,6 +25,7 @@ public sealed class WindowsRunStartupRegistration : IWindowsStartupRegistration
             WindowsStartupRegistrationConstants.ValueName);
         return Task.FromResult(CreateSnapshot(value));
     }
+
 
     public Task RegisterAsync(CancellationToken cancellationToken = default)
     {
@@ -33,6 +37,7 @@ public sealed class WindowsRunStartupRegistration : IWindowsStartupRegistration
         return Task.CompletedTask;
     }
 
+
     public Task UnregisterAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -41,6 +46,7 @@ public sealed class WindowsRunStartupRegistration : IWindowsStartupRegistration
             WindowsStartupRegistrationConstants.ValueName);
         return Task.CompletedTask;
     }
+
 
     public Task RestoreAsync(
         WindowsStartupRegistrationSnapshot snapshot,
@@ -57,6 +63,7 @@ public sealed class WindowsRunStartupRegistration : IWindowsStartupRegistration
             snapshot.Command);
         return Task.CompletedTask;
     }
+
 
     private WindowsStartupRegistrationSnapshot CreateSnapshot(
         WindowsCurrentUserRegistryValue value) => new(

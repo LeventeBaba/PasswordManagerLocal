@@ -26,6 +26,7 @@ public sealed class WindowsAgentRequestUiOpenHandler : IWindowsIpcRequestHandler
         return CreateResponse(context, result);
     }
 
+
     private static IpcResponseEnvelope CreateResponse(IpcRequestContext context, UiOpenResult result)
     {
         if (result.IsSuccess)

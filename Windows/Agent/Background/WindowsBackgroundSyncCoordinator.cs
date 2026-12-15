@@ -47,6 +47,9 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         _localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
     }
 
+
+
+
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         await using var transition = await _lifecycleTransitions.EnterAsync(
@@ -145,9 +148,11 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
     }
 
+
     public Task<WindowsBackgroundSyncStateDto> GetStateAsync(
         CancellationToken cancellationToken = default) =>
         ReadAuthoritativeStateAsync(cancellationToken, includeTransition: true);
+
 
     public async Task<WindowsBackgroundSyncStateDto> SetEnabledAsync(
         bool isEnabled,
@@ -168,6 +173,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
             : await DisableAsync(previousSettings, previousRegistration);
     }
 
+
     public async Task<bool> SuspendForDatabaseResetAsync(
         CancellationToken cancellationToken = default)
     {
@@ -175,6 +181,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         await ReleaseBackgroundLeaseAsync();
         return settings.IsEnabled;
     }
+
 
     public async Task RestoreAfterDatabaseResetAsync(
         bool isEnabled,
@@ -201,11 +208,13 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
     }
 
+
     public async Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         await ReleaseBackgroundLeaseAsync();
     }
+
 
     private async Task<WindowsBackgroundSyncStateDto> EnableAsync(
         BackgroundSyncSettings previousSettings,
@@ -272,6 +281,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
     }
 
+
     private async Task<WindowsBackgroundSyncStateDto> DisableAsync(
         BackgroundSyncSettings previousSettings,
         WindowsStartupRegistrationSnapshot previousRegistration)
@@ -323,6 +333,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
     }
 
+
     private async Task<Exception?> RollBackEnableAsync(
         BackgroundSyncSettings previousSettings,
         WindowsStartupRegistrationSnapshot previousRegistration,
@@ -341,6 +352,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         return Combine(failures);
     }
 
+
     private async Task<Exception?> RollBackDisableAsync(
         BackgroundSyncSettings previousSettings,
         WindowsStartupRegistrationSnapshot previousRegistration)
@@ -358,6 +370,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
         return Combine(failures);
     }
+
 
     private async Task EnsureBackgroundLeaseAsync(CancellationToken cancellationToken)
     {
@@ -380,6 +393,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         await lease.DisposeAsync();
     }
 
+
     private async Task ReleaseBackgroundLeaseAsync()
     {
         IBackendRuntimeLease? lease;
@@ -392,6 +406,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         if (lease is not null)
             await lease.DisposeAsync();
     }
+
 
     private async Task<WindowsBackgroundSyncStateDto> ReadAuthoritativeStateAsync(
         CancellationToken cancellationToken,
@@ -536,6 +551,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
                 requiresRestart: _backendOwner.Snapshot.RequiresProcessRestart));
     }
 
+
     private WindowsBackgroundSyncStateDto CreateState(
         bool isEnabled,
         bool isStartupRegistered,
@@ -550,6 +566,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
             consistency,
             failureKind,
             failure);
+
 
     private void EnsureMutationAllowed()
     {
@@ -568,6 +585,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
     }
 
+
     private async Task BestEffortStartupAndLeaseCleanupAsync()
     {
         try { await _startupRegistration.UnregisterAsync(CancellationToken.None); }
@@ -576,11 +594,13 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         catch { }
     }
 
+
     private bool HasBackgroundLease()
     {
         lock (_stateGate)
             return _backgroundLease is not null;
     }
+
 
     private void ClearFailure()
     {
@@ -591,11 +611,13 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
     }
 
+
     private WindowsBackgroundSyncFailureKind GetFailureKind()
     {
         lock (_stateGate)
             return _lastFailureKind;
     }
+
 
     private WindowsBackgroundSyncFailureKind GetFailureKindOr(
         WindowsBackgroundSyncFailureKind fallback)
@@ -604,11 +626,13 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         return kind == WindowsBackgroundSyncFailureKind.None ? fallback : kind;
     }
 
+
     private IpcFailureDto? GetFailure()
     {
         lock (_stateGate)
             return _lastFailure;
     }
+
 
     private void SetFailure(
         WindowsBackgroundSyncFailureKind failureKind,
@@ -626,6 +650,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         }
     }
 
+
     private static IpcFailureDto CreateFailure(
         string safeMessage,
         bool retryable,
@@ -636,6 +661,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
             retryable,
             requiresRestart);
 
+
     private static bool IsInconsistent(
         BackgroundSyncSettings settings,
         WindowsStartupRegistrationSnapshot registration,
@@ -643,6 +669,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         registration.HasRegistrationMismatch ||
         (!settings.IsEnabled && (registration.HasActiveRegistration || leaseActive)) ||
         (settings.IsEnabled && !registration.IsRegistered);
+
 
     private static WindowsBackgroundSyncFailureKind GetConsistencyFailureKind(
         BackgroundSyncSettings settings,
@@ -657,10 +684,12 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
         return WindowsBackgroundSyncFailureKind.RuntimeLease;
     }
 
+
     private static bool IsRuntimeRunning(BackendRuntimeState state) => state is
         BackendRuntimeState.Starting or
         BackendRuntimeState.Ready or
         BackendRuntimeState.WaitingForDeviceUnlock;
+
 
     private string CreateSafeMessage(Exception exception, string fallback) =>
         exception is WindowsStartupTaskUnavailableException startup
@@ -675,6 +704,7 @@ public sealed class WindowsBackgroundSyncCoordinator : IWindowsBackgroundSyncCoo
             : exception is InvalidDataException
                 ? _localizer.GetString(AgentLocalizationKeys.BackgroundSettingInvalid)
                 : fallback;
+
 
     private static Exception? Combine(IReadOnlyCollection<Exception> failures) =>
         failures.Count switch

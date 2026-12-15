@@ -12,7 +12,7 @@ public sealed class AgentLocalizationArchitectureTests
     public void EverySupportedLanguageHasExactlyOneDeterministicallyMappedAgentResource()
     {
         var directory = Path.Combine(
-            TestRepository.Root, "Windows", "Agent", "Assets", "Localization");
+            TestRepository.Root, "Windows", "Agent", "Localization");
         var expected = Enum.GetValues<AppLanguage>()
             .Select(EmbeddedAgentLocalizationResourceLoader.GetFileName)
             .OrderBy(value => value, StringComparer.Ordinal)

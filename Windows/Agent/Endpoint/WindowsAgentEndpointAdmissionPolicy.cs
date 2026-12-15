@@ -46,8 +46,10 @@ public sealed class WindowsAgentEndpointAdmissionPolicy : IEndpointRpcAdmissionP
         return true;
     }
 
+
     public Task WaitForDrainAsync(CancellationToken cancellationToken = default) =>
         _admissionGate.WaitForDrainAsync(cancellationToken);
+
 
     private bool IsOperational(bool allowStartupRetry = false)
     {

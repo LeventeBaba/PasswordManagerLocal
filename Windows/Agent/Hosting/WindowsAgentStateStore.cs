@@ -34,6 +34,7 @@ public sealed class WindowsAgentStateStore : IWindowsAgentStateSource
             throw new InvalidOperationException("The Windows agent can enter Running only from Starting.");
     }
 
+
     public void MarkFailed(string safeMessage)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(safeMessage);
@@ -82,6 +83,7 @@ public sealed class WindowsAgentStateStore : IWindowsAgentStateSource
         Publish(previous, AgentState.Failed);
     }
 
+
     public void MarkStopping()
     {
         AgentState previous;
@@ -96,6 +98,7 @@ public sealed class WindowsAgentStateStore : IWindowsAgentStateSource
 
         Publish(previous, AgentState.Stopping);
     }
+
 
     public void MarkStopped()
     {
@@ -116,6 +119,7 @@ public sealed class WindowsAgentStateStore : IWindowsAgentStateSource
         Publish(previous, AgentState.Stopped);
     }
 
+
     private bool TryTransition(
         AgentState expected,
         AgentState next,
@@ -135,6 +139,7 @@ public sealed class WindowsAgentStateStore : IWindowsAgentStateSource
         Publish(expected, next);
         return true;
     }
+
 
     private void Publish(AgentState previous, AgentState current)
     {

@@ -34,6 +34,9 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
         _trayIcon.ContextMenuOpening += HandleContextMenuOpening;
     }
 
+
+
+
     public Task<bool> ReloadAsync(CancellationToken cancellationToken = default)
     {
         Task<bool> worker;
@@ -47,6 +50,7 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
         return cancellationToken.CanBeCanceled ? worker.WaitAsync(cancellationToken) : worker;
     }
 
+
     public ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -56,6 +60,7 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
         _lifetime.Cancel();
         return new ValueTask(CompleteDisposalAsync());
     }
+
 
     private async Task CompleteDisposalAsync()
     {
@@ -77,6 +82,7 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
         _lifetime.Dispose();
     }
 
+
     private void HandleContextMenuOpening(object? sender, EventArgs args)
     {
         lock (_gate)
@@ -86,6 +92,7 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
             _stampCheckTask = Task.Run(CheckPreferenceStampAsync);
         }
     }
+
 
     private async Task CheckPreferenceStampAsync()
     {
@@ -105,6 +112,7 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
         }
     }
 
+
     private async Task ObserveReloadAsync()
     {
         try { await ReloadAsync(_lifetime.Token).ConfigureAwait(false); }
@@ -114,6 +122,7 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
             Trace.TraceError($"The Agent preference recovery reload failed: {exception.GetType().Name}");
         }
     }
+
 
     private async Task<bool> RunWorkerAsync()
     {
@@ -138,6 +147,7 @@ public sealed class AgentApplicationPreferencesReloadCoordinator : IAgentApplica
             }
         }
     }
+
 
     private async Task<bool> TryReloadGenerationAsync(
         long generation,

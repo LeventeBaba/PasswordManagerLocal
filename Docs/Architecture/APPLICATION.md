@@ -26,7 +26,7 @@ The [project map](../SOLUTION_PROJECT_ARCHITECTURE.html) shows default project r
 
 ## Windows runtime
 
-The frontend owns UI. The Agent owns the backend, vault, peer networking, endpoint host, and tray integration. Requests cross named pipes.
+The frontend owns UI. The Agent owns the backend, vault, peer networking, endpoint host, and tray integration. The Agent composes the shared runtime from `Common.Backend` and provides Windows DPAPI key protection and local discovery integration. Frontend requests cross named pipes. [Windows Agent backend](../../Windows/Agent/Backend/)
 
 | Publish mode | Process layout |
 | --- | --- |

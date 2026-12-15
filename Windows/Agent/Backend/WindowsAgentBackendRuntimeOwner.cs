@@ -1,7 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Windows.Backend;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
@@ -80,6 +79,7 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
         }
     }
 
+
     public async Task<IBackendRuntimeLease> AcquireBackgroundSyncLeaseAsync(
         CancellationToken cancellationToken = default)
     {
@@ -106,6 +106,7 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
             _transitionGate.Release();
         }
     }
+
 
     public async Task<AgentInteractiveBackendBinding> OpenInteractiveBindingAsync(
         CancellationToken cancellationToken = default)
@@ -166,6 +167,7 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
         }
     }
 
+
     public async Task ResetDatabaseAsync(CancellationToken cancellationToken = default)
     {
         await _transitionGate.WaitAsync(cancellationToken);
@@ -203,6 +205,7 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
         }
     }
 
+
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
         await _transitionGate.WaitAsync(cancellationToken);
@@ -236,11 +239,13 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
         }
     }
 
+
     public void RequireProcessRestart(Exception failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
         Publish(WindowsAgentBackendOwnerState.RestartRequired, failure, requiresRestart: true, isResetting: false);
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -275,6 +280,7 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
         GC.SuppressFinalize(this);
     }
 
+
     private BackendRuntimeComposition GetUsableComposition()
     {
         var snapshot = Snapshot;
@@ -291,6 +297,7 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
             ?? throw new InvalidOperationException("The agent backend runtime has not been created.");
     }
 
+
     private ValueTask HandleBindingReleasedAsync()
     {
         if (Interlocked.Exchange(ref _activeBindings, 0) != 1)
@@ -301,20 +308,25 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
         return ValueTask.CompletedTask;
     }
 
+
     private void HandleRuntimeStateChanged(object? sender, BackendRuntimeStateChangedEventArgs args) =>
         RefreshFromRuntime();
+
 
     private void HandleActiveReasonsChanged(object? sender, EventArgs args) =>
         RefreshFromRuntime();
 
+
     private void HandleSyncStateChanged(object? sender, SyncRuntimeStateChangedEventArgs args) =>
         RefreshFromRuntime();
+
 
     private void RefreshFromRuntime()
     {
         var current = Snapshot;
         Publish(current.State, current.Failure, current.RequiresProcessRestart, current.IsResetting);
     }
+
 
     private void Publish(
         WindowsAgentBackendOwnerState state,
@@ -372,11 +384,13 @@ public sealed class WindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntim
         }
     }
 
+
     private void ThrowIfDisposed()
     {
         if (_disposed)
             throw new ObjectDisposedException(nameof(WindowsAgentBackendRuntimeOwner));
     }
+
 
     private WindowsAgentBackendOwnerSnapshot CreateInitialSnapshot()
     {
