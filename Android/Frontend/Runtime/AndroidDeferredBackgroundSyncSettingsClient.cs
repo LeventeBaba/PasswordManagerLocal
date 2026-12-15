@@ -14,12 +14,16 @@ public sealed class AndroidDeferredBackgroundSyncSettingsClient : IBackgroundSyn
             ?? throw new ArgumentNullException(nameof(attachmentHandle));
     }
 
+
+
+
     public async Task<BackgroundSyncClientState> GetStateAsync(
         CancellationToken cancellationToken = default)
     {
         var attachment = await _attachmentHandle.GetAttachmentAsync(cancellationToken);
         return await attachment.BackgroundSyncSettingsClient.GetStateAsync(cancellationToken);
     }
+
 
     public async Task<BackgroundSyncChangeResult> SetEnabledAsync(
         bool isEnabled,

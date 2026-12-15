@@ -1,4 +1,5 @@
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.BackgroundSync;
+using PasswordManagerLocal.Android.Runtime.ForegroundService;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using static PasswordManagerLocal.Common.Tests.Android.Runtime.AndroidRuntimeServiceHostFixture;

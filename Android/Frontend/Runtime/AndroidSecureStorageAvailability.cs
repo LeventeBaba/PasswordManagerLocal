@@ -1,6 +1,6 @@
 using Android.Content;
 using Android.OS;
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.Abstractions;
 
 namespace PasswordManagerLocal.Android.Frontend;
 

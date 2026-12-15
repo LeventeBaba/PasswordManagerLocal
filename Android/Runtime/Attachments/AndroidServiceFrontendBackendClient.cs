@@ -6,8 +6,9 @@ using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
+using PasswordManagerLocal.Android.Runtime.Hosting;
 
-namespace PasswordManagerLocal.Android.Runtime;
+namespace PasswordManagerLocal.Android.Runtime.Attachments;
 
 public sealed class AndroidServiceFrontendBackendClient :
     IFrontendBackendClient<IEndpoints>,
@@ -69,6 +70,7 @@ public sealed class AndroidServiceFrontendBackendClient :
     public Task ConnectAsync(CancellationToken cancellationToken = default) =>
         _owner.EnsureInteractiveConnectionAsync(this, cancellationToken);
 
+
     public async Task WaitUntilReadyAsync(CancellationToken cancellationToken = default)
     {
         await _lifecycleLock.WaitAsync(cancellationToken);
@@ -86,8 +88,10 @@ public sealed class AndroidServiceFrontendBackendClient :
         }
     }
 
+
     public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) =>
         _owner.ResetDatabaseAsync(this, cancellationToken);
+
 
     public async Task<IEndpoints> GetEndpointsAsync(CancellationToken cancellationToken = default)
     {
@@ -106,6 +110,7 @@ public sealed class AndroidServiceFrontendBackendClient :
             _lifecycleLock.Release();
         }
     }
+
 
     public IFrontendChangeNotificationSubscription SubscribeChangeNotifications(
         Guid? userId = null,
@@ -149,6 +154,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         return frontendSubscription;
     }
 
+
     public async ValueTask DisposeAsync()
     {
         if (TryBeginClosing())
@@ -163,6 +169,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         await _disposeCompletion.Task;
     }
 
+
     internal void ActivateFromHost()
     {
         var previous = Interlocked.CompareExchange(
@@ -174,6 +181,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         if (previous != (int)AndroidInteractiveAttachmentState.Initializing)
             throw new InvalidOperationException("The Android interactive attachment can no longer become active.");
     }
+
 
     internal void ActivateDatabaseRecoveryFromHost(Exception failure)
     {
@@ -189,7 +197,9 @@ public sealed class AndroidServiceFrontendBackendClient :
             throw new InvalidOperationException("The Android interactive attachment can no longer enter database recovery.");
     }
 
+
     internal void BeginClosingFromHost() => TryBeginClosing();
+
 
     internal AndroidInteractiveAttachmentState SuspendAuthorityForResetFromHost()
     {
@@ -212,6 +222,7 @@ public sealed class AndroidServiceFrontendBackendClient :
             }
         }
     }
+
 
     internal void ResumeAuthorityAfterResetFromHost(
         AndroidInteractiveAttachmentState stateBeforeReset,
@@ -249,6 +260,7 @@ public sealed class AndroidServiceFrontendBackendClient :
 
         PublishChangeSourceChanged();
     }
+
 
     internal async Task<AndroidInteractiveOpenResult> OpenFromHostAsync(
         CancellationToken cancellationToken)
@@ -324,6 +336,7 @@ public sealed class AndroidServiceFrontendBackendClient :
             _lifecycleLock.Release();
         }
     }
+
 
     internal async Task<AndroidInteractiveCleanupResult> CloseFromHostAsync()
     {
@@ -401,6 +414,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         }
     }
 
+
     internal async Task AdoptResetConnectionFromHostAsync(
         IBackendRuntimeLease lease,
         IInteractiveBackendSession session)
@@ -426,6 +440,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         }
     }
 
+
     internal void CompleteDisposalFromHost()
     {
         RevokeChangeSubscriptions();
@@ -443,6 +458,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         _disposeCompletion.TrySetResult();
         GC.SuppressFinalize(this);
     }
+
 
     private bool TryBeginClosing()
     {
@@ -466,11 +482,13 @@ public sealed class AndroidServiceFrontendBackendClient :
         }
     }
 
+
     private void RemoveChangeSubscription(AndroidFrontendChangeNotificationSubscription subscription)
     {
         lock (_changeSubscriptionsGate)
             _changeSubscriptions.Remove(subscription);
     }
+
 
     private void RevokeChangeSubscriptions()
     {
@@ -489,6 +507,7 @@ public sealed class AndroidServiceFrontendBackendClient :
             catch { }
         }
     }
+
 
     private void HandleRuntimeStateChanged(
         object? sender,
@@ -513,6 +532,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         }
     }
 
+
     private void PublishChangeSourceChanged()
     {
         var handlers = ChangeSourceChanged;
@@ -532,6 +552,7 @@ public sealed class AndroidServiceFrontendBackendClient :
         }
     }
 
+
     private void ThrowIfUnavailable()
     {
         var state = AttachmentState;
@@ -544,11 +565,13 @@ public sealed class AndroidServiceFrontendBackendClient :
         }
     }
 
+
     private void ThrowIfDisposed()
     {
         if (AttachmentState == AndroidInteractiveAttachmentState.Disposed)
             throw new ObjectDisposedException(nameof(AndroidServiceFrontendBackendClient));
     }
+
 
     private Exception? CombineFailures(params Exception?[] failures)
     {

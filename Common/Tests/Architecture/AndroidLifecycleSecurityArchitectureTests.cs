@@ -17,16 +17,19 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidAttachmentAuthorizedEndpoints.cs"));
         var client = File.ReadAllText(Path.Combine(
             root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidServiceFrontendBackendClient.cs"));
         var host = File.ReadAllText(Path.Combine(
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
 
         var contractMethods = typeof(IEndpoints).GetMethods()
@@ -284,6 +287,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
 
         var foregroundReuse = service.IndexOf("if (runtimeSnapshot.IsForeground)", StringComparison.Ordinal);
@@ -331,6 +335,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             TestRepository.Root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
         var restore = host.IndexOf("RestoreBackgroundStateAsync", StringComparison.Ordinal);
         var availability = host.IndexOf("!_secureStorageAvailability.IsAvailable", restore, StringComparison.Ordinal);
@@ -377,11 +382,13 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
         var client = File.ReadAllText(Path.Combine(
             root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidServiceFrontendBackendClient.cs"));
 
         var reset = host.IndexOf("ResetDatabaseAsync", StringComparison.Ordinal);

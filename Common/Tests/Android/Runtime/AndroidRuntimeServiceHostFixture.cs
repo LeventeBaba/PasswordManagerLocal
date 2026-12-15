@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.Hosting;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Tests.Fakes;

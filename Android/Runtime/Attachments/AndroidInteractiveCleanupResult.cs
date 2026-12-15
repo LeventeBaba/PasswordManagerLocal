@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Android.Runtime;
+namespace PasswordManagerLocal.Android.Runtime.Attachments;
 
 internal sealed record AndroidInteractiveCleanupResult(
     AndroidInteractiveCleanupOutcome Outcome,

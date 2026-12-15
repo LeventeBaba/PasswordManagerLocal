@@ -9,8 +9,12 @@ using PasswordManagerLocal.Common.Core.Exceptions.Database;
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Android.Runtime.Abstractions;
+using PasswordManagerLocal.Android.Runtime.Attachments;
+using PasswordManagerLocal.Android.Runtime.BackgroundSync;
+using PasswordManagerLocal.Android.Runtime.ForegroundService;
 
-namespace PasswordManagerLocal.Android.Runtime;
+namespace PasswordManagerLocal.Android.Runtime.Hosting;
 
 public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
 {
@@ -173,6 +177,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     public async Task<AndroidServiceFrontendBackendClient> AttachInteractiveClientAsync(
         CancellationToken cancellationToken = default)
     {
@@ -291,6 +296,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     public async Task EnsureInteractiveConnectionAsync(
         AndroidServiceFrontendBackendClient client,
         CancellationToken cancellationToken)
@@ -320,6 +326,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             _transitionLock.Release();
         }
     }
+
 
     public async Task DetachInteractiveClientAsync(AndroidServiceFrontendBackendClient client)
     {
@@ -369,6 +376,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             throw failure;
     }
 
+
     internal async Task<AndroidBackgroundSyncServiceState> GetBackgroundStateAsync(
         CancellationToken cancellationToken = default)
     {
@@ -390,6 +398,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             _transitionLock.Release();
         }
     }
+
 
     public async Task<AndroidBackgroundSyncServiceState> GetBackgroundStateFromAttachmentAsync(
         AndroidServiceFrontendBackendClient client,
@@ -421,10 +430,12 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     internal Task<AndroidBackgroundSyncServiceState> SetBackgroundEnabledFromServiceAsync(
         bool isEnabled,
         CancellationToken cancellationToken = default) =>
         SetBackgroundEnabledCoreAsync(null, isEnabled, cancellationToken);
+
 
     public Task<AndroidBackgroundSyncServiceState> SetBackgroundEnabledFromAttachmentAsync(
         AndroidServiceFrontendBackendClient client,
@@ -434,6 +445,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(client);
         return SetBackgroundEnabledCoreAsync(client, isEnabled, cancellationToken);
     }
+
 
     private async Task<AndroidBackgroundSyncServiceState> SetBackgroundEnabledCoreAsync(
         AndroidServiceFrontendBackendClient? client,
@@ -464,6 +476,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             _transitionLock.Release();
         }
     }
+
 
     public async Task ResetDatabaseAsync(
         AndroidServiceFrontendBackendClient client,
@@ -556,11 +569,14 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     public ValueTask DisposeAsync() =>
         DisposeCoreAsync(requestForegroundServiceShutdown: true);
 
+
     internal ValueTask DisposeRuntimeResourcesAsync() =>
         DisposeCoreAsync(requestForegroundServiceShutdown: false);
+
 
     private async ValueTask DisposeCoreAsync(bool requestForegroundServiceShutdown)
     {
@@ -636,6 +652,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         if (failure is not null)
             throw failure;
     }
+
 
     private async Task<AndroidBackgroundSyncServiceState> EnableBackgroundLockedAsync(
         CancellationToken cancellationToken)
@@ -719,6 +736,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     private async Task<AndroidBackgroundSyncServiceState> DisableBackgroundLockedAsync(
         CancellationToken cancellationToken)
     {
@@ -763,6 +781,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
 
         return _backgroundState;
     }
+
 
     private async Task EnsureBackgroundRuntimeLockedAsync(CancellationToken cancellationToken)
     {
@@ -828,6 +847,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         _backgroundState = CreateOperationalState(true);
     }
 
+
     private Task EnterDeferredUntilUnlockLockedAsync()
     {
         _foregroundServiceController.EnsureServiceStarted();
@@ -866,6 +886,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             OperationalState: BackgroundSyncOperationalState.Unavailable);
         return Task.CompletedTask;
     }
+
 
     private async Task DisableBackgroundRuntimeLockedAsync(bool requestServiceStop)
     {
@@ -933,6 +954,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             throw failure;
     }
 
+
     private async Task ReleaseBackgroundLeaseLockedAsync()
     {
         var lease = _backgroundLease;
@@ -941,6 +963,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         if (lease is not null)
             await lease.DisposeAsync();
     }
+
 
     private BackendRuntimeComposition EnsureCompositionLocked()
     {
@@ -954,12 +977,14 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         return _composition;
     }
 
+
     private void HandleSyncActivityChanged(object? sender, SyncRuntimeStateChangedEventArgs args)
     {
         // Events can occur while startup/attachment owns the gate. Never block the backend's
         // sync transition or dispose its runtime from the network callback that triggered it.
         _ = IndependentBackgroundWork.Run(() => ReconcileSyncActivityAsync(sender as IBackendRuntime), CancellationToken.None);
     }
+
 
     private async Task ReconcileSyncActivityAsync(IBackendRuntime? runtime)
     {
@@ -993,6 +1018,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         finally { if (entered) _transitionLock.Release(); }
     }
 
+
     private async Task DisposeCompositionWhenUnownedLockedAsync()
     {
         if (_interactiveClient is not null || _backgroundLease is not null)
@@ -1000,6 +1026,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
 
         await DisposeCompositionLockedAsync();
     }
+
 
     private async Task DisposeCompositionLockedAsync()
     {
@@ -1011,6 +1038,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             await composition.Runtime.DisposeAsync();
         }
     }
+
 
     private async Task<bool?> TryReadAuthoritativeEnabledLockedAsync()
     {
@@ -1024,6 +1052,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             return null;
         }
     }
+
 
     private async Task LoadSettingsLockedAsync(CancellationToken cancellationToken)
     {
@@ -1050,12 +1079,14 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     internal void EnsureEndpointAuthority(AndroidServiceFrontendBackendClient client)
     {
         ArgumentNullException.ThrowIfNull(client);
         if (!IsCurrentActiveAttachment(client))
             throw new InvalidOperationException("The Android interactive service attachment is no longer authoritative.");
     }
+
 
     internal IBackendChangeSource GetAuthorizedChangeSource(
         AndroidServiceFrontendBackendClient client,
@@ -1077,6 +1108,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         return source;
     }
 
+
     internal bool IsCurrentChangeNotificationAuthority(
         AndroidServiceFrontendBackendClient client,
         IBackendRuntime runtime,
@@ -1088,6 +1120,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         runtime.Snapshot.IsReady &&
         ReferenceEquals(runtime.ChangeSource, source);
 
+
     private void EnsureCurrentInteractiveClient(AndroidServiceFrontendBackendClient client)
     {
         if (_runtimeUnsafe || _composition?.Runtime.SyncSnapshot.RequiresProcessRestart == true ||
@@ -1098,14 +1131,17 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     private bool IsCurrentInteractiveClient(AndroidServiceFrontendBackendClient client) =>
         ReferenceEquals(Volatile.Read(ref _interactiveClient), client) &&
         client.AttachmentGeneration == Interlocked.Read(ref _attachmentGeneration);
+
 
     private bool IsCurrentActiveAttachment(AndroidServiceFrontendBackendClient client) =>
         !_runtimeUnsafe && _composition?.Runtime.SyncSnapshot.RequiresProcessRestart != true &&
         IsCurrentInteractiveClient(client) &&
         client.HasMutationAuthority;
+
 
     private static bool IsDatabaseRecoveryFailure(Exception? failure)
     {
@@ -1116,6 +1152,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             failure,
             new HashSet<Exception>(ReferenceEqualityComparer.Instance));
     }
+
 
     private static bool IsDatabaseRecoveryFailure(
         Exception failure,
@@ -1136,7 +1173,9 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             IsDatabaseRecoveryFailure(failure.InnerException, visited);
     }
 
+
     private long ReserveNextAttachmentGenerationLocked() => ++_attachmentGeneration;
+
 
     private async Task FailClosedUnsafeRuntimeLockedAsync(Exception? failure)
     {
@@ -1199,6 +1238,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     private AndroidBackgroundSyncServiceState CreateSecureStorageUnavailableState() =>
         _backgroundState with
         {
@@ -1214,6 +1254,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             OperationalState = BackgroundSyncOperationalState.Unavailable
         };
 
+
     private AndroidBackgroundSyncServiceState CreateAttachmentAuthorityRejectedState() =>
         _backgroundState with
         {
@@ -1225,10 +1266,12 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             RequiresUserAction = false
         };
 
+
     private InvalidOperationException CreateUnsafeRuntimeException(Exception? failure) =>
         new(
             "The Android runtime cannot continue safely in this process.",
             failure);
+
 
     private async Task<Exception?> CaptureFailureAsync(
         Func<Task> operation,
@@ -1245,6 +1288,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         }
     }
 
+
     private Exception? CombineFailures(Exception? first, Exception? second)
     {
         if (first is null)
@@ -1254,6 +1298,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
         return new AggregateException(first, second);
     }
 
+
     private void ThrowIfUnavailable()
     {
         ThrowIfDisposed();
@@ -1261,11 +1306,13 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             throw CreateUnsafeRuntimeException(_composition?.Runtime.SyncSnapshot.Failure);
     }
 
+
     private void ThrowIfDisposed()
     {
         if (_disposed)
             throw new ObjectDisposedException(nameof(AndroidRuntimeServiceHost));
     }
+
 
     private AndroidBackgroundSyncServiceState CreateOperationalState(bool isEnabled)
     {
@@ -1304,6 +1351,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             _notificationAvailability, operational);
     }
 
+
     private AndroidBackgroundSyncServiceState CreateFailureState(
         bool isEnabled,
         AndroidBackgroundSyncFailureKind failureKind,
@@ -1325,6 +1373,7 @@ public sealed class AndroidRuntimeServiceHost : IAsyncDisposable
             requiresUserAction,
             _notificationAvailability,
             OperationalState: BackgroundSyncOperationalState.Unavailable);
+
 
     private AndroidBackgroundSyncServiceState CreateInitialState() => new(
         IsEnabled: false,

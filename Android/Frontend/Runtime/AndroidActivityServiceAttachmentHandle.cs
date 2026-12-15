@@ -47,6 +47,7 @@ public sealed class AndroidActivityServiceAttachmentHandle : IAsyncDisposable
         }
     }
 
+
     internal bool TryGetCompletedAttachment(out AndroidActivityServiceAttachment? attachment)
     {
         lock (_gate)
@@ -61,6 +62,7 @@ public sealed class AndroidActivityServiceAttachmentHandle : IAsyncDisposable
         attachment = null;
         return false;
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -90,6 +92,7 @@ public sealed class AndroidActivityServiceAttachmentHandle : IAsyncDisposable
             _lifetimeSource.Dispose();
         }
     }
+
 
     private void ThrowIfDisposed()
     {

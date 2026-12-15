@@ -279,6 +279,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
 
         StringAssert.Contains(settingsClient, "_backendClient");
@@ -309,11 +310,13 @@ public sealed class AndroidServiceOwnershipArchitectureTests
             TestRepository.Root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
         var client = File.ReadAllText(Path.Combine(
             TestRepository.Root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidServiceFrontendBackendClient.cs"));
         var handle = File.ReadAllText(Path.Combine(
             TestRepository.Root,

@@ -67,12 +67,14 @@ public class MainActivity : AvaloniaMainActivity
         }
     }
 
+
     protected override void OnResume()
     {
         base.OnResume();
         if (_uiSession is { } session)
             _ = ResumeSessionAsync(session);
     }
+
 
     private async Task InitializeSessionAsync(FrontendUiSession session)
     {
@@ -84,6 +86,7 @@ public class MainActivity : AvaloniaMainActivity
         }
     }
 
+
     private async Task ResumeSessionAsync(FrontendUiSession session)
     {
         try { await session.ResumeAsync(); }
@@ -93,6 +96,7 @@ public class MainActivity : AvaloniaMainActivity
             ReportFrontendFailure("resume", exception);
         }
     }
+
 
     private void ReportFrontendFailure(string phase, Exception exception)
     {
@@ -122,9 +126,11 @@ public class MainActivity : AvaloniaMainActivity
         });
     }
 
+
     [Conditional("DEBUG")]
     private static void WriteDebugDiagnostic(string message) =>
         Log.Error("PasswordManagerLocal", message);
+
 
     protected override void OnPause()
     {
@@ -158,6 +164,7 @@ public class MainActivity : AvaloniaMainActivity
         finally { base.OnDestroy(); }
     }
 
+
     private static async Task DisposeSessionAsync(FrontendUiSession session)
     {
         try { await session.DisposeAsync(); }
@@ -167,11 +174,13 @@ public class MainActivity : AvaloniaMainActivity
         }
     }
 
+
     private static async Task DisposeFailedAttachmentAsync(AndroidActivityServiceAttachmentHandle attachment)
     {
         try { await attachment.BackendClient.DisposeAsync(); }
         catch { }
     }
+
 
     private async void HandleBackRequested(object? sender, AndroidBackRequestedEventArgs e)
     {

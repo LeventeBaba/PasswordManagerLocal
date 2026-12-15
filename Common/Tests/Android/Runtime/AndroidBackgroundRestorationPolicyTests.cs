@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.BackgroundSync;
 
 namespace PasswordManagerLocal.Common.Tests.Android.Runtime;
 

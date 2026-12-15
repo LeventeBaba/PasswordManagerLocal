@@ -1,4 +1,5 @@
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.ForegroundService;
+using PasswordManagerLocal.Android.Runtime.Abstractions;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;
 

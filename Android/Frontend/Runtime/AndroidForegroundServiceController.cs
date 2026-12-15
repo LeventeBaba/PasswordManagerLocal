@@ -2,7 +2,8 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.ForegroundService;
+using PasswordManagerLocal.Android.Runtime.Abstractions;
 
 namespace PasswordManagerLocal.Android.Frontend;
 
@@ -22,6 +23,9 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
         _service = service ?? throw new ArgumentNullException(nameof(service));
     }
 
+
+
+
     public void EnsureServiceStarted()
     {
         lock (_gate)
@@ -35,11 +39,13 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
         }
     }
 
+
     public void MarkServiceStarted()
     {
         lock (_gate)
             _isServiceStarted = true;
     }
+
 
     public AndroidForegroundEntryResult EnterForeground(AndroidForegroundNotificationState state)
     {
@@ -138,6 +144,7 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
         }
     }
 
+
     public void ExitForeground()
     {
         lock (_gate)
@@ -151,6 +158,7 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
         }
     }
 
+
     public void RequestStop()
     {
         lock (_gate)
@@ -163,10 +171,12 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
         }
     }
 
+
     public void RequestProcessTermination()
     {
         global::Android.OS.Process.KillProcess(global::Android.OS.Process.MyPid());
     }
+
 
     private NotificationChannel EnsureNotificationChannel(NotificationManager manager)
     {
@@ -187,6 +197,7 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
             ?? throw new InvalidOperationException("The notification channel was not created.");
     }
 
+
     private AndroidNotificationAvailability GetNotificationAvailability(
         NotificationManager manager,
         NotificationChannel channel)
@@ -206,6 +217,7 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
 
         return AndroidNotificationAvailability.Available;
     }
+
 
     private Notification BuildNotification(AndroidForegroundNotificationState state)
     {
@@ -234,6 +246,7 @@ public sealed class AndroidForegroundServiceController : IAndroidForegroundServi
             .SetOnlyAlertOnce(true)
             .Build();
     }
+
 
     private string? GetNotificationAvailabilityMessage(
         AndroidNotificationAvailability availability) => availability switch

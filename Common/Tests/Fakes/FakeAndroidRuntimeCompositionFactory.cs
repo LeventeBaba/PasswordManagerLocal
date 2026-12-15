@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.Abstractions;
 using PasswordManagerLocal.Common.Backend.Hosting;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;

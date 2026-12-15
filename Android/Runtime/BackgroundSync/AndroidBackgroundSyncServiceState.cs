@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Android.Runtime.ForegroundService;
 
-namespace PasswordManagerLocal.Android.Runtime;
+namespace PasswordManagerLocal.Android.Runtime.BackgroundSync;
 
 public sealed record AndroidBackgroundSyncServiceState(
     bool IsEnabled,

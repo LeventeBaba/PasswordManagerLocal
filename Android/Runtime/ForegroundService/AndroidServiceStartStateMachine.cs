@@ -1,4 +1,6 @@
-namespace PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.BackgroundSync;
+
+namespace PasswordManagerLocal.Android.Runtime.ForegroundService;
 
 public sealed class AndroidServiceStartStateMachine
 {
@@ -38,6 +40,7 @@ public sealed class AndroidServiceStartStateMachine
         }
     }
 
+
     public void RecordServiceStarting()
     {
         lock (_gate)
@@ -54,6 +57,7 @@ public sealed class AndroidServiceStartStateMachine
             };
         }
     }
+
 
     public void RecordForegroundEntry(AndroidForegroundEntryResult result)
     {
@@ -74,6 +78,7 @@ public sealed class AndroidServiceStartStateMachine
         }
     }
 
+
     public void RecordRuntimeState(AndroidBackgroundSyncServiceState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -93,6 +98,7 @@ public sealed class AndroidServiceStartStateMachine
         }
     }
 
+
     public void RecordRuntimeUnsafe(string safeMessage)
     {
         lock (_gate)
@@ -107,6 +113,7 @@ public sealed class AndroidServiceStartStateMachine
                 safeMessage);
         }
     }
+
 
     public void RecordStopped()
     {

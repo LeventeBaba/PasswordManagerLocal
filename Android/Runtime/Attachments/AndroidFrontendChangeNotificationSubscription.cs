@@ -4,7 +4,7 @@ using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
 
-namespace PasswordManagerLocal.Android.Runtime;
+namespace PasswordManagerLocal.Android.Runtime.Attachments;
 
 internal sealed class AndroidFrontendChangeNotificationSubscription :
     IFrontendChangeNotificationSubscription
@@ -53,6 +53,7 @@ internal sealed class AndroidFrontendChangeNotificationSubscription :
         }
     }
 
+
     public void Unsubscribe()
     {
         if (Interlocked.Exchange(ref _unsubscribed, 1) != 0)
@@ -71,6 +72,7 @@ internal sealed class AndroidFrontendChangeNotificationSubscription :
         }
         _onUnsubscribed(this);
     }
+
 
     public async ValueTask DisposeAsync()
     {

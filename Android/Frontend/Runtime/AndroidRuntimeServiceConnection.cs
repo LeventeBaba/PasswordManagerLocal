@@ -20,11 +20,13 @@ public sealed class AndroidRuntimeServiceConnection : Java.Lang.Object, IService
             new InvalidOperationException("The Android runtime service returned an unexpected binder."));
     }
 
+
     public void OnServiceDisconnected(ComponentName? name)
     {
         _completion.TrySetException(
             new InvalidOperationException("The Android runtime service disconnected before attachment completed."));
     }
+
 
     public Task<PasswordManagerBackgroundService> WaitForServiceAsync(
         CancellationToken cancellationToken) =>

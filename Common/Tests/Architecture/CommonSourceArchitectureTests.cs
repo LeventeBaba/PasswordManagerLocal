@@ -3,6 +3,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 
@@ -11,14 +14,18 @@ public sealed class CommonSourceArchitectureTests
 {
     private static readonly CSharpParseOptions ReleaseSyntax = new(LanguageVersion.Latest, DocumentationMode.Parse);
     private static readonly CSharpParseOptions DebugSyntax = ReleaseSyntax.WithPreprocessorSymbols("DEBUG");
+    // These markers catch common cases. Code review covers the rest of the English requirement.
+    private static readonly Regex NonEnglishCommentMarkers = new(
+        @"\b(?:hogy|illetve|nincs|ennél|ebben|ezért|mivel|függvény|metódus|jelszó|indítás|beállítás)\b|[\u0400-\u052f\u3040-\u30ff\u3400-\u9fff]{2,}",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     [TestMethod]
-    [DataRow("Backend")]
-    [DataRow("Core")]
+    [DataRow("Common/Backend")]
+    [DataRow("Common/Core")]
     public void NamespacesFollowSourceFolders(string project)
     {
         var projectRoot = ProjectRoot(project);
-        var rootNamespace = $"PasswordManagerLocal.Common.{project}";
+        var rootNamespace = "PasswordManagerLocal." + project.Replace('/', '.');
         var violations = new List<string>();
 
         foreach (var path in SourceFiles(projectRoot))
@@ -42,8 +49,8 @@ public sealed class CommonSourceArchitectureTests
     }
 
     [TestMethod]
-    [DataRow("Backend")]
-    [DataRow("Core")]
+    [DataRow("Common/Backend")]
+    [DataRow("Common/Core")]
     public void SourceFilesDeclareOneMatchingType(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -70,14 +77,18 @@ public sealed class CommonSourceArchitectureTests
     }
 
     [TestMethod]
-    [DataRow("Backend")]
-    [DataRow("Core")]
+    [DataRow("Common/Backend")]
+    [DataRow("Common/Core")]
+    [DataRow("Android/Backend")]
+    [DataRow("Android/Frontend")]
+    [DataRow("Android/Runtime")]
     public void SourceFoldersHaveAtLeastTwoProjectFiles(string project)
     {
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var isAndroidProject = project.StartsWith("Android/", StringComparison.Ordinal);
         var assets = TestRepository.EnumerateProductionFiles(projectRoot, "*")
-            .Where(path => Path.GetExtension(path) is ".cs" or ".sql" or ".proto");
+            .Where(path => isAndroidProject || Path.GetExtension(path) is ".cs" or ".sql" or ".proto");
 
         foreach (var path in assets)
         {
@@ -92,6 +103,7 @@ public sealed class CommonSourceArchitectureTests
         var violations = counts
             .Where(folder => folder.Value < 2)
             .Select(folder => Path.GetRelativePath(projectRoot, folder.Key))
+            .Where(path => project != "Android/Frontend" || !IsAndroidFrontendLayoutFolder(path))
             .Order(StringComparer.Ordinal)
             .ToArray();
 
@@ -99,8 +111,11 @@ public sealed class CommonSourceArchitectureTests
     }
 
     [TestMethod]
-    [DataRow("Backend")]
-    [DataRow("Core")]
+    [DataRow("Common/Backend")]
+    [DataRow("Common/Core")]
+    [DataRow("Android/Backend")]
+    [DataRow("Android/Frontend")]
+    [DataRow("Android/Runtime")]
     public void AdjacentMethodsAndConstructorsHaveTheRequiredBlankLines(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -109,17 +124,75 @@ public sealed class CommonSourceArchitectureTests
         foreach (var path in SourceFiles(projectRoot))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
-            var source = File.ReadAllText(path);
-            var releaseTree = CSharpSyntaxTree.ParseText(source, ReleaseSyntax);
-            foreach (var violation in FindSpacingViolations(releaseTree, relativePath))
-                violations.Add(violation);
+            foreach (var tree in ParseSourceFile(path))
+                violations.UnionWith(FindSpacingViolations(tree, relativePath));
+        }
 
-            if (!releaseTree.GetRoot().ContainsDirectives)
+        Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+    }
+
+    [TestMethod]
+    [DataRow("Android/Backend")]
+    [DataRow("Android/Frontend")]
+    [DataRow("Android/Runtime")]
+    public void AndroidInterfacesLiveInAbstractions(string project)
+    {
+        var projectRoot = ProjectRoot(project);
+        var abstractions = "Abstractions" + Path.DirectorySeparatorChar;
+        var violations = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var path in SourceFiles(projectRoot))
+        {
+            var relativePath = Path.GetRelativePath(projectRoot, path);
+            if (relativePath.StartsWith(abstractions, StringComparison.Ordinal))
                 continue;
 
-            var debugTree = CSharpSyntaxTree.ParseText(source, DebugSyntax);
-            foreach (var violation in FindSpacingViolations(debugTree, relativePath))
-                violations.Add(violation);
+            foreach (var tree in ParseSourceFile(path))
+            {
+                foreach (var declaration in tree.GetRoot().DescendantNodes().OfType<InterfaceDeclarationSyntax>())
+                    violations.Add($"{relativePath}: move {declaration.Identifier.ValueText} under Abstractions.");
+            }
+        }
+
+        Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+    }
+
+    [TestMethod]
+    [DataRow("Android/Backend")]
+    [DataRow("Android/Frontend")]
+    [DataRow("Android/Runtime")]
+    public void AndroidCommentsAvoidRecognizableNonEnglishProse(string project)
+    {
+        var projectRoot = ProjectRoot(project);
+        var violations = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var path in SourceFiles(projectRoot))
+        {
+            var relativePath = Path.GetRelativePath(projectRoot, path);
+            foreach (var tree in ParseSourceFile(path))
+            {
+                foreach (var trivia in tree.GetRoot().DescendantTrivia().Where(IsComment))
+                {
+                    if (NonEnglishCommentMarkers.IsMatch(trivia.ToString()))
+                    {
+                        var line = tree.GetLineSpan(trivia.Span).StartLinePosition.Line + 1;
+                        violations.Add($"{relativePath}:{line}: write the comment in English.");
+                    }
+                }
+            }
+        }
+
+        var xmlFiles = TestRepository.EnumerateProductionFiles(projectRoot, "*")
+            .Where(path => Path.GetExtension(path) is ".xml" or ".csproj");
+        foreach (var path in xmlFiles)
+        {
+            var relativePath = Path.GetRelativePath(projectRoot, path);
+            var comments = XDocument.Load(path, LoadOptions.SetLineInfo).DescendantNodes().OfType<XComment>();
+            foreach (var comment in comments)
+            {
+                if (NonEnglishCommentMarkers.IsMatch(comment.Value))
+                    violations.Add($"{relativePath}:{((IXmlLineInfo)comment).LineNumber}: write the comment in English.");
+            }
         }
 
         Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
@@ -220,10 +293,28 @@ public sealed class CommonSourceArchitectureTests
         }
     }
 
-    private static string ProjectRoot(string project) => Path.Combine(TestRepository.Root, "Common", project);
+    private static IEnumerable<SyntaxTree> ParseSourceFile(string path)
+    {
+        var source = File.ReadAllText(path);
+        var releaseTree = CSharpSyntaxTree.ParseText(source, ReleaseSyntax);
+        yield return releaseTree;
+        if (releaseTree.GetRoot().ContainsDirectives)
+            yield return CSharpSyntaxTree.ParseText(source, DebugSyntax);
+    }
+
+    private static bool IsComment(SyntaxTrivia trivia) => trivia.Kind() is
+        SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia or
+        SyntaxKind.SingleLineDocumentationCommentTrivia or SyntaxKind.MultiLineDocumentationCommentTrivia;
+
+    private static bool IsAndroidFrontendLayoutFolder(string relativePath) =>
+        relativePath is "Properties" or "Resources" ||
+        relativePath.StartsWith("Resources" + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+
+    private static string ProjectRoot(string project) =>
+        Path.Combine(TestRepository.Root, project.Replace('/', Path.DirectorySeparatorChar));
 
     private static bool IsGlobalUsingsFile(string project, string relativePath) =>
-        project == "Backend" && relativePath == "GlobalUsings.Contracts.cs";
+        project == "Common/Backend" && relativePath == "GlobalUsings.Contracts.cs";
 
     private static IEnumerable<string> SourceFiles(string projectRoot) =>
         TestRepository.EnumerateProductionFiles(projectRoot, "*.cs");

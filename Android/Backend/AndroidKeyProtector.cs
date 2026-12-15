@@ -11,7 +11,7 @@ using System;
 using System.Security.Cryptography;
 using PasswordManagerLocal.Common.Core.Exceptions;
 
-namespace PasswordManagerLocal.Android.Backend.Security;
+namespace PasswordManagerLocal.Android.Backend;
 
 public sealed class AndroidKeyProtector : IKeyProtector
 {
@@ -37,6 +37,8 @@ public sealed class AndroidKeyProtector : IKeyProtector
             throw CreateDeviceLockedException(exception);
         }
     }
+
+
 
 
     public byte[] Protect(ReadOnlySpan<byte> plaintext)

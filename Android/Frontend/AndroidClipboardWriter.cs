@@ -18,6 +18,7 @@ internal sealed class AndroidClipboardWriter : IClipboardWriter
 
 
 
+
     public Task<bool> TrySetTextAsync(string text)
     {
         var completionSource = new TaskCompletionSource<bool>();
