@@ -15,6 +15,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Backend.Sync.Versioning;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 

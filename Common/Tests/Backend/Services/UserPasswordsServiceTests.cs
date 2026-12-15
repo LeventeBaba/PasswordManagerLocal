@@ -5,9 +5,11 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Internal.Vault;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Passwords;
+using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

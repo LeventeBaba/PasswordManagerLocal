@@ -1,4 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.Requests;
+using PasswordManagerLocal.Common.Contracts.Requests.Colors;
+
+
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
 

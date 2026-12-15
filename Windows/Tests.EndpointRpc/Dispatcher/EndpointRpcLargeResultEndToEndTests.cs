@@ -1,5 +1,4 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
@@ -14,6 +13,7 @@ using PasswordManagerLocal.Windows.Ipc.Lifecycle;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
 using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Common.Contracts.Responses.Vault;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Dispatcher;
 

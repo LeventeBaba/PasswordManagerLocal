@@ -7,6 +7,8 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -125,9 +127,9 @@ public sealed class DisconnectedProfileCleanupTests
             Assert.AreEqual(DeviceEnrollmentCommitStatus.Transferred, originalCommit.Status);
             var originalCommitVersion = originalCommit.Version;
             var retry = await restart.Endpoints.StartDeviceEnrollmentAsync();
-            var denied = await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Errors.DeviceEnrollmentException>(
+            var denied = await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Exceptions.Devices.DeviceEnrollmentException>(
                 () => source.Endpoints.AddDeviceByCodeAsync(token, retry.Code));
-            Assert.AreEqual(PasswordManagerLocal.Common.Contracts.Enrollment.DeviceEnrollmentErrorCode.NewDeviceRejected, denied.ErrorCode);
+            Assert.AreEqual(PasswordManagerLocal.Common.Contracts.Models.Enrollment.DeviceEnrollmentErrorCode.NewDeviceRejected, denied.ErrorCode);
             Assert.IsTrue(denied.IsKnownNotCommitted, "A revoked installation must be rejected without a new enrollment commit.");
             var afterDenied = (await commits.ListForUserAsync(userId))
                 .Single(row => row.TargetDeviceId == originalDevice && row.TargetOriginInstanceId == originalOrigin);

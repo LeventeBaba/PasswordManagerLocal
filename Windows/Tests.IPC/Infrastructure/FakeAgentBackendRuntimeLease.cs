@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 

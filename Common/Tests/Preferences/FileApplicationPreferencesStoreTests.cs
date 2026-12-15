@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using PasswordManagerLocal.Common.Preferences;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using System.Globalization;

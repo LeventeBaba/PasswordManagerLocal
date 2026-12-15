@@ -1,4 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Authentication;
+using PasswordManagerLocal.Common.Contracts.Models.Security;
+
 
 namespace PasswordManagerLocal.Common.Contracts.Responses;
 

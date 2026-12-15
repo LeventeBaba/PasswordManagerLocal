@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Hosting;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
 using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Lifecycle;

@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Responses;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 

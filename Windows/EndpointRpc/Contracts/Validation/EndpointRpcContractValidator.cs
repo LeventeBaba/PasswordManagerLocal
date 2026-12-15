@@ -1,7 +1,11 @@
-using PasswordManagerLocal.Common.Contracts.Devices;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Models.Devices;
 using PasswordManagerLocal.Common.Contracts.Validation;
+using PasswordManagerLocal.Common.Contracts.Requests.Colors;
+using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Responses.Devices;
+using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+using PasswordManagerLocal.Common.Contracts.Models;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;

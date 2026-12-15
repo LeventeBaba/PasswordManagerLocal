@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using System.Reflection;
 using System.Xml.Linq;
 
@@ -74,7 +74,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         Assert.AreEqual(0, project.Descendants("PackageReference").Count());
 
         var preferenceSources = Directory.EnumerateFiles(
-                Path.Combine(root, "Common", "Contracts", "Preferences"),
+                Path.Combine(root, "Common", "Contracts", "Models", "Preferences"),
                 "*.cs",
                 SearchOption.TopDirectoryOnly)
             .Select(File.ReadAllText);

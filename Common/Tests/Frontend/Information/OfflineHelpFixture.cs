@@ -1,5 +1,5 @@
 using System.Reflection;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.ViewModels;

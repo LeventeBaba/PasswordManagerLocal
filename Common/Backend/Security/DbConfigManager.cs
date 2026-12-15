@@ -4,6 +4,8 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
 using static PasswordManagerLocal.Common.Backend.Constants.DatabaseConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Security;

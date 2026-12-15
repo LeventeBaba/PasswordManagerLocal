@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Notifications;
 
 namespace PasswordManagerLocal.Windows.Frontend.AgentConnection;
 

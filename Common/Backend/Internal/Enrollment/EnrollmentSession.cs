@@ -1,5 +1,4 @@
 using PasswordManagerLocal.Common.Backend.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using System.Security.Cryptography;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;

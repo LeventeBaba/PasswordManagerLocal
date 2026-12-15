@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Common.Contracts.Errors;
 using System.Net.Sockets;
 
-using PasswordManagerLocal.Common.Contracts.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Frontend.Services;
 

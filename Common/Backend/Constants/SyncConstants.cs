@@ -1,4 +1,3 @@
-using PasswordManagerLocal.Common.Contracts.Sync;
 
 namespace PasswordManagerLocal.Common.Backend.Constants;
 

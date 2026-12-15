@@ -18,6 +18,7 @@ using System.Net.Sockets;
 using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.EnrollmentIntegrationTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;

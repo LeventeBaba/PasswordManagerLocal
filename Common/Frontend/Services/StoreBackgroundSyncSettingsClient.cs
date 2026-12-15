@@ -1,5 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
 
 namespace PasswordManagerLocal.Common.Frontend.Services;
 

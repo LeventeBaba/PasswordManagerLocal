@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using System.Text.Json;
 
 namespace PasswordManagerLocal.Common.Preferences;

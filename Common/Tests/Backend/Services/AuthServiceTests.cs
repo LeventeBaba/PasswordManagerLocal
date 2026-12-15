@@ -8,10 +8,10 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
-using PasswordManagerLocal.Common.Contracts.Errors;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using System.Text;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

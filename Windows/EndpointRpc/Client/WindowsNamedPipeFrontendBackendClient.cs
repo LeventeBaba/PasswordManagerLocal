@@ -1,8 +1,11 @@
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Errors;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
 using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
@@ -860,7 +863,7 @@ public sealed class WindowsNamedPipeFrontendBackendClient :
                      BackendRuntimeFailureKind.DatabaseUnreadable),
                 BackendRuntimeFailureStatusKind.PlatformKeyUnavailable =>
                     (new KeyProtectorUnavailableException(
-                        PasswordManagerLocal.Common.Contracts.Security.KeyProtectorUnavailableReason.PlatformKeyStoreUnavailable,
+                        PasswordManagerLocal.Common.Contracts.Models.Security.KeyProtectorUnavailableReason.PlatformKeyStoreUnavailable,
                         original),
                      BackendRuntimeFailureKind.PlatformKeyUnavailable),
                 BackendRuntimeFailureStatusKind.StorageUnavailable =>

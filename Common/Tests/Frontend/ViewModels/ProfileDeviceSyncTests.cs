@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Responses.Devices;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
 using PasswordManagerLocal.Common.Tests.Fakes;
 

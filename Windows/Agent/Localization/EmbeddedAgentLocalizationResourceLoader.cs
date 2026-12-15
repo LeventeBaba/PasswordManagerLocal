@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using System.Reflection;
 
 namespace PasswordManagerLocal.Windows.Agent.Localization;

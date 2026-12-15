@@ -9,6 +9,11 @@ using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
 using System.Text.Json;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Passwords;
+using PasswordManagerLocal.Common.Contracts.Validation;
+using PasswordManagerLocal.Common.Contracts.Models;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Dispatcher;
 

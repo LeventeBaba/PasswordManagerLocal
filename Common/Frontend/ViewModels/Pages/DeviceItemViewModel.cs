@@ -1,7 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.Devices;
-using PasswordManagerLocal.Common.Contracts.Authentication;
-using PasswordManagerLocal.Common.Contracts.Security;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Models.Devices;
+using PasswordManagerLocal.Common.Contracts.Models.Security;
+using PasswordManagerLocal.Common.Contracts.Responses.Devices;
 using PasswordManagerLocal.Common.Frontend.Services;
 using ReactiveUI;
 
@@ -175,8 +174,8 @@ public sealed class DeviceItemViewModel : ReactiveObject
 
     public string DeviceTypeText => DeviceType switch
     {
-        PasswordManagerLocal.Common.Contracts.Devices.DeviceType.WindowsPc => _windowsPcLabel,
-        PasswordManagerLocal.Common.Contracts.Devices.DeviceType.AndroidMobile => _androidMobileLabel,
+        PasswordManagerLocal.Common.Contracts.Models.Devices.DeviceType.WindowsPc => _windowsPcLabel,
+        PasswordManagerLocal.Common.Contracts.Models.Devices.DeviceType.AndroidMobile => _androidMobileLabel,
         _ => _unknownDeviceTypeLabel
     };
 

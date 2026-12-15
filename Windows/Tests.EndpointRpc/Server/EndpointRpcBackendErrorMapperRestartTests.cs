@@ -4,6 +4,9 @@ using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Contracts.Models;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Server;
 
@@ -16,7 +19,7 @@ public sealed class EndpointRpcBackendErrorMapperRestartTests
     [TestCategory("StorageBudget")]
     public void CapacityFailure_PreservesCommitModel_AndNeverRequiresDatabaseReset()
     {
-        var failure = new PasswordManagerLocal.Common.Contracts.Errors.StorageCapacityExceededException();
+        var failure = new PasswordManagerLocal.Common.Contracts.Exceptions.StorageCapacityExceededException();
         Assert.IsTrue(_mapper.TryMapKnownMutationFailure(failure, CreateContext(EndpointOperationId.ChangeUsername), out var error));
         Assert.AreEqual(EndpointRpcErrorCode.OperationRejected, error.ErrorCode);
         Assert.AreEqual(EndpointFailureKind.LimitReached, error.FailureKind);
@@ -25,7 +28,7 @@ public sealed class EndpointRpcBackendErrorMapperRestartTests
         Assert.IsFalse(ExceptionRestartRequirementClassifier.RequiresProcessRestart(failure));
         Assert.IsFalse(_mapper.TryMapKnownMutationFailure(failure, CreateContext(EndpointOperationId.AddNewPassword), out _),
             "A possible post-commit failure cannot be relabeled as an uncommitted operation.");
-        var pending = new PasswordManagerLocal.Common.Contracts.Errors.PendingSecurityOperationException();
+        var pending = new PasswordManagerLocal.Common.Contracts.Exceptions.PendingSecurityOperationException();
         Assert.IsTrue(_mapper.TryMapKnownMutationFailure(pending, CreateContext(EndpointOperationId.ChangeUsername), out var blocked));
         Assert.AreEqual(EndpointMutationOutcome.NotCommitted, blocked.MutationOutcome);
         Assert.IsFalse(blocked.RequiresProcessRestart);

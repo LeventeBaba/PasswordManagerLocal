@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Frontend.Abstractions.Services;
 using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 using ReactiveUI;
 using System.Collections.ObjectModel;
 using System.Linq;

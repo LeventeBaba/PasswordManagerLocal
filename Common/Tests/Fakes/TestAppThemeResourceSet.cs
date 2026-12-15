@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Theming;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;

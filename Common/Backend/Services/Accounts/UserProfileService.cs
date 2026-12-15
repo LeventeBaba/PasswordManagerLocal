@@ -1,10 +1,7 @@
-using PasswordManagerLocal.Common.Contracts.Errors;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
@@ -12,6 +9,9 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using System.Security.Cryptography;
 using System.Text;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Common.Contracts.Responses;
 using static PasswordManagerLocal.Common.Contracts.Validation.DataValidation;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Accounts;

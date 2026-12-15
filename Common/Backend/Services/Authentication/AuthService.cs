@@ -1,10 +1,11 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Contracts.Responses;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 

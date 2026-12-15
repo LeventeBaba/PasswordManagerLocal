@@ -2,13 +2,13 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using PasswordManagerLocal.Common.Frontend.Helpers;
 using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
-using PasswordManagerLocal.Common.Contracts.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
 
@@ -748,7 +748,7 @@ public sealed class LoginViewModel : ViewModelBase
             IsDeviceTransferSuccess = false;
             var errorCode = status.ErrorCode;
             DeviceTransferStatus.ShowError(() =>
-                errorCode == PasswordManagerLocal.Common.Contracts.Enrollment.DeviceEnrollmentErrorCode.Unknown
+                errorCode == PasswordManagerLocal.Common.Contracts.Models.Enrollment.DeviceEnrollmentErrorCode.Unknown
                     ? GetTranslation("Login_DeviceTransfer_ErrorMessage")
                     : GetDeviceEnrollmentErrorMessage(errorCode));
             IsDeviceTransferCodeVisible = false;

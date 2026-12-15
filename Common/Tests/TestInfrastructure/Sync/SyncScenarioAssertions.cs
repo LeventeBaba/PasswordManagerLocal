@@ -9,6 +9,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
 

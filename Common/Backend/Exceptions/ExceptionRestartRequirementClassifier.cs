@@ -1,4 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Exceptions;
 

@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using System.Reflection;

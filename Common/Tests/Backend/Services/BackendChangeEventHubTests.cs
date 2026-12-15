@@ -2,7 +2,7 @@ using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Contracts.Models.Notifications;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

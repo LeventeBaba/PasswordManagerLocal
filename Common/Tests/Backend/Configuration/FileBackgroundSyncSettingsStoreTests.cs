@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
 using PasswordManagerLocal.Common.Tests.Fakes;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Configuration;

@@ -1,11 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
+using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Common.Contracts.Responses.Vault;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

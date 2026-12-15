@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Common.Tests.Android.Runtime;
 

@@ -5,9 +5,9 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Errors;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

@@ -2,11 +2,17 @@ using PasswordManagerLocal.Common.Frontend.Exceptions;
 using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.Theming;
-using PasswordManagerLocal.Common.Contracts.Errors;
 using ReactiveUI;
 using System.ComponentModel;
 
-using PasswordManagerLocal.Common.Contracts.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Colors;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Passwords;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Tags;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Models;
 
 namespace PasswordManagerLocal.Common.Frontend.ViewModels;
 

@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 
 namespace PasswordManagerLocal.Common.Backend.Hosting;

@@ -1,4 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Responses.Devices;
+
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 

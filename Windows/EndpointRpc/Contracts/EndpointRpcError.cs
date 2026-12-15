@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Errors;
+using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
+using PasswordManagerLocal.Common.Contracts.Models;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using PasswordManagerLocal.Common.Backend.Constants;
-using PasswordManagerLocal.Common.Contracts.Errors;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence.Vfs;
 

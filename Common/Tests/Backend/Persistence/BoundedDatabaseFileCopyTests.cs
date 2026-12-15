@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Persistence;
-using PasswordManagerLocal.Common.Contracts.Errors;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 

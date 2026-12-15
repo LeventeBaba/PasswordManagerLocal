@@ -1,5 +1,7 @@
-﻿using PasswordManagerLocal.Common.Contracts.Requests;
+﻿using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
 using PasswordManagerLocal.Common.Contracts.Responses;
+
+
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 

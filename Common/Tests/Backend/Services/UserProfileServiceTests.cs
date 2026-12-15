@@ -6,8 +6,9 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using System.Text;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

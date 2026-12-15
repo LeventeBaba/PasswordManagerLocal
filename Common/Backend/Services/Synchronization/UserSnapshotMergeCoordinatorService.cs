@@ -12,6 +12,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Text.Json;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 

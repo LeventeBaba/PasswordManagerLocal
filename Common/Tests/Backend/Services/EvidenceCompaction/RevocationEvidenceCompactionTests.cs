@@ -12,6 +12,7 @@ using PasswordManagerLocal.Common.Backend.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.RevocationReceiptTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;

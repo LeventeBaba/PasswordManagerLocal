@@ -14,8 +14,10 @@ public static class DataValidation
         return EmailRegex.IsMatch(email);
     }
 
+
     public static bool IsValidOptionalEmail(string? email) =>
         string.IsNullOrWhiteSpace(email) || IsValidEmail(email);
+
 
     public static bool IsValidUsername(string username)
     {
@@ -26,6 +28,7 @@ public static class DataValidation
         return UsernameRegex.IsMatch(u);
     }
 
+
     public static bool IsValidFirstName(string firstName)
     {
         if (string.IsNullOrWhiteSpace(firstName))
@@ -34,6 +37,7 @@ public static class DataValidation
         var n = firstName.Trim();
         return FirstNameRegex.IsMatch(firstName);
     }
+
 
     public static bool IsValidLastName(string lastName)
     {
@@ -44,8 +48,10 @@ public static class DataValidation
         return LastNameRegex.IsMatch(lastName);
     }
 
+
     public static bool IsValidOptionalLastName(string? lastName) =>
         string.IsNullOrWhiteSpace(lastName) || IsValidLastName(lastName);
+
 
     public static bool IsValidPassword(byte[]? password) =>
         password is not null &&

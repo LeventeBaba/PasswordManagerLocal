@@ -1,5 +1,5 @@
 using System.Globalization;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Information;
 using PasswordManagerLocal.Common.Frontend.Services;
 using ReactiveUI;

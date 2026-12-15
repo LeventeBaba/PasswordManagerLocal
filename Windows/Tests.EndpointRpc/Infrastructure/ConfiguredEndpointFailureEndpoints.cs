@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
+using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Contracts.Responses.Devices;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 

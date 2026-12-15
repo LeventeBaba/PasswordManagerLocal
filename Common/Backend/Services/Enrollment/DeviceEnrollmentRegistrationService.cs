@@ -11,7 +11,6 @@ using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using Google.Protobuf;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Net;
@@ -25,6 +24,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Internal.Devices;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Enrollment;
 

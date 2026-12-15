@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Frontend.Services;
 using ReactiveUI;
+using PasswordManagerLocal.Common.Contracts.Responses.Vault;
 
 namespace PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
 

@@ -1,4 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+
+
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 

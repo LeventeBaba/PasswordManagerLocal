@@ -1,10 +1,11 @@
-using PasswordManagerLocal.Common.Contracts.Errors;
 using PasswordManagerLocal.Common.Contracts.Constants;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Colors;
+using PasswordManagerLocal.Common.Contracts.Requests.Colors;
+using PasswordManagerLocal.Common.Contracts.Responses.Vault;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
 using PasswordManagerLocal.Common.Backend.Utils;
 

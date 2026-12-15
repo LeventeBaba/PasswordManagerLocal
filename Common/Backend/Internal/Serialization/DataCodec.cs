@@ -44,7 +44,7 @@ internal static class DataCodec
             {
                 await encryptionTask;
             }
-            catch (PasswordManagerLocal.Common.Contracts.Errors.StorageCapacityExceededException)
+            catch (PasswordManagerLocal.Common.Contracts.Exceptions.StorageCapacityExceededException)
             {
                 // The output limit can fail in the consumer while compression is writing.
                 // Report that cause rather than the producer's resulting closed-channel error.

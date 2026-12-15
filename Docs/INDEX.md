@@ -5,6 +5,7 @@
 | Document | Scope |
 | --- | --- |
 | [Common.Backend project guide](../Common/Backend/README.md) | Backend folder layout and where to add operations, hosted workers, and migrations |
+| [Common.Contracts project guide](../Common/Contracts/README.md) | Shared endpoints, feature contracts, validation, and compatibility rules |
 | [Application architecture](Architecture/APPLICATION.md) | Project boundaries, backend ownership, Windows IPC, Android service hosting, persistence, and frontend state |
 | [Synchronization](Architecture/SYNCHRONIZATION.md) | Eligibility, runtime supervision, discovery, transport, snapshot relay/merge, and causal tombstone collection |
 | [Account and device lifecycle](Architecture/ACCOUNT_LIFECYCLE.md) | Enrollment, removal, key rotation, login projection, account deletion, and authenticated revocation delivery |
@@ -39,7 +40,7 @@ dotnet test .\PasswordManagerLocal.sln -c Debug --no-build --no-restore --filter
 
 [PasswordManagerLocal.svg](../PasswordManagerLocal.svg) is the branding source. Windows generates the ICO through [GenerateWindowsIcon.ps1](../Tools/Windows/GenerateWindowsIcon.ps1). Android's [GenerateAdaptiveIcon.xslt](../Tools/Android/GenerateAdaptiveIcon.xslt) uses the SVG's vault group and case colors to generate the adaptive icon shared by the launcher and splash screen. The common frontend generates its About icon through [GenerateAboutIcon.xslt](../Tools/Branding/GenerateAboutIcon.xslt).
 
-Protocol bounds and versions are defined in [SyncConstants](../Common/Backend/Constants/SyncConstants.cs), port defaults in [SyncProtocolDefaults](../Common/Contracts/Sync/SyncProtocolDefaults.cs), database compatibility in [DatabaseConstants](../Common/Backend/Constants/DatabaseConstants.cs), and tombstone/evidence limits in [TombstoneConstants](../Common/Backend/Constants/TombstoneConstants.cs).
+Protocol bounds and versions are defined in [SyncConstants](../Common/Backend/Constants/SyncConstants.cs), port defaults in [SyncProtocolDefaults](../Common/Contracts/Constants/SyncProtocolDefaults.cs), database compatibility in [DatabaseConstants](../Common/Backend/Constants/DatabaseConstants.cs), and tombstone/evidence limits in [TombstoneConstants](../Common/Backend/Constants/TombstoneConstants.cs).
 
 ## Privacy documents
 

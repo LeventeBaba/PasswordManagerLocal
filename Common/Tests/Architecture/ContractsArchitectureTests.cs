@@ -1,9 +1,13 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Notifications;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Serialization;
+using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Contracts;
 using System.Reflection;
 using System.Text.Json;
 
@@ -29,15 +33,67 @@ public sealed class ContractsArchitectureTests
     }
 
     [TestMethod]
+    public void ContractFilesMatchTheirTopLevelFolders()
+    {
+        var root = Path.Combine(TestRepository.Root, "Common", "Contracts");
+        var foldersByType = typeof(IEndpoints).Assembly.GetTypes()
+            .Where(type => !type.IsNested &&
+                (type.IsInterface || type.IsEnum || typeof(Exception).IsAssignableFrom(type)))
+            .ToDictionary(
+                type => type.Name.Split('`')[0],
+                type => type switch
+                {
+                    { IsInterface: true } => "Abstractions",
+                    { IsEnum: true } => "Models",
+                    _ => "Exceptions"
+                },
+                StringComparer.Ordinal);
+        var violations = new List<string>();
+
+        foreach (var path in TestRepository.EnumerateProductionFiles(root, "*.cs"))
+        {
+            var name = Path.GetFileNameWithoutExtension(path);
+            var expectedFolder = foldersByType.GetValueOrDefault(name) ?? (name switch
+            {
+                _ when name.EndsWith("Request", StringComparison.Ordinal) => "Requests",
+                _ when name.EndsWith("Response", StringComparison.Ordinal) => "Responses",
+                _ => null
+            });
+            var relativePath = Path.GetRelativePath(root, path);
+            var folder = relativePath.Split(Path.DirectorySeparatorChar)[0];
+            var categoryFolder = folder is "Abstractions" or "Requests" or "Responses" or "Exceptions";
+
+            if (expectedFolder is not null && expectedFolder != folder)
+                violations.Add($"{relativePath}: expected the {expectedFolder} folder.");
+            else if (expectedFolder is null && categoryFolder)
+                violations.Add($"{relativePath}: this declaration does not belong in {folder}.");
+        }
+
+        Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
+    }
+
+    [TestMethod]
     public void EndpointSignaturesOnlyExposeContractsOrFrameworkTypes()
     {
-        var contractsAssembly = typeof(IEndpoints).Assembly;
-        foreach (var method in typeof(IEndpoints).GetMethods())
-        {
-            AssertContractClosure(method.ReturnType, contractsAssembly, method.Name);
-            foreach (var parameter in method.GetParameters())
-                AssertContractClosure(parameter.ParameterType, contractsAssembly, method.Name);
-        }
+        AssertInterfaceClosure(typeof(IEndpoints));
+    }
+
+    [TestMethod]
+    public void RuntimeNotificationAndSettingsSignaturesOnlyExposeContractsOrFrameworkTypes()
+    {
+        Type[] contracts =
+        [
+            typeof(IBackendRuntimeClient),
+            typeof(IFrontendBackendClient<IEndpoints>),
+            typeof(IFrontendChangeNotificationClient),
+            typeof(IFrontendChangeNotificationSubscription),
+            typeof(IFrontendChangeStreamClient),
+            typeof(IBackgroundSyncSettingsClient),
+            typeof(IBackgroundSyncSettingsStore)
+        ];
+
+        foreach (var contract in contracts)
+            AssertInterfaceClosure(contract);
     }
 
     [TestMethod]
@@ -76,6 +132,25 @@ public sealed class ContractsArchitectureTests
     }
 
     [TestMethod]
+    public void ProfileUpdateKeepsExistingJsonKeysAndOmissionRules()
+    {
+        var request = new UpdateUserProfileRequest
+        {
+            Token = new Guid("7119e489-6646-48d3-83eb-651f9bc1fb8b"),
+            NewEamil = string.Empty,
+            newFirstName = "Ada"
+        };
+
+        using var document = JsonDocument.Parse(
+            JsonSerializer.Serialize(request, EndpointContractsJsonContext.Default.UpdateUserProfileRequest));
+        var payload = document.RootElement;
+
+        Assert.AreEqual(string.Empty, payload.GetProperty("newEamil").GetString());
+        Assert.AreEqual("Ada", payload.GetProperty("newFirstName").GetString());
+        Assert.IsFalse(payload.TryGetProperty("newLastName", out _));
+    }
+
+    [TestMethod]
     public void NotificationContractContainsMetadataOnly()
     {
         var properties = typeof(FrontendChangeNotification).GetProperties()
@@ -95,6 +170,18 @@ public sealed class ContractsArchitectureTests
             Enum.Parse<FrontendChangeScope>(nameof(FrontendChangeScope.AllAuthenticatedData)));
         Assert.AreEqual((FrontendChangeScope)255,
             Enum.Parse<FrontendChangeScope>(nameof(FrontendChangeScope.Everything)));
+    }
+
+    private static void AssertInterfaceClosure(Type contract)
+    {
+        var contractsAssembly = typeof(IEndpoints).Assembly;
+        foreach (var method in contract.GetMethods())
+        {
+            var member = $"{contract.Name}.{method.Name}";
+            AssertContractClosure(method.ReturnType, contractsAssembly, member);
+            foreach (var parameter in method.GetParameters())
+                AssertContractClosure(parameter.ParameterType, contractsAssembly, member);
+        }
     }
 
     private static void AssertContractClosure(Type type, Assembly contractsAssembly, string methodName)
@@ -122,6 +209,6 @@ public sealed class ContractsArchitectureTests
             type.Assembly == typeof(string).Assembly)
             return;
 
-        Assert.Fail($"Endpoint method '{methodName}' exposes non-contract type '{type.FullName}'.");
+        Assert.Fail($"Contract member '{methodName}' exposes non-contract type '{type.FullName}'.");
     }
 }

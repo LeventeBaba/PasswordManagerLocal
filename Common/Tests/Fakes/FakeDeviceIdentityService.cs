@@ -10,7 +10,7 @@ public sealed class FakeDeviceIdentityService : IDeviceIdentityService
     public bool IsInitialized { get; set; } = true;
     public bool IsSyncOn { get; set; } = true;
     public int SetSyncOnCalls { get; private set; }
-    public DeviceType DeviceType { get; set; } = PasswordManagerLocal.Common.Contracts.Devices.DeviceType.WindowsPc;
+    public DeviceType DeviceType { get; set; } = PasswordManagerLocal.Common.Contracts.Models.Devices.DeviceType.WindowsPc;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public byte[] AgreementPublicKey { get; set; } = [];
     public byte[] SignPublicKey { get; set; } = [];

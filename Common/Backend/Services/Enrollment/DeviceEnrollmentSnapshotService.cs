@@ -12,7 +12,6 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Google.Protobuf;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
@@ -24,6 +23,7 @@ using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 using System.Net;
 using System.Net.Sockets;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Enrollment;

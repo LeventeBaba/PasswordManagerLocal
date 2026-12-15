@@ -3,6 +3,7 @@ using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
 using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using System.Text.Json;
+using PasswordManagerLocal.Common.Contracts.Models;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Serialization;
 

@@ -21,6 +21,7 @@ using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Backend.Services.Recovery;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Backend.Sync.Versioning;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 public sealed class UserDataBundleSyncService : IUserDataBundleSyncService

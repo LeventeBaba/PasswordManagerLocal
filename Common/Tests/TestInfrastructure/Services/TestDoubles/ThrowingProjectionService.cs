@@ -15,7 +15,6 @@ using System.Text;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 

@@ -1,8 +1,10 @@
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 using System.Security.Cryptography;
+using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Security;
 

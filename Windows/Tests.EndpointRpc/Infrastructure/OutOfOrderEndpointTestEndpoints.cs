@@ -1,4 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Contracts.Responses.Devices;
+
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 
@@ -23,7 +24,7 @@ internal sealed class OutOfOrderEndpointTestEndpoints : ThrowingRecordingEndpoin
         {
             DeviceId = EndpointRpcTestData.ItemId,
             TlsCertFingerprint = "endpoint-rpc-test-fingerprint",
-            DeviceType = PasswordManagerLocal.Common.Contracts.Devices.DeviceType.WindowsPc,
+            DeviceType = PasswordManagerLocal.Common.Contracts.Models.Devices.DeviceType.WindowsPc,
             CreatedAt = DateTimeOffset.UnixEpoch
         });
 

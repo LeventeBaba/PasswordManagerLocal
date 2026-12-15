@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;

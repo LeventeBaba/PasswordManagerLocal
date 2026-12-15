@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 

@@ -847,7 +847,7 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
         {
             if (link.IsDeleted || !link.IsSyncOn || !await localLinks.IsSyncOnAsync(link.UserId, ct)) continue;
             try { link.VerifyIntegrity(); eligibleUsers.Add(link.UserId); }
-            catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Errors.InvalidDataIntegrityException) { }
+            catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Exceptions.InvalidDataIntegrityException) { }
         }
         var activated = new List<Device>();
         var seen = new HashSet<Guid>();
@@ -867,14 +867,14 @@ public sealed class DeviceSyncTaskService : IDeviceSyncTaskService, IDisposable
                 !string.Equals(FingerprintUtil.NormalizeOrEmpty(device.TlsCertFingerprint),
                     FingerprintUtil.NormalizeOrEmpty(hint.TlsCertFingerprint), StringComparison.OrdinalIgnoreCase)) continue;
             try { device.VerifyIntegrity(); }
-            catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Errors.InvalidDataIntegrityException) { continue; }
+            catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Exceptions.InvalidDataIntegrityException) { continue; }
             var authorized = false;
             foreach (var userId in eligibleUsers)
             {
                 var candidateLink = await links.GetAsync(userId, id, ct);
                 if (candidateLink is null || candidateLink.IsDeleted || !candidateLink.IsSyncOn) continue;
                 try { candidateLink.VerifyIntegrity(); authorized = true; break; }
-                catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Errors.InvalidDataIntegrityException) { }
+                catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Exceptions.InvalidDataIntegrityException) { }
             }
             if (!authorized) continue;
             var endpointChanged = !_endpointRegistry.TryGetByFingerprint(device.TlsCertFingerprint, out var previous) ||

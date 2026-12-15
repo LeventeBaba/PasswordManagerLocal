@@ -23,27 +23,37 @@ if ($missingDocuments.Count -gt 0) {
     throw "Required documentation is missing: $($missingDocuments -join ', ')"
 }
 
-$excludedDirectoryNames = @('.git', '.vs', 'bin', 'obj', 'artifacts')
-$markdownFiles = @(Get-ChildItem -LiteralPath $repositoryRoot -Recurse -File -Filter '*.md' | Where-Object {
+$excludedDirectoryNames = @('.git', '.nuget', '.vs', 'artifacts', 'bin', 'obj', 'TestResults')
+$repositoryFiles = @(Get-ChildItem -LiteralPath $repositoryRoot -Recurse -File -Force | Where-Object {
     $relativePath = [IO.Path]::GetRelativePath($repositoryRoot, $_.FullName)
     $segments = @($relativePath -split '[\\/]')
     -not ($segments | Where-Object { $excludedDirectoryNames -contains $_ })
 })
 
+$projectRoots = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+[void]$projectRoots.Add($repositoryRoot)
+foreach ($file in $repositoryFiles) {
+    if ($file.Extension.EndsWith('proj', [StringComparison]::OrdinalIgnoreCase)) {
+        [void]$projectRoots.Add($file.DirectoryName)
+    }
+}
+
+$markdownFiles = @($repositoryFiles | Where-Object { $_.Extension -ieq '.md' })
+$docsPrefix = "Docs$([IO.Path]::DirectorySeparatorChar)"
 $outsideDocumentation = @($markdownFiles | Where-Object {
     $relativePath = [IO.Path]::GetRelativePath($repositoryRoot, $_.FullName)
-    $relativePath -ne 'README.md' -and
-        -not $relativePath.StartsWith("Docs$([IO.Path]::DirectorySeparatorChar)", [StringComparison]::OrdinalIgnoreCase) -and
-        -not $relativePath.StartsWith('Docs/', [StringComparison]::OrdinalIgnoreCase)
+    $isProjectReadme = $_.Name -ceq 'README.md' -and $projectRoots.Contains($_.DirectoryName)
+    -not $relativePath.StartsWith($docsPrefix, [StringComparison]::Ordinal) -and -not $isProjectReadme
 } | ForEach-Object {
     [IO.Path]::GetRelativePath($repositoryRoot, $_.FullName)
 })
 
 if ($outsideDocumentation.Count -gt 0) {
-    throw "Markdown files must be under Docs (except an optional root README.md): $($outsideDocumentation -join ', ')"
+    throw "Markdown files must be under Docs or be README.md at the solution or project root: $($outsideDocumentation -join ', ')"
 }
 
 $duplicateNames = @($markdownFiles |
+    Where-Object { -not ($_.Name -ceq 'README.md' -and $projectRoots.Contains($_.DirectoryName)) } |
     Group-Object Name |
     Where-Object Count -gt 1 |
     ForEach-Object Name)

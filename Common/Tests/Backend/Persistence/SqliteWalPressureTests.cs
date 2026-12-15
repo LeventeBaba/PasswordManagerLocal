@@ -5,8 +5,8 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Errors;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;

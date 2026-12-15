@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 

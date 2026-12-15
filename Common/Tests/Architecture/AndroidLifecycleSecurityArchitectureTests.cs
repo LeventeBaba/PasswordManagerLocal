@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
 using System.Text.RegularExpressions;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;

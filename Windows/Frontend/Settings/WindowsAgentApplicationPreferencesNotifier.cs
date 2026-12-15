@@ -1,4 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 

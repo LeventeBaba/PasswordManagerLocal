@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.Extensions.DependencyInjection;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;

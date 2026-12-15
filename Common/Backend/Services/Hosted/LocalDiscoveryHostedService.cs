@@ -20,6 +20,7 @@ using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 

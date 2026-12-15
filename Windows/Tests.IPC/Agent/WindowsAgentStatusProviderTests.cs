@@ -1,9 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Hosting;
@@ -250,11 +250,11 @@ public sealed class WindowsAgentStatusProviderTests
                 runtimeFailureKind: runtimeKind,
                 failure: runtimeKind switch
                 {
-                    BackendRuntimeFailureKind.DatabaseCompatibility => new PasswordManagerLocal.Common.Contracts.Errors.DatabaseVersionNotSupportedException(99, 12, 12),
-                    BackendRuntimeFailureKind.DatabaseConfigurationInvalid => new PasswordManagerLocal.Common.Contracts.Errors.DatabaseConfigurationInvalidException(),
-                    BackendRuntimeFailureKind.DatabaseResetIncomplete => new PasswordManagerLocal.Common.Contracts.Errors.DatabaseResetIncompleteException(),
-                    BackendRuntimeFailureKind.DatabaseKeyUnavailable => new PasswordManagerLocal.Common.Contracts.Errors.DatabaseKeyUnavailableException(),
-                    _ => new PasswordManagerLocal.Common.Contracts.Errors.DatabaseUnreadableException()
+                    BackendRuntimeFailureKind.DatabaseCompatibility => new PasswordManagerLocal.Common.Contracts.Exceptions.Database.DatabaseVersionNotSupportedException(99, 12, 12),
+                    BackendRuntimeFailureKind.DatabaseConfigurationInvalid => new PasswordManagerLocal.Common.Contracts.Exceptions.Database.DatabaseConfigurationInvalidException(),
+                    BackendRuntimeFailureKind.DatabaseResetIncomplete => new PasswordManagerLocal.Common.Contracts.Exceptions.Database.DatabaseResetIncompleteException(),
+                    BackendRuntimeFailureKind.DatabaseKeyUnavailable => new PasswordManagerLocal.Common.Contracts.Exceptions.Database.DatabaseKeyUnavailableException(),
+                    _ => new PasswordManagerLocal.Common.Contracts.Exceptions.Database.DatabaseUnreadableException()
                 })
         };
         var endpointHost = new FakeWindowsAgentEndpointHost();

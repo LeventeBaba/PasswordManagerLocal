@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Contracts.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;

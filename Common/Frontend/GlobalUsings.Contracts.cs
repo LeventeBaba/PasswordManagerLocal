@@ -1,12 +1,7 @@
-global using PasswordManagerLocal.Common.Contracts.Authentication;
-global using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+global using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
 global using PasswordManagerLocal.Common.Contracts.Constants;
-global using PasswordManagerLocal.Common.Contracts.Devices;
-global using PasswordManagerLocal.Common.Contracts.Endpoints;
-global using PasswordManagerLocal.Common.Contracts.Enrollment;
-global using PasswordManagerLocal.Common.Contracts.Errors;
-global using PasswordManagerLocal.Common.Contracts.Preferences;
-global using PasswordManagerLocal.Common.Contracts.Requests;
-global using PasswordManagerLocal.Common.Contracts.Responses;
-global using PasswordManagerLocal.Common.Contracts.Runtime;
+global using PasswordManagerLocal.Common.Contracts.Models.Devices;
+global using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
+global using PasswordManagerLocal.Common.Contracts.Models.Preferences;
+global using PasswordManagerLocal.Common.Contracts.Models.Runtime;
 global using PasswordManagerLocal.Common.Contracts.Validation;

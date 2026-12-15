@@ -4,7 +4,6 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Tests.Fakes;
 
@@ -14,6 +13,7 @@ using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]

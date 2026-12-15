@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Contracts.Models.Runtime;
 
 namespace PasswordManagerLocal.Windows.Frontend.AgentConnection;
 

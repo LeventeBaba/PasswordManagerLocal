@@ -8,6 +8,7 @@ using PasswordManagerLocal.Common.Backend.Internal.Revocation;
 using PasswordManagerLocal.Common.Backend.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;

@@ -1,6 +1,6 @@
 using System.Globalization;
-using PasswordManagerLocal.Common.Contracts.Sync;
 using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Contracts.Constants;
 
 namespace PasswordManagerLocal.Windows.Frontend.Firewall;
 

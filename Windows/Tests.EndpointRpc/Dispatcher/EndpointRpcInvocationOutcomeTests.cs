@@ -15,6 +15,10 @@ using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Ipc.Serialization;
 using PasswordManagerLocal.Windows.Ipc.Server;
 using System.Text.Json;
+using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Contracts.Models;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Dispatcher;
 
@@ -561,7 +565,7 @@ public sealed class EndpointRpcInvocationOutcomeTests
     }
 
     private static EndpointRpcDispatcher CreateDispatcher(
-        PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints endpoints,
+        PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints.IEndpoints endpoints,
         EndpointRpcSerializer serializer) =>
         new(
             new FixedEndpointRpcEndpointAdapter(endpoints),

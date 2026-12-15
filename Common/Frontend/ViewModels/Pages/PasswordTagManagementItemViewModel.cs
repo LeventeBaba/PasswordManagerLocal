@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Responses;
 using ReactiveUI;
+using PasswordManagerLocal.Common.Contracts.Responses.Vault;
 
 namespace PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
 

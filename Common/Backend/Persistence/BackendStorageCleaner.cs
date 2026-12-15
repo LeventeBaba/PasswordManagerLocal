@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Configuration;
+using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 

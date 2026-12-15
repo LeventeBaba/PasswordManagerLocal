@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
+
 namespace PasswordManagerLocal.Common.Frontend.Services;
 
 public sealed class DeviceAppPreferencesService

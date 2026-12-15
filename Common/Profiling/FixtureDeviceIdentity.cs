@@ -3,7 +3,7 @@ using System.Security.Cryptography.X509Certificates;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
-using PasswordManagerLocal.Common.Contracts.Devices;
+using PasswordManagerLocal.Common.Contracts.Models.Devices;
 
 namespace PasswordManagerLocal.Common.Profiling;
 

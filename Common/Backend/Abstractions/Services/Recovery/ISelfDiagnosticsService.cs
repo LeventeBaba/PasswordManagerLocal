@@ -1,5 +1,7 @@
 using PasswordManagerLocal.Common.Contracts.Responses;
 
+
+
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
 
 public interface ISelfDiagnosticsService
