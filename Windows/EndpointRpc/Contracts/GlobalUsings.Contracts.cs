@@ -1,6 +1,6 @@
-global using PasswordManagerLocal.Common.Contracts.Constants;
-global using PasswordManagerLocal.Common.Contracts.Models.Devices;
-global using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
-global using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-global using PasswordManagerLocal.Common.Contracts.Models.Security;
-global using PasswordManagerLocal.Common.Contracts.Validation;
+global using PasswordManagerLocal.Common.Core.Constants;
+global using PasswordManagerLocal.Common.Core.Models.Devices;
+global using PasswordManagerLocal.Common.Core.Models.Enrollment;
+global using PasswordManagerLocal.Common.Core.Models.Runtime;
+global using PasswordManagerLocal.Common.Core.Models.Security;
+global using PasswordManagerLocal.Common.Core.Validation;

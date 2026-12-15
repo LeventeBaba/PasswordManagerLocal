@@ -8,7 +8,7 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
-using PasswordManagerLocal.Common.Contracts.Responses.Devices;
+using PasswordManagerLocal.Common.Core.Responses.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Devices;
 

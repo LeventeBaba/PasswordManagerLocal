@@ -5,10 +5,10 @@ using PasswordManagerLocal.Common.Frontend.Services;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
-using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
-using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Models.Enrollment;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Responses.Enrollment;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
 
@@ -748,7 +748,7 @@ public sealed class LoginViewModel : ViewModelBase
             IsDeviceTransferSuccess = false;
             var errorCode = status.ErrorCode;
             DeviceTransferStatus.ShowError(() =>
-                errorCode == PasswordManagerLocal.Common.Contracts.Models.Enrollment.DeviceEnrollmentErrorCode.Unknown
+                errorCode == PasswordManagerLocal.Common.Core.Models.Enrollment.DeviceEnrollmentErrorCode.Unknown
                     ? GetTranslation("Login_DeviceTransfer_ErrorMessage")
                     : GetDeviceEnrollmentErrorMessage(errorCode));
             IsDeviceTransferCodeVisible = false;

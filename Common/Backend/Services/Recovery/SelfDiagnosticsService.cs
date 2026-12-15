@@ -23,8 +23,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Responses;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Recovery;
 

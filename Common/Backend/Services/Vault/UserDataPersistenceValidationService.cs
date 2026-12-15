@@ -4,9 +4,9 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 using static PasswordManagerLocal.Common.Backend.Constants.TombstoneConstants;
-using static PasswordManagerLocal.Common.Contracts.Validation.DataValidation;
+using static PasswordManagerLocal.Common.Core.Validation.DataValidation;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Vault;
 

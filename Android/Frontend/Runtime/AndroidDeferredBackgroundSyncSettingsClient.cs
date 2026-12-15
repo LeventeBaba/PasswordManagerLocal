@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
 namespace PasswordManagerLocal.Android.Frontend;
 

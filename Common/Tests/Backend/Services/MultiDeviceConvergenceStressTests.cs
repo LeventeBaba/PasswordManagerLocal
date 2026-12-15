@@ -1,8 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Text;
-using PasswordManagerLocal.Common.Contracts.Requests.Colors;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
-using PasswordManagerLocal.Common.Contracts.Requests.Tags;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

@@ -1,13 +1,15 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
-using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
-using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
-using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Notifications;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
-using PasswordManagerLocal.Common.Contracts;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Core;
+using PasswordManagerLocal.Common.Core.Preferences;
 using System.Reflection;
 using System.Text.Json;
 
@@ -17,7 +19,7 @@ namespace PasswordManagerLocal.Common.Tests.Architecture;
 public sealed class ContractsArchitectureTests
 {
     [TestMethod]
-    public void ContractsAssemblyHasNoForbiddenImplementationReferences()
+    public void CoreAssemblyHasNoForbiddenImplementationReferences()
     {
         var forbiddenPrefixes = new[]
         {
@@ -29,13 +31,13 @@ public sealed class ContractsArchitectureTests
         var references = typeof(IEndpoints).Assembly.GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty).ToArray();
         foreach (var forbiddenPrefix in forbiddenPrefixes)
             Assert.IsFalse(references.Any(reference => reference.StartsWith(forbiddenPrefix, StringComparison.Ordinal)),
-                $"Contracts references forbidden assembly prefix '{forbiddenPrefix}'.");
+                $"Core references forbidden assembly prefix '{forbiddenPrefix}'.");
     }
 
     [TestMethod]
     public void ContractFilesMatchTheirTopLevelFolders()
     {
-        var root = Path.Combine(TestRepository.Root, "Common", "Contracts");
+        var root = Path.Combine(TestRepository.Root, "Common", "Core");
         var foldersByType = typeof(IEndpoints).Assembly.GetTypes()
             .Where(type => !type.IsNested &&
                 (type.IsInterface || type.IsEnum || typeof(Exception).IsAssignableFrom(type)))
@@ -97,15 +99,13 @@ public sealed class ContractsArchitectureTests
     }
 
     [TestMethod]
-    public void FrontendReferencesContractsAndPreferencesWithoutBackendImplementation()
+    public void FrontendReferencesCoreWithoutBackendImplementation()
     {
         var references = TestRepository.ReadProjectReferences(Path.Combine(
             TestRepository.Root, "Common", "Frontend", "PasswordManagerLocal.Common.Frontend.csproj"));
 
         Assert.IsTrue(references.Any(reference => reference.EndsWith(
-            "PasswordManagerLocal.Common.Contracts.csproj", StringComparison.OrdinalIgnoreCase)));
-        Assert.IsTrue(references.Any(reference => reference.EndsWith(
-            "PasswordManagerLocal.Common.Preferences.csproj", StringComparison.OrdinalIgnoreCase)));
+            "PasswordManagerLocal.Common.Core.csproj", StringComparison.OrdinalIgnoreCase)));
         Assert.IsFalse(references.Any(reference => reference.Contains(
             "PasswordManagerLocal.Common.Backend", StringComparison.OrdinalIgnoreCase)));
         Assert.IsFalse(references.Any(reference => reference.Contains(
@@ -205,8 +205,12 @@ public sealed class ContractsArchitectureTests
 
     private static void AssertAllowedAssembly(Type type, Assembly contractsAssembly, string methodName)
     {
-        if (type == typeof(void) || type.Assembly == contractsAssembly ||
-            type.Assembly == typeof(string).Assembly)
+        if (type == typeof(void) || type.Assembly == typeof(string).Assembly)
+            return;
+
+        if (type.Assembly == contractsAssembly &&
+            type.Namespace != typeof(IApplicationPreferencesStore).Namespace &&
+            type.Namespace != typeof(FileApplicationPreferencesStore).Namespace)
             return;
 
         Assert.Fail($"Contract member '{methodName}' exposes non-contract type '{type.FullName}'.");

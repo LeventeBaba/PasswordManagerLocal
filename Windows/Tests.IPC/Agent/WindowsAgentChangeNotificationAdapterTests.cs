@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Windows.Agent.Notifications;
 using PasswordManagerLocal.Windows.Ipc.Authorization;
 using PasswordManagerLocal.Windows.Ipc.Contracts;

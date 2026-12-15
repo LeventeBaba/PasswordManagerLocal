@@ -2,7 +2,7 @@ using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
 
-public sealed class EndpointOperationPartiallyCommittedException : Exception, PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints.IPartiallyCommittedOperation
+public sealed class EndpointOperationPartiallyCommittedException : Exception, PasswordManagerLocal.Common.Core.Abstractions.Endpoints.IPartiallyCommittedOperation
 {
     public EndpointOperationPartiallyCommittedException(
         EndpointOperationId operationId,

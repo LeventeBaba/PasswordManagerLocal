@@ -1,12 +1,11 @@
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Models.Preferences;
-using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Models.Enrollment;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Responses.Enrollment;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
-using PasswordManagerLocal.Common.Preferences;
 using PasswordManagerLocal.Common.Tests.Fakes;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;

@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;
 

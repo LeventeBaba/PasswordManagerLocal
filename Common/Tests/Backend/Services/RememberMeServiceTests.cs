@@ -11,7 +11,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using System.Linq;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 

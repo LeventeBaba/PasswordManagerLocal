@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Information;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;

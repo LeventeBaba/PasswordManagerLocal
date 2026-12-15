@@ -7,8 +7,8 @@ using System.Security.Cryptography;
 using static PasswordManagerLocal.Common.Backend.Constants.TokenConstants;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 

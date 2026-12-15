@@ -159,7 +159,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
             _evidenceMaintenance?.CapacityPressure();
             throw SqliteCapacityError.Wrap(exception);
         }
-        catch (PasswordManagerLocal.Common.Contracts.Exceptions.StorageCapacityExceededException)
+        catch (PasswordManagerLocal.Common.Core.Exceptions.StorageCapacityExceededException)
         {
             _evidenceMaintenance?.CapacityPressure();
             throw;

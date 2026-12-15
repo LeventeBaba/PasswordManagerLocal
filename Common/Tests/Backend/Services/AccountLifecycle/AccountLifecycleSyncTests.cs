@@ -8,8 +8,8 @@ using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 

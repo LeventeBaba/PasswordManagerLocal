@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 
 

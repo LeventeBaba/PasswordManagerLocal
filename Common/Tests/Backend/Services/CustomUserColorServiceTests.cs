@@ -5,10 +5,10 @@ using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Services.Vault;
 using System.Security.Cryptography;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Colors;
-using PasswordManagerLocal.Common.Contracts.Requests.Colors;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

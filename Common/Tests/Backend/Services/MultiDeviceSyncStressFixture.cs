@@ -4,8 +4,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

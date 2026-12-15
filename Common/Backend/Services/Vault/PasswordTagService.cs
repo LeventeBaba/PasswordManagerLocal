@@ -1,13 +1,13 @@
-using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Tags;
-using PasswordManagerLocal.Common.Contracts.Requests.Tags;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Tags;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Utils;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 
 using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;

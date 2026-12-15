@@ -6,7 +6,7 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
 

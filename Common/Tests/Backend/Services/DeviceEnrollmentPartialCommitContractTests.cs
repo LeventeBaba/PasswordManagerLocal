@@ -17,7 +17,7 @@ using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -184,7 +184,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
 
     private static async Task<(Guid Token, Guid UserId)> RegisterSyncingUserAsync(BackendTestHost host, string username)
     {
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints.IEndpoints>();
+        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Core.Abstractions.Endpoints.IEndpoints>();
         var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest(username));
         await endpoints.SetLocalUserSyncOnAsync(token, true);
         var user = await host.Services.GetRequiredService<IUserLookupService>().GetAndVerifyUserAsync(token);

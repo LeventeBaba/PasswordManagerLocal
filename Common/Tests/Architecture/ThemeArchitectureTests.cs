@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 
@@ -69,7 +69,7 @@ public sealed class ThemeArchitectureTests
         var agentRoot = Path.Combine(root, "Windows", "Agent");
         var references = TestRepository.ReadProjectReferences(Path.Combine(agentRoot, "PasswordManagerLocal.Windows.Agent.csproj"));
         Assert.IsTrue(references.Any(reference => reference.EndsWith(
-            "PasswordManagerLocal.Common.Preferences.csproj", StringComparison.OrdinalIgnoreCase)));
+            "PasswordManagerLocal.Common.Core.csproj", StringComparison.OrdinalIgnoreCase)));
         Assert.IsFalse(references.Any(reference => reference.Contains("Common.Frontend", StringComparison.OrdinalIgnoreCase)));
         Assert.IsFalse(references.Any(reference => reference.Contains("Avalonia", StringComparison.OrdinalIgnoreCase)));
 

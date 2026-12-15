@@ -15,8 +15,7 @@ public sealed class WindowsProductValidator
         "PasswordManagerLocal.deps.json",
         "PasswordManagerLocal.runtimeconfig.json",
         "PasswordManagerLocal.Common.Frontend.dll",
-        "PasswordManagerLocal.Common.Contracts.dll",
-        "PasswordManagerLocal.Common.Preferences.dll",
+        "PasswordManagerLocal.Common.Core.dll",
         "PasswordManagerLocal.Windows.EndpointRpc.Contracts.dll",
         "PasswordManagerLocal.Windows.EndpointRpc.Client.dll",
         "PasswordManagerLocal.Windows.Ipc.dll",
@@ -31,8 +30,7 @@ public sealed class WindowsProductValidator
         "PasswordManagerLocal.Windows.Agent.deps.json",
         "PasswordManagerLocal.Windows.Agent.runtimeconfig.json",
         "PasswordManagerLocal.Common.Backend.dll",
-        "PasswordManagerLocal.Common.Contracts.dll",
-        "PasswordManagerLocal.Common.Preferences.dll",
+        "PasswordManagerLocal.Common.Core.dll",
         "PasswordManagerLocal.Windows.Backend.dll",
         "PasswordManagerLocal.Windows.EndpointRpc.Contracts.dll",
         "PasswordManagerLocal.Windows.EndpointRpc.Server.dll",
@@ -138,7 +136,7 @@ public sealed class WindowsProductValidator
         var backendAssembly = Path.Combine(root, "PasswordManagerLocal.Common.Backend.dll");
         AssertBinaryContains(backendAssembly, "BackendJsonSerializerContext");
         AssertBinaryContains(backendAssembly, "BackgroundSyncSettingsJsonContext");
-        AssertBinaryContains(Path.Combine(root, "PasswordManagerLocal.Common.Preferences.dll"), "ApplicationPreferencesJsonContext");
+        AssertBinaryContains(Path.Combine(root, "PasswordManagerLocal.Common.Core.dll"), "ApplicationPreferencesJsonContext");
         AssertBinaryContains(Path.Combine(root, "PasswordManagerLocal.Windows.Ipc.dll"), "WindowsIpcJsonContext");
         AssertBinaryContains(Path.Combine(root, "PasswordManagerLocal.Windows.EndpointRpc.Contracts.dll"), "EndpointRpcJsonContext");
 

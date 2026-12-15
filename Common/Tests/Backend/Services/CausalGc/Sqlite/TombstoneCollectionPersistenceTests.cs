@@ -13,7 +13,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;

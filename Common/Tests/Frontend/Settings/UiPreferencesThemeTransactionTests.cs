@@ -1,9 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.Theming;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 using PasswordManagerLocal.Common.Tests.Fakes;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Settings;

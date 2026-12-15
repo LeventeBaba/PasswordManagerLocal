@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Constants;
+using PasswordManagerLocal.Common.Core.Constants;
 using PasswordManagerLocal.Common.Frontend.Services;
 using ReactiveUI;
 using ReactiveUI.Primitives;

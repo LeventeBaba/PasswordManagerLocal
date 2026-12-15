@@ -11,8 +11,8 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Persistence.Migrations;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
 
 namespace PasswordManagerLocal.Common.Backend.Services;
 

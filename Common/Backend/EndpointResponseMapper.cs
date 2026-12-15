@@ -1,8 +1,8 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Responses;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 
 namespace PasswordManagerLocal.Common.Backend;
 

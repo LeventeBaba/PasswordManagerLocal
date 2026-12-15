@@ -1,9 +1,9 @@
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.Views;
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
 
 namespace PasswordManagerLocal.Common.Frontend;
 

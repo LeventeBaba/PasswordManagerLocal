@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Constants;
 using System.Data;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 

@@ -5,8 +5,8 @@ using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
 using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Models;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Models;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 

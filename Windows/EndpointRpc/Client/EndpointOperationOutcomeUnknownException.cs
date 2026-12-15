@@ -2,7 +2,7 @@ using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
 
-public sealed class EndpointOperationOutcomeUnknownException : Exception, PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints.IOperationOutcomeUnknown
+public sealed class EndpointOperationOutcomeUnknownException : Exception, PasswordManagerLocal.Common.Core.Abstractions.Endpoints.IOperationOutcomeUnknown
 {
     public EndpointOperationOutcomeUnknownException(
         EndpointOperationId operationId,

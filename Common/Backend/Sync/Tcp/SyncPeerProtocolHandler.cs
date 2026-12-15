@@ -26,7 +26,7 @@ using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Net;
 using System.Net.Sockets;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Sync.Tcp;
 
@@ -171,11 +171,11 @@ public sealed class SyncPeerProtocolHandler
             ack.UserControlOperationReceipts.AddRange(controlOperationReceipts);
             return ack;
         }
-        catch (PasswordManagerLocal.Common.Contracts.Exceptions.PendingSecurityOperationException)
+        catch (PasswordManagerLocal.Common.Core.Exceptions.PendingSecurityOperationException)
         {
             throw new SyncProtocolException(SyncProtocolStatusCode.Unavailable, "A pending security transition temporarily blocks ordinary synchronization.");
         }
-        catch (PasswordManagerLocal.Common.Contracts.Exceptions.StorageCapacityExceededException)
+        catch (PasswordManagerLocal.Common.Core.Exceptions.StorageCapacityExceededException)
         {
             throw new SyncProtocolException(SyncProtocolStatusCode.ResourceExhausted, "Local storage capacity is exhausted; the delta was not acknowledged.");
         }
@@ -277,7 +277,7 @@ public sealed class SyncPeerProtocolHandler
             if (remoteLink.IsDeleted || !remoteLink.IsSyncOn ||
                 !await localLinks.IsSyncOnAsync(remoteLink.UserId, ct)) continue;
             try { remoteLink.VerifyIntegrity(); }
-            catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Exceptions.InvalidDataIntegrityException) { continue; }
+            catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Core.Exceptions.InvalidDataIntegrityException) { continue; }
 
             foreach (var candidate in await links.ListByUserWithDevicesAsync(remoteLink.UserId, ct))
             {
@@ -287,7 +287,7 @@ public sealed class SyncPeerProtocolHandler
                     device.Id == remoteDeviceId || device.Id == identity.LocalDeviceId ||
                     !device.IsTrusted || device.IsBlocked || included.Contains(device.Id)) continue;
                 try { candidate.VerifyIntegrity(); device.VerifyIntegrity(); }
-                catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Contracts.Exceptions.InvalidDataIntegrityException) { continue; }
+                catch (Exception ex) when (ex is InvalidDataException or PasswordManagerLocal.Common.Core.Exceptions.InvalidDataIntegrityException) { continue; }
                 if (!endpoints.TryGetByFingerprint(device.TlsCertFingerprint, out var endpoint) || endpoint is null ||
                     !endpoints.IsRecentlyDiscovered(device.TlsCertFingerprint, TimeSpan.FromMinutes(2)) ||
                     !IsPrivateEndpoint(endpoint.Host, endpoint.Port)) continue;

@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Models.Preferences;
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Windows.Agent.Preferences;
 

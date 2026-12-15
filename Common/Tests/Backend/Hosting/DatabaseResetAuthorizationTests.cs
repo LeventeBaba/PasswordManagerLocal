@@ -11,10 +11,10 @@ using PasswordManagerLocal.Common.Backend;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Services.Devices;
-using PasswordManagerLocal.Common.Contracts.Models.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
-using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Models.Enrollment;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 

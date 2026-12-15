@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Serialization;

@@ -23,7 +23,7 @@ using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 using System.Net;
 using System.Net.Sockets;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Enrollment;

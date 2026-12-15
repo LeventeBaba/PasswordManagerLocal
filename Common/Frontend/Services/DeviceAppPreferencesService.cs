@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
 namespace PasswordManagerLocal.Common.Frontend.Services;
 

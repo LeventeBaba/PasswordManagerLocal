@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
-using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 using System.Text.Json;
 
 namespace PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;

@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Lifecycle;

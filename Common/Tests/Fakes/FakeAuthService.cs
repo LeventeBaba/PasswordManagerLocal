@@ -2,9 +2,9 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
-using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
-using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Responses;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes;
 

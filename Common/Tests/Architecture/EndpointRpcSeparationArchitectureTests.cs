@@ -18,18 +18,18 @@ public sealed class EndpointRpcSeparationArchitectureTests
         CollectionAssert.AreEquivalent(
             new[]
             {
-                "PasswordManagerLocal.Common.Contracts.csproj"
+                "PasswordManagerLocal.Common.Core.csproj"
             },
             contracts);
         CollectionAssert.Contains(client, "PasswordManagerLocal.Windows.EndpointRpc.Contracts.csproj");
-        CollectionAssert.Contains(client, "PasswordManagerLocal.Common.Contracts.csproj");
+        CollectionAssert.Contains(client, "PasswordManagerLocal.Common.Core.csproj");
         CollectionAssert.Contains(client, "PasswordManagerLocal.Windows.Ipc.csproj");
         CollectionAssert.DoesNotContain(client, "PasswordManagerLocal.Common.Backend.csproj");
         CollectionAssert.DoesNotContain(client, "PasswordManagerLocal.Windows.EndpointRpc.Server.csproj");
 
         CollectionAssert.Contains(server, "PasswordManagerLocal.Windows.EndpointRpc.Contracts.csproj");
         CollectionAssert.Contains(server, "PasswordManagerLocal.Common.Backend.csproj");
-        CollectionAssert.Contains(server, "PasswordManagerLocal.Common.Contracts.csproj");
+        CollectionAssert.Contains(server, "PasswordManagerLocal.Common.Core.csproj");
         CollectionAssert.Contains(server, "PasswordManagerLocal.Windows.Ipc.csproj");
         CollectionAssert.DoesNotContain(server, "PasswordManagerLocal.Windows.EndpointRpc.Client.csproj");
     }
@@ -44,7 +44,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
             .ToArray();
 
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Common.Frontend.csproj");
-        CollectionAssert.Contains(closure, "PasswordManagerLocal.Common.Contracts.csproj");
+        CollectionAssert.Contains(closure, "PasswordManagerLocal.Common.Core.csproj");
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Windows.EndpointRpc.Client.csproj");
         CollectionAssert.Contains(closure, "PasswordManagerLocal.Windows.EndpointRpc.Contracts.csproj");
         CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Common.Backend.csproj");

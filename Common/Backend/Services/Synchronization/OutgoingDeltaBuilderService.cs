@@ -161,7 +161,7 @@ public sealed class OutgoingDeltaBuilderService : IOutgoingDeltaBuilderService
         if (_criticalIngress?.IsSuspended(envelope.UserId) == true && envelope.OperationType is not
             (UserControlOperationType.DeviceRemoval or UserControlOperationType.AccountDeletion) &&
             !await _criticalIngress.CanApplyPredecessorAsync(envelope, ct))
-            throw new PasswordManagerLocal.Common.Contracts.Exceptions.PendingSecurityOperationException();
+            throw new PasswordManagerLocal.Common.Core.Exceptions.PendingSecurityOperationException();
         await _membershipAuthorization.VerifyControlAuthorAsync(envelope, ct);
 
         // A relay may have reconstructed public proof prefixes from retained Applied

@@ -7,7 +7,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
 

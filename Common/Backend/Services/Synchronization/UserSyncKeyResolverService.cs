@@ -6,7 +6,7 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using System.Security.Cryptography;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 

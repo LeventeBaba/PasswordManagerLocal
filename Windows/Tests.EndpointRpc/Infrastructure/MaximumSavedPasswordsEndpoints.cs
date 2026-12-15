@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Constants;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 

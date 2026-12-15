@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Security;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 using System.Security.Cryptography;
 using PasswordManagerLocal.Common.Backend.Utils;
 

@@ -56,7 +56,7 @@ public sealed class WindowsRuntimeOwnershipArchitectureTests
             .ToArray();
 
         Assert.IsTrue(references.Contains("PasswordManagerLocal.Common.Frontend"));
-        Assert.IsTrue(references.Contains("PasswordManagerLocal.Common.Contracts"));
+        Assert.IsTrue(references.Contains("PasswordManagerLocal.Common.Core"));
         Assert.IsTrue(references.Contains("PasswordManagerLocal.Windows.EndpointRpc.Client"));
         Assert.IsTrue(references.Contains("PasswordManagerLocal.Windows.Ipc"));
         Assert.IsFalse(references.Contains("PasswordManagerLocal.Windows.EndpointRpc.Server"));

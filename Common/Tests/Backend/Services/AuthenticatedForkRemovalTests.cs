@@ -15,7 +15,7 @@ using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -60,7 +60,7 @@ public sealed class AuthenticatedForkRemovalTests
             await Assert.ThrowsExactlyAsync<InvalidInputException>(() => source.Endpoints.DisconnectUserDeviceAsync(
                 token, faulty.Identity.LocalDeviceId, Encoding.UTF8.GetBytes("WrongPassword123!")));
             await Assert.ThrowsExactlyAsync<SyncStateUnavailableException>(() => source.Endpoints.AddNewPasswordAsync(token,
-                new PasswordManagerLocal.Common.Contracts.Requests.Passwords.NewPasswordRequest
+                new PasswordManagerLocal.Common.Core.Requests.Passwords.NewPasswordRequest
                 { Name = "must-not-be-saved", Password = Encoding.UTF8.GetBytes("blocked-edit") }));
             var removed = await source.Endpoints.DisconnectUserDeviceAsync(token, faulty.Identity.LocalDeviceId, Password());
             Assert.IsTrue(removed.OperationId.HasValue, "A successful device removal must create a signed control operation.");
@@ -145,7 +145,7 @@ public sealed class AuthenticatedForkRemovalTests
                     .Count(UserSyncFaultPolicy.IsTerminal));
                 Assert.IsNotNull(await scope.ServiceProvider.GetRequiredService<IUserControlOperationRepository>().GetByIdAsync(removalOperationId));
             }
-            await source.Endpoints.AddNewPasswordAsync(token, new PasswordManagerLocal.Common.Contracts.Requests.Passwords.NewPasswordRequest
+            await source.Endpoints.AddNewPasswordAsync(token, new PasswordManagerLocal.Common.Core.Requests.Passwords.NewPasswordRequest
             { Name = "post-removal", Password = Encoding.UTF8.GetBytes("preserved-after-removal") });
             UserSyncSnapshot nextPublication;
             using (var scope = source.Services.CreateScope())

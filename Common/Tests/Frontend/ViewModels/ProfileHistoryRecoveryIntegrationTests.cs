@@ -10,7 +10,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
 using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 

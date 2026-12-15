@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Requests.Tags;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 using ReactiveUI;
 using System.Collections.ObjectModel;
 using System.ComponentModel;

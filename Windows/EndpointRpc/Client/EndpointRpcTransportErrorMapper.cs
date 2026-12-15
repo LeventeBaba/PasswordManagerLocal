@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Common.Contracts.Models;
+using PasswordManagerLocal.Common.Core.Models;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
 

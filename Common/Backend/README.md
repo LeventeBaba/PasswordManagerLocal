@@ -1,6 +1,6 @@
 # Common.Backend
 
-Common.Backend implements the shared password manager backend for Windows and Android. It manages account and vault workflows, encrypted SQLite storage, device enrollment and synchronization, recovery, and the lifetime of backend workers. Platform-neutral request and response types live in [Common.Contracts](../Contracts/).
+Common.Backend implements the shared password manager backend for Windows and Android. It manages account and vault workflows, encrypted SQLite storage, device enrollment and synchronization, recovery, and the lifetime of backend workers. Platform-neutral request and response types live in [Common.Core](../Core/).
 
 Start with [Endpoints.cs](Endpoints.cs) for application operations. It implements the shared `IEndpoints` contract and opens an application service scope per operation. [Hosting](Hosting/) binds those calls to the current interactive session. Windows Agent RPC and Android runtime attachment code provide their platform-specific admission and transport.
 

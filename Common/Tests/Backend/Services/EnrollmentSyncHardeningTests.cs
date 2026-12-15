@@ -18,8 +18,8 @@ using PasswordManagerLocal.Common.Backend.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Services.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

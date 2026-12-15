@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 
 
 

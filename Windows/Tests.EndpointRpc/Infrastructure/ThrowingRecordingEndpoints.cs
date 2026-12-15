@@ -1,13 +1,13 @@
-using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
-using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
-using PasswordManagerLocal.Common.Contracts.Requests.Colors;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
-using PasswordManagerLocal.Common.Contracts.Requests.Tags;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Contracts.Responses.Devices;
-using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
+using PasswordManagerLocal.Common.Core.Responses;
+using PasswordManagerLocal.Common.Core.Responses.Devices;
+using PasswordManagerLocal.Common.Core.Responses.Enrollment;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 

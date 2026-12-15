@@ -1,11 +1,11 @@
-using PasswordManagerLocal.Common.Contracts.Models.Devices;
-using PasswordManagerLocal.Common.Contracts.Validation;
-using PasswordManagerLocal.Common.Contracts.Requests.Colors;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Contracts.Responses.Devices;
-using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
-using PasswordManagerLocal.Common.Contracts.Models;
+using PasswordManagerLocal.Common.Core.Models.Devices;
+using PasswordManagerLocal.Common.Core.Validation;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Responses;
+using PasswordManagerLocal.Common.Core.Responses.Devices;
+using PasswordManagerLocal.Common.Core.Responses.Enrollment;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Models;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
@@ -383,7 +383,7 @@ public sealed class EndpointRpcContractValidator
     private static bool Validate(RunSelfDiagnosticsAndRepairEndpointResponse value) => ValidSelfDiagnostics(value.Result);
     private static bool Validate(ConfirmSelfDiagnosticsRepairEndpointResponse value) => ValidSelfDiagnostics(value.Result);
     private static bool ValidRecoveryPlanId(string? value) => value is { Length: 64 } && value.All(Uri.IsHexDigit);
-    private static bool ValidSelfDiagnostics(PasswordManagerLocal.Common.Contracts.Responses.SelfDiagnosticsResultResponse? value) =>
+    private static bool ValidSelfDiagnostics(PasswordManagerLocal.Common.Core.Responses.SelfDiagnosticsResultResponse? value) =>
         value is not null && value.RepairedCount is >= 0 and <= 100_000 &&
         value.Findings is not null && value.Findings.Count <= 32 && value.Findings.All(code => ValidString(code, 1, 64)) &&
         value.RecoveryRisks is not null && value.RecoveryRisks.Count <= 16 && value.RecoveryRisks.All(code => ValidString(code, 1, 64)) &&

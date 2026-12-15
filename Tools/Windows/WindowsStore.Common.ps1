@@ -184,7 +184,7 @@ function Find-WindowsStoreInkscape {
 
 function Get-WindowsStorePorts {
     param([string]$RepositoryRoot)
-    $source = [IO.File]::ReadAllText((Join-Path $RepositoryRoot 'Common\Contracts\Sync\SyncProtocolDefaults.cs'))
+    $source = [IO.File]::ReadAllText((Join-Path $RepositoryRoot 'Common\Core\Constants\SyncProtocolDefaults.cs'))
     $ports = @{}
     foreach ($name in @('TcpPort', 'DiscoveryUdpPort')) {
         $match = [regex]::Match($source, '\bconst\s+int\s+' + $name + '\s*=\s*(\d+)\s*;')

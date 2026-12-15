@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
+using PasswordManagerLocal.Common.Core.Responses.Enrollment;
 
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;

@@ -13,7 +13,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Devices;

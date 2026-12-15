@@ -1,9 +1,9 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 using System.Reflection;
-using System.Xml.Linq;
+using PasswordManagerLocal.Common.Core.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 
@@ -49,32 +49,18 @@ public sealed class ApplicationPreferencesArchitectureTests
     }
 
     [TestMethod]
-    public void PreferencesInfrastructureReferencesOnlyContractsProject()
+    public void PreferenceModelAndStoreShareCoreAssembly()
     {
-        var references = TestRepository.ReadProjectReferences(Path.Combine(
-            TestRepository.Root, "Common", "Preferences", "PasswordManagerLocal.Common.Preferences.csproj"));
-
-        CollectionAssert.AreEqual(
-            new[] { @"..\Contracts\PasswordManagerLocal.Common.Contracts.csproj" },
-            references);
+        Assert.AreSame(typeof(ApplicationPreferences).Assembly, typeof(FileApplicationPreferencesStore).Assembly);
     }
 
 
     [TestMethod]
-    public void ContractsPreferenceBoundaryRemainsPlatformNeutral()
+    public void PreferenceModelsRemainPlatformNeutral()
     {
         var root = TestRepository.Root;
-        var contractsProjectPath = Path.Combine(
-            root,
-            "Common",
-            "Contracts",
-            "PasswordManagerLocal.Common.Contracts.csproj");
-        var project = XDocument.Load(contractsProjectPath);
-        Assert.AreEqual(0, project.Descendants("ProjectReference").Count());
-        Assert.AreEqual(0, project.Descendants("PackageReference").Count());
-
         var preferenceSources = Directory.EnumerateFiles(
-                Path.Combine(root, "Common", "Contracts", "Models", "Preferences"),
+                Path.Combine(root, "Common", "Core", "Models", "Preferences"),
                 "*.cs",
                 SearchOption.TopDirectoryOnly)
             .Select(File.ReadAllText);

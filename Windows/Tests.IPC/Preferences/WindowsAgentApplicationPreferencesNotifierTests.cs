@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 using PasswordManagerLocal.Windows.Frontend.Settings;
 using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 

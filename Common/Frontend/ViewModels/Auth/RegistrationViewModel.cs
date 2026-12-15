@@ -1,10 +1,10 @@
-using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Validation;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
-using PasswordManagerLocal.Common.Contracts.Requests.Colors;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Models;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Common.Core.Validation;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Models;
 using PasswordManagerLocal.Common.Frontend.Helpers;
 using PasswordManagerLocal.Common.Frontend.Security;
 using PasswordManagerLocal.Common.Frontend.Services;

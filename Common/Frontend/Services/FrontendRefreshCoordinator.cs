@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Frontend.Services;
 

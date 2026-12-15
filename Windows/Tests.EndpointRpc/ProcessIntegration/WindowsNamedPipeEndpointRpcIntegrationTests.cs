@@ -10,8 +10,8 @@ using PasswordManagerLocal.Windows.Ipc.Protocol;
 using PasswordManagerLocal.Windows.Ipc.Server;
 using PasswordManagerLocal.Windows.Ipc.Transport;
 using System.Diagnostics;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Models;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Models;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.ProcessIntegration;
 
@@ -46,7 +46,7 @@ public sealed class WindowsNamedPipeEndpointRpcIntegrationTests
             new EndpointRpcContractValidator());
 
         var blocked = proxy.LogoutAsync(EndpointRpcTestData.Token);
-        PasswordManagerLocal.Common.Contracts.Responses.Devices.LocalDeviceInfoResponse device;
+        PasswordManagerLocal.Common.Core.Responses.Devices.LocalDeviceInfoResponse device;
         try
         {
             await endpoints.LogoutStarted.WaitAsync(TimeSpan.FromSeconds(5));

@@ -9,10 +9,10 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using System.Security.Cryptography;
 using System.Text;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using static PasswordManagerLocal.Common.Contracts.Validation.DataValidation;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Responses;
+using static PasswordManagerLocal.Common.Core.Validation.DataValidation;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Accounts;
 

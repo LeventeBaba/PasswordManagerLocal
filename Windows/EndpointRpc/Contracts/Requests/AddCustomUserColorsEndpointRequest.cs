@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
 
 
 

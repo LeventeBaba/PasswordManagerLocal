@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
 namespace PasswordManagerLocal.Windows.Frontend.Settings;
 

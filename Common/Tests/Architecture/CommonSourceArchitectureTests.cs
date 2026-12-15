@@ -14,7 +14,7 @@ public sealed class CommonSourceArchitectureTests
 
     [TestMethod]
     [DataRow("Backend")]
-    [DataRow("Contracts")]
+    [DataRow("Core")]
     public void NamespacesFollowSourceFolders(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -43,7 +43,7 @@ public sealed class CommonSourceArchitectureTests
 
     [TestMethod]
     [DataRow("Backend")]
-    [DataRow("Contracts")]
+    [DataRow("Core")]
     public void SourceFilesDeclareOneMatchingType(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -71,7 +71,7 @@ public sealed class CommonSourceArchitectureTests
 
     [TestMethod]
     [DataRow("Backend")]
-    [DataRow("Contracts")]
+    [DataRow("Core")]
     public void SourceFoldersHaveAtLeastTwoProjectFiles(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -100,7 +100,7 @@ public sealed class CommonSourceArchitectureTests
 
     [TestMethod]
     [DataRow("Backend")]
-    [DataRow("Contracts")]
+    [DataRow("Core")]
     public void AdjacentMethodsAndConstructorsHaveTheRequiredBlankLines(string project)
     {
         var projectRoot = ProjectRoot(project);

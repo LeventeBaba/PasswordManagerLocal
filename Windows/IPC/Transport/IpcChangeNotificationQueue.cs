@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 
 namespace PasswordManagerLocal.Windows.Ipc.Transport;

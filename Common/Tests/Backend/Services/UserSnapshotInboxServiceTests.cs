@@ -40,7 +40,7 @@ public sealed class UserSnapshotInboxServiceTests
         var device = Guid.NewGuid(); var instance = Guid.NewGuid();
         var envelope = CreateSignedEnvelope(user, device, instance, 1, originKey, marker: 0x44);
         for (var attempt = 0; attempt < 3; attempt++)
-            await MSTestAssert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Exceptions.StorageCapacityExceededException>(() =>
+            await MSTestAssert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Core.Exceptions.StorageCapacityExceededException>(() =>
                 service.StoreAsync(envelope, Guid.NewGuid()));
         using var readback = database.OpenSession();
         MSTestAssert.IsNull(await new UserSyncSnapshotRepository(readback).GetAsync(user.UId, device, instance, user.KeyEpoch));

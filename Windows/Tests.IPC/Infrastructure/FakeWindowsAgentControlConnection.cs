@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 using System.Runtime.CompilerServices;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;

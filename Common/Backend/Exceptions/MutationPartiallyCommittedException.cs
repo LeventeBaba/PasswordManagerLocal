@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Common.Backend.Exceptions;
 

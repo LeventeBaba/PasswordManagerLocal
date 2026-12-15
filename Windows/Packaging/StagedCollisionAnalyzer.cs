@@ -92,8 +92,7 @@ public sealed class StagedCollisionAnalyzer
             fileName.Equals("Microsoft.VisualBasic.Core", StringComparison.Ordinal) ||
             fileName.Equals("netstandard", StringComparison.Ordinal) ||
             fileName.Equals("mscorlib", StringComparison.Ordinal) ||
-            fileName.Equals("PasswordManagerLocal.Common.Contracts", StringComparison.Ordinal) ||
-            fileName.Equals("PasswordManagerLocal.Common.Preferences", StringComparison.Ordinal) ||
+            fileName.Equals("PasswordManagerLocal.Common.Core", StringComparison.Ordinal) ||
             fileName.Equals("PasswordManagerLocal.Windows.EndpointRpc.Contracts", StringComparison.Ordinal) ||
             fileName.Equals("PasswordManagerLocal.Windows.Ipc", StringComparison.Ordinal))
         {

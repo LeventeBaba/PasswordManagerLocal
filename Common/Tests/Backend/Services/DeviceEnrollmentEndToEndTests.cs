@@ -12,9 +12,9 @@ using PasswordManagerLocal.Common.Backend.Utils;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Internal.Serialization;
-using PasswordManagerLocal.Common.Contracts.Requests.Colors;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
-using PasswordManagerLocal.Common.Contracts.Requests.Tags;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
 using static PasswordManagerLocal.Common.Tests.Backend.Services.EnrollmentIntegrationTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;

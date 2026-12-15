@@ -1,2 +1,2 @@
-global using PasswordManagerLocal.Common.Contracts.Constants;
-global using PasswordManagerLocal.Common.Contracts.Models.Security;
+global using PasswordManagerLocal.Common.Core.Constants;
+global using PasswordManagerLocal.Common.Core.Models.Security;

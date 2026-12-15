@@ -9,7 +9,7 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
-using static PasswordManagerLocal.Common.Contracts.Constants.DataLengthConstants;
+using static PasswordManagerLocal.Common.Core.Constants.DataLengthConstants;
 using System.Security.Cryptography;
 using System.Text.Json;
 using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;

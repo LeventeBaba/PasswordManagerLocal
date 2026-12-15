@@ -9,13 +9,13 @@ namespace PasswordManagerLocal.Common.Tests.Architecture;
 public sealed class RepositoryArchitectureGuardTests
 {
     [TestMethod]
-    public void ContractsRemainsPlatformIndependentAndDependencyFree()
+    public void CoreRemainsPlatformIndependentAndDependencyFree()
     {
         var projectPath = Path.Combine(
             TestRepository.Root,
             "Common",
-            "Contracts",
-            "PasswordManagerLocal.Common.Contracts.csproj");
+            "Core",
+            "PasswordManagerLocal.Common.Core.csproj");
         var project = XDocument.Load(projectPath);
 
         Assert.AreEqual("net10.0", Property(project, "TargetFramework"));

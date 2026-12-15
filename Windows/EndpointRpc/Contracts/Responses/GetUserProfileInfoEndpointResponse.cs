@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Core.Responses;
 
 
 

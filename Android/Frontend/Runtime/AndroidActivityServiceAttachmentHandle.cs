@@ -1,10 +1,10 @@
 using Android.Content;
 using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.Abstractions.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 
 namespace PasswordManagerLocal.Android.Frontend;
 

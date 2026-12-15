@@ -27,7 +27,7 @@ public sealed class RevocationReceiptServiceTests
         await using var connection = scenario.Db.Connections.CreateConnection();
         await connection.OpenAsync();
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection, "Revocation", 1);
-        await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Exceptions.StorageCapacityExceededException>(() =>
+        await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Core.Exceptions.StorageCapacityExceededException>(() =>
             scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
         await AssertDeletionRemainsPendingAsync(scenario);
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection,

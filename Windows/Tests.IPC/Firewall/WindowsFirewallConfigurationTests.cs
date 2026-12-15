@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Firewall;
-using PasswordManagerLocal.Common.Contracts.Constants;
+using PasswordManagerLocal.Common.Core.Constants;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Firewall;
 

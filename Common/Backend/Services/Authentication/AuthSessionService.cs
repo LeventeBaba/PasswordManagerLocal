@@ -10,9 +10,9 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Responses;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 
@@ -182,7 +182,7 @@ public sealed class AuthSessionService : IAuthSessionService, IAuthenticatedSess
                 {
                     throw;
                 }
-                catch (Exception ex) when (ex is PasswordManagerLocal.Common.Contracts.Exceptions.InvalidDataIntegrityException or
+                catch (Exception ex) when (ex is PasswordManagerLocal.Common.Core.Exceptions.InvalidDataIntegrityException or
                     InvalidDataException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
                 {
                     BackendDebugLog.Warning($"Session verification failed. User={user.UId}, Failure={ex.GetType().Name}.", category: "Authentication");

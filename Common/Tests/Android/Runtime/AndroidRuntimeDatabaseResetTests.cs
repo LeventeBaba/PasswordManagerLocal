@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Android.Runtime;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
 using static PasswordManagerLocal.Common.Tests.Android.Runtime.AndroidRuntimeServiceHostFixture;
 
 namespace PasswordManagerLocal.Common.Tests.Android.Runtime;

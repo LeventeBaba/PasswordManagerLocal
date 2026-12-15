@@ -7,7 +7,7 @@ using PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
 using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using System.Text.Json.Serialization.Metadata;
-using PasswordManagerLocal.Common.Contracts.Models;
+using PasswordManagerLocal.Common.Core.Models;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 

@@ -11,7 +11,7 @@ public interface IFrontendRefreshTarget
 
     Task<bool> RefreshPageAsync(
         FrontendRefreshPage page,
-        PasswordManagerLocal.Common.Contracts.Models.Notifications.FrontendChangeScope scopes,
+        PasswordManagerLocal.Common.Core.Models.Notifications.FrontendChangeScope scopes,
         Func<bool> isCurrent,
         CancellationToken cancellationToken);
 

@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
-using PasswordManagerLocal.Common.Contracts.Responses.Devices;
+using PasswordManagerLocal.Common.Core.Responses.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Devices;
 

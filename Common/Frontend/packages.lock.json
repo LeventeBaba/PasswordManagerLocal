@@ -206,14 +206,8 @@
           "Splat.Core": "22.0.1"
         }
       },
-      "passwordmanagerlocal.common.contracts": {
+      "passwordmanagerlocal.common.core": {
         "type": "Project"
-      },
-      "passwordmanagerlocal.common.preferences": {
-        "type": "Project",
-        "dependencies": {
-          "PasswordManagerLocal.Common.Contracts": "[1.1.0, )"
-        }
       },
       "SkiaSharp.NativeAssets.Win32": {
         "type": "CentralTransitive",

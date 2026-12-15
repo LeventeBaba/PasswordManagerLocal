@@ -3,10 +3,10 @@ using System.Threading.Channels;
 using System.Collections.Concurrent;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Notifications;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 using PasswordManagerLocal.Common.Frontend.Services;
 using PasswordManagerLocal.Common.Tests.Fakes;
 

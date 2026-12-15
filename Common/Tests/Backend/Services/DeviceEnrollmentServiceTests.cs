@@ -13,7 +13,7 @@ using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]

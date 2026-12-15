@@ -17,7 +17,7 @@ using PasswordManagerLocal.Common.Backend.Services.Recovery;
 using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Services.Vault;
 using PasswordManagerLocal.Common.Backend.Sync.Versioning;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]

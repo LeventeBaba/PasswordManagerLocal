@@ -7,12 +7,12 @@ using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Common.Contracts.Requests.Accounts;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Contracts.Responses.Devices;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
-using PasswordManagerLocal.Common.Contracts.Models.Security;
-using PasswordManagerLocal.Common.Contracts.Models;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Responses;
+using PasswordManagerLocal.Common.Core.Responses.Devices;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Models.Security;
+using PasswordManagerLocal.Common.Core.Models;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Validation;
 

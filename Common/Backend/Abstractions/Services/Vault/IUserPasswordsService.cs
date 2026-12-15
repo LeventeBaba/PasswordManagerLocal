@@ -1,5 +1,5 @@
-﻿using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
-using PasswordManagerLocal.Common.Contracts.Responses.Vault;
+﻿using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 
 
 

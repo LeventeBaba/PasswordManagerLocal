@@ -8,7 +8,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
@@ -190,7 +190,7 @@ public sealed class SyncRuntimeService : ISyncRuntimeService, ISyncRuntimeHealth
             }
             _running = false;
             _restartRequired |= _unsafeHealthDetected;
-            if (failure is InvalidDataException or PasswordManagerLocal.Common.Contracts.Exceptions.InvalidDataIntegrityException or
+            if (failure is InvalidDataException or PasswordManagerLocal.Common.Core.Exceptions.InvalidDataIntegrityException or
                 Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 11 or 26 })
             {
                 _eligibility = SyncRuntimeEligibilityReason.EvaluationFailed;

@@ -1,6 +1,6 @@
 using System.Threading.Channels;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
-using PasswordManagerLocal.Common.Contracts.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 
 namespace PasswordManagerLocal.Common.Backend.Notifications;
 

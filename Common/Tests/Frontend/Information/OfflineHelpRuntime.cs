@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Models.Runtime;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;
 

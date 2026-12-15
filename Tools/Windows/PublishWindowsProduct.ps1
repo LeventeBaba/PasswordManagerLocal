@@ -105,9 +105,8 @@ $frontendStageRequiredFiles = @(
     'PasswordManagerLocal.runtimeconfig.json',
     'Avalonia.Skia.dll',
     'Avalonia.Win32.dll',
-    'PasswordManagerLocal.Common.Contracts.dll',
+    'PasswordManagerLocal.Common.Core.dll',
     'PasswordManagerLocal.Common.Frontend.dll',
-    'PasswordManagerLocal.Common.Preferences.dll',
     'PasswordManagerLocal.Windows.EndpointRpc.Client.dll',
     'PasswordManagerLocal.Windows.EndpointRpc.Contracts.dll',
     'PasswordManagerLocal.Windows.Ipc.dll'

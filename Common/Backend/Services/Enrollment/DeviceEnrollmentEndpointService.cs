@@ -22,8 +22,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Devices;
-using PasswordManagerLocal.Common.Contracts.Responses.Enrollment;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
+using PasswordManagerLocal.Common.Core.Responses.Enrollment;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Enrollment;
 

@@ -8,8 +8,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using static PasswordManagerLocal.Common.Contracts.Validation.DataValidation;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using static PasswordManagerLocal.Common.Core.Validation.DataValidation;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Devices;
 

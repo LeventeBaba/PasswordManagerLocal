@@ -14,8 +14,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using System.Security.Cryptography;
 using System.Text;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 
@@ -100,7 +100,7 @@ public sealed class UserLoginService : IUserLoginService
             return await ResolveAndLoginAsync(request, DerivePasswordKey, ct);
         }
         catch (Exception ex) when (ex is UserNotFoundException or UnauthorizedAccessException or
-            PasswordManagerLocal.Common.Contracts.Exceptions.PendingSecurityOperationException)
+            PasswordManagerLocal.Common.Core.Exceptions.PendingSecurityOperationException)
         {
             ct.ThrowIfCancellationRequested();
             if (!passwordDerivationStarted)

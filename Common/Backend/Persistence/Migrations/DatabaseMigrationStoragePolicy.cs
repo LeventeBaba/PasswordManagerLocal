@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Constants;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence.Migrations;
 

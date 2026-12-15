@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
-using PasswordManagerLocal.Common.Contracts.Constants;
+using PasswordManagerLocal.Common.Core.Constants;
 
 namespace PasswordManagerLocal.Windows.Frontend.Installation;
 

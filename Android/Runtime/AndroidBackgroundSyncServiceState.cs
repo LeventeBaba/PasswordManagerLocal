@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
 
 namespace PasswordManagerLocal.Android.Runtime;
 

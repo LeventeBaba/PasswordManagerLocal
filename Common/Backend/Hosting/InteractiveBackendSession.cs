@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Common.Backend.Hosting;
 

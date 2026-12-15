@@ -13,7 +13,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using System.Security.Cryptography;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Authentication;
 
@@ -106,7 +106,7 @@ public class RememberMeService : IRememberMeService
             if (_ingress?.IsSuspended(user.UId) == true) continue;
             Guid? token;
             try { token = await TryInitializeRememberedUserAsync(user, ct); }
-            catch (PasswordManagerLocal.Common.Contracts.Exceptions.PendingSecurityOperationException) { continue; }
+            catch (PasswordManagerLocal.Common.Core.Exceptions.PendingSecurityOperationException) { continue; }
             if (token is not null)
                 initializedTokens.Add(token.Value);
         }

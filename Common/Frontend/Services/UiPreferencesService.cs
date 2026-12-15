@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Common.Contracts.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.Theming;
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Common.Frontend.Services;
 

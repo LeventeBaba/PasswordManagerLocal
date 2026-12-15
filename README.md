@@ -72,7 +72,7 @@ Run the publisher from the repository root on Windows. Store identity configurat
 | --- | --- |
 | [`Common/Frontend`](Common/Frontend) | Shared Avalonia views, view models, themes, and localization. |
 | [`Common/Backend`](Common/Backend) | Vault persistence, account and device lifecycle, encryption, and synchronization. |
-| [`Common/Contracts`](Common/Contracts) and [`Common/Preferences`](Common/Preferences) | Shared interfaces and data types, plus local app preference storage. |
+| [`Common/Core`](Common/Core) | Shared interfaces and data types, plus local app preference storage. |
 | [`Windows`](Windows) | Windows frontend, background Agent, named-pipe communication, and packaging. |
 | [`Android`](Android) | Android activity, background service, and platform integration. |
 | [`Common/Tests`](Common/Tests) and [`Common/Profiling`](Common/Profiling) | Shared test suite and repeatable backend profiling workloads. |

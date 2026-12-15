@@ -19,7 +19,7 @@ using PasswordManagerLocal.Common.Backend.Services.Accounts;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Security.Cryptography;
 using System.Text.Json;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Synchronization;
 

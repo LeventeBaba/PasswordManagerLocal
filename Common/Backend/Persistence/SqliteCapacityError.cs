@@ -1,5 +1,5 @@
 using Microsoft.Data.Sqlite;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 

@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;

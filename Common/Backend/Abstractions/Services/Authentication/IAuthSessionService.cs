@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Core.Responses;
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 

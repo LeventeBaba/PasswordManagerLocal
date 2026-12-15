@@ -6,11 +6,11 @@ using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Services.Vault;
 using System.Security.Cryptography;
 using System.Text;
-using PasswordManagerLocal.Common.Contracts.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Passwords;
-using PasswordManagerLocal.Common.Contracts.Exceptions.Tags;
-using PasswordManagerLocal.Common.Contracts.Requests.Passwords;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Passwords;
+using PasswordManagerLocal.Common.Core.Exceptions.Tags;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

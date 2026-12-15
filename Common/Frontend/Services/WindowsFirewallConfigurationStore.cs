@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Constants;
+using PasswordManagerLocal.Common.Core.Constants;
 using System.Text;
 using System.Text.Json;
 

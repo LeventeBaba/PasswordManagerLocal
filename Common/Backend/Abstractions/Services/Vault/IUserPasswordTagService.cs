@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Requests.Tags;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
 
 
 

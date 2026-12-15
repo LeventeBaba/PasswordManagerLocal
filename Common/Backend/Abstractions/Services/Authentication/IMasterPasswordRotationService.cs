@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
 
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
