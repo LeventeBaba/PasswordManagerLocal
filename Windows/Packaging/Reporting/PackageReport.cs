@@ -1,4 +1,6 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Analysis;
+
+namespace PasswordManagerLocal.Windows.Packaging.Reporting;
 
 public sealed record PackageReport(
     string SchemaVersion,

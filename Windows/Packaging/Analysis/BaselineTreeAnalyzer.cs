@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Analysis;
 
 internal static class BaselineTreeAnalyzer
 {

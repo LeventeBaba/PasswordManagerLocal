@@ -1,12 +1,26 @@
-# Microsoft Store publishing (MSIX)
+# Windows.MicrosoftStore
 
-Run from the repository root on Windows x64:
+Windows.MicrosoftStore contains the tracked inputs used by the Windows publisher to create the x64 and ARM64 MSIX packages. The publisher combines these inputs with the product output and the selected Store or local test identity.
+
+## Where to look
+
+| File | Responsibility |
+| --- | --- |
+| [AppxManifest.template.xml](AppxManifest.template.xml) | Manifest template populated with package identity, version, architecture, and generated assets. |
+| [StoreProduct.json](StoreProduct.json) | Product key, display name, and description for the active product. |
+| [StoreIdentity.example.json](StoreIdentity.example.json) | Template for the machine-local Partner Center package identity file. |
+
+The [Windows Store publisher helpers](../../Tools/Windows/WindowsStore.Common.ps1) load the product configuration and populate the manifest.
+
+## Publishing
+
+Run the Store publisher from the repository root on Windows x64.
 
 ```powershell
 .\publish.cmd -M
 ```
 
-This builds the unified Windows Native AOT product for x64 and ARM64 and generates a separate MSIX for each architecture. Submit both packages to the same Partner Center listing. For Windows x64 ZIP and MSI publishing, use `-W`.
+This builds the unified Windows Native AOT product for x64 and ARM64 and generates a separate MSIX for each architecture. Submit both packages to the same Partner Center listing. For Windows x64 ZIP and MSI output, see the [desktop publishing modes](../Packaging/README.md#publish-modes-and-outputs).
 
 ## Build an MSIX before reserving a Store product
 
@@ -22,7 +36,7 @@ The test package family is stable for the current product key. Windows shows the
 
 ## Product and Store identity
 
-[StoreProduct.json](../Windows/MicrosoftStore/StoreProduct.json) is committed with the source. It defines a stable `ProductKey`, the Store display name and the package description. The main branch uses `PasswordManagerLocal` and **Password Manager Local**.
+[StoreProduct.json](StoreProduct.json) is committed with the source. It defines a stable `ProductKey`, the Store display name and the package description. The main branch uses `PasswordManagerLocal` and **Password Manager Local**.
 
 The local identity file belongs to this product. Reserve the corresponding app in Partner Center and copy the values from **Product management → Product identity**:
 
@@ -34,7 +48,7 @@ The local identity file belongs to this product. Reserve the corresponding app i
 
 `Publisher` is the certificate subject shown by Partner Center. The three fields are package metadata that ships in the manifest. Keep them in an ignored file by repository convention. Keep signing keys, password-protected key files, their passwords, and Partner Center credentials out of Git.
 
-On the first invocation, `publish -M` creates `Windows/MicrosoftStore/StoreIdentity.PasswordManagerLocal.local.json` from [StoreIdentity.example.json](../Windows/MicrosoftStore/StoreIdentity.example.json) and stops before invoking .NET or deleting output. The template fills in `ProductKey` and leaves the three Partner Center fields empty. Fill them in once the full app has been reserved. Copy the exact values, omitting any whitespace added by formatting around them.
+On the first invocation, `publish -M` creates `Windows/MicrosoftStore/StoreIdentity.PasswordManagerLocal.local.json` from [StoreIdentity.example.json](StoreIdentity.example.json) and stops before invoking .NET or deleting output. The template fills in `ProductKey` and leaves the three Partner Center fields empty. Fill them in once the full app has been reserved. Copy the exact values, omitting any whitespace added by formatting around them.
 
 To select a JSON file outside the repository, pass its path explicitly:
 
@@ -140,7 +154,7 @@ The signing helper creates a `.test-signed.msix` copy. Keep the original unsigne
 
 ## Validation before submitting
 
-1. On Windows, [build the solution and run its tests](INDEX.md#build-and-test), including the IPC and Endpoint RPC suites.
+1. On Windows, [build the solution and run its tests](../../Docs/INDEX.md#build-and-test), including the IPC and Endpoint RPC suites.
 2. Run `publish -M -StoreTest` to validate packaging before reserving the app. Resolve any AOT or Windows projection diagnostics.
 3. Install a test-signed MSIX on clean Windows without developer runtimes. Check native DLL dependencies, profile creation, DPAPI persistence, tray and IPC.
 4. Enable/disable background sync, sign out/in, and test Windows Startup user/policy states.

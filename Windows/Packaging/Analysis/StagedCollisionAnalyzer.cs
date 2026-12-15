@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using PasswordManagerLocal.Windows.Packaging.Merging;
 
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Analysis;
 
 public sealed class StagedCollisionAnalyzer
 {
@@ -53,6 +54,7 @@ public sealed class StagedCollisionAnalyzer
             CopyUsedAssemblies: copyUsedAssemblies);
     }
 
+
     public StagedCollisionAnalysis AnalyzeAndWrite(
         string frontendDirectory,
         string agentDirectory,
@@ -78,6 +80,7 @@ public sealed class StagedCollisionAnalyzer
         return analysis;
     }
 
+
     private static string? GetCopyUsedAssemblyName(string relativePath)
     {
         if (!Path.GetExtension(relativePath).Equals(".dll", StringComparison.OrdinalIgnoreCase))
@@ -102,9 +105,10 @@ public sealed class StagedCollisionAnalyzer
         return null;
     }
 
-    private static Dictionary<string, InventoryFile> Inventory(string root, string scope)
+
+    private static Dictionary<string, StagedInventoryFile> Inventory(string root, string scope)
     {
-        var files = new Dictionary<string, InventoryFile>(WindowsPathComparer);
+        var files = new Dictionary<string, StagedInventoryFile>(WindowsPathComparer);
         foreach (var path in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
                      .OrderBy(static value => value, StringComparer.Ordinal))
         {
@@ -126,7 +130,7 @@ public sealed class StagedCollisionAnalyzer
             }
 
             var bytes = File.ReadAllBytes(path);
-            files.Add(relativePath, new InventoryFile(
+            files.Add(relativePath, new StagedInventoryFile(
                 RelativePath: relativePath,
                 Length: bytes.LongLength,
                 Sha256: Convert.ToHexString(SHA256.HashData(bytes))));
@@ -163,6 +167,7 @@ public sealed class StagedCollisionAnalyzer
         }
     }
 
+
     private static string NormalizeDirectory(string path, string parameterName)
     {
         if (string.IsNullOrWhiteSpace(path))
@@ -173,6 +178,7 @@ public sealed class StagedCollisionAnalyzer
         return Path.TrimEndingDirectorySeparator(fullPath);
     }
 
+
     private static void WriteJson(string path, StagedCollisionAnalysis analysis)
     {
         var fullPath = Path.GetFullPath(path);
@@ -181,12 +187,11 @@ public sealed class StagedCollisionAnalyzer
         File.WriteAllText(fullPath, JsonSerializer.Serialize(analysis, options));
     }
 
+
     private static void WriteAssemblyList(string path, IReadOnlyList<string> assemblies)
     {
         var fullPath = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         File.WriteAllLines(fullPath, assemblies);
     }
-
-    private sealed record InventoryFile(string RelativePath, long Length, string Sha256);
 }

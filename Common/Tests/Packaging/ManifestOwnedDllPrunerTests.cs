@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Manifests;
 
 namespace PasswordManagerLocal.Common.Tests.Packaging;
 

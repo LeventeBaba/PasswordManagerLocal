@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
+using PasswordManagerLocal.Windows.Packaging.Reporting;
 
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Merging;
 
 public sealed class DeterministicDirectoryMerger
 {
@@ -104,9 +105,10 @@ public sealed class DeterministicDirectoryMerger
         return new MergeResult(orderedEntries, summary);
     }
 
-    private static Dictionary<string, InventoryFile> Inventory(string root, string scope)
+
+    private static Dictionary<string, MergeInventoryFile> Inventory(string root, string scope)
     {
-        var result = new Dictionary<string, InventoryFile>(WindowsPathComparer);
+        var result = new Dictionary<string, MergeInventoryFile>(WindowsPathComparer);
         var files = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
             .OrderBy(static path => path, StringComparer.Ordinal)
             .ToArray();
@@ -115,7 +117,7 @@ public sealed class DeterministicDirectoryMerger
         {
             RejectReparsePoint(root, absolutePath);
             var relativePath = NormalizeRelativePath(root, absolutePath);
-            var item = new InventoryFile(relativePath, absolutePath, new FileInfo(absolutePath).Length);
+            var item = new MergeInventoryFile(relativePath, absolutePath, new FileInfo(absolutePath).Length);
             if (result.TryGetValue(relativePath, out var existing))
             {
                 throw new PackagingCollisionException(
@@ -134,6 +136,7 @@ public sealed class DeterministicDirectoryMerger
         return result;
     }
 
+
     private static string NormalizeDirectory(string path, string parameterName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path, parameterName);
@@ -144,6 +147,7 @@ public sealed class DeterministicDirectoryMerger
             throw new InvalidOperationException($"A staging root cannot be a reparse point: {fullPath}");
         return Path.TrimEndingDirectorySeparator(fullPath);
     }
+
 
     private static string NormalizeRelativePath(string root, string absolutePath)
     {
@@ -164,6 +168,7 @@ public sealed class DeterministicDirectoryMerger
         return relative;
     }
 
+
     private static void EnsureDistinctRoots(string frontendRoot, string agentRoot, string outputRoot)
     {
         if (PathsOverlap(frontendRoot, agentRoot) ||
@@ -175,6 +180,7 @@ public sealed class DeterministicDirectoryMerger
         }
     }
 
+
     private static bool PathsOverlap(string left, string right)
     {
         var leftWithSeparator = Path.TrimEndingDirectorySeparator(Path.GetFullPath(left)) + Path.DirectorySeparatorChar;
@@ -182,6 +188,7 @@ public sealed class DeterministicDirectoryMerger
         return leftWithSeparator.StartsWith(rightWithSeparator, StringComparison.OrdinalIgnoreCase) ||
                rightWithSeparator.StartsWith(leftWithSeparator, StringComparison.OrdinalIgnoreCase);
     }
+
 
     private static void RecreateDirectory(string path)
     {
@@ -194,7 +201,8 @@ public sealed class DeterministicDirectoryMerger
         Directory.CreateDirectory(path);
     }
 
-    private static void Copy(InventoryFile source, string outputRoot)
+
+    private static void Copy(MergeInventoryFile source, string outputRoot)
     {
         var relativeForPlatform = source.RelativePath.Replace('/', Path.DirectorySeparatorChar);
         var destination = Path.GetFullPath(Path.Combine(outputRoot, relativeForPlatform));
@@ -206,10 +214,11 @@ public sealed class DeterministicDirectoryMerger
         File.Copy(source.AbsolutePath, destination, overwrite: false);
     }
 
+
     private static PackagingCollisionException CreateCollision(
         string reason,
-        InventoryFile frontend,
-        InventoryFile agent)
+        MergeInventoryFile frontend,
+        MergeInventoryFile agent)
     {
         return new PackagingCollisionException(
             $"Windows packaging failed because {reason}. " +
@@ -218,6 +227,7 @@ public sealed class DeterministicDirectoryMerger
             $"Agent size: {agent.Length}; Agent SHA-256: {agent.GetSha256()}; " +
             $"frontend source: {frontend.AbsolutePath}; Agent source: {agent.AbsolutePath}.");
     }
+
 
     private static void RejectReparsePoint(string root, string file)
     {
@@ -240,6 +250,7 @@ public sealed class DeterministicDirectoryMerger
             current = current.Parent;
         }
     }
+
 
     private static void VerifyFilesystemMatchesReport(
         string outputRoot,
@@ -268,27 +279,10 @@ public sealed class DeterministicDirectoryMerger
         }
     }
 
+
     internal static string ComputeSha256(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         return Convert.ToHexString(SHA256.HashData(stream));
-    }
-
-    private sealed class InventoryFile
-    {
-        private string? _sha256;
-
-        public InventoryFile(string relativePath, string absolutePath, long length)
-        {
-            RelativePath = relativePath;
-            AbsolutePath = absolutePath;
-            Length = length;
-        }
-
-        public string RelativePath { get; }
-        public string AbsolutePath { get; }
-        public long Length { get; }
-
-        public string GetSha256() => _sha256 ??= ComputeSha256(AbsolutePath);
     }
 }

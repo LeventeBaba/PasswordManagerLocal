@@ -58,6 +58,9 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Profiling")]
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
+    [DataRow("Windows/Packaging")]
+    [DataRow("Windows/Installer")]
+    [DataRow("Windows/MicrosoftStore")]
     public void SourceFilesDeclareOneMatchingType(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -90,12 +93,16 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Tests")]
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
+    [DataRow("Windows/Packaging")]
+    [DataRow("Windows/Installer")]
+    [DataRow("Windows/MicrosoftStore")]
     public void SourceFoldersHaveAtLeastTwoProjectFiles(string project)
     {
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         var isTestProject = project == "Common/Tests";
-        var includeAllProjectAssets = isTestProject || project is "Common/Frontend" or "Windows/IPC" ||
+        var includeAllProjectAssets = isTestProject ||
+            project is "Common/Frontend" or "Windows/IPC" or "Windows/Packaging" or "Windows/Installer" or "Windows/MicrosoftStore" ||
             project.StartsWith("Android/", StringComparison.Ordinal);
         var files = isTestProject
             ? TestRepository.EnumerateRepositoryFiles(projectRoot, "*")
@@ -131,6 +138,9 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Profiling")]
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
+    [DataRow("Windows/Packaging")]
+    [DataRow("Windows/Installer")]
+    [DataRow("Windows/MicrosoftStore")]
     public void AdjacentMethodsAndConstructorsHaveTheRequiredBlankLines(string project)
     {
         var projectRoot = ProjectRoot(project);

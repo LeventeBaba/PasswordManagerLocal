@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Analysis;
 
 public sealed record BaselineAnalysis(
     long? TotalProductBytes,

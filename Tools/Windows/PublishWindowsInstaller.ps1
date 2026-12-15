@@ -65,7 +65,7 @@ Push-Location -LiteralPath $RepositoryRoot
 try {
     & dotnet @buildArguments
     if ($LASTEXITCODE -ne 0) {
-        throw "MSI build failed with exit code $LASTEXITCODE. See '$binaryLog' and Docs\WINDOWS_INSTALLER.md for WiX setup."
+        throw "MSI build failed with exit code $LASTEXITCODE. See '$binaryLog' and Windows\Installer\README.md for WiX setup."
     }
 }
 finally {

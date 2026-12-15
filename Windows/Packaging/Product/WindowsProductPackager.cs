@@ -1,4 +1,8 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Analysis;
+using PasswordManagerLocal.Windows.Packaging.Merging;
+using PasswordManagerLocal.Windows.Packaging.Reporting;
+
+namespace PasswordManagerLocal.Windows.Packaging.Product;
 
 public sealed class WindowsProductPackager
 {
@@ -12,6 +16,9 @@ public sealed class WindowsProductPackager
         _validator = validator ?? new WindowsProductValidator();
         _merger = merger ?? new DeterministicDirectoryMerger();
     }
+
+
+
 
     public PackageReport Package(PackageOptions options)
     {
@@ -40,6 +47,7 @@ public sealed class WindowsProductPackager
         PackageReportWriter.Write(report, options.ReportDirectory);
         return report;
     }
+
 
     private static bool PathsOverlap(string left, string right)
     {

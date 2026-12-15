@@ -77,4 +77,4 @@ Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert |
 
 Managed builds sign app-owned executables and managed assemblies; Native AOT signs the unified executable. Third-party signatures remain intact. The signed product feeds ZIP/MSI packaging; the MSI is signed after its language transform is embedded. Signing failure stops publication.
 
-`reports\windows-signing-report.json` records signing mode and verified product signatures. [Windows publishing](WINDOWS_INSTALLER.md#publish-modes-and-outputs) defines output locations and installer behavior.
+`reports\windows-signing-report.json` records signing mode and verified product signatures. See the [Windows publishing output layout](../Windows/Packaging/README.md#publish-modes-and-outputs) and [MSI diagnostics](../Windows/Installer/README.md#diagnostics).

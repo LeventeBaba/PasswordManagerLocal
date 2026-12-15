@@ -76,11 +76,11 @@ foreach ($architecture in @('x64', 'arm64')) {
     if ($StoreTest) {
         Write-Host "Local test MSIX: $finalPackage"
         Write-Host "Test publisher: $($identity.Publisher)"
-        Write-Host 'This identity is for local testing only. Follow Docs\MICROSOFT_STORE.md to sign and install the package on a test PC.'
+        Write-Host 'This identity is for local testing only. Follow Windows\MicrosoftStore\README.md to sign and install the package on a test PC.'
     }
     else {
         Write-Host "Microsoft Store MSIX: $finalPackage"
-        Write-Host 'The Store submission package is unsigned. Use a separate signed copy for local installation. See Docs\MICROSOFT_STORE.md.'
+        Write-Host 'The Store submission package is unsigned. Use a separate signed copy for local installation. See Windows\MicrosoftStore\README.md.'
     }
     Write-Host "Reports: $reports"
 }

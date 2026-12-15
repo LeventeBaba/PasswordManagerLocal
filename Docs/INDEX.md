@@ -11,6 +11,7 @@
 | [Common.Profiling project guide](../Common/Profiling/README.md) | Backend inventory workloads, synthetic fixtures, and result reporting |
 | [Common.Frontend project guide](../Common/Frontend/README.md) | Shared Avalonia UI, view models, and frontend services |
 | [Windows IPC project guide](../Windows/IPC/README.md) | Named-pipe transport, control messages, and Windows process coordination |
+| Windows project guides for [Packaging](../Windows/Packaging/README.md), [Installer](../Windows/Installer/README.md), and [Microsoft Store](../Windows/MicrosoftStore/README.md) | Windows product layout, WiX installer, and Store package inputs |
 | [Application architecture](Architecture/APPLICATION.md) | Project boundaries, backend ownership, Windows IPC, Android service hosting, persistence, and frontend state |
 | [Synchronization](Architecture/SYNCHRONIZATION.md) | Eligibility, runtime supervision, discovery, transport, snapshot relay/merge, and causal tombstone collection |
 | [Account and device lifecycle](Architecture/ACCOUNT_LIFECYCLE.md) | Enrollment, removal, key rotation, login projection, account deletion, and authenticated revocation delivery |
@@ -22,7 +23,7 @@
 
 The full solution targets .NET 10 and includes Windows and Android projects. [global.json](../global.json) selects SDK 10.0.100 with `major` roll-forward; a newer installed SDK can be selected when the requested SDK range is unavailable. Android builds require compatible Android workloads. [Directory.Packages.props](../Directory.Packages.props) owns NuGet versions; project references omit inline package versions.
 
-Commands below use PowerShell from the repository root on Windows. [Windows prerequisites](WINDOWS_INSTALLER.md#build-prerequisites) cover icon rendering, packaging, and Native AOT tooling.
+Commands below use PowerShell from the repository root on Windows. [Windows prerequisites](../Windows/Packaging/README.md#build-prerequisites) cover icon rendering, packaging, and Native AOT tooling.
 
 ```powershell
 dotnet restore .\PasswordManagerLocal.sln
@@ -38,8 +39,8 @@ dotnet test .\PasswordManagerLocal.sln -c Debug --no-build --no-restore --filter
 
 | Document | Scope |
 | --- | --- |
-| [Windows publishing and installer](WINDOWS_INSTALLER.md) | Managed/ReadyToRun/Native AOT output, SVG-derived branding, MSI integration, upgrades, uninstall, and diagnostics |
-| [Microsoft Store / MSIX](MICROSOFT_STORE.md) | `publish -M`, package identity and behavior, local test signing, and validation. |
+| [Windows publishing](../Windows/Packaging/README.md#publish-modes-and-outputs) and [installer](../Windows/Installer/README.md#installation-and-upgrades) | Managed, ReadyToRun, and Native AOT output, SVG-derived branding, MSI integration, upgrades, uninstall, and diagnostics |
+| [Microsoft Store / MSIX](../Windows/MicrosoftStore/README.md) | `publish -M`, package identity and behavior, local test signing, and validation. |
 | [Release signing](RELEASE_SIGNING.md) | Android APK/App Bundle signing and optional Windows Authenticode |
 | [Third-party notices](THIRD_PARTY_NOTICES.md) | Dependency attribution shipped with the Windows installer |
 

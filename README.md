@@ -38,7 +38,7 @@ dotnet test Common/Tests/PasswordManagerLocal.Common.Tests.csproj -c Release
 
 ### Windows development build
 
-Install Inkscape 1.4 or newer for icon generation. Build the Windows frontend and its dependencies from PowerShell. For a runnable ZIP or MSI with the UI and background Agent together, use the publishing command below. [Windows build prerequisites](Docs/WINDOWS_INSTALLER.md#build-prerequisites)
+Install Inkscape 1.4 or newer for icon generation. Build the Windows frontend and its dependencies from PowerShell. For a runnable ZIP or MSI with the UI and background Agent together, use the publishing command below. [Windows build prerequisites](Windows/Packaging/README.md#build-prerequisites)
 
 ```powershell
 dotnet build .\Windows\Frontend\PasswordManagerLocal.Windows.Frontend.csproj -c Debug
@@ -61,8 +61,8 @@ Run the publisher from the repository root on Windows. Store identity configurat
 
 | Package | Command | Setup |
 | --- | --- | --- |
-| Windows x64 ZIP and MSI | `publish.cmd -W` | [Windows publishing](Docs/WINDOWS_INSTALLER.md) |
-| Microsoft Store MSIX for x64 and ARM64 | `publish.cmd -M` | [Microsoft Store packaging](Docs/MICROSOFT_STORE.md) |
+| Windows x64 ZIP and MSI | `publish.cmd -W` | [Windows publishing](Windows/Packaging/README.md#publish-modes-and-outputs) and [MSI setup](Windows/Installer/README.md) |
+| Microsoft Store MSIX for x64 and ARM64 | `publish.cmd -M` | [Microsoft Store packaging](Windows/MicrosoftStore/README.md) |
 | Android ARM64 APK | `publish.cmd -A` | [Android APK signing](Docs/RELEASE_SIGNING.md#android-apk-output) |
 | Google Play App Bundle | `publish.cmd -G` | [Bundle signing](Docs/RELEASE_SIGNING.md#google-play-app-bundle) |
 

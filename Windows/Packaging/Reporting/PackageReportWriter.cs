@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Reporting;
 
 internal static class PackageReportWriter
 {
@@ -23,6 +23,7 @@ internal static class PackageReportWriter
         File.WriteAllText(Path.Combine(root, "packaging-report.json"), json + "\n", new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(root, "packaging-report.txt"), CreateTextReport(report), new UTF8Encoding(false));
     }
+
 
     private static string CreateTextReport(PackageReport report)
     {
@@ -76,6 +77,7 @@ internal static class PackageReportWriter
         return builder.ToString().Replace("\r\n", "\n", StringComparison.Ordinal);
     }
 
+
     private static void AppendLargest(
         StringBuilder builder,
         string title,
@@ -94,8 +96,10 @@ internal static class PackageReportWriter
         }
     }
 
+
     private static string FormatNullable(long? value) =>
         value.HasValue ? $"{FormatBytes(value.Value)} ({value.Value} bytes)" : "not available";
+
 
     private static string FormatBytes(long value)
     {

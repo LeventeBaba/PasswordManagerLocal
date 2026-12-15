@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Product;
 
 public sealed record PackageOptions(
     string FrontendDirectory,

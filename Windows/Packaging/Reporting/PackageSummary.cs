@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Reporting;
 
 public sealed record PackageSummary(
     int FrontendStagedFiles,

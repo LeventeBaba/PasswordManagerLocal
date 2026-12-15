@@ -115,6 +115,7 @@ public sealed class RepositoryArchitectureGuardTests
         var projectRoots = repositoryFiles
             .Where(path => Path.GetExtension(path).EndsWith("proj", StringComparison.OrdinalIgnoreCase))
             .Select(path => Path.GetDirectoryName(path)!)
+            .Append(Path.Combine(root, "Windows", "MicrosoftStore"))
             .Append(root)
             .ToHashSet(StringComparer.Ordinal);
 

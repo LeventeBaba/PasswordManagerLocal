@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Manifests;
 
 internal static class DependencyManifestAssetInventory
 {
@@ -24,6 +24,7 @@ internal static class DependencyManifestAssetInventory
         }
         return owned;
     }
+
 
     private static void AddManifestAssets(string manifestPath, ISet<string> owned)
     {

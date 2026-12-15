@@ -32,6 +32,7 @@ $repositoryFiles = @(Get-ChildItem -LiteralPath $repositoryRoot -Recurse -File -
 
 $projectRoots = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 [void]$projectRoots.Add($repositoryRoot)
+[void]$projectRoots.Add([IO.Path]::Combine($repositoryRoot, "Windows", "MicrosoftStore"))
 foreach ($file in $repositoryFiles) {
     if ($file.Extension.EndsWith('proj', [StringComparison]::OrdinalIgnoreCase)) {
         [void]$projectRoots.Add($file.DirectoryName)

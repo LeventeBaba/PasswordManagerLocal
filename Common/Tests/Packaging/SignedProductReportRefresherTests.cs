@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Merging;
+using PasswordManagerLocal.Windows.Packaging.Reporting;
 using System.Security.Cryptography;
 
 namespace PasswordManagerLocal.Common.Tests.Packaging;

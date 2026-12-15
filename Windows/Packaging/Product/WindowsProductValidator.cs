@@ -1,7 +1,9 @@
 using System.Text;
 using System.Text.Json;
+using PasswordManagerLocal.Windows.Packaging.Manifests;
+using PasswordManagerLocal.Windows.Packaging.Reporting;
 
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Product;
 
 public sealed class WindowsProductValidator
 {
@@ -99,6 +101,7 @@ public sealed class WindowsProductValidator
         AssertExcludedRuntimeTools(root);
     }
 
+
     public void ValidateAgentStage(string directory)
     {
         var root = RequireDirectory(directory, "Agent staging");
@@ -145,6 +148,7 @@ public sealed class WindowsProductValidator
         // against an accidentally untrimmed Agent publication.
     }
 
+
     public void ValidateFinalProduct(
         string directory,
         PackageReport report)
@@ -187,6 +191,7 @@ public sealed class WindowsProductValidator
         }
     }
 
+
     private static void AssertSingleProductIcon(string root)
     {
         var icons = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
@@ -201,6 +206,7 @@ public sealed class WindowsProductValidator
         }
     }
 
+
     private static string RequireDirectory(string path, string scope)
     {
         var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
@@ -208,6 +214,7 @@ public sealed class WindowsProductValidator
             throw new DirectoryNotFoundException($"The {scope} directory does not exist: {fullPath}");
         return fullPath;
     }
+
 
     private static void AssertRequired(string root, IEnumerable<string> relativePaths, string scope)
     {
@@ -220,6 +227,7 @@ public sealed class WindowsProductValidator
             throw new InvalidOperationException($"The {scope} is missing: {string.Join(", ", missing)}");
     }
 
+
     private static void AssertAbsent(string root, IEnumerable<string> fileNames, string scope)
     {
         var forbidden = new HashSet<string>(fileNames, StringComparer.OrdinalIgnoreCase);
@@ -229,6 +237,7 @@ public sealed class WindowsProductValidator
         if (found.Length != 0)
             throw new InvalidOperationException($"The {scope} contains forbidden files: {string.Join(", ", found)}");
     }
+
 
     private static void AssertNoForbiddenArtifacts(string root)
     {
@@ -262,6 +271,7 @@ public sealed class WindowsProductValidator
             throw new InvalidOperationException($"Build/staging directories were shipped: {string.Join(", ", invalidDirectories)}");
     }
 
+
     private static void AssertManifestBoundary(string path, IEnumerable<string> values, bool forbidden)
     {
         var text = File.ReadAllText(path);
@@ -275,11 +285,13 @@ public sealed class WindowsProductValidator
         }
     }
 
+
     private static void AssertManifestDoesNotContainLegacyPath(string path)
     {
         if (File.ReadAllText(path).Contains("AgentRuntime", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"Manifest still references AgentRuntime: {path}");
     }
+
 
     private static void AssertRuntimeConfigurationTrimmed(string path, string scope)
     {
@@ -294,6 +306,7 @@ public sealed class WindowsProductValidator
         AssertFalseProperty(properties, "System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault", scope);
     }
 
+
     private static void AssertFalseProperty(JsonElement properties, string name, string scope)
     {
         if (!properties.TryGetProperty(name, out var value) ||
@@ -303,6 +316,7 @@ public sealed class WindowsProductValidator
                 $"The {scope} runtime configuration does not explicitly disable '{name}'.");
         }
     }
+
 
     private static void AssertExcludedRuntimeTools(string root)
     {
@@ -323,6 +337,7 @@ public sealed class WindowsProductValidator
             throw new InvalidOperationException($"Unused debugger/designer assets remain: {string.Join(", ", invalid)}");
     }
 
+
     private static void AssertBinaryContains(string path, string marker)
     {
         var bytes = File.ReadAllBytes(path);
@@ -331,6 +346,7 @@ public sealed class WindowsProductValidator
             return;
         throw new InvalidOperationException($"Trim-critical marker '{marker}' was not found in '{path}'.");
     }
+
 
     private static void AssertAllDllsOwnedByManifests(
         string root,
@@ -353,6 +369,7 @@ public sealed class WindowsProductValidator
                 string.Join(", ", unowned));
         }
     }
+
 
     private static void AssertManifestAssetsExist(string productRoot, string manifestPath)
     {

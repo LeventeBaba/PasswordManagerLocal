@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Reporting;
 
 internal static class PackageFileClassifier
 {

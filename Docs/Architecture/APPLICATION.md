@@ -33,7 +33,7 @@ The frontend owns UI. The Agent owns the backend, vault, peer networking, endpoi
 | Managed / ReadyToRun | Separate frontend and Agent executables |
 | Native AOT | One executable; UI entry point and `--agent` entry point run as separate processes |
 
-Both layouts retain separate instance locks and the same IPC boundary. Windows firewall integration targets the executable running the Agent role. [Publishing](../WINDOWS_INSTALLER.md) defines the product layout, sign-in registration, installation, and removal behavior.
+Both layouts retain separate instance locks and the same IPC boundary. Windows firewall integration targets the executable running the Agent role. The publishing and installer guides describe the product layout, sign-in registration, installation, and removal behavior. [Windows publishing](../../Windows/Packaging/README.md#publish-modes-and-outputs) · [MSI installation and upgrades](../../Windows/Installer/README.md#installation-and-upgrades)
 
 ### IPC and commit outcomes
 

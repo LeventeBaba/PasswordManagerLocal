@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Manifests;
 
 public sealed class ManifestOwnedDllPruner
 {
@@ -11,6 +11,7 @@ public sealed class ManifestOwnedDllPruner
 
     internal static bool IsExplicitlyAllowed(string fileName) =>
         ExplicitNonManifestDllAllowList.Contains(fileName);
+
 
     public IReadOnlyList<string> Prune(
         string directory,

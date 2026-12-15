@@ -15,7 +15,7 @@ public sealed class WindowsPublicationArchitectureTests
         var content = project.Descendants().Where(element => element.Name.LocalName is "None" or "Content")
             .Select(element => (string?)element.Attribute("Include") ?? string.Empty).ToArray();
         Assert.IsFalse(content.Any(path => path.Contains("WindowsFirewall", StringComparison.OrdinalIgnoreCase)));
-        var validator = File.ReadAllText(Path.Combine(root, "Windows", "Packaging", "WindowsProductValidator.cs"));
+        var validator = File.ReadAllText(Path.Combine(root, "Windows", "Packaging", "Product", "WindowsProductValidator.cs"));
         var verifier = File.ReadAllText(Path.Combine(root, "Tools", "Windows", "VerifyWindowsPublishedLayout.ps1"));
         foreach (var extension in new[] { ".ps1", ".bat", ".cmd" })
         {
@@ -123,7 +123,7 @@ public sealed class WindowsPublicationArchitectureTests
             root, "Windows", "Agent", "PasswordManagerLocal.Windows.Agent.csproj"));
         var optimizer = File.ReadAllText(Path.Combine(root, "Tools", "OptimizeWindowsPublish.ps1"));
         var validator = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "WindowsProductValidator.cs"));
+            root, "Windows", "Packaging", "Product", "WindowsProductValidator.cs"));
 
         StringAssert.Contains(agentProject, "-RemoveUnusedXmlSerializerAssembly");
         StringAssert.Contains(optimizer, "[switch]$RemoveUnusedXmlSerializerAssembly");
@@ -142,11 +142,11 @@ public sealed class WindowsPublicationArchitectureTests
         var packager = File.ReadAllText(Path.Combine(
             root, "Tools", "Windows", "PublishWindowsProduct.ps1"));
         var validator = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "WindowsProductValidator.cs"));
+            root, "Windows", "Packaging", "Product", "WindowsProductValidator.cs"));
         var pruner = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "ManifestOwnedDllPruner.cs"));
+            root, "Windows", "Packaging", "Manifests", "ManifestOwnedDllPruner.cs"));
         var inventory = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "DependencyManifestAssetInventory.cs"));
+            root, "Windows", "Packaging", "Manifests", "DependencyManifestAssetInventory.cs"));
         var program = File.ReadAllText(Path.Combine(
             root, "Windows", "Packaging", "ProgramEntry.cs"));
 

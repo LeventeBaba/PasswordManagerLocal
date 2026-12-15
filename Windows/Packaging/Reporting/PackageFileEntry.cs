@@ -1,4 +1,6 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Merging;
+
+namespace PasswordManagerLocal.Windows.Packaging.Reporting;
 
 public sealed record PackageFileEntry(
     string RelativePath,

@@ -65,7 +65,7 @@ function Write-Usage {
     Write-Host 'The Android number selects the minimum installable Android version.'
     Write-Host 'All Android builds compile and target Android 16 (API 36).'
     Write-Host 'Android publishing requires PublishKeys\PasswordManagerLocal-release.jks and securely prompts for passwords.'
-    Write-Host 'Windows publishing creates a ZIP and an MSI. See Docs\WINDOWS_INSTALLER.md for WiX setup.'
+    Write-Host 'Windows publishing creates a ZIP and an MSI. See Windows\Installer\README.md for WiX setup.'
     Write-Host 'Windows publishing is unsigned for testing unless -SignWindows is supplied.'
     Write-Host 'Signed Windows publishing requires a trusted code-signing certificate. See Docs\RELEASE_SIGNING.md.'
 }

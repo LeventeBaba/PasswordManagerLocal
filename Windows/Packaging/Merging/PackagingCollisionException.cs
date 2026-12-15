@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Merging;
 
 public sealed class PackagingCollisionException : InvalidOperationException
 {

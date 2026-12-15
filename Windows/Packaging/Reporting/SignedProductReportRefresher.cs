@@ -1,8 +1,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PasswordManagerLocal.Windows.Packaging.Product;
 
-namespace PasswordManagerLocal.Windows.Packaging;
+namespace PasswordManagerLocal.Windows.Packaging.Reporting;
 
 public sealed class SignedProductReportRefresher
 {
@@ -20,6 +21,7 @@ public sealed class SignedProductReportRefresher
         PackageReportWriter.Write(report, reportDirectory, clearDirectory: false);
         return report;
     }
+
 
     internal static PackageReport RefreshInventory(string productDirectory, PackageReport original)
     {
