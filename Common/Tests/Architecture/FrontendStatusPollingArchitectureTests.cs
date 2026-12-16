@@ -11,7 +11,7 @@ public sealed class FrontendStatusPollingArchitectureTests
     {
         var root = TestRepository.Root;
         var mainViewModel = File.ReadAllText(Path.Combine(
-            root, "Common", "Frontend", "ViewModels", "MainViewModel.cs"));
+            root, "Common", "Frontend", "ViewModels", "Shell", "MainViewModel.cs"));
         var loginViewModel = File.ReadAllText(Path.Combine(
             root, "Common", "Frontend", "ViewModels", "Auth", "LoginViewModel.cs"));
 

@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.ProcessLocks;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.ProcessLocks;
 
 public sealed class ProcessInstanceLockFileOpener : IProcessInstanceLockFileOpener
 {
@@ -22,6 +22,7 @@ public sealed class ProcessInstanceLockFileOpener : IProcessInstanceLockFileOpen
             return null;
         }
     }
+
 
     private static bool IsOwnershipUnavailable(IOException exception)
     {

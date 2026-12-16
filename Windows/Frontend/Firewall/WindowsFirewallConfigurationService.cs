@@ -1,6 +1,7 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions;
 using System.Globalization;
-using PasswordManagerLocal.Common.Contracts.Sync;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Firewall;
+using PasswordManagerLocal.Common.Core.Constants;
 
 namespace PasswordManagerLocal.Windows.Frontend.Firewall;
 
@@ -55,9 +56,12 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
         return rules;
     }
 
+
     internal FirewallPermissionCheckResult Check() => Check(policy.Read());
 
+
     internal FirewallPermissionCheckResult CheckPackageManaged() => Check(policy.Read(), packageManaged: true);
+
 
     internal FirewallPermissionCheckResult Configure()
     {
@@ -91,6 +95,7 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
         }
         return Check();
     }
+
 
     private FirewallPermissionCheckResult Check(WindowsFirewallSnapshot snapshot, bool packageManaged = false)
     {
@@ -132,6 +137,7 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
             "The Agent needs application-specific firewall rules for TCP synchronization and UDP discovery.");
     }
 
+
     private bool IsRelevantBlock(WindowsFirewallRule rule, WindowsFirewallProfile[] active)
     {
         if (!rule.Enabled || rule.Action != Block || !active.Any(profile => (rule.Profiles & profile.Type) != 0) ||
@@ -149,6 +155,7 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
                 (rule.Direction == Inbound || IncludesPort(remotePorts, SyncProtocolDefaults.DiscoveryUdpPort)));
     }
 
+
     private static bool Equivalent(WindowsFirewallRule actual, WindowsFirewallRule expected) =>
         actual.Name.Equals(expected.Name, StringComparison.OrdinalIgnoreCase) &&
         actual.Grouping == expected.Grouping && SamePath(actual.Program, expected.Program) &&
@@ -159,6 +166,7 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
         IsAny(actual.ServiceName) && actual.InterfaceTypes.Equals("All", StringComparison.OrdinalIgnoreCase) &&
         !actual.EdgeTraversal;
 
+
     private static bool EquivalentPackageRule(WindowsFirewallRule actual, WindowsFirewallRule expected) =>
         SamePath(actual.Program, expected.Program) && actual.Protocol == expected.Protocol &&
         actual.Direction == expected.Direction && actual.Action == Allow && actual.Enabled &&
@@ -166,10 +174,13 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
         IsAny(actual.LocalAddresses) && IsAny(actual.RemoteAddresses) && IsAny(actual.ServiceName) &&
         actual.InterfaceTypes.Equals("All", StringComparison.OrdinalIgnoreCase) && !actual.EdgeTraversal;
 
+
     private static bool SameFilter(string actual, string expected) =>
         (IsAny(actual) && IsAny(expected)) || actual.Equals(expected, StringComparison.OrdinalIgnoreCase);
 
+
     private static bool IsAny(string value) => string.IsNullOrWhiteSpace(value) || value == "*" || value.Equals("Any", StringComparison.OrdinalIgnoreCase);
+
 
     private static bool SamePath(string left, string right)
     {
@@ -183,6 +194,7 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
             return false;
         }
     }
+
 
     private static bool IncludesPort(string filter, int port)
     {
@@ -199,6 +211,7 @@ internal sealed class WindowsFirewallConfigurationService(IWindowsFirewallPolicy
         }
         return false;
     }
+
 
     private static FirewallPermissionCheckResult Result(bool configured, bool canRequest, string? details) => new()
     {

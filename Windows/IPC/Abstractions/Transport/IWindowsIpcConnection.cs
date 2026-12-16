@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Transport;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Transport;
 
 public interface IWindowsIpcConnection : IAsyncDisposable
 {
@@ -9,7 +9,11 @@ public interface IWindowsIpcConnection : IAsyncDisposable
     bool IsConnected { get; }
 
     ValueTask<IpcFrame?> ReadFrameAsync(CancellationToken cancellationToken = default);
+
+
     ValueTask WriteFrameAsync(IpcFrame frame, CancellationToken cancellationToken = default);
+
+
     ValueTask<IpcFrameWriteResult> TryWriteFrameAsync(
         IpcFrame frame,
         Func<bool> tryBeginWrite,

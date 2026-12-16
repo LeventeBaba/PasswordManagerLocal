@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
 
 namespace PasswordManagerLocal.Common.Backend.Utils;
 
@@ -9,12 +10,14 @@ public static class DatabaseVersionCompatibilityUtil
         databaseVersion >= DatabaseConstants.OldestSupportedDbVersion &&
         databaseVersion <= DatabaseConstants.CurrentDbVersion;
 
+
     public static string BuildIncomingDatabaseVersionUnsupportedMessage(int databaseVersion) =>
         new DatabaseVersionNotSupportedException(
             databaseVersion,
             DatabaseConstants.OldestSupportedDbVersion,
             DatabaseConstants.CurrentDbVersion,
             BuildUnsupportedReason(databaseVersion)).Message;
+
 
     private static string BuildUnsupportedReason(int databaseVersion)
     {

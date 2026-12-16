@@ -1,5 +1,6 @@
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using System.Buffers.Binary;
 using System.Text;
 

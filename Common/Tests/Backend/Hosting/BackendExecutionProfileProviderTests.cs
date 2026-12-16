@@ -1,10 +1,11 @@
+using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Backend.Hosting;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
@@ -26,6 +27,7 @@ public sealed class BackendExecutionProfileProviderTests
         AssertInteractive(coordinator.ExecutionProfileProvider);
     }
 
+
     [TestMethod]
     public async Task FinalLeaseRelease_ClearsProfileAndStopsRuntime()
     {
@@ -42,6 +44,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.AreEqual(1, runtime.StopCalls);
     }
 
+
     [TestMethod]
     public async Task DuplicateReasonLease_DoesNotPublishDuplicateProfileChange()
     {
@@ -56,6 +59,7 @@ public sealed class BackendExecutionProfileProviderTests
 
         Assert.AreEqual(1, notifications);
     }
+
 
     [TestMethod]
     public async Task BackgroundLeaseReleasedWhileInteractiveRemains_KeepsInteractiveProfileWithoutNotification()
@@ -74,6 +78,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.AreEqual(0, notifications);
     }
 
+
     [TestMethod]
     public async Task InteractiveLeaseReleasedWhileBackgroundRemains_SelectsBackgroundAndDisablesEnrollment()
     {
@@ -90,6 +95,7 @@ public sealed class BackendExecutionProfileProviderTests
         AssertBackground(coordinator.ExecutionProfileProvider);
         Assert.IsFalse(coordinator.ExecutionProfileProvider.IsEnrollmentAllowed);
     }
+
 
     [TestMethod]
     public async Task DatabaseResetInitializesInteractiveProfileBeforeRuntimeRestart()
@@ -109,6 +115,7 @@ public sealed class BackendExecutionProfileProviderTests
         AssertInteractive(coordinator.ExecutionProfileProvider);
     }
 
+
     [TestMethod]
     public async Task InteractiveSessionAdmission_ControlsEnrollmentAvailability()
     {
@@ -126,6 +133,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.IsFalse(coordinator.ExecutionProfileProvider.IsEnrollmentAllowed);
     }
 
+
     private static void AssertInteractive(PasswordManagerLocal.Common.Backend.Abstractions.Services.IBackendExecutionProfileProvider provider)
     {
         Assert.IsNotNull(provider.Current);
@@ -134,6 +142,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.AreEqual(TimeSpan.FromSeconds(35), provider.Current.DeviceOnlineTimeout);
         Assert.IsTrue(provider.IsInteractive);
     }
+
 
     private static void AssertBackground(PasswordManagerLocal.Common.Backend.Abstractions.Services.IBackendExecutionProfileProvider provider)
     {

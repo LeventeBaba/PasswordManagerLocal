@@ -3,13 +3,14 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.RevocationDelivery;
 
 [TestClass]
 [DoNotParallelize]
@@ -59,6 +60,7 @@ public sealed class RevocationDeliverySyncTests
         Assert.AreEqual(penalties, pair.Target.PeerPenaltyAttempts.Count);
         Assert.IsFalse(pair.Target.Identity.IsSyncOn);
     }
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]

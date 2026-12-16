@@ -12,6 +12,7 @@ internal static class DetachedDeviceCopy
         return target;
     }
 
+
     internal static void CopyFields(Device source, Device target)
     {
         target.PublicKey = source.PublicKey.ToArray();

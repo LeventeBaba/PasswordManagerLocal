@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 using System.IO.Pipes;
 
-namespace PasswordManagerLocal.Windows.Ipc.Transport.NamedPipes;
+namespace PasswordManagerLocal.Windows.IPC.Transport.NamedPipes;
 
 public sealed class WindowsNamedPipeServer : IWindowsIpcConnectionListener
 {
@@ -15,6 +15,9 @@ public sealed class WindowsNamedPipeServer : IWindowsIpcConnectionListener
         _pipeName = pipeName;
         _frameCodec = frameCodec ?? throw new ArgumentNullException(nameof(frameCodec));
     }
+
+
+
 
     public async Task<IWindowsIpcConnection> AcceptAsync(
         CancellationToken cancellationToken = default)

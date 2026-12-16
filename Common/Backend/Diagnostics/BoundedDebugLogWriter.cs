@@ -30,6 +30,9 @@ internal sealed class BoundedDebugLogWriter
         _maximumEntryBytes = maximumEntryBytes;
     }
 
+
+
+
     public bool TryAppend(string text)
     {
         try
@@ -92,6 +95,7 @@ internal sealed class BoundedDebugLogWriter
             return false;
         }
     }
+
 
     private static bool IsOwnedLog(string path)
     {

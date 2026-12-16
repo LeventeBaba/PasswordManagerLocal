@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -53,6 +54,7 @@ public sealed class UserSyncFaultServiceTests
         MSTestAssert.IsNotNull(faults[0].RecoveredAtUtc);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -88,6 +90,8 @@ public sealed class UserSyncFaultServiceTests
         MSTestAssert.IsTrue(await service.HasTerminalOriginFaultAsync(
             user.UId, originDeviceId, originInstanceId, 1));
     }
+
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("Security")]
@@ -131,6 +135,7 @@ public sealed class UserSyncFaultServiceTests
         MSTestAssert.IsTrue(retained.BlocksPublishing && retained.BlocksLogin);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("Security")]
@@ -164,6 +169,7 @@ public sealed class UserSyncFaultServiceTests
         MSTestAssert.IsTrue(remaining.BlocksLogin);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("Security")]
@@ -194,6 +200,7 @@ public sealed class UserSyncFaultServiceTests
                 (await repository.ListRecoverableLocalCanonicalAsync(DateTimeOffset.UtcNow.AddDays(i))).Single().UserId);
         MSTestAssert.HasCount(2, await repository.ListActiveForUserAsync(blocked));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -242,6 +249,7 @@ public sealed class UserSyncFaultServiceTests
         MSTestAssert.IsTrue(active.Single(fault =>
             fault.Kind == UserSyncFaultKind.CanonicalIntegrityMismatch).BlocksLogin);
     }
+
 
     private static async Task<User> CreateFaultUserAsync(SqliteRepositoryTestDatabase database)
     {

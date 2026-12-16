@@ -1,7 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Persistence;
-using PasswordManagerLocal.Common.Contracts.Errors;
+using PasswordManagerLocal.Common.Backend.Persistence.Migrations;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 
@@ -29,6 +30,7 @@ public sealed class DatabaseMigrationStoragePolicyTests
                 .RequireWorkingSpace(directory, sourceBytes));
         Assert.IsInstanceOfType<IOException>(failure.InnerException);
     }
+
 
     [TestMethod]
     public void InvalidLimitsAndSourceImages_CannotBypassTheProductionCeiling()

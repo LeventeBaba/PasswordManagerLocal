@@ -3,7 +3,7 @@
     x:Class="PasswordManagerLocal.Common.Frontend.Views.Auth.RegistrationView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:info="clr-namespace:PasswordManagerLocal.Common.Frontend.Information"
+    xmlns:info="clr-namespace:PasswordManagerLocal.Common.Frontend.Information.Help"
     xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
     xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Auth"
     x:DataType="vm:RegistrationViewModel">

@@ -38,6 +38,7 @@ public sealed class WindowsAgentLifecycleTransitionCoordinator : IDisposable
         return new WindowsAgentLifecycleTransitionLease(this, state);
     }
 
+
     internal void Release(WindowsAgentLifecycleTransitionState state)
     {
         lock (_stateGate)
@@ -50,6 +51,7 @@ public sealed class WindowsAgentLifecycleTransitionCoordinator : IDisposable
 
         _gate.Release();
     }
+
 
     public void Dispose()
     {

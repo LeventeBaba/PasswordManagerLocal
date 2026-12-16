@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 
@@ -23,6 +24,7 @@ public sealed class UserRecoveryJournalHostedService(IServiceScopeFactory scopes
         return Task.CompletedTask;
     }
 
+
     public async Task StopAsync(CancellationToken ct = default)
     {
         CancellationTokenSource? lifetime; Task? work;
@@ -33,6 +35,7 @@ public sealed class UserRecoveryJournalHostedService(IServiceScopeFactory scopes
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested && !ct.IsCancellationRequested) { }
         finally { lifetime.Dispose(); }
     }
+
 
     private async Task ExecuteAsync(CancellationToken ct)
     {
@@ -55,7 +58,9 @@ public sealed class UserRecoveryJournalHostedService(IServiceScopeFactory scopes
             }
         } while (await timer.WaitForNextTickAsync(ct));
     }
-    private static async Task MaintainEvidenceAsync(IServiceProvider services, CancellationToken ct)
+
+
+    private async Task MaintainEvidenceAsync(IServiceProvider services, CancellationToken ct)
     {
         var progress = services.GetService<SynchronizationEvidenceMaintenanceState>();
         if (progress is null || !progress.TryBeginBatch(out var cursor)) return;

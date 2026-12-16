@@ -7,8 +7,8 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
 using System.Text.Json;
-using PasswordManagerLocal.Common.Tests.Fakes;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -21,6 +21,9 @@ internal sealed class FixedCanonicalHealthService : IUserCanonicalHealthService
 
     public FixedCanonicalHealthService(CanonicalHealthResult result) => _result = result;
 
+
+
+
     public Task<CanonicalHealthResult> VerifyAsync(
         User user,
         EncryptionKey? key,
@@ -28,6 +31,9 @@ internal sealed class FixedCanonicalHealthService : IUserCanonicalHealthService
         bool recordFault,
         CancellationToken ct = default) => Task.FromResult(_result);
 
+
     public Task UpdateCheckpointAsync(User user, CancellationToken ct = default) => Task.CompletedTask;
+
+
     public Task DeleteCheckpointAsync(Guid userId, CancellationToken ct = default) => Task.CompletedTask;
 }

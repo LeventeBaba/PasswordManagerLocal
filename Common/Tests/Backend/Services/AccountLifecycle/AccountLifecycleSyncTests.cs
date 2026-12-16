@@ -2,13 +2,18 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.AccountLifecycle;
 
 [TestClass]
 [DoNotParallelize]
@@ -61,6 +66,7 @@ public sealed class AccountLifecycleSyncTests
             await AssertLifecycleLoginAsync(host, userId, host.CreateLoginRequest(newUsername));
         }
     }
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
@@ -132,6 +138,7 @@ public sealed class AccountLifecycleSyncTests
         }
     }
 
+
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -189,6 +196,7 @@ public sealed class AccountLifecycleSyncTests
         await AssertAccountDeletedAsync(restarted, userId, setup.Username, deletion.DeletionOperationId);
     }
 
+
     private static async Task<Guid> AssertLifecycleLoginAsync(ProductionSyncTestHost host, Guid userId, LoginRequest request)
     {
         var token = await host.Endpoints.LoginAsync(request);
@@ -198,6 +206,7 @@ public sealed class AccountLifecycleSyncTests
             host, token, LifecycleCredentialName, Encoding.UTF8.GetBytes("original-device-secret"));
         return token;
     }
+
 
     private static async Task<Guid> AssertRotatedPasswordLoginAsync(
         ProductionSyncTestHost host, Guid userId, string username, string newPassword)
@@ -209,11 +218,13 @@ public sealed class AccountLifecycleSyncTests
         return await AssertLifecycleLoginAsync(host, userId, request);
     }
 
+
     private static async Task<DeletedUserBarrier?> GetLifecycleDeletionBarrierAsync(ProductionSyncTestHost host, Guid userId)
     {
         using var scope = host.Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<IDeletedUserBarrierRepository>().GetAsync(userId);
     }
+
 
     private static async Task AssertAccountDeletedAsync(
         ProductionSyncTestHost host, Guid userId, string username, Guid deletionOperationId)

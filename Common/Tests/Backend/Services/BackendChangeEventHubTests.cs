@@ -1,7 +1,8 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -22,6 +23,7 @@ public sealed class BackendChangeEventHubTests
         Assert.AreEqual(1L, firstEvent.Sequence);
         Assert.AreEqual(1L, secondEvent.Sequence);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -44,6 +46,7 @@ public sealed class BackendChangeEventHubTests
         Assert.IsFalse(deliveries[0].RequiresAuthoritativeRefresh);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public async Task ConcurrentPublications_AreSequencedAndDeliveredInOrder()
@@ -59,6 +62,7 @@ public sealed class BackendChangeEventHubTests
             deliveries.Select(delivery => delivery.Sequence).ToArray());
         Assert.IsTrue(deliveries.All(delivery => delivery.Notification?.Scope == FrontendChangeScope.BackgroundSync));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -84,6 +88,7 @@ public sealed class BackendChangeEventHubTests
         Assert.IsNull(globalDeliveries[0].Notification!.UserId);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public async Task QueueOverflow_ProducesAnExplicitRefreshMarker()
@@ -101,6 +106,7 @@ public sealed class BackendChangeEventHubTests
         Assert.AreEqual(hub.CurrentPosition.RuntimeInstanceId, delivery.RuntimeInstanceId);
         Assert.AreEqual(2L, delivery.Sequence);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -122,6 +128,7 @@ public sealed class BackendChangeEventHubTests
         Assert.AreEqual(1L, deliveries[1].Sequence);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public async Task DisposedSubscriptionStopsReceivingAndDoesNotAffectOtherObservers()
@@ -139,6 +146,7 @@ public sealed class BackendChangeEventHubTests
         Assert.AreEqual(0, completed.Count);
     }
 
+
     private static async Task<IReadOnlyList<BackendChangeDelivery>> ReadExactlyAsync(
         IBackendChangeSubscription subscription,
         int count)
@@ -154,6 +162,7 @@ public sealed class BackendChangeEventHubTests
 
         return deliveries;
     }
+
 
     private static async Task<IReadOnlyList<BackendChangeDelivery>> ReadToEndAsync(
         IBackendChangeSubscription subscription)

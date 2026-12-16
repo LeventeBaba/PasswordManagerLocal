@@ -1,9 +1,13 @@
+using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
-using PasswordManagerLocal.Common.Backend.State;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 
@@ -25,6 +29,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
             calls);
     }
 
+
     [TestMethod]
     public async Task StartAndStop_AcquireAndReleaseExactlyOnce()
     {
@@ -44,6 +49,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
         Assert.IsFalse(lease.IsAcquired);
     }
 
+
     [TestMethod]
     public async Task TransportStartupFailure_ReleasesLease()
     {
@@ -61,6 +67,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
         Assert.IsFalse(lease.IsAcquired);
     }
 
+
     private static LocalDiscoveryHostedService CreateService(
         FakeLocalDiscoveryTransport transport,
         FakeLocalDiscoveryNetworkLease lease) =>
@@ -74,6 +81,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
             transport,
             lease,
             CreateBackgroundProfileProvider());
+
 
     private static FakeBackendExecutionProfileProvider CreateBackgroundProfileProvider()
     {

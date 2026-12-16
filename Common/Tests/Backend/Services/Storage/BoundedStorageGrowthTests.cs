@@ -4,13 +4,14 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Persistence;
-using PasswordManagerLocal.Common.Contracts.Errors;
-using PasswordManagerLocal.Common.Contracts.Requests;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Storage;
 
 [TestClass]
 [TestCategory("Backend")]

@@ -30,16 +30,19 @@ internal sealed class UserSyncStateRepository(SqliteSession session) : IUserSync
             """, row => _rows.Remember(ReadRow(row)), ct, ("$user", userId));
     }
 
+
     public Task AddAsync(UserSyncState state, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(state, SqliteMutation.Operation.Insert);
+        _rows.Stage(state, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserSyncState state) => _rows.Stage(state, SqliteMutation.Operation.Update);
 
-    private static UserSyncState ReadRow(SqliteDataReader row) => new()
+    public void Update(UserSyncState state) => _rows.Stage(state, SqliteMutationOperation.Update);
+
+
+    private UserSyncState ReadRow(SqliteDataReader row) => new()
     {
         UserId = row.GetGuid(0),
         LastPublishedContentHash = row.Blob(1),

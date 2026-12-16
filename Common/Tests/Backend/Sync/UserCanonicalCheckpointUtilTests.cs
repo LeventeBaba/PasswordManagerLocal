@@ -3,7 +3,7 @@ using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -25,6 +25,7 @@ public sealed class UserCanonicalCheckpointUtilTests
         UserCanonicalCheckpointUtil.Verify(user, checkpoint, identity);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Verify_SelfConsistentEncryptedBlobMutationFailsCheckpoint()
@@ -40,6 +41,7 @@ public sealed class UserCanonicalCheckpointUtilTests
         MSTestAssert.Throws<InvalidDataException>(() =>
             UserCanonicalCheckpointUtil.Verify(user, checkpoint, identity));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -61,6 +63,7 @@ public sealed class UserCanonicalCheckpointUtilTests
             UserCanonicalCheckpointUtil.Verify(user, checkpoint, otherIdentity));
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity(Key signingKey) =>
         new()
         {
@@ -69,6 +72,7 @@ public sealed class UserCanonicalCheckpointUtilTests
             SignPublicKey = signingKey.PublicKey.Export(KeyBlobFormat.RawPublicKey),
             SignHandler = data => SignatureAlgorithm.Ed25519.Sign(signingKey, data)
         };
+
 
     private static User CreateUser()
     {

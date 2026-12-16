@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Internal.Recovery;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -21,6 +22,7 @@ public sealed class RecoveryPlanFingerprintTests
         var after = JsonSerializer.SerializeToUtf8Bytes(plan.Archive, BackendJsonSerializerContext.Default.UserRecoveryJournalSnapshot);
         CollectionAssert.AreEqual(before, after, "Approval filtering must not erase timestamps, retry counts or receipt evidence from the journal.");
     }
+
 
     [TestMethod]
     [DataRow("profile")]
@@ -59,6 +61,7 @@ public sealed class RecoveryPlanFingerprintTests
         Assert.AreNotEqual(before, SelfDiagnosticsRecoveryPlanFingerprint.Calculate(plan, token, device, origin));
     }
 
+
     [TestMethod]
     public void ApprovalRemainsBoundToTheSessionAndExactInstallation()
     {
@@ -71,6 +74,7 @@ public sealed class RecoveryPlanFingerprintTests
         Assert.AreNotEqual(before, SelfDiagnosticsRecoveryPlanFingerprint.Calculate(plan, token, Guid.NewGuid(), origin));
         Assert.AreNotEqual(before, SelfDiagnosticsRecoveryPlanFingerprint.Calculate(plan, token, device, Guid.NewGuid()));
     }
+
 
     private static SelfDiagnosticsRecoveryPlan CreatePlan() => new()
     {

@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
+
 namespace PasswordManagerLocal.Windows.Frontend.Activation;
 
 public sealed class AvaloniaWindowActivationBridge : IWindowsWindowActivationBridge
@@ -17,6 +19,9 @@ public sealed class AvaloniaWindowActivationBridge : IWindowsWindowActivationBri
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         _targetProvider = targetProvider ?? throw new ArgumentNullException(nameof(targetProvider));
     }
+
+
+
 
     public Task<bool> ActivateAsync(CancellationToken cancellationToken = default) =>
         _dispatcher.InvokeAsync(() =>

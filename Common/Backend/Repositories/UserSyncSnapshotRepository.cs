@@ -46,10 +46,12 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         CancellationToken ct = default) =>
         GetOriginAsync(userId, originDeviceId, originInstanceId, userKeyEpoch, OriginKey, ct);
 
+
     public Task<UserSyncSnapshot?> GetExactAsync(Guid userId, Guid originDeviceId, Guid originInstanceId, long userKeyEpoch,
         long originRevision, CancellationToken ct = default) =>
         GetOriginAsync(userId, originDeviceId, originInstanceId, userKeyEpoch,
             $"""{OriginKey} AND "OriginRevision" = $revision""", ct, ("$revision", originRevision));
+
 
     public Task<byte[]?> ReadInventoryEnvelopeAsync(UserSnapshotInventoryMetadata selected, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""
@@ -61,10 +63,12 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             ("$membership", selected.MembershipEpoch), ("$status", (byte)selected.Status), ("$hash", selected.SnapshotHash),
             ("$signKey", selected.OriginSignPublicKey));
 
+
     public Task<UserSyncSnapshot?> GetLatestLocalAsync(Guid userId, Guid originDeviceId, Guid originInstanceId, long userKeyEpoch,
         CancellationToken ct = default) =>
         GetOriginAsync(userId, originDeviceId, originInstanceId, userKeyEpoch,
             $"""{OriginKey} AND "Status" = $published""", ct, ("$published", (byte)UserSyncSnapshotStatus.LocalPublished));
+
 
     public async Task<IReadOnlyList<UserSyncSnapshot>> ListPendingAsync(Guid userId, long userKeyEpoch, long membershipEpoch,
         CancellationToken ct = default) =>
@@ -74,6 +78,7 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             """, ReadForWrite, ct, ("$user", userId), ("$epoch", userKeyEpoch), ("$membership", membershipEpoch),
             ("$pending", (byte)UserSyncSnapshotStatus.Pending), ("$candidate", (byte)UserSyncSnapshotStatus.RecoveryCandidate));
 
+
     public async Task<IReadOnlyList<UserSyncSnapshot>> ListPendingForKeyEpochAsync(Guid userId, long userKeyEpoch,
         CancellationToken ct = default) =>
         await session.ReadAsync($"""
@@ -82,11 +87,13 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             """, ReadForWrite, ct, ("$user", userId), ("$epoch", userKeyEpoch),
             ("$pending", (byte)UserSyncSnapshotStatus.Pending), ("$candidate", (byte)UserSyncSnapshotStatus.RecoveryCandidate));
 
+
     public async Task<IReadOnlyList<UserSyncSnapshot>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""
             {Select} WHERE "UserId" = $user
             ORDER BY "UserKeyEpoch", "OriginDeviceId", "OriginInstanceId", "OriginRevision";
             """, ReadForWrite, ct, ("$user", userId));
+
 
     public async Task<IReadOnlyList<UserSyncSnapshot>> ListRecoveryEvidenceAsync(Guid userId, long userKeyEpoch,
         CancellationToken ct = default)
@@ -100,6 +107,7 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         return rows.OrderBy(row => row.OriginDeviceId).ThenBy(row => row.OriginInstanceId)
             .ThenBy(row => row.OriginRevision).ThenBy(row => Convert.ToHexString(row.SnapshotHash), StringComparer.Ordinal).ToArray();
     }
+
 
     public async Task<bool> HasIsolatedForkAsync(Guid userId, CancellationToken ct = default)
     {
@@ -117,11 +125,12 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
         var statuses = rows.ToDictionary(row => row.Id, row => row.Status);
         foreach (var item in pending)
         {
-            if (item.Operation == SqliteMutation.Operation.Delete) statuses.Remove(item.Row.Id);
+            if (item.Operation == SqliteMutationOperation.Delete) statuses.Remove(item.Row.Id);
             else statuses[item.Row.Id] = item.Row.Status;
         }
         return statuses.Values.Any(status => status == UserSyncSnapshotStatus.IsolatedFork);
     }
+
 
     public Task<bool> HasIsolatedForkAsync(Guid userId, long userKeyEpoch, long membershipEpoch, CancellationToken ct = default) =>
         session.ExistsAsync("""
@@ -130,16 +139,20 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             """, ct, ("$user", userId), ("$epoch", userKeyEpoch), ("$membership", membershipEpoch),
             ("$fork", (byte)UserSyncSnapshotStatus.IsolatedFork));
 
+
     public Task AddAsync(UserSyncSnapshot snapshot, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(snapshot, SqliteMutation.Operation.Insert);
+        _rows.Stage(snapshot, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserSyncSnapshot snapshot) => _rows.Stage(snapshot, SqliteMutation.Operation.Update);
 
-    public void Delete(UserSyncSnapshot snapshot) => _rows.Stage(snapshot, SqliteMutation.Operation.Delete);
+    public void Update(UserSyncSnapshot snapshot) => _rows.Stage(snapshot, SqliteMutationOperation.Update);
+
+
+    public void Delete(UserSyncSnapshot snapshot) => _rows.Stage(snapshot, SqliteMutationOperation.Delete);
+
 
     public void DeleteRange(IEnumerable<UserSyncSnapshot> snapshots)
     {
@@ -147,10 +160,12 @@ internal sealed class UserSyncSnapshotRepository(SqliteSession session) : IUserS
             Delete(row);
     }
 
+
     private Task<UserSyncSnapshot?> GetOriginAsync(Guid userId, Guid deviceId, Guid instanceId, long epoch,
         string predicate, CancellationToken ct, params (string Name, object? Value)[] extra) =>
         session.ReadSingleOrDefaultAsync($"{Select} WHERE {predicate};", ReadForWrite, ct,
             [("$user", userId), ("$device", deviceId), ("$instance", instanceId), ("$epoch", epoch), .. extra]);
+
 
     private UserSyncSnapshot ReadForWrite(SqliteDataReader row) => _rows.Remember(new UserSyncSnapshot
     {

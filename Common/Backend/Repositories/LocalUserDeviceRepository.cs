@@ -27,51 +27,46 @@ internal sealed class LocalUserDeviceRepository(SqliteSession session) : ILocalU
             WHERE lu."UserId" = $user;
             """, row => _rows.Remember(ReadWithIdentity(row)), ct, ("$user", userId));
 
+
     public Task<bool> IsSyncOnAsync(Guid userId, CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "LocalUserDevices" WHERE "UserId" = $user AND "IsSyncOn" = 1""",
             ct, ("$user", userId));
 
+
     public Task<bool> AnySyncOnAsync(CancellationToken ct = default) =>
         session.ExistsAsync("""SELECT 1 FROM "LocalUserDevices" WHERE "IsSyncOn" = 1""", ct);
+
 
     public async Task<IReadOnlyList<Guid>> ListSyncOnUserIdsAsync(CancellationToken ct = default) =>
         await session.ReadAsync("""SELECT DISTINCT "UserId" FROM "LocalUserDevices" WHERE "IsSyncOn" = 1;""",
             row => row.GetGuid(0), ct);
 
+
     public Task AddAsync(LocalUserDevice localUserDevice, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        StageWrite(localUserDevice, SqliteMutation.Operation.Insert);
+        StageWrite(localUserDevice, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(LocalUserDevice localUserDevice) => StageWrite(localUserDevice, SqliteMutation.Operation.Update);
 
-    public void Delete(LocalUserDevice localUserDevice) => _rows.Stage(localUserDevice, SqliteMutation.Operation.Delete);
+    public void Update(LocalUserDevice localUserDevice) => StageWrite(localUserDevice, SqliteMutationOperation.Update);
 
-    private void StageWrite(LocalUserDevice link, SqliteMutation.Operation operation)
+
+    public void Delete(LocalUserDevice localUserDevice) => _rows.Stage(localUserDevice, SqliteMutationOperation.Delete);
+
+
+    private void StageWrite(LocalUserDevice link, SqliteMutationOperation operation)
     {
         link.GenerateIntegrityHash();
         _rows.Stage(link, operation);
     }
 
-    private static LocalUserDevice ReadWithIdentity(SqliteDataReader row)
-    {
-        var link = ReadRow(row);
-        link.LocalDeviceIdentity = DeviceIdentityRepository.ReadRow(row, FieldCount);
-        return link;
-    }
 
-    internal static LocalUserDevice ReadRow(SqliteDataReader row)
+    private LocalUserDevice ReadWithIdentity(SqliteDataReader row)
     {
-        var link = new LocalUserDevice
-        {
-            UserId = row.GetGuid(0),
-            LocalDeviceIdentityId = row.GetGuid(1),
-            IntegrityHash = row.Blob(2),
-            IsSyncOn = row.GetBoolean(3)
-        };
-        link.VerifyIntegrity();
+        var link = SqliteRowReaders.ReadLocalUserDevice(row);
+        link.LocalDeviceIdentity = SqliteRowReaders.ReadDeviceIdentity(row, FieldCount);
         return link;
     }
 }

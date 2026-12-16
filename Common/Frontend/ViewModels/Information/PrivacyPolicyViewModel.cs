@@ -1,7 +1,7 @@
 using System.Globalization;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Information.Privacy;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 

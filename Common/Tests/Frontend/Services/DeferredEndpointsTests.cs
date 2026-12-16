@@ -1,10 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Android.Runtime;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Android.Runtime.Hosting;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Hosting;
-using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
+using PasswordManagerLocal.Common.Tests.Fakes.Android;
+using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Services;

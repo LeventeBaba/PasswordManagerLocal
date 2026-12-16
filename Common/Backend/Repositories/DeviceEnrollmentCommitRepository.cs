@@ -39,6 +39,7 @@ internal sealed class DeviceEnrollmentCommitRepository(SqliteSession session) : 
         session.ReadSingleOrDefaultAsync($""" {Select} WHERE "CommitId" = $id; """,
             ReadForWrite, ct, ("$id", commitId));
 
+
     public Task<DeviceEnrollmentCommit?> GetRecoverableAsync(
         Guid userId, Guid targetDeviceId, Guid targetOriginInstanceId, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""
@@ -47,24 +48,29 @@ internal sealed class DeviceEnrollmentCommitRepository(SqliteSession session) : 
             """, ReadForWrite, ct, ("$user", userId), ("$device", targetDeviceId), ("$instance", targetOriginInstanceId),
             ("$revoked", (byte)DeviceEnrollmentCommitStatus.Revoked));
 
+
     public async Task<IReadOnlyList<DeviceEnrollmentCommit>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         (await session.ReadAsync($""" {Select} WHERE "UserId" = $user; """, ReadForWrite, ct, ("$user", userId)))
             .OrderByDescending(row => row.CreatedAtUtc).ThenBy(row => row.CommitId).ToArray();
 
+
     public Task AddAsync(DeviceEnrollmentCommit commit, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(commit, SqliteMutation.Operation.Insert);
+        _rows.Stage(commit, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(DeviceEnrollmentCommit commit) => _rows.Stage(commit, SqliteMutation.Operation.Update);
+
+    public void Update(DeviceEnrollmentCommit commit) => _rows.Stage(commit, SqliteMutationOperation.Update);
+
 
     public void DeleteRange(IEnumerable<DeviceEnrollmentCommit> commits)
     {
         foreach (var row in commits)
-            _rows.Stage(row, SqliteMutation.Operation.Delete);
+            _rows.Stage(row, SqliteMutationOperation.Delete);
     }
+
 
     private DeviceEnrollmentCommit ReadForWrite(SqliteDataReader row) => _rows.Remember(new DeviceEnrollmentCommit
     {

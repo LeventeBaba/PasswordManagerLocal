@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
@@ -28,7 +29,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         await states.AddAsync(state);
         await operations.AddAsync(competing);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.UniqueKeyConflict, conflict.Kind);
         Assert.AreEqual(typeof(UserControlOperation), conflict.RowType);
         Assert.IsNull(await baseline.UserControlStates.GetAsync(userId));
         session.DiscardPendingWrites();
@@ -57,6 +58,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.AreEqual(UserControlOperationStatus.Quarantined, exact.Status);
         CollectionAssert.AreEqual(competing.OperationHash, exact.ConflictingOperationHash!);
     }
+
 
     [TestMethod]
     public async Task Membership_RetainsExactSignedEpochAndExcludesReusedDeviceIdentity()
@@ -102,7 +104,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         stale.Version++;
         otherMemberships.Update(stale);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => otherSession.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(first.AuthorizationId,
             (await memberships.GetForSignedEpochAsync(userId, device.Id, first.OriginInstanceId, 1))!.AuthorizationId);
         Assert.IsNull(await memberships.GetForSignedEpochAsync(userId, device.Id, first.OriginInstanceId, 2));
@@ -120,6 +122,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.AreEqual(0, (await memberships.ListDeviceIdsForUsersAsync([userId])).Count);
         Assert.AreEqual(2, (await baseline.UserMembershipAuthorizations.ListForUserAsync(userId)).Count);
     }
+
 
     [TestMethod]
     public async Task EnrollmentAndCutoffs_KeepInstallationAndKeyEpochBoundaries()
@@ -156,6 +159,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.AreEqual(4L, retained.HighestAcceptedSnapshotRevision);
         Assert.IsNull(await cutoffs.GetAsync(cutoff.UserId, cutoff.DeviceId, cutoff.OriginInstanceId, 2));
     }
+
 
     [TestMethod]
     public async Task DeletionBarrier_SurvivesAccountDeletionAndRejectsPendingAndLaterWrites()
@@ -200,6 +204,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.AreEqual(deletion.OperationId, (await baseline.DeletedUserBarriers.GetAsync(user.UId))!.DeletionOperationId);
         Assert.IsNull(await users.GetByIdAsync(user.UId));
     }
+
 
     private static UserControlOperation KeyTransition(Guid userId, UserControlOperationStatus status) => new()
     {

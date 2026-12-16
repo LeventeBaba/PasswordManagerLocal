@@ -1,9 +1,8 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Validation;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 using System.Buffers.Binary;
 
-namespace PasswordManagerLocal.Windows.Ipc.Serialization;
+namespace PasswordManagerLocal.Windows.IPC.Serialization;
 
 public sealed class IpcFramePayloadCodec
 {
@@ -18,6 +17,9 @@ public sealed class IpcFramePayloadCodec
         _serializer = serializer ?? throw new ArgumentNullException(nameof(serializer));
         _validator = validator ?? new WindowsIpcContractValidator();
     }
+
+
+
 
     public byte[] EncodeRequest(IpcRequestEnvelope request, long correlationId)
     {
@@ -39,6 +41,7 @@ public sealed class IpcFramePayloadCodec
         innerPayload.AsSpan().CopyTo(payload.AsSpan(SerializationConstants.IpcFramePayloadCodecOperationIdPrefixSize));
         return payload;
     }
+
 
     public IpcRequestEnvelope DecodeRequest(long correlationId, ReadOnlySpan<byte> payload)
     {
@@ -64,6 +67,7 @@ public sealed class IpcFramePayloadCodec
         _validator.Validate(request, correlationId);
         return request;
     }
+
 
     public byte[] EncodeResponse(IpcResponseEnvelope response, long correlationId)
     {
@@ -126,6 +130,7 @@ public sealed class IpcFramePayloadCodec
             Array.Clear(errorPayload);
         return payload;
     }
+
 
     public IpcResponseEnvelope DecodeResponse(long correlationId, ReadOnlySpan<byte> payload)
     {

@@ -19,6 +19,7 @@ internal sealed class ControllableRecoveryStore(IUserCanonicalRecoveryStore inne
         catch { input.Dispose(); throw; }
     }
 
+
     public async Task<bool> IsCurrentAsync(UserRecoveryInput input, CancellationToken ct = default)
     {
         if (BeforeRevalidationAsync is { } callback) await callback(ct);

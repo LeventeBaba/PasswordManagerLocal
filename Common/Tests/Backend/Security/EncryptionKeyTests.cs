@@ -21,6 +21,7 @@ public sealed class EncryptionKeyTests
         Assert.AreEqual((byte)7, key.AsSpan()[0]);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -33,6 +34,7 @@ public sealed class EncryptionKeyTests
         Assert.HasCount(32, second.AsSpan().ToArray());
         Assert.AreNotEqual(first, second);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -52,6 +54,7 @@ public sealed class EncryptionKeyTests
         Assert.AreNotEqual(first, different);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -61,6 +64,7 @@ public sealed class EncryptionKeyTests
         Assert.Throws<ArgumentException>(() => EncryptionKey.FromRaw(new byte[33]));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -69,6 +73,7 @@ public sealed class EncryptionKeyTests
         Assert.Throws<ArgumentException>(() => EncryptionKey.FromPassword(Array.Empty<byte>(), new byte[] { 1 }, 1_000));
         Assert.Throws<ArgumentException>(() => EncryptionKey.FromPassword(new byte[] { 1 }, Array.Empty<byte>(), 1_000));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

@@ -10,7 +10,13 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
@@ -35,7 +41,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         var knowledge = database.UserRevisionKnowledge;
         var barriers = database.DeletedUserBarriers;
         var writes = database.UnitOfWork;
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var membership = new FakeUserMembershipAuthorizationService();
         var canonicalProjection = new UserLoginIdentityProjectionService(
             users,
@@ -108,7 +114,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         var knowledge = database.UserRevisionKnowledge;
         var barriers = database.DeletedUserBarriers;
         var writes = database.UnitOfWork;
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var membership = new FakeUserMembershipAuthorizationService();
         var projection = new UserLoginIdentityProjectionService(
             users,
@@ -153,6 +159,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
             (await projection.FindByUsernameAsync(Encoding.UTF8.GetBytes("NewName"))).State);
     }
 
+
     private static async Task<User> AddCanonicalUserAsync(
         IUserRepository users,
         IUnitOfWork writes,
@@ -190,6 +197,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         CryptographicOperations.ZeroMemory(bytes);
         return user;
     }
+
 
     private static UserSnapshotEnvelope CreateEnvelope(
         User user,
@@ -241,6 +249,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         CryptographicOperations.ZeroMemory(bytes);
         return envelope;
     }
+
 
     private static SyncVersionStamp Stamp(long physical, Guid device, Guid instance) => new()
     {

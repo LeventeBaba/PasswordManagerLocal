@@ -1,10 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using PasswordManagerLocal.Common.Frontend.Theming;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
-using PasswordManagerLocal.Common.Preferences;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
+using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Settings;
 
@@ -33,6 +34,7 @@ public sealed class UiPreferencesThemeTransactionTests
         Assert.AreEqual(AppThemeId.Dark, store.SuccessfulWrites[0].Theme);
     }
 
+
     [TestMethod]
     public async Task ApplyFailureRollsBackPersistenceAndKeepsCommittedResources()
     {
@@ -55,6 +57,7 @@ public sealed class UiPreferencesThemeTransactionTests
             new[] { AppThemeId.Light, AppThemeId.Dark },
             store.SuccessfulWrites.Select(preferences => preferences.Theme).ToArray());
     }
+
 
     [TestMethod]
     public async Task ConcurrentLanguageThemeAndAnimationWritesAreSerializedAndCoherent()
@@ -97,6 +100,7 @@ public sealed class UiPreferencesThemeTransactionTests
             preferences.SchemaVersion == ApplicationPreferences.CurrentSchemaVersion));
     }
 
+
     [TestMethod]
     public async Task RollbackCompletesBeforeFollowingPreferenceWrite()
     {
@@ -120,6 +124,7 @@ public sealed class UiPreferencesThemeTransactionTests
         Assert.AreEqual(AppThemeId.Dark, service.CurrentThemeId);
         Assert.IsFalse(service.InterfaceAnimationsEnabled);
     }
+
 
     [TestMethod]
     public async Task ThemeReplacementPreservesEditorStateAndViewModelIdentity()
@@ -150,6 +155,7 @@ public sealed class UiPreferencesThemeTransactionTests
         Assert.AreEqual("pending-enrollment", editor.EnrollmentCode);
     }
 
+
     private static ApplicationPreferences DefaultPreferences() =>
         new()
         {
@@ -158,69 +164,4 @@ public sealed class UiPreferencesThemeTransactionTests
             Theme = AppThemeId.Dark,
             InterfaceAnimationsEnabled = true
         };
-
-    private sealed class ScriptedPreferencesStore(ApplicationPreferences initial) :
-        IApplicationPreferencesStore
-    {
-        private readonly object _gate = new();
-        private ApplicationPreferences _current = initial;
-        private int _writeCount;
-        private int _concurrentWrites;
-
-        public Func<int, ApplicationPreferences, CancellationToken, Task>? BeforeWrite { get; init; }
-        public HashSet<int> FailWriteNumbers { get; } = [];
-        public List<ApplicationPreferences> SuccessfulWrites { get; } = [];
-        public int MaximumConcurrentWrites { get; private set; }
-
-        public ApplicationPreferences Current
-        {
-            get { lock (_gate) return _current; }
-        }
-
-        public Task<ApplicationPreferences> ReadAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(Current);
-        }
-
-        public async Task WriteAsync(
-            ApplicationPreferences preferences,
-            CancellationToken cancellationToken = default)
-        {
-            var concurrent = Interlocked.Increment(ref _concurrentWrites);
-            MaximumConcurrentWrites = Math.Max(MaximumConcurrentWrites, concurrent);
-            try
-            {
-                var writeNumber = Interlocked.Increment(ref _writeCount);
-                if (BeforeWrite is not null)
-                    await BeforeWrite(writeNumber, preferences, cancellationToken);
-                cancellationToken.ThrowIfCancellationRequested();
-                if (FailWriteNumbers.Contains(writeNumber))
-                    throw new IOException("simulated preference write failure");
-                lock (_gate)
-                {
-                    _current = preferences;
-                    SuccessfulWrites.Add(preferences);
-                }
-            }
-            finally
-            {
-                Interlocked.Decrement(ref _concurrentWrites);
-            }
-        }
-    }
-
-    private sealed class ThemeAwareDraftViewModel(UiPreferencesService preferences) :
-        ViewModelBase(preferences)
-    {
-        public string Draft { get; set; } = string.Empty;
-        public string SearchText { get; set; } = string.Empty;
-        public int Selection { get; set; }
-        public int NavigationIndex { get; set; }
-        public bool IsDialogOpen { get; set; }
-        public string EnrollmentCode { get; set; } = string.Empty;
-        public int ThemeChangeCount { get; private set; }
-
-        protected override void OnThemeChanged() => ThemeChangeCount++;
-    }
 }

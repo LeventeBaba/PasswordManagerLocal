@@ -1,11 +1,12 @@
-using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Errors;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Validation;
-using PasswordManagerLocal.Common.Frontend.Helpers;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Common.Core.Validation;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using PasswordManagerLocal.Common.Frontend.Security;
-using PasswordManagerLocal.Common.Frontend.Services;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -395,6 +396,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         RaiseRegistrationValidationChanged();
     }
 
+
     public void Reset()
     {
         RestorePrivacyPolicyFocus = false;
@@ -412,11 +414,14 @@ public sealed class RegistrationViewModel : ViewModelBase
         ClearStatusMessage();
     }
 
+
     internal void SetBackendInitialized(bool isInitialized) =>
         IsBackendInitialized = isInitialized;
 
+
     public void SetBackNavigation(Func<Task>? navigateBackAsync) =>
         _navigateBackAsync = navigateBackAsync;
+
 
     private async Task NavigateBackAsync()
     {
@@ -431,6 +436,7 @@ public sealed class RegistrationViewModel : ViewModelBase
 
         _navigateToLogin();
     }
+
 
     private async Task RegisterAsync()
     {
@@ -490,6 +496,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         }
     }
 
+
     private async Task TryInitializeDefaultCustomColorsAsync(Guid token)
     {
         try
@@ -507,6 +514,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         }
     }
 
+
     private void ClearCommittedPasswordFields()
     {
         Password = string.Empty;
@@ -516,6 +524,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         _passwordServerValidationMessage = null;
         RaiseRegistrationValidationChanged();
     }
+
 
     private bool ApplyBackendValidationErrors(InvalidInputException exception)
     {
@@ -569,6 +578,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         return applied;
     }
 
+
     private bool ApplyEndpointFailure(EndpointFailureException exception)
     {
         var messageKey = exception.FailureKind switch
@@ -588,6 +598,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         return true;
     }
 
+
     private string? GetUsernameValidationMessage()
     {
         if (_usernameServerValidationMessage is not null)
@@ -600,6 +611,7 @@ public sealed class RegistrationViewModel : ViewModelBase
             ? null
             : GetTranslation("Validation_Username_Invalid");
     }
+
 
     private string? GetFirstNameValidationMessage()
     {
@@ -614,13 +626,16 @@ public sealed class RegistrationViewModel : ViewModelBase
             : GetTranslation("Validation_FirstName_Invalid");
     }
 
+
     private string? GetLastNameValidationMessage() =>
         _lastNameServerValidationMessage ??
         (IsLastNameLocallyValid() ? null : GetTranslation("Validation_LastName_Invalid"));
 
+
     private string? GetEmailValidationMessage() =>
         _emailServerValidationMessage ??
         (IsEmailLocallyValid() ? null : GetTranslation("Validation_Email_Invalid"));
+
 
     private string? GetPasswordValidationMessage()
     {
@@ -633,6 +648,7 @@ public sealed class RegistrationViewModel : ViewModelBase
             : GetTranslation("Validation_RegisterPassword_Required");
     }
 
+
     private string? GetConfirmPasswordValidationMessage()
     {
         if (!_confirmPasswordTouched && ConfirmPassword.Length == 0)
@@ -644,20 +660,26 @@ public sealed class RegistrationViewModel : ViewModelBase
             : GetTranslation("Validation_RegisterPassword_Mismatch");
     }
 
+
     private bool IsUsernameLocallyValid() =>
         DataValidation.IsValidUsername(Username.Trim());
+
 
     private bool IsFirstNameLocallyValid() =>
         DataValidation.IsValidFirstName(FirstName.Trim());
 
+
     private bool IsLastNameLocallyValid() =>
         DataValidation.IsValidOptionalLastName(LastName.Trim());
+
 
     private bool IsEmailLocallyValid() =>
         DataValidation.IsValidOptionalEmail(Email.Trim());
 
+
     private bool IsPasswordLocallyValid() =>
         !string.IsNullOrWhiteSpace(Password);
+
 
     private bool IsConfirmPasswordLocallyValid() =>
         !string.IsNullOrWhiteSpace(ConfirmPassword) &&
@@ -678,6 +700,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         _confirmPasswordTouched = true;
     }
 
+
     private void ResetValidationInteractionState()
     {
         _usernameTouched = false;
@@ -688,6 +711,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         RaiseRegistrationValidationChanged();
     }
 
+
     private void ClearServerValidationMessages()
     {
         _usernameServerValidationMessage = null;
@@ -696,6 +720,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         _emailServerValidationMessage = null;
         _passwordServerValidationMessage = null;
     }
+
 
     private void RefreshLocalizedServerValidationMessages()
     {
@@ -710,6 +735,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         if (_passwordServerValidationMessage is not null)
             _passwordServerValidationMessage = GetTranslation("Validation_RegisterPassword_Invalid");
     }
+
 
     private void RaiseRegistrationValidationChanged()
     {
@@ -728,6 +754,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(HasConfirmPasswordValidationError));
     }
 
+
     private void RefreshPasswordStrength()
     {
         var result = _passwordStrengthEstimator.Evaluate(
@@ -741,6 +768,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(PasswordStrength));
     }
 
+
     private RegistrationRequest CreateRegistrationRequest(byte[] passwordHash) =>
         new()
         {
@@ -751,6 +779,7 @@ public sealed class RegistrationViewModel : ViewModelBase
             Email = Email.Trim(),
             RememberMe = RememberMe
         };
+
 
     private IReadOnlyList<NewCustomUserColorRequest> CreateDefaultCustomColorRequests() =>
     [
@@ -763,9 +792,12 @@ public sealed class RegistrationViewModel : ViewModelBase
         new() { ColorName = GetTranslation("Passwords_Color_Gray"), ColorCode = "#FF94A3B8" }
     ];
 
+
     private void TogglePasswordVisibility() => IsPasswordVisible = !IsPasswordVisible;
 
+
     private void ToggleConfirmPasswordVisibility() => IsConfirmPasswordVisible = !IsConfirmPasswordVisible;
+
 
     protected override void DisposeManaged()
     {

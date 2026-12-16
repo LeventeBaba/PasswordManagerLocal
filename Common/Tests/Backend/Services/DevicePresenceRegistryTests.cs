@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
@@ -24,6 +25,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.AreEqual(0, snapshot.ConsecutiveFailures);
     }
 
+
     [TestMethod]
     public void PresenceExpiration_MarksOfflineWithoutDeletingEndpointCache()
     {
@@ -40,6 +42,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.IsNotNull(cached);
     }
 
+
     [TestMethod]
     public void OneTransientFailure_DoesNotCauseOnlineFlicker()
     {
@@ -54,6 +57,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.AreEqual(1, snapshot!.ConsecutiveFailures);
     }
 
+
     [TestMethod]
     public void AuthenticationMismatch_MarksPreviouslyOnlineDeviceOfflineImmediately()
     {
@@ -65,6 +69,7 @@ public sealed class DevicePresenceRegistryTests
 
         Assert.IsFalse(registry.IsOnline(Fingerprint, TimeSpan.FromSeconds(35)));
     }
+
 
     [TestMethod]
     public void RepeatedFailures_EventuallyMarkOffline()
@@ -78,6 +83,7 @@ public sealed class DevicePresenceRegistryTests
 
         Assert.IsFalse(registry.IsOnline(Fingerprint, TimeSpan.FromSeconds(35)));
     }
+
 
     [TestMethod]
     public void SuccessfulLaterContact_RestoresOnlineAndClearsFailures()
@@ -96,6 +102,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.AreEqual(DevicePresenceObservationSource.IncomingSync, snapshot.LastObservationSource);
     }
 
+
     [TestMethod]
     public void RepeatedAuthenticatedIntervals_KeepOnlineStateStable()
     {
@@ -113,6 +120,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.IsTrue(registry.IsOnline(Fingerprint, TimeSpan.FromSeconds(35)));
     }
 
+
     [TestMethod]
     public void EndpointCandidateChange_KeepsAuthenticatedPresenceStableUntilReauthenticatedOrExpired()
     {
@@ -129,6 +137,7 @@ public sealed class DevicePresenceRegistryTests
         clock.Now = clock.Now.AddSeconds(36);
         Assert.IsFalse(registry.IsOnline(Fingerprint, TimeSpan.FromSeconds(35)));
     }
+
 
     [TestMethod]
     public void UnauthenticatedReplacementEndpointFailures_DoNotFlickerStillFreshAuthenticatedPresence()
@@ -148,6 +157,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.AreEqual("10.0.0.2:26688", snapshot.EndpointKey);
     }
 
+
     [TestMethod]
     public void NetworkReset_InvalidatesAllPresence()
     {
@@ -158,6 +168,7 @@ public sealed class DevicePresenceRegistryTests
 
         Assert.IsFalse(registry.IsOnline(Fingerprint, TimeSpan.FromSeconds(35)));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -187,6 +198,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.AreEqual(4L, hub.CurrentPosition.Sequence);
     }
 
+
     [TestMethod]
     public void VersionMismatchAndClear_NotifyEvenWhenTheDeviceStaysOnline()
     {
@@ -212,6 +224,7 @@ public sealed class DevicePresenceRegistryTests
         Assert.AreEqual(3L, hub.CurrentPosition.Sequence);
     }
 
+
     private static DevicePresenceRegistry CreateRegistry(
         out MutableClock clock,
         IBackendChangePublisher? publisher = null)
@@ -224,15 +237,11 @@ public sealed class DevicePresenceRegistryTests
         return new DevicePresenceRegistry(() => mutableClock.Now, publisher);
     }
 
+
     private static DiscoveredDeviceEndpoint Endpoint(string host) => new()
     {
         Host = host,
         Port = 26688,
         TlsCertFingerprint = Fingerprint
     };
-
-    private sealed class MutableClock
-    {
-        public DateTimeOffset Now { get; set; }
-    }
 }

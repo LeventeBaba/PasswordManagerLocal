@@ -1,9 +1,9 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Constants;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 using System.Reflection;
-using System.Xml.Linq;
+using PasswordManagerLocal.Common.Core.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 
@@ -48,33 +48,20 @@ public sealed class ApplicationPreferencesArchitectureTests
         Assert.AreEqual(1, declarations);
     }
 
-    [TestMethod]
-    public void PreferencesInfrastructureReferencesOnlyContractsProject()
-    {
-        var references = TestRepository.ReadProjectReferences(Path.Combine(
-            TestRepository.Root, "Common", "Preferences", "PasswordManagerLocal.Common.Preferences.csproj"));
 
-        CollectionAssert.AreEqual(
-            new[] { @"..\Contracts\PasswordManagerLocal.Common.Contracts.csproj" },
-            references);
+    [TestMethod]
+    public void PreferenceModelAndStoreShareCoreAssembly()
+    {
+        Assert.AreSame(typeof(ApplicationPreferences).Assembly, typeof(FileApplicationPreferencesStore).Assembly);
     }
 
 
     [TestMethod]
-    public void ContractsPreferenceBoundaryRemainsPlatformNeutral()
+    public void PreferenceModelsRemainPlatformNeutral()
     {
         var root = TestRepository.Root;
-        var contractsProjectPath = Path.Combine(
-            root,
-            "Common",
-            "Contracts",
-            "PasswordManagerLocal.Common.Contracts.csproj");
-        var project = XDocument.Load(contractsProjectPath);
-        Assert.AreEqual(0, project.Descendants("ProjectReference").Count());
-        Assert.AreEqual(0, project.Descendants("PackageReference").Count());
-
         var preferenceSources = Directory.EnumerateFiles(
-                Path.Combine(root, "Common", "Contracts", "Preferences"),
+                Path.Combine(root, "Common", "Core", "Models", "Preferences"),
                 "*.cs",
                 SearchOption.TopDirectoryOnly)
             .Select(File.ReadAllText);
@@ -93,6 +80,7 @@ public sealed class ApplicationPreferencesArchitectureTests
             Assert.IsFalse(combined.Contains(forbidden, StringComparison.Ordinal), forbidden);
         }
     }
+
 
     [TestMethod]
     public void DefaultsAreNotRedefinedByApplicationConsumers()
@@ -118,6 +106,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         Assert.IsFalse(combined.Contains("DetectDefaultLanguage", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void FrontendApplicationHasPublicParameterlessConstructorForXamlLoader()
     {
@@ -125,6 +114,7 @@ public sealed class ApplicationPreferencesArchitectureTests
 
         Assert.IsNotNull(constructor);
     }
+
 
     [TestMethod]
     public void AgentReadsLanguageFromSharedPreferences()
@@ -136,6 +126,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         Assert.IsTrue(combined.Contains("WindowsAgentApplicationPreferencesReader", StringComparison.Ordinal));
         Assert.IsTrue(combined.Contains("preferences.Language", StringComparison.Ordinal));
     }
+
 
     [TestMethod]
     public void BackgroundSyncAndFirewallConfigurationRemainSeparate()
@@ -153,6 +144,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         CollectionAssert.DoesNotContain(preferencePropertyNames, "IsBackgroundSyncEnabled");
         CollectionAssert.DoesNotContain(preferencePropertyNames, "WindowsFirewallConfigured");
     }
+
 
     private static string ReadPublishedFileName(string fieldName) =>
         (string)(typeof(ApplicationFileNames).GetField(fieldName)?.GetRawConstantValue()

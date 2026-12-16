@@ -1,5 +1,3 @@
-using PasswordManagerLocal.Common.Backend.Repositories;
-
 namespace PasswordManagerLocal.Common.Profiling;
 
 internal sealed record ProfilingReport(
@@ -14,16 +12,4 @@ internal sealed record ProfilingReport(
     int WarmupIterations,
     int TimedIterations,
     bool Traced,
-    IReadOnlyList<ProfilingReport.InventoryResult> Results)
-{
-    internal sealed record InventoryResult(
-        string Name,
-        int AdvertisedUsers,
-        int AdvertisedEntries,
-        double MinMilliseconds,
-        double MedianMilliseconds,
-        double P95Milliseconds,
-        double MaxMilliseconds,
-        double[] ElapsedMilliseconds,
-        SqliteReadMeasurement.Statistics MeasuredReads);
-}
+    IReadOnlyList<InventoryResult> Results);

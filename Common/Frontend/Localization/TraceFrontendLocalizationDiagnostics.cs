@@ -1,5 +1,6 @@
 using System.Diagnostics;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Common.Frontend.Localization;
 
@@ -14,6 +15,7 @@ public sealed class TraceFrontendLocalizationDiagnostics : IFrontendLocalization
             language,
             failureKind,
             exceptionType.Name);
+
 
     public void ReportMissingKey(AppLanguage? language) =>
         Trace.TraceWarning(

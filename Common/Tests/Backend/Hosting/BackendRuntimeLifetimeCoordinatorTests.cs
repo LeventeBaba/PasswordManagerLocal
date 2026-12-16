@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
 using PasswordManagerLocal.Common.Backend.Hosting;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
@@ -35,6 +35,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(1, runtime.StopCalls);
         Assert.AreEqual(BackendLifetimeReason.None, coordinator.ActiveReasons);
     }
+
 
     [TestMethod]
     public async Task DuplicateReasonLeasesAreIndependentAndDuplicateDisposalIsSafe()
@@ -88,6 +89,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
             observed);
     }
 
+
     [TestMethod]
     public async Task StartupFailureRollsBackReason()
     {
@@ -104,6 +106,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(BackendLifetimeReason.None, coordinator.ActiveReasons);
         Assert.AreEqual(0, runtime.StopCalls);
     }
+
 
     [TestMethod]
     public async Task CancellationAfterStartupDoesNotRecordAReasonAndStopsRuntime()
@@ -124,6 +127,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(BackendLifetimeReason.None, coordinator.ActiveReasons);
         Assert.AreEqual(1, runtime.StopCalls);
     }
+
 
     [TestMethod]
     public async Task RecoveryRestartsRuntimeWithoutChangingActiveReasons()
@@ -165,6 +169,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         runtime.StopFailure = null;
     }
 
+
     [TestMethod]
     public async Task CancellationAfterResetCommitDoesNotDiscardItsRuntimeLease()
     {
@@ -182,6 +187,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(0, runtime.StopCalls);
     }
 
+
     [TestMethod]
     public async Task DatabaseResetIsRejectedWhileAnyRuntimeLeaseIsActive()
     {
@@ -197,6 +203,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(0, runtime.ResetCalls);
         Assert.AreEqual(BackendLifetimeReason.BackgroundSync, coordinator.ActiveReasons);
     }
+
 
     [TestMethod]
     public async Task ConcurrentAcquisitionAndReleaseAreSerialized()

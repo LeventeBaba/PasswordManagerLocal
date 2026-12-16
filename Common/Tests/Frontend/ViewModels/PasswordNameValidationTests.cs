@@ -1,11 +1,19 @@
 using System.Reflection;
 using System.Windows.Input;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Models;
 using PasswordManagerLocal.Common.Frontend.Localization;
-using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Passwords;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 
@@ -55,6 +63,7 @@ public sealed class PasswordNameValidationTests
         Assert.IsTrue(editor.Passwords.Any(item => item.Name == "Bank - personal"));
     }
 
+
     [TestMethod]
     [DataRow(false, false)]
     [DataRow(false, true)]
@@ -85,6 +94,7 @@ public sealed class PasswordNameValidationTests
         Assert.IsFalse(editor.StatusMessage!.Contains("private", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public async Task KeepingTheEditedPasswordNameDoesNotConflictWithItself()
     {
@@ -107,6 +117,7 @@ public sealed class PasswordNameValidationTests
         Assert.IsTrue(editor.Passwords.Any(item => item.Name == "bAnK"));
     }
 
+
     [TestMethod]
     public async Task AnUnrelatedFailureIsNotRelabeledFromItsInnerException()
     {
@@ -128,6 +139,7 @@ public sealed class PasswordNameValidationTests
         Assert.IsTrue(editor.IsEditorPaneVisible);
     }
 
+
     private static void AssertDuplicateNotice(PasswordsViewModel editor, string expected)
     {
         Assert.IsTrue(editor.IsEditorPaneVisible);
@@ -137,6 +149,7 @@ public sealed class PasswordNameValidationTests
         Assert.AreEqual(expected, editor.StatusMessage);
     }
 
+
     private static void OpenEditor(PasswordsViewModel editor, bool editing)
     {
         if (editing)
@@ -145,66 +158,16 @@ public sealed class PasswordNameValidationTests
             ((ICommand)editor.BeginCreatePasswordCommand).Execute(null);
     }
 
+
     private static Task SaveAsync(PasswordsViewModel editor) =>
         (Task)typeof(PasswordsViewModel).GetMethod("SavePasswordAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(editor, null)!;
+
 
     private static Task<UiPreferencesService> CreatePreferencesAsync(AppLanguage language) =>
         TestUiPreferencesFactory.CreateAsync(new ApplicationPreferences
         {
             Language = language,
             Theme = AppThemeId.Dark
-        }, resourceLoader: new ShippedLocalizationLoader());
-
-    public class PasswordEndpoints : DispatchProxy
-    {
-        private readonly SavedPasswordsResponse _passwords = new()
-        {
-            Passwords = [new PasswordInfoResponse { Name = "Email" }, new PasswordInfoResponse { Name = "Bank" }]
-        };
-
-        public Exception? SaveFailure { get; set; }
-        public int SaveCalls { get; private set; }
-        public string? LastSavedName { get; private set; }
-
-        protected override object? Invoke(MethodInfo? method, object?[]? args)
-        {
-            if (method?.Name == nameof(IEndpoints.GetSavedPasswordsAsync))
-                return Task.FromResult(_passwords);
-            if (method?.Name is nameof(IEndpoints.AddNewPasswordAsync) or nameof(IEndpoints.UpdatePasswordAsync))
-            {
-                SaveCalls++;
-                var savedRequest = args![1];
-                LastSavedName = savedRequest switch
-                {
-                    NewPasswordRequest request => request.Name,
-                    UpdatePasswordRequest request => request.Name,
-                    _ => throw new InvalidOperationException("Unexpected password request.")
-                };
-                if (SaveFailure is { } failure)
-                    return Task.FromException(failure);
-
-                // Return the saved state on refresh, as the real endpoints do.
-                if (savedRequest is NewPasswordRequest added)
-                {
-                    _passwords.Passwords = [.. _passwords.Passwords, new PasswordInfoResponse { Name = added.Name }];
-                }
-                else if (savedRequest is UpdatePasswordRequest updated)
-                {
-                    var saved = _passwords.Passwords.Single(item => item.Id == updated.Id);
-                    saved.Name = updated.Name ?? saved.Name;
-                }
-
-                return Task.CompletedTask;
-            }
-            throw new NotSupportedException($"Unexpected endpoint call: {method?.Name}.");
-        }
-    }
-
-    private sealed class ShippedLocalizationLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(AppLanguage language, CancellationToken cancellationToken = default) =>
-            ValueTask.FromResult<Stream>(File.OpenRead(Path.Combine(AppContext.BaseDirectory,
-                "Localization", language == AppLanguage.Hungarian ? "hu.json" : "en_us.json")));
-    }
+        }, resourceLoader: new ShippedViewModelLocalizationLoader());
 }

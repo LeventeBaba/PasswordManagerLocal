@@ -17,6 +17,7 @@ public sealed class TestKeyProtector : IKeyProtector
         return result;
     }
 
+
     public byte[] Unprotect(ReadOnlySpan<byte> protectedBlob)
     {
         if (protectedBlob.Length < 1 || protectedBlob[0] != 0xA5)

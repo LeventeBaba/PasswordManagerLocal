@@ -61,6 +61,7 @@ internal static class BoundedUiTestRunner
         }
     }
 
+
     public static void ObserveFailure(Task task) =>
         _ = task.ContinueWith(
             completed => { _ = completed.Exception; },

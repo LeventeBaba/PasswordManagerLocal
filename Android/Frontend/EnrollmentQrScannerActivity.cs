@@ -8,7 +8,7 @@ using Android.OS;
 using Android.Views;
 using Android.Widget;
 using AndroidX.Core.Content;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.QrCodes;
 using Camera = Android.Hardware.Camera;
 using Color = Android.Graphics.Color;
 using Orientation = Android.Content.Res.Orientation;
@@ -183,6 +183,7 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         SetContentView(root);
     }
 
+
     private LinearLayout CreateRootLayout()
     {
         var root = new LinearLayout(this)
@@ -193,11 +194,13 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         return root;
     }
 
+
     private string ResolveIntentText(string extraName, string fallback)
     {
         var value = Intent?.GetStringExtra(extraName);
         return string.IsNullOrWhiteSpace(value) ? fallback : value;
     }
+
 
     private TextView CreateHeaderText(string text, float textSize, int topPadding, int bottomPadding)
     {
@@ -211,6 +214,7 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         textView.SetPadding(28, topPadding, 28, bottomPadding);
         return textView;
     }
+
 
     private FrameLayout CreatePreviewContainer()
     {
@@ -236,6 +240,7 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         return previewContainer;
     }
 
+
     private TextView CreateStatusText()
     {
         var statusText = new TextView(this)
@@ -248,6 +253,7 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         statusText.SetPadding(28, 18, 28, 10);
         return statusText;
     }
+
 
     private Button CreateCancelButton()
     {
@@ -262,6 +268,7 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         };
         return cancelButton;
     }
+
 
     private static LinearLayout.LayoutParams CreateWrapContentLayoutParams() =>
         new(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
@@ -327,11 +334,13 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         }
     }
 
+
     private void OpenCamera()
     {
         _cameraId = FindBackCameraId();
         _camera = _cameraId >= 0 ? Camera.Open(_cameraId) : Camera.Open();
     }
+
 
     private Camera.Parameters ConfigureCameraParameters(Camera.Parameters parameters)
     {
@@ -353,6 +362,7 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         return parameters;
     }
 
+
     private static void SetPreferredFocusMode(Camera.Parameters parameters)
     {
         var supportedFocusModes = parameters.SupportedFocusModes;
@@ -361,6 +371,7 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
         else if (supportedFocusModes?.Contains(Camera.Parameters.FocusModeAuto) == true)
             parameters.FocusMode = Camera.Parameters.FocusModeAuto;
     }
+
 
     private void StartCameraPreview(SurfaceTexture surfaceTexture, Camera.Parameters parameters)
     {

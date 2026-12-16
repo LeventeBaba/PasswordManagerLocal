@@ -4,5 +4,7 @@ namespace PasswordManagerLocal.Common.Backend.Abstractions.Services;
 public interface IPassiveSyncRuntime : ISyncRuntimeHealth
 {
     Task StartAsync(CancellationToken ct = default);
+
+
     Task StopAsync(CancellationToken ct = default);
 }

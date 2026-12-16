@@ -1,3 +1,3 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Responses;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Responses;
 
 public sealed record UiConnectionRegistrationResponseDto(bool IsRegistered);

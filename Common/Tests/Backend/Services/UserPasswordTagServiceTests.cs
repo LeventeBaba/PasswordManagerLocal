@@ -1,9 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Contracts.Requests;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 

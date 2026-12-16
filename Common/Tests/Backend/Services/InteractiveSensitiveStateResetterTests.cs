@@ -4,6 +4,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -18,7 +20,7 @@ public sealed class InteractiveSensitiveStateResetterTests
         ITokenService tokens = new TokenService();
         IKeyVaultService keys = new KeyVaultService();
         IDataCachingService cache = new DataCachingService(safeMemoryCache, tokens);
-        var resetter = new InteractiveSensitiveStateResetter(tokens, cache, keys, safeMemoryCache);
+        var resetter = new InteractiveSensitiveStateResetService(tokens, cache, keys, safeMemoryCache);
         var token = tokens.Issue(Guid.NewGuid());
         using var key = EncryptionKey.FromRaw(Enumerable.Repeat((byte)7, 32).ToArray());
         using var bundle = new UserDataBundle { UserData = CreateUserData() };
@@ -37,6 +39,7 @@ public sealed class InteractiveSensitiveStateResetterTests
         Assert.IsFalse(keys.HasUserKey(token));
         Assert.IsFalse(cache.TryGetUserDataBundle(token, out _));
     }
+
 
     [TestMethod]
     public async Task StaleInflightCompletionCannotRemoveReplacementInflightLoad()
@@ -100,6 +103,7 @@ public sealed class InteractiveSensitiveStateResetterTests
         Assert.AreSame(replacement, await joinedLoad);
         Assert.AreEqual(1, Volatile.Read(ref replacementLoads));
     }
+
 
     private static UserData CreateUserData()
     {

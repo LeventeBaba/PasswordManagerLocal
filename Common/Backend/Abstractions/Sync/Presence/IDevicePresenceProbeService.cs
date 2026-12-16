@@ -11,6 +11,7 @@ public interface IDevicePresenceProbeService
         bool force = false,
         CancellationToken cancellationToken = default);
 
+
     void OnEndpointDiscovered(
         Device device,
         DiscoveredDeviceEndpoint endpoint);

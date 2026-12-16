@@ -1,7 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -41,6 +42,7 @@ public sealed class SyncDeviceIdentityServiceTests
         second.VerifyIntegrity();
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -75,6 +77,7 @@ public sealed class SyncDeviceIdentityServiceTests
         MSTestAssert.IsTrue(service.IsEmpty());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -92,6 +95,7 @@ public sealed class SyncDeviceIdentityServiceTests
         MSTestAssert.IsTrue(service.ContainsFingerprint("BB22"));
         MSTestAssert.AreEqual(1, service.Count());
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -113,6 +117,7 @@ public sealed class SyncDeviceIdentityServiceTests
         MSTestAssert.AreEqual(second.Id, found?.Id);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -133,6 +138,7 @@ public sealed class SyncDeviceIdentityServiceTests
         MSTestAssert.IsFalse(service.ContainsFingerprint("22"));
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity() =>
         new()
         {
@@ -142,6 +148,7 @@ public sealed class SyncDeviceIdentityServiceTests
             SignPublicKey = Enumerable.Repeat((byte)9, 32).ToArray(),
             AgreementPublicKey = Enumerable.Repeat((byte)8, 32).ToArray()
         };
+
 
     private static Device CreateRemoteDevice(string fingerprint) =>
         new()

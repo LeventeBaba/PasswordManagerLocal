@@ -30,7 +30,7 @@ function Find-Inkscape {
             }
         }
     }
-    throw 'Install Inkscape 1.4 or newer to generate the Windows icon. Add it to PATH or set PML_INKSCAPE_PATH to its executable. See Docs\WINDOWS_INSTALLER.md.'
+    throw 'Install Inkscape 1.4 or newer to generate the Windows icon. Add it to PATH or set PML_INKSCAPE_PATH to its executable. See Windows\Packaging\README.md.'
 }
 
 $svg = (Resolve-Path -LiteralPath $SvgPath).ProviderPath

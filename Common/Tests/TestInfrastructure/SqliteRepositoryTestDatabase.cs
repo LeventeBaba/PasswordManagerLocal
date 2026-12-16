@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Repositories;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
@@ -74,6 +75,7 @@ internal sealed class SqliteRepositoryTestDatabase : IAsyncDisposable
         return new(vault.Connections, vault, string.Empty, publisher, activity);
     }
 
+
     public static async Task<SqliteRepositoryTestDatabase> CreateFileBackedAsync(
         IBackendChangePublisher? publisher = null, IRevocationDeliveryActivity? activity = null)
     {
@@ -81,7 +83,9 @@ internal sealed class SqliteRepositoryTestDatabase : IAsyncDisposable
         return new(vault.Factory, vault, vault.DatabasePath, publisher, activity);
     }
 
+
     public SqliteSession OpenSession() => new(Connections);
+
 
     // Inspect persisted rows directly, including processed rows the sender excludes.
     public Task<List<SyncQueueItem>> ReadQueueRowsAsync() =>
@@ -97,6 +101,7 @@ internal sealed class SqliteRepositoryTestDatabase : IAsyncDisposable
             EnqueuedAt = row.UtcOffset(4),
             ProcessedAt = row.NullableUtcOffset(5)
         }, default);
+
 
     public async ValueTask DisposeAsync()
     {

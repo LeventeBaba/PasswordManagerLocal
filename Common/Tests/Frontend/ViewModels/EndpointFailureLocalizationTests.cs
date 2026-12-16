@@ -1,11 +1,12 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Errors;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Core.Models.Enrollment;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 using System.Reflection;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
@@ -17,7 +18,7 @@ public sealed class EndpointFailureLocalizationTests
     public async Task StableFailureKindsResolveToExistingLocalizationKeys()
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        using var viewModel = new TestViewModel(preferences);
+        using var viewModel = new EndpointFailureTestViewModel(preferences);
         var cases = new Dictionary<EndpointFailureKind, string>
         {
             [EndpointFailureKind.InvalidCredentials] = "Error_InvalidCredentials",
@@ -49,11 +50,12 @@ public sealed class EndpointFailureLocalizationTests
         }
     }
 
+
     [TestMethod]
     public async Task EnrollmentAndUnknownFailureKindsUseSafeLocalizedFallbacks()
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        using var viewModel = new TestViewModel(preferences);
+        using var viewModel = new EndpointFailureTestViewModel(preferences);
 
         var enrollment = viewModel.SafeMessage(new EndpointFailureException(
             EndpointFailureKind.DeviceEnrollment,
@@ -69,6 +71,7 @@ public sealed class EndpointFailureLocalizationTests
         Assert.IsFalse(enrollment.Contains("sensitive", StringComparison.Ordinal));
         Assert.IsFalse(unknown.Contains("sensitive", StringComparison.Ordinal));
     }
+
 
     [TestMethod]
     public async Task RegistrationUsernameFailureRemainsFieldSpecific()
@@ -103,26 +106,5 @@ public sealed class EndpointFailureLocalizationTests
 
         Assert.AreEqual("[Validation_Username_Unavailable]", viewModel.UsernameValidationMessage);
         Assert.IsFalse(viewModel.HasStatusMessage);
-    }
-
-    private sealed class TestViewModel(UiPreferencesService preferences) : ViewModelBase(preferences)
-    {
-        public string SafeMessage(Exception exception) => GetSafeErrorMessage(exception);
-    }
-
-    public class RegistrationFailureEndpoints : DispatchProxy
-    {
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
-        {
-            if (targetMethod?.Name == nameof(IEndpoints.RegisterAsync))
-            {
-                return Task.FromException<Guid>(new EndpointFailureException(
-                    EndpointFailureKind.RegistrationUsernameUnavailable,
-                    enrollmentErrorCode: null,
-                    innerException: new Exception("sensitive registration detail")));
-            }
-
-            throw new NotSupportedException($"Unexpected endpoint call: {targetMethod?.Name}.");
-        }
     }
 }

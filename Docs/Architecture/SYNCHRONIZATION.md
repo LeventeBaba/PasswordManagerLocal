@@ -6,7 +6,7 @@ Terminal evidence is scoped by profile. It stops that profile's merge and public
 
 ## Discovery and transport
 
-[LocalDiscoveryHostedService](../../Common/Backend/Services/Hosted/LocalDiscoveryHostedService.cs) uses UDP multicast queries and unicast responses. [SyncProtocolDefaults](../../Common/Contracts/Sync/SyncProtocolDefaults.cs) defines TCP port 26688 and discovery UDP port 26689. [SyncConstants](../../Common/Backend/Constants/SyncConstants.cs) defines wire versions, multicast addresses, message bounds, timeouts, and replay windows.
+[LocalDiscoveryHostedService](../../Common/Backend/Services/Hosted/LocalDiscoveryHostedService.cs) uses UDP multicast queries and unicast responses. [SyncProtocolDefaults](../../Common/Core/Constants/SyncProtocolDefaults.cs) defines TCP port 26688 and discovery UDP port 26689. [SyncConstants](../../Common/Backend/Constants/SyncConstants.cs) defines wire versions, multicast addresses, message bounds, timeouts, and replay windows.
 
 | Mode | Authentication | Admission |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The platform background preference controls autonomous backend ownership. Foregr
 
 ## Activation and service ownership
 
-[SyncRuntimeService](../../Common/Backend/Services/SyncRuntimeService.cs) serializes startup, reconciliation, cleanup, and shutdown. Its activation reasons are independent:
+[SyncRuntimeService](../../Common/Backend/Services/Synchronization/SyncRuntimeService.cs) serializes startup, reconciliation, cleanup, and shutdown. Its activation reasons are independent:
 
 | `SyncRuntimeReason` | Source |
 | --- | --- |
@@ -69,7 +69,7 @@ Platform ownership determines whether a backend remains alive to serve passive t
 
 ## Worker coalescing and network changes
 
-[DeviceSyncTaskService](../../Common/Backend/Services/DeviceSyncTaskService.cs) coalesces same-endpoint discovery while a worker is running. Explicit activation retains a follow-up request. After a successful full reconciliation, an unchanged endpoint can skip discovery-only exchanges for 60 seconds interactively or 3 minutes in background mode, provided no durable ordinary queue work exists and the committed evidence generation is unchanged.
+[DeviceSyncTaskService](../../Common/Backend/Services/Synchronization/DeviceSyncTaskService.cs) coalesces same-endpoint discovery while a worker is running. Explicit activation retains a follow-up request. After a successful full reconciliation, an unchanged endpoint can skip discovery-only exchanges for 60 seconds interactively or 3 minutes in background mode, provided no durable ordinary queue work exists and the committed evidence generation is unchanged.
 
 New authority/receipt/debt evidence, queued work, explicit activation, endpoint changes, failure, and runtime/network restart bypass or invalidate that success window. Unchanged unresolved delivery does not continuously defeat the window. A success stamp is process-local and does not establish network-wide convergence.
 
@@ -79,13 +79,13 @@ Active networking retains its execution-profile network poller. Passive ingress 
 
 ## Snapshot exchange and relay
 
-[SyncPeerProtocolHandler](../../Common/Backend/Sync/Tcp/SyncPeerProtocolHandler.cs) authenticates the transport peer. [UserSnapshotInboxService](../../Common/Backend/Services/UserSnapshotInboxService.cs) separately authenticates the immutable original envelope using historical membership and removal cutoffs. A relay preserves the original signature, identity, revision, and hash.
+[SyncPeerProtocolHandler](../../Common/Backend/Sync/Tcp/SyncPeerProtocolHandler.cs) authenticates the transport peer. [UserSnapshotInboxService](../../Common/Backend/Services/Synchronization/UserSnapshotInboxService.cs) separately authenticates the immutable original envelope using historical membership and removal cutoffs. A relay preserves the original signature, identity, revision, and hash.
 
 Devices with incompatible synchronization versions can still be reachable. The Devices page shows which app needs updating after an authenticated handshake identifies the mismatch. Existing v1.0 devices can be identified with a separate, certificate-pinned hello that ends before any sync payload is sent. Links and pending work are retained. Regular discovery retries the connection after a short cooldown and normal reconciliation resumes when compatible devices are reachable.
 
-[UserSnapshotAntiEntropyService](../../Common/Backend/Services/UserSnapshotAntiEntropyService.cs) compares bounded inventories and requests exact missing identities/hashes. Durable storage, retained transferable evidence, and canonical merge knowledge are distinct. A locked installation can acknowledge durable ciphertext storage and relay it without claiming a canonical merge.
+[UserSnapshotAntiEntropyService](../../Common/Backend/Services/Synchronization/UserSnapshotAntiEntropyService.cs) compares bounded inventories and requests exact missing identities/hashes. Durable storage, retained transferable evidence, and canonical merge knowledge are distinct. A locked installation can acknowledge durable ciphertext storage and relay it without claiming a canonical merge.
 
-[UserSnapshotMergeCoordinator](../../Common/Backend/Services/UserSnapshotMergeCoordinator.cs) verifies and merges eligible snapshots when a key is available, then updates knowledge and publication state. A publication can identify equivalent recipient-authored content to avoid redundant transfer. Fork detection and acquisition of signed coverage evidence take precedence over that optimization.
+[UserSnapshotMergeCoordinator](../../Common/Backend/Services/Synchronization/UserSnapshotMergeCoordinatorService.cs) verifies and merges eligible snapshots when a key is available, then updates knowledge and publication state. A publication can identify equivalent recipient-authored content to avoid redundant transfer. Fork detection and acquisition of signed coverage evidence take precedence over that optimization.
 
 The same revision/hash is idempotent. Different hashes for the same origin, key epoch, and revision establish a fork. The inbox retains the original competing envelope as bounded evidence alongside the original row. Protocol 15 supports a signed removal carrying the exact pair and authorization ID; [independent canonical proof](RECOVERY.md#user-authorized-device-recovery) is required to initiate that removal and retire the local blocker. Zero cutoffs exclude all publications from that installation, including later relay snapshots reporting its causal coverage. Historical fork evidence is never ordinary transferable/recovery data; authorized enrollment payload 8 retains it with its signed exclusion.
 
@@ -93,7 +93,7 @@ Control operations arrive before dependent ordinary snapshots; missing predecess
 
 ## Deterministic merge
 
-Each mergeable item and item tombstone carries `SyncVersionStamp`, ordered by UTC milliseconds, logical counter, device ID, and installation origin ID. [SyncVersionClockService](../../Common/Backend/Services/SyncVersionClockService.cs) persists local advancement and observed remote versions across restart and clock rollback.
+Each mergeable item and item tombstone carries `SyncVersionStamp`, ordered by UTC milliseconds, logical counter, device ID, and installation origin ID. [SyncVersionClockService](../../Common/Backend/Services/Synchronization/SyncVersionClockService.cs) persists local advancement and observed remote versions across restart and clock rollback.
 
 The highest valid item version wins across live/deleted values. Equal versions with different authenticated content are integrity conflicts. General profile data, including username metadata, is one atomic item. Encrypted device presentation data has item versions; signed control operations determine membership.
 
@@ -103,7 +103,7 @@ Collection order is deterministic. Concurrent independent IDs can retain duplica
 
 A tombstone's item version orders deletion against edits. Its causal reference identifies the first signed snapshot containing that deletion: origin, key epoch, membership epoch, and revision.
 
-[UserTombstoneGarbageCollector](../../Common/Backend/Services/UserTombstoneGarbageCollector.cs) removes a tombstone only when local merged knowledge covers the reference and every installation authorized at deletion is accounted for:
+[UserTombstoneGarbageCollector](../../Common/Backend/Services/Synchronization/UserTombstoneGarbageCollectionService.cs) removes a tombstone only when local merged knowledge covers the reference and every installation authorized at deletion is accounted for:
 
 - Active installations have authenticated signed reporting snapshots covering the anchor.
 - Later-removed installations have complete signed cutoffs and local merged coverage of every accepted revision named by those cutoffs.

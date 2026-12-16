@@ -1,9 +1,12 @@
+using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
-using PasswordManagerLocal.Common.Backend.State;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 
@@ -42,7 +45,11 @@ internal sealed class SyncNetworkRefreshFixture : IAsyncDisposable
             identity, enrollmentState, registry, syncTasks, networkAddresses, _tcp, _discovery, profiles);
     }
 
+
+
+
     public Task StartDiscoveryAsync() => _discovery.StartAsync(CancellationToken.None);
+
 
     public async ValueTask DisposeAsync()
     {

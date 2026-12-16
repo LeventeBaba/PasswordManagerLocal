@@ -6,8 +6,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Repositories;
+using PasswordManagerLocal.Common.Backend;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Persistence;
 
 namespace PasswordManagerLocal.Common.Profiling;
 
@@ -35,7 +38,7 @@ internal sealed class InventoryProfilingRun(ProfilingOptions options)
             using (var scope = provider.CreateScope())
                 expectedUsers = await fixture.SeedAsync(scope.ServiceProvider, local, peer, ct);
 
-            var results = new List<ProfilingReport.InventoryResult>();
+            var results = new List<InventoryResult>();
             if (options.Scenario is "Inventory" or "SnapshotInventory")
             {
                 results.Add(await MeasureAsync("SnapshotInventory",
@@ -75,7 +78,8 @@ internal sealed class InventoryProfilingRun(ProfilingOptions options)
         }
     }
 
-    private async Task<ProfilingReport.InventoryResult> MeasureAsync<T>(
+
+    private async Task<InventoryResult> MeasureAsync<T>(
         string name, Func<Task<T>> buildInventory, Func<T, int> validate, int users, CancellationToken ct)
     {
         Console.WriteLine($"Running {name} with {options.Warmup} warmups and {options.Iterations} timed iterations.");
@@ -101,9 +105,10 @@ internal sealed class InventoryProfilingRun(ProfilingOptions options)
         var sorted = samples.Order().ToArray();
         var median = (sorted[(sorted.Length - 1) / 2] + sorted[sorted.Length / 2]) / 2;
         var p95Index = (int)Math.Ceiling(sorted.Length * 0.95) - 1;
-        return new ProfilingReport.InventoryResult(name, users, entries, sorted[0], median,
+        return new InventoryResult(name, users, entries, sorted[0], median,
             sorted[p95Index], sorted[^1], samples, reads);
     }
+
 
     private static int ValidateInventory(IEnumerable<(string UserId, int Entries)> inventory,
         HashSet<string> expectedUsers, int expectedEntriesPerUser)

@@ -1,0 +1,29 @@
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
+using PasswordManagerLocal.Windows.IPC.Server;
+
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
+
+internal sealed class FakeEndpointRpcServerSessionFactory : IEndpointRpcServerSessionFactory
+{
+    public int CreateCount { get; private set; }
+    public int DisposeCount { get; private set; }
+    public int ActiveLargeResultTransferCount { get; set; }
+    public Exception? DisposeFailure { get; set; }
+
+    public IWindowsIpcServerSession Create(IWindowsIpcConnection connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        CreateCount++;
+        throw new NotSupportedException("The endpoint-host lifecycle fake does not create transport sessions.");
+    }
+
+
+    public ValueTask DisposeAsync()
+    {
+        DisposeCount++;
+        ActiveLargeResultTransferCount = 0;
+        return DisposeFailure is null
+            ? ValueTask.CompletedTask
+            : ValueTask.FromException(DisposeFailure);
+    }
+}

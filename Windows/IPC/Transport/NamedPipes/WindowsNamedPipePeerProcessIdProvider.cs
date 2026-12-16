@@ -1,7 +1,7 @@
 using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 
-namespace PasswordManagerLocal.Windows.Ipc.Transport.NamedPipes;
+namespace PasswordManagerLocal.Windows.IPC.Transport.NamedPipes;
 
 internal sealed class WindowsNamedPipePeerProcessIdProvider
 {
@@ -13,6 +13,7 @@ internal sealed class WindowsNamedPipePeerProcessIdProvider
         return checked((int)processId);
     }
 
+
     public int GetServerProcessId(SafePipeHandle pipeHandle)
     {
         ArgumentNullException.ThrowIfNull(pipeHandle);
@@ -21,11 +22,13 @@ internal sealed class WindowsNamedPipePeerProcessIdProvider
         return checked((int)processId);
     }
 
+
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetNamedPipeClientProcessId(
         SafePipeHandle pipe,
         out uint clientProcessId);
+
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

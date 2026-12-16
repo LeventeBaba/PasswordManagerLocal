@@ -1,8 +1,8 @@
 using Android.Content;
 using Android.OS;
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.Abstractions;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidSecureStorageAvailability : IAndroidSecureStorageAvailability
 {

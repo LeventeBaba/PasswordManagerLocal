@@ -20,7 +20,9 @@ public sealed class Sha256HashBuilder : IDisposable
         _hash.AppendData(buffer);
     }
 
+
     public void Write(bool value) => Write(value ? (byte)1 : (byte)0);
+
 
     public void Write(int value)
     {
@@ -30,6 +32,7 @@ public sealed class Sha256HashBuilder : IDisposable
         _hash.AppendData(buffer);
     }
 
+
     public void Write(long value)
     {
         EnsureWritable();
@@ -37,6 +40,7 @@ public sealed class Sha256HashBuilder : IDisposable
         BinaryPrimitives.WriteInt64LittleEndian(buffer, value);
         _hash.AppendData(buffer);
     }
+
 
     public void Write(Guid value)
     {
@@ -48,11 +52,15 @@ public sealed class Sha256HashBuilder : IDisposable
         _hash.AppendData(buffer);
     }
 
+
     public void Write(DateTime value) => Write(UtcDateTimeUtil.ToUtc(value).Ticks);
+
 
     public void Write(DateTimeOffset value) => Write(UtcDateTimeUtil.ToUtc(value).ToUnixTimeMilliseconds());
 
+
     public void Write(DateTimeOffset? value) => Write(value.HasValue ? UtcDateTimeUtil.ToUtc(value.Value).ToUnixTimeMilliseconds() : 0);
+
 
     public void WriteBytes(byte[]? value)
     {
@@ -65,6 +73,7 @@ public sealed class Sha256HashBuilder : IDisposable
         WriteBytes(value.AsSpan());
     }
 
+
     public void WriteBytes(ReadOnlySpan<byte> value)
     {
         EnsureWritable();
@@ -72,6 +81,7 @@ public sealed class Sha256HashBuilder : IDisposable
         if (!value.IsEmpty)
             _hash.AppendData(value);
     }
+
 
     public void WriteString(string? value)
     {
@@ -120,12 +130,14 @@ public sealed class Sha256HashBuilder : IDisposable
         }
     }
 
+
     public byte[] GetHashAndReset()
     {
         EnsureWritable();
         _finalized = true;
         return _hash.GetHashAndReset();
     }
+
 
     public void Dispose()
     {
@@ -135,6 +147,7 @@ public sealed class Sha256HashBuilder : IDisposable
         _disposed = true;
         _hash.Dispose();
     }
+
 
     private void EnsureWritable()
     {

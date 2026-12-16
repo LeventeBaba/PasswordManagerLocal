@@ -33,6 +33,7 @@ public sealed class DevicePresenceEndToEndTests
         Assert.AreEqual(DevicePresenceObservationSource.DirectProbe, snapshot!.LastObservationSource);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -50,6 +51,7 @@ public sealed class DevicePresenceEndToEndTests
         await polling.PollOnceAsync();
         Assert.AreEqual(probeCalls, pair.Target.Transport.ProbeCalls);
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -70,6 +72,7 @@ public sealed class DevicePresenceEndToEndTests
         Assert.AreEqual(DevicePresenceFailureKind.TlsOrFingerprintMismatch, result.FailureKind);
         Assert.IsFalse(pair.Source.IsOnline(pair.Target));
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -93,6 +96,7 @@ public sealed class DevicePresenceEndToEndTests
         Assert.IsTrue((await pair.Source.ProbeAsync(remoteDevice, force: true)).IsSuccess);
         Assert.IsTrue(pair.Source.IsOnline(pair.Target));
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -119,6 +123,7 @@ public sealed class DevicePresenceEndToEndTests
         Assert.IsTrue(pair.Target.Presence.TryGetSnapshot(pair.Source.Identity.FingerprintHex, out var incoming));
         Assert.AreEqual(DevicePresenceObservationSource.IncomingSync, incoming!.LastObservationSource);
     }
+
 
     private static async Task<PresencePair> CreateEnrolledPairAsync()
     {
@@ -155,26 +160,6 @@ public sealed class DevicePresenceEndToEndTests
             if (source is not null)
                 await source.DisposeAsync();
             throw;
-        }
-    }
-
-    private sealed class PresencePair : IAsyncDisposable
-    {
-        public PresencePair(ProductionSyncTestHost source, ProductionSyncTestHost target)
-        {
-            Source = source;
-            Target = target;
-        }
-
-        public ProductionSyncTestHost Source { get; }
-        public ProductionSyncTestHost Target { get; }
-
-        public async ValueTask DisposeAsync()
-        {
-            Source.Transport.Disconnect();
-            Target.Transport.Disconnect();
-            await Target.DisposeAsync();
-            await Source.DisposeAsync();
         }
     }
 }

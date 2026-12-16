@@ -5,13 +5,18 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Contracts.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Core.Models.Enrollment;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Enrollment;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
@@ -26,7 +31,7 @@ public sealed class DatabaseResetAuthorizationTests
     [TestCategory("EnrollmentSecurity")]
     public async Task ConfirmedResetRemovesAllLocalProfilesAndCreatesIdentityWithoutMembership()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DatabaseResetTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         ServiceProvider? activeServices = null;
         BackendRuntimeLifetimeCoordinator? coordinator = null;
@@ -39,7 +44,7 @@ public sealed class DatabaseResetAuthorizationTests
                     new DeviceIdentityService(provider.GetRequiredService<IServiceScopeFactory>(), () => DeviceType.WindowsPc)));
                 services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
                     new EnrollmentAwareFakeSyncRuntimeService(provider.GetRequiredService<
-                        PasswordManagerLocal.Common.Backend.Abstractions.State.IEnrollmentRuntimeState>())));
+                        PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment.IEnrollmentRuntimeState>())));
                 activeServices = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
                 return new BackendServiceHost(activeServices);
             });
@@ -87,22 +92,10 @@ public sealed class DatabaseResetAuthorizationTests
         Assert.IsFalse(File.Exists(paths.DatabaseResetPendingPath));
     }
 
+
     private static RegistrationRequest Registration(string username) => new()
     {
         Username = username, Password = Encoding.UTF8.GetBytes("P@ssw0rd12345678"),
         FirstName = "Recovery", LastName = "Test", Email = $"{username}@example.com", RememberMe = true
     };
-
-    private sealed class TemporaryDirectory : IDisposable
-    {
-        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(),
-            $"PasswordManagerLocal.ResetAuthorization.{Guid.NewGuid():N}");
-        public TemporaryDirectory() => Directory.CreateDirectory(Path);
-        public void Dispose()
-        {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-            if (Directory.Exists(Path)) Directory.Delete(Path, recursive: true);
-        }
-    }
-
 }

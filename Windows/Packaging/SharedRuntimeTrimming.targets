@@ -1,4 +1,11 @@
 <Project>
+  <!-- The Agent gets DiagnosticSource from the backend's package graph. Use the
+       same package in both managed stages so their linker copy actions have the
+       same input, including when the UI would otherwise use the runtime pack. -->
+  <ItemGroup Condition="'$(PmlWindowsProductStaging)' == 'true' and '$(PmlWindowsUnifiedNativeAot)' != 'true'">
+    <PackageReference Include="System.Diagnostics.DiagnosticSource" />
+  </ItemGroup>
+
   <!--
     Two independently trimmed entry points can legitimately produce different
     member-trimmed copies of the same managed assembly. The packaging script

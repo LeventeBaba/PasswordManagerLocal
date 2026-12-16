@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Contracts;
+namespace PasswordManagerLocal.Windows.IPC.Contracts;
 
 public sealed record IpcRequestEnvelope(
     IpcOperationId OperationId,

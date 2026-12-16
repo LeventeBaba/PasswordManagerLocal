@@ -1,7 +1,9 @@
 using System.Globalization;
 using Avalonia.Media.Imaging;
-using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Information.About;
+using PasswordManagerLocal.Common.Frontend.Information.Privacy;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.QrCodes;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -182,6 +184,7 @@ public sealed class AboutViewModel : ViewModelBase
             nameof(LicensesDescription)
         ]);
 
+
     private void ToggleStoreQrCode()
     {
         if (_storeQrCode is null)
@@ -193,6 +196,7 @@ public sealed class AboutViewModel : ViewModelBase
         this.RaiseAndSetIfChanged(ref _isStoreQrCodeVisible, !_isStoreQrCodeVisible, nameof(IsStoreQrCodeVisible));
         this.RaisePropertyChanged(nameof(ToggleStoreQrCodeLabel));
     }
+
 
     protected override void DisposeManaged()
     {

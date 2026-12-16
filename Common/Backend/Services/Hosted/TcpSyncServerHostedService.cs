@@ -10,9 +10,11 @@ using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
-using PasswordManagerLocal.Common.Backend.Abstractions.State;
 
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 
@@ -68,6 +70,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
     public Task StartAsync(CancellationToken cancellationToken) =>
         StartAsync(new IPEndPoint(IPAddress.Any, SyncConstants.SyncPort), cancellationToken);
 
+
     internal async Task StartAsync(IPEndPoint bindEndpoint, CancellationToken cancellationToken)
     {
         await _lifecycleLock.WaitAsync(cancellationToken);
@@ -118,15 +121,23 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
         _passiveOwner = true;
         try { await StartAsync(ct); } catch { _passiveOwner = false; throw; }
     }
+
+
     internal async Task StopPassiveAsync(CancellationToken ct)
     {
         _passiveOwner = false;
         await StopAsync(ct);
     }
+
+
     internal Task RestorePassiveAsync(CancellationToken ct) => _passiveOwner ? StartAsync(ct) : Task.CompletedTask;
 
+
     public Task StopAsync(CancellationToken cancellationToken) => StopCoreAsync(cancellationToken, force: false);
+
+
     internal Task StopForNetworkRefreshAsync(CancellationToken ct) => StopCoreAsync(ct, force: true);
+
 
     private async Task StopCoreAsync(CancellationToken cancellationToken, bool force)
     {
@@ -166,6 +177,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
         try { await AcceptLoopAsync(listener, ct); }
         finally { if (!ct.IsCancellationRequested) _deliveryActivity?.RequestRefresh(); }
     }
+
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
     {
@@ -425,6 +437,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
         await WriteFrameAsync(stream, SyncTcpMessageType.UserControlOperationInventoryReply, reply, ct);
     }
 
+
     private async Task HandleUserControlOperationRequestsAsync(
         Stream stream,
         SyncTcpFrame frame,
@@ -438,6 +451,7 @@ public sealed class TcpSyncServerHostedService : ISyncControlledHostedService, I
             await WriteFrameAsync(stream, SyncTcpMessageType.DeltaChunk, DeltaMapping.ToProto(delta), ct);
         await WriteFrameAsync(stream, SyncTcpMessageType.UserControlOperationRelayEnd, ct);
     }
+
 
     private async Task HandleGetDeviceEnrollmentInfoAsync(Stream stream, SyncTcpFrame frame, CancellationToken ct)
     {

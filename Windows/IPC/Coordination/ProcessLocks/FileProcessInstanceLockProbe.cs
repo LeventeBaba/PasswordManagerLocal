@@ -1,7 +1,7 @@
 using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.ProcessLocks;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.ProcessLocks;
 
 public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
 {
@@ -19,6 +19,9 @@ public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
         _lockFilePath = Path.GetFullPath(lockFilePath);
         _fileOpener = fileOpener;
     }
+
+
+
 
     public ProcessInstanceLockProbeResult Probe()
     {
@@ -51,6 +54,7 @@ public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
         }
     }
 
+
     private ProcessInstanceLockProbeResult ProbeWithInjectedOpener()
     {
         try
@@ -65,6 +69,7 @@ public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
             return ProcessInstanceLockProbeResult.Uncertain;
         }
     }
+
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern SafeFileHandle CreateFile(

@@ -2,13 +2,18 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
-using PasswordManagerLocal.Android.Runtime;
+using PasswordManagerLocal.Android.Runtime.Attachments;
+using PasswordManagerLocal.Android.Runtime.BackgroundSync;
+using PasswordManagerLocal.Android.Runtime.ForegroundService;
+using PasswordManagerLocal.Android.Runtime.Hosting;
+using PasswordManagerLocal.Android.Runtime.Abstractions;
 using PasswordManagerLocal.Android.Backend;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
+using PasswordManagerLocal.Android.Frontend.Background;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 [Service(
     Name = "com.leventebaba.passwordmanagerlocal.PasswordManagerBackgroundService",
@@ -58,8 +63,10 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
         }
     }
 
+
     public override IBinder OnBind(Intent? intent) =>
         _binder ?? throw new InvalidOperationException("The Android runtime-service binder is unavailable.");
+
 
     public override StartCommandResult OnStartCommand(
         Intent? intent,
@@ -130,6 +137,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
         }
     }
 
+
     BackendRuntimeComposition IAndroidRuntimeCompositionFactory.Create()
     {
         var applicationContext = ApplicationContext
@@ -144,16 +152,19 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
         CancellationToken cancellationToken = default) =>
         GetRuntimeHost().AttachInteractiveClientAsync(cancellationToken);
 
+
     public Task<AndroidBackgroundSyncServiceState> GetBackgroundStateAsync(
         AndroidServiceFrontendBackendClient client,
         CancellationToken cancellationToken = default) =>
         GetRuntimeHost().GetBackgroundStateFromAttachmentAsync(client, cancellationToken);
+
 
     public Task<AndroidBackgroundSyncServiceState> SetBackgroundEnabledAsync(
         AndroidServiceFrontendBackendClient client,
         bool isEnabled,
         CancellationToken cancellationToken = default) =>
         GetRuntimeHost().SetBackgroundEnabledFromAttachmentAsync(client, isEnabled, cancellationToken);
+
 
     public override void OnDestroy()
     {
@@ -187,6 +198,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
         }
     }
 
+
     private void RegisterDeferredUnlockReceiver()
     {
         var receiver = new AndroidDeferredUnlockReceiver(QueueBackgroundRestoration);
@@ -198,6 +210,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
 
         _deferredUnlockReceiver = receiver;
     }
+
 
     private void UnregisterDeferredUnlockReceiver()
     {
@@ -214,6 +227,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
         }
     }
 
+
     private void QueueBackgroundRestoration()
     {
         lock (_restorationGate)
@@ -226,6 +240,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
             _restorationTask = RestoreBackgroundStateAsync();
         }
     }
+
 
     private async Task RestoreBackgroundStateAsync()
     {
@@ -243,6 +258,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
                 _serviceStartState.RecordStopped();
         }
     }
+
 
     private void CleanupFailedCreation()
     {
@@ -268,6 +284,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
             _ = Task.Run(() => DisposeRuntimeHostAfterServiceDestructionAsync(host));
     }
 
+
     private static async Task DisposeRuntimeHostAfterServiceDestructionAsync(
         AndroidRuntimeServiceHost host)
     {
@@ -282,6 +299,7 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
             // this is a best-effort fallback for abnormal lifecycle termination.
         }
     }
+
 
     private AndroidRuntimeServiceHost GetRuntimeHost() =>
         _runtimeHost ?? throw new InvalidOperationException("The Android runtime service is unavailable.");

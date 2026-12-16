@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Security;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 using System.Security.Cryptography;
 using PasswordManagerLocal.Common.Backend.Utils;
 
@@ -26,6 +26,7 @@ public sealed class SecurePassword : IntegrityCheckableBase, IDisposable
         GC.SuppressFinalize(this);
     }
 
+
     private void Dispose(bool disposing)
     {
         if (_disposed)
@@ -44,7 +45,6 @@ public sealed class SecurePassword : IntegrityCheckableBase, IDisposable
 
         _disposed = true;
     }
-
 
 
     public override byte[] CalculateIntegrityHash() =>

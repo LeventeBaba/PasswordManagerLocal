@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Requests;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Requests;
 
 public enum UiActivationReason
 {

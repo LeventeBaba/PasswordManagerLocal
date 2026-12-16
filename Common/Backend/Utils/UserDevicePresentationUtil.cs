@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using static PasswordManagerLocal.Common.Contracts.Constants.DataLengthConstants;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
+using static PasswordManagerLocal.Common.Core.Constants.DataLengthConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Utils;
 
@@ -37,6 +38,7 @@ internal static class UserDevicePresentationUtil
         return result;
     }
 
+
     private static string NormalizeBaseName(UserDeviceData device)
     {
         var name = string.IsNullOrWhiteSpace(device.Name)
@@ -44,6 +46,7 @@ internal static class UserDevicePresentationUtil
             : device.Name.Trim();
         return name[..Math.Min(name.Length, UserDeviceNameMaxLength)];
     }
+
 
     private static string BuildUniqueName(string baseName, Guid deviceId, HashSet<string> usedNames)
     {

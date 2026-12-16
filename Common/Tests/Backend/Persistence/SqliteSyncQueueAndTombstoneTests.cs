@@ -5,6 +5,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Sync;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
@@ -99,6 +100,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         CollectionAssert.AreEqual(retiredSnapshot.EnvelopePayload, snapshots[retiredSnapshot.Id].EnvelopePayload);
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -135,6 +137,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         Assert.IsNotNull(after[(first.Id, right.Id)].ProcessedAt);
         Assert.AreEqual(before[(second.Id, left.Id)].EnqueuedAt, after[(second.Id, left.Id)].EnqueuedAt);
     }
+
 
     [TestMethod]
     public async Task Reenqueue_RefreshesTheExactGenerationAndPreservesBothRowIds()
@@ -183,6 +186,7 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         Assert.AreEqual(2, await items.ClearSyncItemsAsync());
     }
 
+
     [TestMethod]
     public async Task TombstoneCapacity_IsCheckedAtFlushAndOlderEvidenceCannotReplaceNewerEvidence()
     {
@@ -211,11 +215,12 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         await otherSession.FlushWritesAsync();
         first.Delete(stale);
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, failure.Kind);
         var persisted = (await baseline.Tombstones.GetAsync(retained, SyncModelType.Device))!;
         Assert.AreEqual(stale.Id, persisted.Id);
         Assert.AreEqual(8L, persisted.DeletedAtTs);
     }
+
 
     [TestMethod]
     public async Task DeviceObservation_UsesTheStagedTargetAndPreservesItsMetadata()
@@ -247,11 +252,14 @@ public sealed class SqliteSyncQueueAndTombstoneTests
         Assert.IsNull(devices.GetObservationWriteTarget(source));
     }
 
+
     private static SyncItem NewItem() =>
         new() { ModelId = Guid.NewGuid(), ModelType = SyncModelType.Device, ChangeType = SyncChangeType.Updated };
 
+
     private static Device NewDevice(string fingerprint) =>
         new() { TlsCertFingerprint = fingerprint, DeviceType = DeviceType.WindowsPc };
+
 
     private static SyncQueueItem Pair(SyncItem item, Device device) =>
         new() { SyncItemId = item.Id, DeviceId = device.Id };

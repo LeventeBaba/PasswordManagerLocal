@@ -1,9 +1,12 @@
 using System.Reflection;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Frontend.Localization;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;
 
@@ -37,6 +40,7 @@ internal sealed class OfflineHelpFixture : IAsyncDisposable
             throw;
         }
     }
+
 
     public async ValueTask DisposeAsync()
     {

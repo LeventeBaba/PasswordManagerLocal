@@ -4,14 +4,20 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
 [TestClass]
@@ -30,6 +36,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(0, setup.Runtime.EndEnrollmentOnlyCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -43,6 +50,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(1, setup.Runtime.EndEnrollmentOnlyCalls);
         MSTestAssert.AreEqual(DeviceEnrollmentState.None, status.State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -62,6 +70,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.IsTrue(status.IsFinished);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -76,6 +85,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(0, setup.Runtime.BeginEnrollmentOnlyCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -89,6 +99,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(DeviceEnrollmentErrorCode.InteractiveSessionRequired, exception.ErrorCode);
         MSTestAssert.AreEqual(0, setup.Runtime.BeginEnrollmentOnlyCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -107,6 +118,7 @@ public sealed class DeviceEnrollmentServiceTests
             async () => await setup.Service.StartEnrollmentAsync());
         MSTestAssert.AreEqual(DeviceEnrollmentErrorCode.InteractiveSessionRequired, exception.ErrorCode);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -128,6 +140,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.IsTrue(setup.Runtime.EndEnrollmentOnlyCalls >= 1);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -143,6 +156,7 @@ public sealed class DeviceEnrollmentServiceTests
         operation.Dispose();
         await close;
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -161,6 +175,7 @@ public sealed class DeviceEnrollmentServiceTests
 
         MSTestAssert.AreEqual(1, setup.Runtime.EndEnrollmentOnlyCalls);
     }
+
 
     private static EnrollmentServiceSetup CreateService(bool interactive = true)
     {
@@ -222,6 +237,7 @@ public sealed class DeviceEnrollmentServiceTests
             localDiscovery,
             transport);
     }
+
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

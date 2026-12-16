@@ -1,9 +1,10 @@
-using PasswordManagerLocal.Windows.Ipc.Authorization;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Authorization;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 
 public sealed class EndpointRpcOperationAuthorizer : IWindowsIpcOperationAuthorizer
 {
@@ -19,6 +20,9 @@ public sealed class EndpointRpcOperationAuthorizer : IWindowsIpcOperationAuthori
         _admissionPolicy = admissionPolicy
             ?? throw new ArgumentNullException(nameof(admissionPolicy));
     }
+
+
+
 
     public IpcAuthorizationDecision Authorize(IpcRequestContext context)
     {

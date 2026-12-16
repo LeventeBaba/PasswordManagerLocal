@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Localization;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Ui;
 
 namespace PasswordManagerLocal.Windows.Agent.Ui;
 
@@ -26,6 +28,9 @@ public sealed class WindowsUiOpenService : IWindowsUiOpenService
         if (_launchCoalescingWindow < TimeSpan.Zero)
             throw new ArgumentOutOfRangeException(nameof(launchCoalescingWindow));
     }
+
+
+
 
     public async Task<UiOpenResult> OpenAsync(
         UiActivationReason reason,

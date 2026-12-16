@@ -1,7 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Hosting;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
 
 namespace PasswordManagerLocal.Windows.Agent.Native;
 
@@ -70,6 +71,7 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
         }
     }
 
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -82,6 +84,7 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
         _messageWindow.Dispose();
         GC.SuppressFinalize(this);
     }
+
 
     private async Task StartHostAsync()
     {
@@ -110,6 +113,7 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
         }
     }
 
+
     private void ShowStartupFailureAndClose()
     {
         WindowsNativeMessageBox.ShowError(
@@ -118,6 +122,7 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
             _messageWindow.WindowHandle);
         RequestClose();
     }
+
 
     private void HandleStateChanged(object? sender, WindowsAgentStateChangedEventArgs args)
     {
@@ -135,12 +140,14 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
         }
     }
 
+
     private void BeginFailureShutdown()
     {
         if (Interlocked.Exchange(ref _failureShutdownStarted, 1) != 0)
             return;
         _ = StopFailedHostAndCloseAsync();
     }
+
 
     private async Task StopFailedHostAndCloseAsync()
     {
@@ -155,12 +162,14 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
         }
     }
 
+
     private void BeginShellShutdown()
     {
         if (Interlocked.Exchange(ref _shellShutdownStarted, 1) != 0)
             return;
         _ = StopHostAndCloseAsync();
     }
+
 
     private async Task StopHostAndCloseAsync()
     {
@@ -180,6 +189,7 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
         }
     }
 
+
     private void RequestClose()
     {
         if (Interlocked.Exchange(ref _closeRequested, 1) != 0)
@@ -187,6 +197,7 @@ internal sealed class WindowsNativeApplicationLoop : IDisposable
         if (!_messageWindow.TryPostMessage(CloseMessage))
             Trace.TraceError("The native agent shell could not post its close message.");
     }
+
 
     private nint? HandleMessage(uint message, nuint wParam, nint lParam)
     {

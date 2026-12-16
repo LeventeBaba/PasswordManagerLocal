@@ -1,7 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Recovery;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -31,6 +32,7 @@ public sealed class AutomaticRecoveryTriggerTests
         MSTestAssert.AreEqual(UserDataRecoveryTrigger.Login, call.Trigger);
         MSTestAssert.AreEqual(UserSyncKeyConfidence.UnconfirmedPassword, call.KeyConfidence);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

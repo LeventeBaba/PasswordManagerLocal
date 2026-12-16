@@ -12,7 +12,7 @@ public sealed class AndroidUiSessionArchitectureTests
         var root = TestRepository.Root;
         var app = File.ReadAllText(Path.Combine(root, "Android", "Frontend", "PasswordManagerLocalApplication.cs"));
         var activity = File.ReadAllText(Path.Combine(root, "Android", "Frontend", "MainActivity.cs"));
-        var commonApp = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "App.axaml.cs"));
+        var commonApp = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "App.cs"));
 
         StringAssert.Contains(app, ": AvaloniaAndroidApplication<App>");
         Assert.IsFalse(activity.Contains("CreateAppBuilder", StringComparison.Ordinal));
@@ -25,26 +25,27 @@ public sealed class AndroidUiSessionArchitectureTests
         Assert.IsFalse(commonApp.Contains("AuthSessionRegistry AuthSessionRegistry", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void ActivityBoundPlatformServicesAreSessionInstances()
     {
         var root = TestRepository.Root;
         var services = new[]
         {
-            "ClipboardService.cs",
-            "QrImagePickerService.cs",
-            "SoftwareKeyboardService.cs",
-            "EnrollmentQrCodeCameraScannerService.cs",
-            "SensitiveDataVisibilityService.cs"
+            Path.Combine("Platform", "ClipboardService.cs"),
+            Path.Combine("Platform", "QrImagePickerService.cs"),
+            Path.Combine("Platform", "SoftwareKeyboardService.cs"),
+            Path.Combine("QrCodes", "EnrollmentQrCodeCameraScannerService.cs"),
+            Path.Combine("Sessions", "SensitiveDataVisibilityService.cs")
         };
-        foreach (var name in services)
+        foreach (var relativePath in services)
         {
-            var source = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "Services", name));
-            Assert.IsFalse(source.Contains("public static class", StringComparison.Ordinal), name);
+            var source = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "Services", relativePath));
+            Assert.IsFalse(source.Contains("public static class", StringComparison.Ordinal), relativePath);
         }
 
         var platformServices = File.ReadAllText(Path.Combine(
-            root, "Common", "Frontend", "Services", "FrontendPlatformServices.cs"));
+            root, "Common", "Frontend", "Services", "Platform", "FrontendPlatformServices.cs"));
         StringAssert.Contains(platformServices, "CancellationToken LifetimeToken");
         StringAssert.Contains(platformServices, "public void Deactivate()");
         StringAssert.Contains(platformServices, "SensitiveData.ClearSubscribers()");

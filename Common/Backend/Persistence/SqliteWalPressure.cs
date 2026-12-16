@@ -22,6 +22,9 @@ internal sealed class SqliteWalPressure
         _time = time ?? TimeProvider.System;
     }
 
+
+
+
     public void Register(SqliteConnection connection)
     {
         var path = GetWalPath(connection);
@@ -30,6 +33,7 @@ internal sealed class SqliteWalPressure
         connection.CreateFunction(FunctionName,
             () => path is null || TryReadLength(path, out var bytes) && bytes < _pressureBytes);
     }
+
 
     // Call only outside this connection's read/write transactions and active readers.
     public void TryCheckpoint(SqliteConnection connection)
@@ -78,6 +82,7 @@ internal sealed class SqliteWalPressure
         finally { Monitor.Exit(_checkpointGate); }
     }
 
+
     private static string? GetWalPath(SqliteConnection connection)
     {
         var options = new SqliteConnectionStringBuilder(connection.ConnectionString);
@@ -88,6 +93,7 @@ internal sealed class SqliteWalPressure
             throw new InvalidOperationException("A file-backed vault requires a resolved database filename.");
         return path + "-wal";
     }
+
 
     private static bool TryReadLength(string path, out long length)
     {

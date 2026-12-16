@@ -46,6 +46,7 @@ internal sealed class WindowsNativeIcon : IDisposable
         return new WindowsNativeIcon(handle);
     }
 
+
     public void Dispose()
     {
         var handle = Interlocked.Exchange(ref _handle, 0);

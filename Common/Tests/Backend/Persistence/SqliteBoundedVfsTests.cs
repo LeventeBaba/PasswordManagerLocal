@@ -1,11 +1,12 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using System.Runtime.InteropServices;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Errors;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
+using PasswordManagerLocal.Common.Core.Exceptions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
@@ -37,8 +38,10 @@ public sealed class SqliteBoundedVfsTests
         Assert.AreEqual(registeredVfs, FindVfs(vfsName));
     }
 
+
     [DllImport("sqlite3mc", EntryPoint = "sqlite3_vfs_find", CallingConvention = CallingConvention.Cdecl)]
     private static extern IntPtr FindVfs([MarshalAs(UnmanagedType.LPUTF8Str)] string name);
+
 
     [TestMethod]
     public async Task NativeFull_RollsBackStagedRowsAndAccounting_WithoutPublishingAChange()
@@ -56,7 +59,7 @@ public sealed class SqliteBoundedVfsTests
         // Each staged mutation owns exactly one row. The complete flush must exceed the
         // native WAL allowance and roll back, whether SQLite spills during flush or at commit.
         foreach (var id in devices)
-            session.Stage<Device>(SqliteMutation.Operation.Update,
+            session.Stage<Device>(SqliteMutationOperation.Update,
                 "UPDATE Devices SET PublicKey = zeroblob(60000) WHERE Id = $id;", null, null, ("$id", id.ToString()));
         var failure = await Assert.ThrowsExactlyAsync<StorageCapacityExceededException>(() => session.FlushWritesAsync());
         Assert.IsTrue(failure.InnerException is SqliteException { SqliteErrorCode: 13 },
@@ -67,6 +70,7 @@ public sealed class SqliteBoundedVfsTests
         Assert.AreEqual(ledger, await ScalarAsync(fixture.Anchor, "SELECT SUM(UsedBytes) FROM StorageBudgets;"));
         Assert.IsTrue(new FileInfo(fixture.DatabasePath + "-wal").Length <= limit);
     }
+
 
     [TestMethod]
     public async Task ReducedMainLimit_AlsoLimitsCommittedPagesStillInWal()
@@ -86,6 +90,7 @@ public sealed class SqliteBoundedVfsTests
         await SqliteStorageMeasurement.CheckpointAsync(fixture.Factory, truncate: true);
         Assert.IsTrue(new FileInfo(fixture.DatabasePath).Length <= limit);
     }
+
 
     [TestMethod]
     public async Task CommitOvershoot_IsStoppedByNativeWriteLimit_AndReopenPreservesCommittedRows()
@@ -120,6 +125,7 @@ public sealed class SqliteBoundedVfsTests
         Assert.AreEqual(before, await ScalarAsync(reopened, "SELECT SUM(UsedBytes) FROM StorageBudgets;"));
         Assert.AreEqual("ok", await TextAsync(reopened, "PRAGMA quick_check;"));
     }
+
 
     [TestMethod]
     public async Task RepeatedPinnedReaderCommits_ReachHardLimit_WithoutGrowthOnRetries_AndResumeAfterRelease()
@@ -167,6 +173,7 @@ public sealed class SqliteBoundedVfsTests
         Assert.AreEqual(42L, await ScalarAsync(fixture.Anchor, "SELECT InvalidSyncAttemptCount FROM Devices;"));
     }
 
+
     [TestMethod]
     public async Task RollbackJournalLimit_AbortsLargeRewrite_AndRetainsPrecedingImage()
     {
@@ -183,6 +190,7 @@ public sealed class SqliteBoundedVfsTests
         Assert.AreEqual(1L, await ScalarAsync(fixture.Anchor, "SELECT Payload = zeroblob(1048576) FROM RewriteData;"));
         Assert.AreEqual("ok", await TextAsync(fixture.Anchor, "PRAGMA quick_check;"));
     }
+
 
     [TestMethod]
     public async Task TemporaryDatabaseLimit_RejectsSpill_AndReleasesAllowanceOnClose()
@@ -205,6 +213,7 @@ public sealed class SqliteBoundedVfsTests
         Assert.AreEqual("ok", await TextAsync(fixture.Anchor, "PRAGMA quick_check;"));
     }
 
+
     [TestMethod]
     public async Task TemporaryAllowance_IsSharedByConcurrentHandles_AndReturnsAfterOwnerCloses()
     {
@@ -226,6 +235,7 @@ public sealed class SqliteBoundedVfsTests
         await ExecuteAsync(second, "INSERT INTO Scratch VALUES (zeroblob(163840));");
         Assert.AreEqual(1L, await ScalarAsync(second, "SELECT COUNT(*) FROM Scratch;"));
     }
+
 
     [TestMethod]
     public async Task SharedMemoryLimit_StopsPinnedWalIndexGrowth_AndPreservesTheLastCommit()
@@ -261,6 +271,7 @@ public sealed class SqliteBoundedVfsTests
         Assert.IsTrue(new FileInfo(fixture.DatabasePath + "-shm").Length <= limit);
         Assert.AreEqual(lastValue, await ScalarAsync(fixture.Anchor, "SELECT InvalidSyncAttemptCount FROM Devices;"));
     }
+
 
     [TestMethod]
     public async Task EncryptedVault_PooledReopenAndRekey_KeepCipherOverBoundedVfs()
@@ -300,6 +311,7 @@ public sealed class SqliteBoundedVfsTests
         }
     }
 
+
     [TestMethod]
     public async Task IncrementalReclamation_ReducesUnusedPages_AndPreservesRetainedEvidence()
     {
@@ -320,6 +332,7 @@ public sealed class SqliteBoundedVfsTests
         await SqliteStorageMeasurement.CheckpointAsync(fixture.Factory, truncate: true);
     }
 
+
     [TestMethod]
     public async Task ExistingNonIncrementalImage_IsKeptUsableWithoutAnAutomaticFullRewrite()
     {
@@ -334,6 +347,7 @@ public sealed class SqliteBoundedVfsTests
         Assert.AreEqual(1L, await ScalarAsync(fixture.Anchor, "SELECT COUNT(*) FROM DeletedUserBarriers;"));
         Assert.AreEqual("ok", await TextAsync(fixture.Anchor, "PRAGMA quick_check;"));
     }
+
 
     private static async Task<string> TextAsync(SqliteConnection connection, string sql)
     {

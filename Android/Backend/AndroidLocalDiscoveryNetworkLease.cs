@@ -19,6 +19,9 @@ public sealed class AndroidLocalDiscoveryNetworkLease : ILocalDiscoveryNetworkLe
             ?? throw new InvalidOperationException("The Android application context is unavailable.");
     }
 
+
+
+
     public async ValueTask AcquireAsync(CancellationToken cancellationToken = default)
     {
         await _lifecycleLock.WaitAsync(cancellationToken);
@@ -47,6 +50,7 @@ public sealed class AndroidLocalDiscoveryNetworkLease : ILocalDiscoveryNetworkLe
             _lifecycleLock.Release();
         }
     }
+
 
     public async ValueTask ReleaseAsync()
     {

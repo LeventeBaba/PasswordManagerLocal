@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Analysis;
+using PasswordManagerLocal.Windows.Packaging.Merging;
 
 namespace PasswordManagerLocal.Common.Tests.Packaging;
 
@@ -25,6 +26,7 @@ public sealed class StagedCollisionAnalyzerTests
             analysis.CopyUsedAssemblies.ToArray());
     }
 
+
     [TestMethod]
     public void AllManagedFrameworkCollisionsAreReportedInOnePass()
     {
@@ -43,6 +45,7 @@ public sealed class StagedCollisionAnalyzerTests
             new[] { "System.Text.Json", "netstandard" },
             analysis.CopyUsedAssemblies.ToArray());
     }
+
 
     [TestMethod]
     public void NonManagedCollisionIsRejectedWithBothHashes()
@@ -65,37 +68,5 @@ public sealed class StagedCollisionAnalyzerTests
         StringAssert.Contains(exception.Message, "Agent");
         Assert.IsTrue(File.Exists(reportPath));
         Assert.IsTrue(File.Exists(listPath));
-    }
-
-    private sealed class CollisionFixture : IDisposable
-    {
-        public CollisionFixture()
-        {
-            Root = Path.Combine(Path.GetTempPath(), "PmlCollisionTests", Guid.NewGuid().ToString("N"));
-            Frontend = Path.Combine(Root, "frontend");
-            Agent = Path.Combine(Root, "agent");
-            Directory.CreateDirectory(Frontend);
-            Directory.CreateDirectory(Agent);
-        }
-
-        public string Root { get; }
-        public string Frontend { get; }
-        public string Agent { get; }
-
-        public void WriteFrontend(string relativePath, string content) => Write(Frontend, relativePath, content);
-        public void WriteAgent(string relativePath, string content) => Write(Agent, relativePath, content);
-
-        public void Dispose()
-        {
-            if (Directory.Exists(Root))
-                Directory.Delete(Root, recursive: true);
-        }
-
-        private static void Write(string root, string relativePath, string content)
-        {
-            var path = Path.Combine(root, relativePath);
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, content);
-        }
     }
 }

@@ -1,15 +1,27 @@
 using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Enrollment;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using System.Text;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
@@ -79,7 +91,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
         }));
         services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
             new EnrollmentAwareFakeSyncRuntimeService(
-                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.State.IEnrollmentRuntimeState>())));
+                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment.IEnrollmentRuntimeState>())));
         services.Replace(ServiceDescriptor.Singleton<IDeviceSyncTaskService, FakeDeviceSyncTaskService>());
         services.Replace(ServiceDescriptor.Singleton<ILocalDiscoveryTransport>(new FakeLocalDiscoveryTransport()));
 
@@ -114,8 +126,10 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
         }
     }
 
+
     public void ConnectEnrollmentTransportTo(ProductionEnrollmentTestHost remote) =>
         Transport.ConnectTo(remote.ProtocolHandler, remote.Identity);
+
 
     public RegistrationRequest CreateRegistrationRequest(string username) =>
         new()
@@ -128,6 +142,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             RememberMe = false
         };
 
+
     public LoginRequest CreateLoginRequest(string username) =>
         new()
         {
@@ -135,6 +150,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             Password = CreatePassword(),
             RememberMe = false
         };
+
 
     public async ValueTask DisposeAsync()
     {
@@ -178,6 +194,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             }
         }
     }
+
 
     private async Task<bool> TryRunCleanupAsync(
         string step,
@@ -248,6 +265,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             return false;
         }
     }
+
 
     private static byte[] CreatePassword() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

@@ -2,7 +2,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -55,6 +57,7 @@ public sealed class SyncTargetResolverServiceTests
         MSTestAssert.AreEqual(enabled.Id, targets[0].Id);
     }
 
+
     private static UserDevice CreateLink(Guid userId, Device device, bool isSyncOn)
     {
         var link = new UserDevice
@@ -69,6 +72,7 @@ public sealed class SyncTargetResolverServiceTests
         link.GenerateIntegrityHash();
         return link;
     }
+
 
     private static Device CreateDevice(Guid id, string fingerprint, byte[] signPublicKey)
     {

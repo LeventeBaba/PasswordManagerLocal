@@ -15,7 +15,11 @@ public sealed class SafeMemoryCache
     public SafeMemoryCache(IMemoryCache cache) =>
         _cache = cache ?? throw new ArgumentNullException(nameof(cache));
 
+
+
+
     public bool TryGet<T>(string key, out T? value) => _cache.TryGetValue(key, out value);
+
 
     public void Set<T>(string key, T value, MemoryCacheEntryOptions options)
     {
@@ -25,6 +29,7 @@ public sealed class SafeMemoryCache
             _cache.Set(key, value, options);
         }
     }
+
 
     public async Task<T?> GetOrCreateAsync<T>(
         string key,
@@ -83,6 +88,7 @@ public sealed class SafeMemoryCache
         }
     }
 
+
     public void Remove(string key)
     {
         lock (_clearLock)
@@ -91,6 +97,7 @@ public sealed class SafeMemoryCache
             _cache.Remove(key);
         }
     }
+
 
     public void Clear()
     {

@@ -1,7 +1,7 @@
 using Android.Content;
 using Android.OS;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidRuntimeServiceConnection : Java.Lang.Object, IServiceConnection
 {
@@ -20,11 +20,13 @@ public sealed class AndroidRuntimeServiceConnection : Java.Lang.Object, IService
             new InvalidOperationException("The Android runtime service returned an unexpected binder."));
     }
 
+
     public void OnServiceDisconnected(ComponentName? name)
     {
         _completion.TrySetException(
             new InvalidOperationException("The Android runtime service disconnected before attachment completed."));
     }
+
 
     public Task<PasswordManagerBackgroundService> WaitForServiceAsync(
         CancellationToken cancellationToken) =>

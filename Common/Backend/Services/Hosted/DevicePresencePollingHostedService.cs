@@ -51,6 +51,7 @@ internal sealed class DevicePresencePollingHostedService : IInteractiveBackendHo
         }
     }
 
+
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
         await _lifecycleLock.WaitAsync(cancellationToken);
@@ -85,6 +86,7 @@ internal sealed class DevicePresencePollingHostedService : IInteractiveBackendHo
         }
     }
 
+
     internal async Task PollOnceAsync(CancellationToken cancellationToken = default)
     {
         var profile = _executionProfileProvider.Current;
@@ -114,6 +116,7 @@ internal sealed class DevicePresencePollingHostedService : IInteractiveBackendHo
         _presenceRegistry.ExpireStale(profile.DeviceOnlineTimeout);
     }
 
+
     public void Dispose()
     {
         try
@@ -126,6 +129,7 @@ internal sealed class DevicePresencePollingHostedService : IInteractiveBackendHo
 
         _lifecycleLock.Dispose();
     }
+
 
     private async Task RunAsync(CancellationToken cancellationToken)
     {
@@ -166,6 +170,7 @@ internal sealed class DevicePresencePollingHostedService : IInteractiveBackendHo
             }
         }
     }
+
 
     private async Task<IReadOnlyList<Device>> LoadEligibleDevicesAsync(CancellationToken cancellationToken)
     {

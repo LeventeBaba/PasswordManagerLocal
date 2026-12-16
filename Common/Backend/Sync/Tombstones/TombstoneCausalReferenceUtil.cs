@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 
 namespace PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
@@ -71,6 +72,7 @@ public static class TombstoneCausalReferenceUtil
         return changed;
     }
 
+
     public static void Validate(UserPasswordsData data)
     {
         foreach (var item in data.DeletedPasswords)
@@ -81,11 +83,13 @@ public static class TombstoneCausalReferenceUtil
             Validate(item.Version, item.CausalReference);
     }
 
+
     public static void Validate(UserDevicesData data)
     {
         foreach (var item in data.DeletedDevices)
             Validate(item.Version, item.CausalReference);
     }
+
 
     public static void Validate(SyncVersionStamp version, TombstoneCausalReference reference)
     {
@@ -98,6 +102,7 @@ public static class TombstoneCausalReferenceUtil
             throw new InvalidDataException("A deletion tombstone causal reference does not match its immutable item-version origin.");
         }
     }
+
 
     private static bool AssignAndValidate(
         IEnumerable<DeletedPasswordData> tombstones,
@@ -117,6 +122,7 @@ public static class TombstoneCausalReferenceUtil
         return changed;
     }
 
+
     private static bool AssignAndValidate(
         IEnumerable<DeletedCustomUserColorData> tombstones,
         Guid localDeviceId,
@@ -134,6 +140,7 @@ public static class TombstoneCausalReferenceUtil
         }
         return changed;
     }
+
 
     private static bool AssignAndValidate(
         IEnumerable<DeletedPasswordTagData> tombstones,
@@ -153,6 +160,7 @@ public static class TombstoneCausalReferenceUtil
         return changed;
     }
 
+
     private static bool AssignAndValidate(
         IEnumerable<DeletedUserDeviceData> tombstones,
         Guid localDeviceId,
@@ -170,6 +178,7 @@ public static class TombstoneCausalReferenceUtil
         }
         return changed;
     }
+
 
     private static bool AssignIfMissing(
         SyncVersionStamp version,

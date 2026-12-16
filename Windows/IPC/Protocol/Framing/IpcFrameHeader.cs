@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Protocol.Framing;
+namespace PasswordManagerLocal.Windows.IPC.Protocol.Framing;
 
 public sealed record IpcFrameHeader(
     int ProtocolVersion,

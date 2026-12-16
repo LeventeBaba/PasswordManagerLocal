@@ -3,15 +3,20 @@ using System.Reflection;
 using System.Windows.Input;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Frontend.Information;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Responses.Devices;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Frontend.Information.Help;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Devices;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Passwords;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
-using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
+using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;
 
@@ -64,6 +69,7 @@ public sealed class ContextHelpTests
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
+
     [TestMethod]
     public async Task RelatedTopicsHaveIndependentBackHistoryAndQuickReturnDoesNotNavigateTheTask()
     {
@@ -94,6 +100,7 @@ public sealed class ContextHelpTests
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
+
 
     [TestMethod]
     public async Task ExportConfirmationCannotRunThroughHelpAndRetainsItsTargetItemsAndMoveChoice()
@@ -131,6 +138,7 @@ public sealed class ContextHelpTests
         CollectionAssert.AreEqual(new[] { item }, items);
     }
 
+
     [TestMethod]
     public async Task DeleteDisconnectAndAddDeviceHelpDoNotClearSensitiveOrUnsubmittedValues()
     {
@@ -167,6 +175,7 @@ public sealed class ContextHelpTests
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
+
     [TestMethod]
     public async Task EnrollmentCodeAndDeadlineRemainActiveWhileHelpIsOpen()
     {
@@ -195,6 +204,7 @@ public sealed class ContextHelpTests
         Assert.AreEqual(0, ((RejectingHelpEndpoints)(object)endpoints).Calls);
     }
 
+
     [TestMethod]
     public async Task LanguageRefreshAndLogoutKeepThePublicOverlayIndependentOfSessionState()
     {
@@ -217,6 +227,7 @@ public sealed class ContextHelpTests
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
+
 
     [TestMethod]
     public async Task DeviceProblemShortcutFollowsExistingNonSensitiveStatusAndSyncToggleChanges()
@@ -242,6 +253,7 @@ public sealed class ContextHelpTests
         response.IsCurrentDevice = true;
         Assert.IsFalse(CreateDevice(owner, response).ShowSyncHelp);
     }
+
 
     [TestMethod]
     public void AllNineScreensUseRealNamedTopicsAndHelpActionsCannotSubmitCommands()
@@ -283,12 +295,18 @@ public sealed class ContextHelpTests
         }
     }
 
+
     private static DeviceItemViewModel CreateDevice(ProfileViewModel owner, UserDeviceInfoResponse response) =>
         (DeviceItemViewModel)typeof(ProfileViewModel).GetMethod("CreateDeviceItem", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [response])!;
 
+
     private static void Execute(ICommand command, object? parameter = null) => command.Execute(parameter);
+
+
     private static void SetProperty(object target, string name, object value) =>
         target.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.SetValue(target, value);
+
+
     private static void SetField(object target, string name, object value) =>
         target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(target, value);
 

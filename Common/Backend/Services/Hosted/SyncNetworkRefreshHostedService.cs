@@ -1,13 +1,15 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Abstractions.State;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Net.NetworkInformation;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 
@@ -84,11 +86,13 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
     internal void NotifyNetworkChange() =>
         ScheduleRefresh(captureCurrentSignature: true);
 
+
     internal Task StartPassiveAsync(CancellationToken ct)
     {
         _passiveOwner = true;
         try { return StartAsync(ct); } catch { _passiveOwner = false; throw; }
     }
+
 
     internal async Task StopPassiveAsync(CancellationToken ct)
     {
@@ -99,6 +103,7 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
         await _refreshLock.WaitAsync(ct);
         _refreshLock.Release();
     }
+
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -126,6 +131,7 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
         }
         return Task.CompletedTask;
     }
+
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
@@ -170,6 +176,7 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
         BackendDebugLog.Info("Network-change monitoring stopped for synchronization/enrollment.");
     }
 
+
     public void Dispose()
     {
         try
@@ -184,14 +191,18 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
         _refreshLock.Dispose();
     }
 
+
     private bool IsNetworkRuntimeActive() =>
         _passiveOwner || _identity.IsSyncOn || _enrollmentState.IsActive;
+
 
     private void OnNetworkAvailabilityChanged(object? sender, NetworkAvailabilityEventArgs e) =>
         ScheduleRefresh(captureCurrentSignature: true, reportedAvailability: e.IsAvailable);
 
+
     private void OnNetworkChanged(object? sender, EventArgs e) =>
         NotifyNetworkChange();
+
 
     private void ScheduleRefresh(bool captureCurrentSignature, bool? reportedAvailability = null)
     {
@@ -219,6 +230,7 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
         previousCancellation?.Cancel();
         _ = PasswordManagerLocal.Common.Backend.Utils.IndependentBackgroundWork.Run(() => RefreshAfterDebounceAsync(debounceCancellation), CancellationToken.None);
     }
+
 
     private async Task PollNetworkConfigurationAsync(CancellationToken ct)
     {
@@ -267,6 +279,7 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
         }
     }
 
+
     private async Task RefreshAfterDebounceAsync(CancellationTokenSource debounceCancellation)
     {
         try
@@ -299,6 +312,7 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
             debounceCancellation.Dispose();
         }
     }
+
 
     private async Task RefreshAsync(CancellationToken ct)
     {
@@ -376,6 +390,7 @@ internal sealed class SyncNetworkRefreshHostedService : ISyncControlledHostedSer
             finally { _refreshLock.Release(); }
         }
     }
+
 
     private string BuildNetworkSignature()
     {

@@ -5,12 +5,21 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal sealed class RevocationReceiptScenario : IAsyncDisposable
 {
@@ -21,7 +30,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
     public required User User { get; init; }
     public required UserControlOperationEnvelope Operation { get; init; }
     public required byte[] DeletionPayload { get; init; }
-    public UserLifecycleCoordinator Lifecycle { get; } = new();
+    public UserLifecycleCoordinatorService Lifecycle { get; } = new();
     public RevocationReceiptService Receipts => ReceiptsFor(Db.UnitOfWork, Peers[1]);
     public UserMembershipAuthorizationService Membership => new(Db.UserMembershipAuthorizations, Db.UserOriginRemovalCutoffs, Peers[1]);
     public UserControlOperationInboxService Inbox => CreateInbox();
@@ -29,6 +38,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
     public RevocationReceiptService ReceiptsFor(PasswordManagerLocal.Common.Backend.Persistence.SqliteSession session,
         FakeDeviceIdentityService identity) => new(new RevocationReceiptRepository(session),
             new UserMembershipAuthorizationRepository(session), new UserControlOperationRepository(session), identity, Lifecycle, session);
+
 
     public UserControlOperationInboxService CreateInbox(IUserAccountDeletionCleanupService? cleanup = null,
         PasswordManagerLocal.Common.Backend.Abstractions.Persistence.ICriticalControlIngressStore? ingress = null,
@@ -38,6 +48,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
         Db.UserMembershipAuthorizations, Peers[1], new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
         cleanup ?? new UserAccountDeletionCleanupService(new UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
         revocationReceipts: Receipts, criticalIngress: ingress);
+
 
     public static async Task<RevocationReceiptScenario> CreateAsync(int peerCount = 3, bool authenticatedHistory = false,
         bool fileBacked = false)
@@ -125,6 +136,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
         UserControlOperationEnvelopeUtil.FillOriginAuthentication(operation, peers[0]);
         return new RevocationReceiptScenario { Db = database, Keys = keys, Peers = peers, Members = members, User = user, Operation = operation, DeletionPayload = payload };
     }
+
 
     public async ValueTask DisposeAsync()
     {

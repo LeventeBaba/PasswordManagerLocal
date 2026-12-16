@@ -2,9 +2,9 @@
 <UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:info="clr-namespace:PasswordManagerLocal.Common.Frontend.Information"
+    xmlns:info="clr-namespace:PasswordManagerLocal.Common.Frontend.Information.Help"
     xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
-    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages"
+    xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile"
     x:Class="PasswordManagerLocal.Common.Frontend.Views.Pages.Profile.ProfileDeleteAccountView"
     x:DataType="vm:ProfileViewModel">
   <ScrollViewer Classes="comfortableListScroller"

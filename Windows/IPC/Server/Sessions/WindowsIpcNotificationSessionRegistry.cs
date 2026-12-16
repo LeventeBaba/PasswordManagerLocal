@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Transport;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Sessions;
+namespace PasswordManagerLocal.Windows.IPC.Server.Sessions;
 
 /// <summary>Routes metadata-only notifications to sessions explicitly registered as the UI.</summary>
 public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificationSessionRegistry
@@ -22,6 +22,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
             return _sessions.ContainsKey(connectionId);
     }
 
+
     public bool IsEnabled(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -29,6 +30,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         lock (_gate)
             return _sessions.TryGetValue(connectionId, out var target) && target.Enabled;
     }
+
 
     public bool Enable(Guid connectionId)
     {
@@ -43,6 +45,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         }
     }
 
+
     public void Disable(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -56,6 +59,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         }
     }
 
+
     public void ClearPending(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -66,6 +70,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
                 target.Queue.ClearPending();
         }
     }
+
 
     public bool TryRegister(Guid connectionId, IpcChangeNotificationQueue queue)
     {
@@ -81,6 +86,7 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
         }
     }
 
+
     public void Unregister(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -89,17 +95,12 @@ public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificat
             _sessions.Remove(connectionId);
     }
 
+
     public bool TryEnqueue(Guid connectionId, IpcChangeNotificationDto notification)
     {
         ArgumentNullException.ThrowIfNull(notification);
         lock (_gate)
             return _sessions.TryGetValue(connectionId, out var target) &&
                 target.Enabled && target.Queue.TryEnqueue(notification);
-    }
-
-    private sealed class NotificationTarget(IpcChangeNotificationQueue queue)
-    {
-        public IpcChangeNotificationQueue Queue { get; } = queue;
-        public bool Enabled { get; set; }
     }
 }

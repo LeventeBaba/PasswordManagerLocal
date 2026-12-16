@@ -5,10 +5,15 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Errors;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Snapshots;
 using System.Text;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -53,6 +58,7 @@ public sealed class AuthServiceTests
         Assert.AreEqual(1L, syncState.NextOriginRevision);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -95,6 +101,7 @@ public sealed class AuthServiceTests
 
         Assert.AreNotEqual(token1, token2);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -148,6 +155,7 @@ public sealed class AuthServiceTests
         CollectionAssert.DoesNotContain(exception.Errors, RegistrationValidationErrors.UsernameAvailabilityIndeterminate);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -173,6 +181,7 @@ public sealed class AuthServiceTests
         Assert.IsNotNull(repairedProjection);
         Assert.AreEqual(UserLoginIdentityStatus.Active, repairedProjection.Status);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -204,6 +213,7 @@ public sealed class AuthServiceTests
         CollectionAssert.DoesNotContain(exception.Errors, RegistrationValidationErrors.UsernameUnavailable);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -218,6 +228,7 @@ public sealed class AuthServiceTests
             auth.Logout(Guid.NewGuid());
         });
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -244,6 +255,7 @@ public sealed class AuthServiceTests
         Assert.IsFalse(keys.HasUserKey(token));
         Assert.IsFalse(cache.TryGetUserDataBundle(token, out _));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -291,6 +303,7 @@ public sealed class AuthServiceTests
         Assert.AreNotEqual(token, newToken);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -321,6 +334,7 @@ public sealed class AuthServiceTests
         Assert.IsTrue(tokens.TryGetInvalidationReason(otherToken, out var reason));
         Assert.AreEqual(AuthSessionInvalidationReason.ProfilePasswordChanged, reason);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -369,6 +383,7 @@ public sealed class AuthServiceTests
         Assert.IsTrue(tokens.Validate(token));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -400,6 +415,7 @@ public sealed class AuthServiceTests
         Assert.IsFalse(oldSavedKey.SequenceEqual(after.SavedKey));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -424,6 +440,7 @@ public sealed class AuthServiceTests
         });
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -444,6 +461,7 @@ public sealed class AuthServiceTests
         Assert.IsNotNull(user.SavedKey);
         Assert.IsNotEmpty(user.SavedKey);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -477,18 +495,4 @@ public sealed class AuthServiceTests
         Assert.IsTrue(auth.GetSessionStatus(newToken).IsAuthenticated);
         Assert.IsFalse(auth.GetSessionStatus(oldToken).IsAuthenticated);
     }
-
-    private sealed class LoginDelayTimeProvider : TimeProvider
-    {
-        public List<TimeSpan> RequestedDelays { get; } = [];
-
-        public override long GetTimestamp() => 0;
-
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
-        {
-            RequestedDelays.Add(dueTime);
-            return base.CreateTimer(callback, state, TimeSpan.Zero, period);
-        }
-    }
-
 }

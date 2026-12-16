@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Lifecycle;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Lifecycle;
 
 public interface IUiConnectionCoordinator
 {
@@ -7,12 +7,20 @@ public interface IUiConnectionCoordinator
     event EventHandler<UiConnectionRegistrationChangedEventArgs>? RegistrationChanged;
 
     bool TryRegister(IpcConnectionContext connection, out UiConnectionRegistration registration);
+
+
     bool Unregister(Guid connectionId);
+
+
     bool IsCurrentRegistration(
         int processId,
         int windowsSessionId,
         Guid instanceId,
         long? generation = null);
+
+
     bool TryBeginIntentionalShutdown(out UiConnectionRegistration? registration);
+
+
     void CancelIntentionalShutdown();
 }

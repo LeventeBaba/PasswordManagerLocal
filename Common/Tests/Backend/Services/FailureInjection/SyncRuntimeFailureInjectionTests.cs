@@ -1,8 +1,8 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.SyncRuntimeFailureTestSupport;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.FailureInjection;
 
 [TestClass]
 [TestCategory("Backend")]
@@ -14,7 +14,7 @@ public sealed class SyncRuntimeFailureInjectionTests
     [TestMethod]
     public async Task CancellationDuringPartialStartup_CleansStartedOwners_AndNextRefreshUsesFreshEligibility()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -44,11 +44,12 @@ public sealed class SyncRuntimeFailureInjectionTests
         }
     }
 
+
     [TestMethod]
     public async Task PassivePartialStartupFailure_IsCleanedBeforeRetry_WithoutEnablingOrdinaryNetworking()
     {
-        var passive = new PassiveRuntime { FailuresRemaining = 1 };
-        using var fixture = new Fixture(passive);
+        var passive = new FaultingPassiveRuntime { FailuresRemaining = 1 };
+        using var fixture = new SyncRuntimeFailureFixture(passive);
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.NoLocalProfiles, HasHistoricalControlEvidence: true);
         try
         {
@@ -66,11 +67,12 @@ public sealed class SyncRuntimeFailureInjectionTests
         finally { await fixture.Runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     public async Task UncertainPassiveShutdown_LatchesRestartAndCannotCreateAnotherListener()
     {
-        var passive = new PassiveRuntime();
-        using var fixture = new Fixture(passive);
+        var passive = new FaultingPassiveRuntime();
+        using var fixture = new SyncRuntimeFailureFixture(passive);
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.NoLocalProfiles, HasHistoricalControlEvidence: true);
         await fixture.Runtime.RefreshSyncEnabledAsync();
         try
@@ -88,10 +90,11 @@ public sealed class SyncRuntimeFailureInjectionTests
         Assert.IsTrue(fixture.Runtime.Snapshot.RequiresProcessRestart);
     }
 
+
     [TestMethod]
     public async Task UnhealthyRequiredTask_IsDetectedByFallback_AndCleanedBeforeTimedRetry()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         var clock = new ControlledDelayTimeProvider();
         var supervisor = new RevocationDeliveryRuntimeHostedService(fixture.Activity, fixture.Runtime, clock);
@@ -113,10 +116,11 @@ public sealed class SyncRuntimeFailureInjectionTests
         finally { await supervisor.StopAsync(); await fixture.Runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     public async Task Supervisor_RetriesOnlyWhenBackoffExpires_AndHealthyFallbackDoesNotReadSqlite()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         fixture.Services[3].FailuresRemaining = 2;
         var clock = new ControlledDelayTimeProvider();
@@ -146,10 +150,11 @@ public sealed class SyncRuntimeFailureInjectionTests
         Assert.AreEqual(0, clock.ActiveTimers);
     }
 
+
     [TestMethod]
     public async Task Supervisor_ShutdownDuringBackoffCancelsTimer_AndCannotStartAnotherGeneration()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         fixture.Services[0].FailuresRemaining = 10;
         var clock = new ControlledDelayTimeProvider();
@@ -170,10 +175,11 @@ public sealed class SyncRuntimeFailureInjectionTests
         finally { await supervisor.StopAsync(); await fixture.Runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     public async Task Supervisor_RemovingLastReasonDuringBackoffBecomesIdleWithoutRestartingResources()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         fixture.Services[1].FailuresRemaining = 1;
         var clock = new ControlledDelayTimeProvider();
@@ -199,12 +205,13 @@ public sealed class SyncRuntimeFailureInjectionTests
         finally { await supervisor.StopAsync(); await fixture.Runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
     public async Task RefreshDuringStartupOrShutdown_RechecksLatestEligibilityWithoutOverlappingOwners(bool duringStartup)
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

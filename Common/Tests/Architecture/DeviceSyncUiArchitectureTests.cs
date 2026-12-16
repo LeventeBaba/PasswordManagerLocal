@@ -32,6 +32,7 @@ public sealed class DeviceSyncUiArchitectureTests
             release.IndexOf("OnClick()", StringComparison.Ordinal), "Drag must restore the confirmed value before requesting a change.");
     }
 
+
     [TestMethod]
     public void ConfirmationWrapsTextScrollsItsBodyAndKeepsBothActionsOutsideTheScroller()
     {
@@ -57,10 +58,11 @@ public sealed class DeviceSyncUiArchitectureTests
             (string?)element.Attribute("IsVisible") == "{Binding IsChangingDeviceSync}"));
     }
 
+
     [TestMethod]
     public void RefreshDoesNotProjectTheDeviceWideFlagAndEnterRespectsTheFocusedButton()
     {
-        var main = Read("Common", "Frontend", "ViewModels", "MainViewModel.cs");
+        var main = Read("Common", "Frontend", "ViewModels", "Shell", "MainViewModel.cs");
         var start = main.IndexOf("case FrontendRefreshPage.LocalDevice:", StringComparison.Ordinal);
         var end = main.IndexOf("case FrontendRefreshPage.Enrollment:", start, StringComparison.Ordinal);
         var localRefresh = main[start..end];
@@ -69,9 +71,10 @@ public sealed class DeviceSyncUiArchitectureTests
         StringAssert.Contains(main, "\"IsChangingDeviceSync\"");
         var keyboard = Read("Common", "Frontend", "Views", "Behaviors", "MainViewKeyboardHandler.cs");
         StringAssert.Contains(keyboard, "source is Button || source.GetVisualAncestors().OfType<Button>().Any()");
-        var dialog = Read("Common", "Frontend", "Views", "Pages", "Profile", "LocalSyncDialogView.axaml.cs");
+        var dialog = Read("Common", "Frontend", "Views", "Pages", "Profile", "LocalSyncDialogView.cs");
         StringAssert.Contains(dialog, "FindControl<Button>(\"LocalSyncCancelButton\")?.Focus()");
     }
+
 
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { TestRepository.Root }.Concat(parts).ToArray()));
 }

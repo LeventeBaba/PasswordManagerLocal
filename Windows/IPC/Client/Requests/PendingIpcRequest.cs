@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Client.Requests;
+namespace PasswordManagerLocal.Windows.IPC.Client.Requests;
 
 internal sealed class PendingIpcRequest
 {
@@ -92,6 +92,7 @@ internal sealed class PendingIpcRequest
             registration.Dispose();
     }
 
+
     public void DisposeCancellationRegistration()
     {
         CancellationTokenRegistration registration;
@@ -107,6 +108,7 @@ internal sealed class PendingIpcRequest
 
         registration.Dispose();
     }
+
 
     public bool TryRegisterPending(Func<bool> tryRegister)
     {
@@ -124,6 +126,7 @@ internal sealed class PendingIpcRequest
         }
     }
 
+
     public bool TryQueue()
     {
         lock (_stateGate)
@@ -135,6 +138,7 @@ internal sealed class PendingIpcRequest
             return true;
         }
     }
+
 
     public bool TryBeginSending()
     {
@@ -148,6 +152,7 @@ internal sealed class PendingIpcRequest
             return true;
         }
     }
+
 
     public bool CommitSent()
     {
@@ -184,6 +189,7 @@ internal sealed class PendingIpcRequest
 
         return sendRemoteCancellation;
     }
+
 
     public bool RequestCallerCancellation()
     {
@@ -225,6 +231,7 @@ internal sealed class PendingIpcRequest
         return sendRemoteCancellation;
     }
 
+
     public bool TrySetResult(IpcResponseEnvelope response)
     {
         ArgumentNullException.ThrowIfNull(response);
@@ -256,6 +263,7 @@ internal sealed class PendingIpcRequest
         return true;
     }
 
+
     public bool TrySetException(Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
@@ -271,6 +279,7 @@ internal sealed class PendingIpcRequest
         return true;
     }
 
+
     private bool TryStartRemoteCancellationLocked()
     {
         if (_remoteCancellationStarted)
@@ -279,6 +288,7 @@ internal sealed class PendingIpcRequest
         _remoteCancellationStarted = true;
         return true;
     }
+
 
     private void Complete(Action complete)
     {

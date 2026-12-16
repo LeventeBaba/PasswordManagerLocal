@@ -1,6 +1,6 @@
 using Android.Content;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Background;
 
 public sealed class AndroidDeferredUnlockReceiver : BroadcastReceiver
 {
@@ -10,6 +10,9 @@ public sealed class AndroidDeferredUnlockReceiver : BroadcastReceiver
     {
         _queueRestoration = queueRestoration ?? throw new ArgumentNullException(nameof(queueRestoration));
     }
+
+
+
 
     public override void OnReceive(Context? context, Intent? intent)
     {

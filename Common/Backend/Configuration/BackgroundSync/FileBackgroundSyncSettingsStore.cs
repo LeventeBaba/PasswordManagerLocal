@@ -1,4 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 using System.Text.Json;
 
 namespace PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
@@ -19,6 +21,9 @@ public sealed class FileBackgroundSyncSettingsStore : IBackgroundSyncSettingsSto
             ApplicationFileNames.BackgroundSyncSettingsFileName);
         _fileSystem = fileSystem ?? new PhysicalBackgroundSyncSettingsFileSystem();
     }
+
+
+
 
     public Task<BackgroundSyncSettings> ReadAsync(
         CancellationToken cancellationToken = default)
@@ -57,6 +62,7 @@ public sealed class FileBackgroundSyncSettingsStore : IBackgroundSyncSettingsSto
             }
         }
     }
+
 
     public async Task WriteAsync(
         BackgroundSyncSettings settings,

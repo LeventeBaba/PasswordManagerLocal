@@ -26,6 +26,7 @@ public sealed class DeviceIdentityUtilityTests
         MSTestAssert.AreNotEqual(first, DeviceNameUtil.BuildDefaultDeviceName(Guid.Parse("11111111-1111-1111-1111-111111111111")));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -44,6 +45,7 @@ public sealed class DeviceIdentityUtilityTests
         MSTestAssert.AreNotEqual(first, reversed);
         MSTestAssert.AreNotEqual(first, differentDevice);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

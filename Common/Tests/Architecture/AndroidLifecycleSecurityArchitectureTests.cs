@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 using System.Text.RegularExpressions;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
@@ -16,16 +17,19 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidAttachmentAuthorizedEndpoints.cs"));
         var client = File.ReadAllText(Path.Combine(
             root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidServiceFrontendBackendClient.cs"));
         var host = File.ReadAllText(Path.Combine(
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
 
         var contractMethods = typeof(IEndpoints).GetMethods()
@@ -114,6 +118,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             Regex.Replace(mutationAuthority.Groups["body"].Value, @"\s+", " ").Trim());
     }
 
+
     [TestMethod]
     public void AndroidLifecycleCallbacksNeverSynchronouslyWaitForRuntimeCleanup()
     {
@@ -198,6 +203,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void AndroidFrontendDoesNotExposeAStaticRuntimeServiceLocator()
     {
@@ -212,6 +218,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             Assert.IsFalse(source.Contains("static AndroidRuntimeServiceHost", StringComparison.Ordinal), path);
         }
     }
+
 
     [TestMethod]
     public void AndroidVerificationToolsAndGuideAreRepositoryInputs()
@@ -234,6 +241,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         StringAssert.Contains(documentationVerifier, "'Architecture/APPLICATION.md'");
     }
 
+
     [TestMethod]
     public void AndroidPackageVerifierChecksLauncherAndRuntimeOwnerUniqueness()
     {
@@ -249,6 +257,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         StringAssert.Contains(source, "$directRuntimeOwnerEntries.Count -le 1");
         StringAssert.Contains(source, "PasswordManagerLocal.Android.Runtime.dll");
     }
+
 
     [TestMethod]
     public void AndroidDiagnosticScriptUsesNoCoordinateAutomationOrProductionDataAccess()
@@ -283,6 +292,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
 
         var foregroundReuse = service.IndexOf("if (runtimeSnapshot.IsForeground)", StringComparison.Ordinal);
@@ -304,6 +314,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         StringAssert.Contains(host, "_backgroundState = CreateOperationalState(true);");
     }
 
+
     [TestMethod]
     public void ActivityInitializationTimeoutCoversBindingAndRuntimeAttachment()
     {
@@ -323,6 +334,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void SecureStorageGatePrecedesEveryRestorationSettingRead()
     {
@@ -330,6 +342,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             TestRepository.Root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
         var restore = host.IndexOf("RestoreBackgroundStateAsync", StringComparison.Ordinal);
         var availability = host.IndexOf("!_secureStorageAvailability.IsAvailable", restore, StringComparison.Ordinal);
@@ -368,6 +381,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         StringAssert.Contains(receiver, "userManager?.IsUserUnlocked == true");
     }
 
+
     [TestMethod]
     public void DatabaseResetSuspendsEndpointAuthorityUntilSafeCompletion()
     {
@@ -376,11 +390,13 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
         var client = File.ReadAllText(Path.Combine(
             root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidServiceFrontendBackendClient.cs"));
 
         var reset = host.IndexOf("ResetDatabaseAsync", StringComparison.Ordinal);
@@ -396,6 +412,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         StringAssert.Contains(client, "AndroidInteractiveAttachmentState.Resetting");
         StringAssert.Contains(client, "temporarily unavailable during database reset");
     }
+
 
     [TestMethod]
     public void DeferredAndroidClientSubscribesBeforeReplayingCurrentReadiness()
@@ -424,6 +441,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         // A local variable name is not an Android lifecycle contract.
     }
 
+
     [TestMethod]
     public void NetworkingResourcesRemainRuntimeOwnedAndAbsentFromMainActivity()
     {
@@ -445,6 +463,7 @@ public sealed class AndroidLifecycleSecurityArchitectureTests
         StringAssert.Contains(networkLease, "CreateMulticastLock");
         StringAssert.Contains(networkLease, "Release");
     }
+
 
     private static void AssertMethodSetEquals(
         IEnumerable<string> expected,

@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
@@ -87,8 +88,10 @@ public sealed class SyncMeshIntegrationTests
         await AssertLoginDeniedAsync(restarted, setup.Username);
     }
 
+
     private static Task AssertLoginDeniedAsync(ProductionSyncTestHost host, string username) =>
         Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => host.Endpoints.LoginAsync(host.CreateLoginRequest(username)));
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
@@ -163,6 +166,7 @@ public sealed class SyncMeshIntegrationTests
             newDeviceSecret,
             await setup.Original.Endpoints.GetUnsecurePasswordAsync(setup.OriginalToken, receivedPassword.Id));
     }
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
@@ -255,6 +259,7 @@ public sealed class SyncMeshIntegrationTests
             setup.Middle.Identity.LocalDeviceId);
     }
 
+
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
     [TestCategory("Integration")]
@@ -320,6 +325,7 @@ public sealed class SyncMeshIntegrationTests
         }
     }
 
+
     private static async Task<string> DescribeLoginSecurityStateAsync(ProductionSyncTestHost host)
     {
         using var scope = host.Services.CreateScope();
@@ -337,6 +343,7 @@ public sealed class SyncMeshIntegrationTests
         }
         return string.Join(Environment.NewLine, lines);
     }
+
 
     private static async Task WaitForAutomaticAsync(
         Func<Task<bool>> condition,
@@ -362,6 +369,7 @@ public sealed class SyncMeshIntegrationTests
             }
         }
     }
+
 
     private static async Task<string> DescribeAutomaticConvergenceAsync(ThreeDeviceSyncMesh setup)
     {

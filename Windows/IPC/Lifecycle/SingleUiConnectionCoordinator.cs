@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Lifecycle;
+namespace PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 public sealed class SingleUiConnectionCoordinator : IUiConnectionCoordinator
 {
@@ -80,6 +80,7 @@ public sealed class SingleUiConnectionCoordinator : IUiConnectionCoordinator
         return true;
     }
 
+
     public bool Unregister(Guid connectionId)
     {
         if (connectionId == Guid.Empty)
@@ -99,6 +100,7 @@ public sealed class SingleUiConnectionCoordinator : IUiConnectionCoordinator
         return true;
     }
 
+
     public bool IsCurrentRegistration(
         int processId,
         int windowsSessionId,
@@ -115,6 +117,7 @@ public sealed class SingleUiConnectionCoordinator : IUiConnectionCoordinator
         }
     }
 
+
     public bool TryBeginIntentionalShutdown(out UiConnectionRegistration? registration)
     {
         lock (_gate)
@@ -128,11 +131,13 @@ public sealed class SingleUiConnectionCoordinator : IUiConnectionCoordinator
         }
     }
 
+
     public void CancelIntentionalShutdown()
     {
         lock (_gate)
             _intentionalShutdownActive = false;
     }
+
 
     private void RaiseRegistrationChanged(
         UiConnectionRegistration? previous,
@@ -148,6 +153,7 @@ public sealed class SingleUiConnectionCoordinator : IUiConnectionCoordinator
             try { handler(this, args); } catch { }
         }
     }
+
 
     private static bool MatchesIdentity(
         UiConnectionRegistration registration,

@@ -16,10 +16,16 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Recovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -65,6 +71,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.IsFalse(stored.IsSyncOn);
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -105,6 +112,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.IsTrue((await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token)).Healthy,
             "A runtime failure must not undo committed history or require another reset.");
     }
+
 
     [TestMethod]
     [Timeout(120_000)]
@@ -184,6 +192,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(1, (await JournalsAsync(source)).Count, "A healthy profile and fresh enrollment do not resolve a retained fork.");
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -234,6 +243,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         CollectionAssert.AreEqual(before.EncryptedUserPasswordsDataPayload, (await ReadUserAsync(source, token)).EncryptedUserPasswordsDataPayload);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -252,6 +262,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         CollectionAssert.AreEqual(current.IntegrityHash, (await ReadUserAsync(source, token)).IntegrityHash);
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -273,6 +284,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -291,6 +303,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         CollectionAssert.Contains(result.Findings.ToArray(), "RecoveryBlockedJournal");
         CollectionAssert.AreEqual(before.IntegrityHash, (await ReadUserAsync(source, token)).IntegrityHash);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -319,6 +332,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(0, (await verify.ServiceProvider.GetRequiredService<IUserMembershipAuthorizationRepository>()
             .ListForUserAsync(before.UId)).Count);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -370,6 +384,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.IsNull(fault.RecoveredAtUtc);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Recovery")]
@@ -404,6 +419,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         CollectionAssert.AreEqual(before.IntegrityHash, (await ReadUserAsync(source, token)).IntegrityHash);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -425,6 +441,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.IsTrue(repaired.Healthy, string.Join(", ", repaired.Findings));
         CollectionAssert.AreEqual(before.EncryptedUserPasswordsDataPayload, (await ReadUserAsync(source, token)).EncryptedUserPasswordsDataPayload);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -448,6 +465,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(before.MembershipEpoch, after.MembershipEpoch);
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
     }
+
 
     [TestMethod]
     [DataRow(UserControlOperationStatus.StoredPending)]
@@ -481,6 +499,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -497,6 +516,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         CollectionAssert.AreEqual(before.IntegrityHash, (await ReadUserAsync(source, token)).IntegrityHash);
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
     }
+
 
     [TestMethod]
     [DataRow("checkpoint")]
@@ -530,6 +550,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.IsTrue(repaired.Healthy, string.Join(", ", repaired.Findings));
         CollectionAssert.AreEqual(before.EncryptedUserPasswordsDataPayload, (await ReadUserAsync(source, token)).EncryptedUserPasswordsDataPayload);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -568,6 +589,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.IsTrue(repaired.Healthy, string.Join(", ", repaired.Findings));
     }
 
+
     [TestMethod]
     [DataRow(UserSyncFaultScope.Database)]
     [DataRow(UserSyncFaultScope.LocalCanonical)]
@@ -604,6 +626,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         }
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -620,6 +643,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
         Assert.IsFalse(Directory.Exists(RecoveryDirectory(source)), "Recovery must never create an external file or directory.");
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -653,6 +677,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.IsTrue(after.KeyEpoch > before.KeyEpoch);
         Assert.IsFalse(Directory.Exists(RecoveryDirectory(source)));
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -688,6 +713,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         }
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -749,6 +775,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         CollectionAssert.AreEqual(before.EncryptedUserPasswordsDataPayload, after.EncryptedUserPasswordsDataPayload);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -776,6 +803,7 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(other.UId, rows[0].UserId);
         CollectionAssert.AreEqual(other.IntegrityHash, (await ReadUserAsync(source, otherToken)).IntegrityHash);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -819,29 +847,6 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         Assert.AreEqual(0, (await JournalsAsync(source)).Count);
     }
 
-    private sealed class InterruptedJournalService(IUserRecoveryJournalService inner) : IUserRecoveryJournalService
-    {
-        public Task<Guid> StageAsync(Guid userId, byte[] snapshot, CancellationToken ct = default) => inner.StageAsync(userId, snapshot, ct);
-        public Task<bool> CompleteAsync(Guid id, CancellationToken ct = default) => throw new IOException("Injected interruption before verification cleanup.");
-        public Task MaintainAsync(CancellationToken ct = default) => inner.MaintainAsync(ct);
-    }
-
-    private sealed class LifecycleProbe(IUserLifecycleCoordinator inner) : IUserLifecycleCoordinator
-    {
-        public bool IsControlOperation(Guid userId) => inner.IsControlOperation(userId);
-        public Task<T> ExecuteControlAsync<T>(Guid userId, Func<CancellationToken, Task<T>> action, CancellationToken ct = default) =>
-            inner.ExecuteControlAsync(userId, action, ct);
-        public bool IsExecuting { get; private set; }
-        public Task ExecuteAsync(Guid userId, Func<CancellationToken, Task> action, CancellationToken ct = default) =>
-            ExecuteAsync<object?>(userId, async token => { await action(token); return null; }, ct);
-        public Task<T> ExecuteAsync<T>(Guid userId, Func<CancellationToken, Task<T>> action, CancellationToken ct = default) =>
-            inner.ExecuteAsync(userId, async token =>
-            {
-                IsExecuting = true;
-                try { return await action(token); }
-                finally { IsExecuting = false; }
-            }, ct);
-    }
 
     private static async Task<Guid> PrepareAsync(ProductionSyncTestHost source, ProductionSyncTestHost removed)
     {
@@ -854,6 +859,8 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         await RecoveryHistoryTestData.BreakRemovedDeviceHistoryAsync(scope.ServiceProvider, user.UId, removed.Identity.LocalDeviceId);
         return token;
     }
+
+
     private static async Task EnrollAsync(ProductionSyncTestHost source, ProductionSyncTestHost target, Guid token)
     {
         source.ConnectTo(target); target.ConnectTo(source);
@@ -861,13 +868,19 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
         var code = await target.Endpoints.StartDeviceEnrollmentAsync();
         await source.Endpoints.AddDeviceByCodeAsync(token, code.Code);
     }
+
+
     private static async Task<User> ReadUserAsync(ProductionSyncTestHost host, Guid token)
     {
         using var scope = host.Services.CreateScope();
         var user = await scope.ServiceProvider.GetRequiredService<IUserLookupService>().GetAndVerifyUserAsync(token);
         return (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(user.UId))!;
     }
+
+
     private static string RecoveryDirectory(ProductionSyncTestHost host) => Path.Combine(host.Services.GetRequiredService<BackendStoragePaths>().RootDirectory, "Recovery");
+
+
     private static async Task<List<UserRecoveryJournal>> JournalsAsync(ProductionSyncTestHost host)
     {
         using var scope = host.Services.CreateScope();
@@ -877,21 +890,13 @@ public sealed class ConfirmedDeviceHistoryRecoveryTests
             rows.Add((await journals.ReadPersistedAsync(id, default))!);
         return rows;
     }
+
+
     private static byte[] Password() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
+
+
     private static byte[] Secret() => Encoding.UTF8.GetBytes("RetainedSecret123!");
-    private sealed class FailCommitUnitOfWork(IUnitOfWork inner) : IUnitOfWork
-    {
-        public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
-            new FailCommitTransaction(await inner.BeginTransactionAsync(ct));
-        public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
-        public void DiscardPendingWrites() => inner.DiscardPendingWrites();
-    }
-    private sealed class FailCommitTransaction(IUnitOfWorkTransaction inner) : IUnitOfWorkTransaction
-    {
-        public Task CommitAsync(CancellationToken ct = default) => throw new IOException("Injected failure before commit.");
-        public Task RollbackAsync(CancellationToken ct = default) => inner.RollbackAsync(ct);
-        public ValueTask DisposeAsync() => inner.DisposeAsync();
-    }
+
 
     private static async Task<UserRecoveryJournalSnapshot> ReadJournalAsync(ProductionSyncTestHost host, UserRecoveryJournal row)
     {

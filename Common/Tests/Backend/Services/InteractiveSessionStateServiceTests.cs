@@ -3,6 +3,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -28,6 +30,7 @@ public sealed class InteractiveSessionStateServiceTests
         await state.DeactivateAsync();
     }
 
+
     [TestMethod]
     public void InteractiveUserDataAccessorRejectsInactiveStateBeforeResolvingSensitiveServices()
     {
@@ -41,13 +44,14 @@ public sealed class InteractiveSessionStateServiceTests
         using var provider = services.BuildServiceProvider();
         var state = new InteractiveSessionStateService(
             provider.GetRequiredService<IServiceScopeFactory>());
-        var accessor = new InteractiveUserDataStateAccessor(
+        var accessor = new InteractiveUserDataStateService(
             provider.GetRequiredService<IServiceScopeFactory>(),
             state);
 
         Assert.Throws<InvalidOperationException>(() => accessor.GetUserIdFromToken(Guid.NewGuid()));
         Assert.AreEqual(0, userSessionResolutions);
     }
+
 
     [TestMethod]
     public async Task DeactivationWaitsForRequiredInteractiveOperationsToDrain()
@@ -79,6 +83,7 @@ public sealed class InteractiveSessionStateServiceTests
         Assert.IsFalse(state.IsActive);
         Assert.Throws<InvalidOperationException>(() => state.ExecuteRequired(() => true));
     }
+
 
     [TestMethod]
     public async Task AdmittedOperationRetainsAccessAfterDeactivationStarts()
@@ -124,6 +129,7 @@ public sealed class InteractiveSessionStateServiceTests
         releaseCapturedWork.TrySetResult();
         await capturedWork;
     }
+
 
     [TestMethod]
     public async Task OnlyActiveStateCanResolveServicesAndReadAnExistingSessionKey()

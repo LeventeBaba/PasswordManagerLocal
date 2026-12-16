@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Transport;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Transport;
 
 public interface IWindowsIpcConnectionListener
 {

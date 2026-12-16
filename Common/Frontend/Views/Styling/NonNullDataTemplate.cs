@@ -17,5 +17,6 @@ public sealed class NonNullDataTemplate : IDataTemplate
     // template: this template handles it by producing no child.
     public bool Match(object? data) => data is null || Template?.Match(data) == true;
 
+
     public Control? Build(object? data) => data is null ? null : Template?.Build(data);
 }

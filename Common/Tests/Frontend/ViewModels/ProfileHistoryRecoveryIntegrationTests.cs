@@ -6,10 +6,11 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Profile;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 
@@ -103,6 +104,7 @@ public sealed class ProfileHistoryRecoveryIntegrationTests
             CryptographicOperations.ZeroMemory(credential);
         }
     }
+
 
     private static Task InvokeAsync(ProfileViewModel model, string method, params object[] args) =>
         (Task)typeof(ProfileViewModel).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(model, args)!;

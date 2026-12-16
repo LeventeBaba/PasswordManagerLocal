@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 
 public interface IBackendChangeSubscription : IAsyncDisposable

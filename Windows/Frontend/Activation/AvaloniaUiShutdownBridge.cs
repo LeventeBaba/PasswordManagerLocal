@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
@@ -15,6 +16,9 @@ public sealed class AvaloniaUiShutdownBridge : IWindowsUiShutdownBridge
 
     public AvaloniaUiShutdownBridge(IWindowsUiDispatcher dispatcher) =>
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+
+
+
 
     public Task<bool> ShutdownAsync(CancellationToken cancellationToken = default) =>
         _dispatcher.InvokeAsync(() =>

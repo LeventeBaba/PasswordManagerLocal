@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Common.Frontend.Abstractions.Services;
-using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Responses;
+using PasswordManagerLocal.Common.Frontend.Abstractions;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Core.Responses;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using ReactiveUI;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -123,6 +123,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(BusyText));
     }
 
+
     public void SetStartupSelectionMode(bool isStartupSelection)
     {
         IsStartupSelection = isStartupSelection;
@@ -154,6 +155,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
             RaiseProfilesChanged();
         }
     }
+
 
     public async Task<bool> RefreshAutomaticallyAsync(
         Func<bool> isCurrent,
@@ -223,6 +225,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         }
     }
 
+
     private void PrepareProfileListForLoading()
     {
         ClearStatusMessage();
@@ -232,6 +235,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         Profiles.Clear();
         RaiseProfilesChanged();
     }
+
 
     private async Task<ProfileSessionItemViewModel?> CreateProfileSessionItemAsync(Guid originalToken)
     {
@@ -252,6 +256,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
             token.Value == _authSessionRegistry.CurrentUserToken,
             SelectProfileAsync);
     }
+
 
     private async Task<Guid?> ResolveAuthenticatedTokenAsync(Guid originalToken)
     {
@@ -281,6 +286,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         _authSessionRegistry.TryRemove(originalToken);
         return null;
     }
+
 
     private async Task<Guid?> ResolveAuthenticatedTokenAsync(
         Guid originalToken,
@@ -313,6 +319,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         return null;
     }
 
+
     private async Task<Guid?> TryRestoreRememberedSessionAsync(Guid originalToken)
     {
         var session = _authSessionRegistry.GetSession(originalToken);
@@ -335,6 +342,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
             return null;
         }
     }
+
 
     private async Task<Guid?> TryRestoreRememberedSessionAsync(
         Guid originalToken,
@@ -365,6 +373,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         }
     }
 
+
     private void UpdateRegisteredProfile(
         Guid token,
         UserProfileInfoResponse profile,
@@ -383,11 +392,13 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         _sessionExpiryUpdated?.Invoke(token, session?.ExpiresAtUtc);
     }
 
+
     private void StoreSessionExpiry(Guid token, DateTimeOffset? expiresAtUtc)
     {
         if (_authSessionRegistry.TrySetExpiresAtUtc(token, expiresAtUtc))
             _sessionExpiryUpdated?.Invoke(token, expiresAtUtc);
     }
+
 
     public void RefreshCurrentSelection()
     {
@@ -395,6 +406,7 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         foreach (var profile in Profiles)
             profile.IsCurrent = profile.Token == current;
     }
+
 
     private async Task SelectProfileAsync(Guid token)
     {
@@ -418,11 +430,13 @@ public sealed class ChangeProfileViewModel : ViewModelBase
         }
     }
 
+
     private void RaiseProfilesChanged()
     {
         this.RaisePropertyChanged(nameof(HasProfiles));
         this.RaisePropertyChanged(nameof(IsProfilesEmpty));
     }
+
 
     private static string BuildDisplayName(UserProfileInfoResponse profile)
     {
@@ -439,6 +453,8 @@ public sealed class ChangeProfileViewModel : ViewModelBase
 
         return profile.Email;
     }
+
+
     protected override void DisposeManaged()
     {
         foreach (var profile in Profiles)

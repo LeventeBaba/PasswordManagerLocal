@@ -1,11 +1,17 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using PasswordManagerLocal.Common.Backend;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Configuration;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
 
@@ -30,6 +36,7 @@ internal static class BackendRuntimeTestSupport
         hostCreationCount = () => Volatile.Read(ref hostCreations);
         return new BackendRuntime(options);
     }
+
 
     internal static BackendServiceHost CreateHost(
         IBackendInitializationService initialization,
@@ -67,6 +74,7 @@ internal static class BackendRuntimeTestSupport
         return new BackendServiceHost(services.BuildServiceProvider());
     }
 
+
     internal static async Task WaitForAsync(Func<bool> condition)
     {
         var timeout = DateTimeOffset.UtcNow.AddSeconds(5);
@@ -76,43 +84,6 @@ internal static class BackendRuntimeTestSupport
                 Assert.Fail("The expected state was not reached.");
 
             await Task.Delay(10);
-        }
-    }
-
-    internal sealed class DelegateInitializationService : IBackendInitializationService
-    {
-        private readonly Func<CancellationToken, Task> _initialize;
-
-        public DelegateInitializationService(Func<CancellationToken, Task> initialize)
-        {
-            _initialize = initialize;
-        }
-
-        public Task InitializeAsync(CancellationToken cancellationToken = default) =>
-            _initialize(cancellationToken);
-    }
-
-    internal sealed class TemporaryDirectory : IDisposable
-    {
-        public TemporaryDirectory()
-        {
-            Path = System.IO.Path.Combine(
-                System.IO.Path.GetTempPath(),
-                $"PasswordManagerLocal.Common.Testss.{Guid.NewGuid():N}");
-            Directory.CreateDirectory(Path);
-        }
-
-        public string Path { get; }
-
-        public void Dispose()
-        {
-            try
-            {
-                Directory.Delete(Path, recursive: true);
-            }
-            catch
-            {
-            }
         }
     }
 }

@@ -5,6 +5,10 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -37,6 +41,7 @@ public sealed class UserDataReaderServiceTests
         MSTestAssert.AreEqual("Updated canonical name", current.GeneralUserData.FirstName);
     }
 
+
     [TestMethod]
     public async Task ValidCache_DoesNotBypassCanonicalRowIntegrity()
     {
@@ -57,6 +62,7 @@ public sealed class UserDataReaderServiceTests
             services.GetRequiredService<IUserDataReaderService>().GetLoadAndVerifyUserDataBundleAsync(token));
     }
 
+
     [TestMethod]
     public async Task GetLoadAndVerifyUserData_ReturnsIndependentCanonicalBundles()
     {
@@ -75,6 +81,7 @@ public sealed class UserDataReaderServiceTests
         MSTestAssert.AreNotEqual(first.GeneralUserData.FirstName, second.GeneralUserData.FirstName);
         MSTestAssert.IsTrue(cache.TryGetUserDataBundle(token, out _));
     }
+
 
     [TestMethod]
     public async Task GetLoadAndVerifyUserData_InvalidToken_Throws()

@@ -1,11 +1,14 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Transport;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Hosting;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.IPC.Transport;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
 
 namespace PasswordManagerLocal.Windows.Agent.Endpoint;
 
@@ -167,6 +170,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
         await _lifecycleGate.WaitAsync(cancellationToken);
@@ -221,6 +225,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -266,6 +271,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
             throw failure;
     }
 
+
     private void HandleRegistrationChanged(
         object? sender,
         UiConnectionRegistrationChangedEventArgs args)
@@ -280,6 +286,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         lock (_registrationTaskGate)
             _registrationChangeTask = InvalidateSessionsAfterAsync(_registrationChangeTask);
     }
+
 
     private async Task InvalidateSessionsAfterAsync(Task previous)
     {
@@ -306,6 +313,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     private async Task ObserveHostAsync(IWindowsIpcServerHost host)
     {
         try
@@ -321,6 +329,7 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         if (ReferenceEquals(_host, host) && host.ListenerFailure is { } listenerFailure)
             Publish(WindowsAgentEndpointHostState.Failed, listenerFailure);
     }
+
 
     private void Publish(WindowsAgentEndpointHostState state, Exception? failure)
     {
@@ -341,11 +350,13 @@ public sealed class WindowsAgentEndpointHost : IWindowsAgentEndpointHost
         }
     }
 
+
     private void ThrowIfDisposed()
     {
         if (Volatile.Read(ref _disposed) != 0)
             throw new ObjectDisposedException(nameof(WindowsAgentEndpointHost));
     }
+
 
     private Exception Combine(Exception? first, Exception second) =>
         first is null ? second : new AggregateException(first, second);

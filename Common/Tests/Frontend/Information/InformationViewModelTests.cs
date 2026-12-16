@@ -1,8 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Frontend.Information;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Information.Legal;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Information;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;
 
@@ -35,6 +35,7 @@ public sealed class InformationViewModelTests
             viewModel.OnlinePrivacyPolicyUri.AbsoluteUri);
     }
 
+
     [TestMethod]
     public async Task AboutReleaseNotesFollowSelectionAndLanguage()
     {
@@ -65,6 +66,7 @@ public sealed class InformationViewModelTests
         Assert.IsEmpty(viewModel.ReleaseNoteSections);
     }
 
+
     [TestMethod]
     public async Task LicenseListFiltersPackageNamesWithoutNetworkOrUserData()
     {
@@ -85,6 +87,7 @@ public sealed class InformationViewModelTests
 
         Assert.IsTrue(viewModel.HasNoResults);
     }
+
 
     [TestMethod]
     public async Task LicenseDetailExposesCompleteOfflineNotice()
@@ -107,7 +110,8 @@ public sealed class InformationViewModelTests
         Assert.IsTrue(viewModel.PackageLinks.All(item => item.SourceUri.Scheme == Uri.UriSchemeHttps));
     }
 
-    private static Task<PasswordManagerLocal.Common.Frontend.Services.UiPreferencesService>
+
+    private static Task<PasswordManagerLocal.Common.Frontend.Services.Preferences.UiPreferencesService>
         CreateLocalizedPreferencesAsync() =>
         TestUiPreferencesFactory.CreateAsync(
             resourceLoader: new ShippedLocalizationLoader());

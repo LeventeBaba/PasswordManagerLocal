@@ -33,6 +33,7 @@ public sealed class SqlitePhysicalStorageTests
         Assert.AreEqual(StorageCapacityConstants.RetainedJournalBytes, await ScalarAsync(connection, "PRAGMA journal_size_limit;"));
     }
 
+
     [TestMethod]
     public async Task CompetingWriters_CannotSpendTheSameRemainingBudget()
     {
@@ -62,6 +63,7 @@ public sealed class SqlitePhysicalStorageTests
         Assert.AreEqual(oneRow, await ScalarAsync(reopened, "SELECT LimitBytes FROM StorageBudgets WHERE Category='Work';"));
     }
 
+
     [TestMethod]
     public async Task SqliteFull_RollsBackBlobAndLedger_WithoutAuthorizingDestructiveRecovery()
     {
@@ -78,6 +80,7 @@ public sealed class SqlitePhysicalStorageTests
         Assert.AreEqual(used, await ScalarAsync(fixture.Anchor, "SELECT UsedBytes FROM StorageBudgets WHERE Category='Identity';"));
         Assert.IsTrue(await ScalarAsync(fixture.Anchor, "PRAGMA page_count;") <= pages + 2);
     }
+
 
     [TestMethod]
     public async Task PinnedReader_DemonstratesCheckpointLimit_AndTruncationSucceedsAfterRelease()
@@ -112,6 +115,7 @@ public sealed class SqlitePhysicalStorageTests
         Assert.AreEqual(0L, new FileInfo(fixture.DatabasePath + "-wal").Length);
         Assert.AreEqual(1L, await ScalarAsync(fixture.Anchor, "SELECT COUNT(*) FROM Devices;"));
     }
+
 
     [TestMethod]
     public async Task DeleteInsertCycles_ReusePages_WithoutAccumulatingLedgerRows()

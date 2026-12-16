@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
@@ -43,7 +44,7 @@ public sealed class DeviceIntegrityConcurrencyTests
         observation.LastSync = observedAt;
         observingDevices.Update(observation);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => observationSession.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(typeof(Device), conflict.RowType);
 
         using var freshSession = database.OpenSession();

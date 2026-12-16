@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Windows.Agent.Abstractions.Tray;
+
 namespace PasswordManagerLocal.Windows.Agent.Tray;
 
 public sealed class WindowsTrayIconController : ITrayIconController
@@ -38,6 +40,7 @@ public sealed class WindowsTrayIconController : ITrayIconController
         }
     }
 
+
     public async Task SetVisibleAsync(
         bool isVisible,
         CancellationToken cancellationToken = default)
@@ -62,6 +65,7 @@ public sealed class WindowsTrayIconController : ITrayIconController
         }
     }
 
+
     public Task UpdateTextAsync(
         WindowsAgentTrayText text,
         CancellationToken cancellationToken = default)
@@ -71,6 +75,7 @@ public sealed class WindowsTrayIconController : ITrayIconController
         return _adapter.UpdateTextAsync(text, cancellationToken);
     }
 
+
     public Task ShowExitFailureAsync(
         string safeMessage,
         CancellationToken cancellationToken = default)
@@ -79,6 +84,7 @@ public sealed class WindowsTrayIconController : ITrayIconController
         ThrowIfDisposed();
         return _adapter.ShowErrorAsync(safeMessage, cancellationToken);
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -98,8 +104,10 @@ public sealed class WindowsTrayIconController : ITrayIconController
         }
     }
 
+
     private void HandleContextMenuOpening(object? sender, EventArgs args) =>
         ContextMenuOpening?.Invoke(this, EventArgs.Empty);
+
 
     private void HandleMouseClicked(object? sender, TrayIconMouseEventArgs args)
     {
@@ -107,11 +115,14 @@ public sealed class WindowsTrayIconController : ITrayIconController
             OpenRequested?.Invoke(this, EventArgs.Empty);
     }
 
+
     private void HandleOpenCommandSelected(object? sender, EventArgs args) =>
         OpenRequested?.Invoke(this, EventArgs.Empty);
 
+
     private void HandleExitCommandSelected(object? sender, EventArgs args) =>
         ExitRequested?.Invoke(this, EventArgs.Empty);
+
 
     private void DetachEvents()
     {
@@ -120,6 +131,7 @@ public sealed class WindowsTrayIconController : ITrayIconController
         _adapter.OpenCommandSelected -= HandleOpenCommandSelected;
         _adapter.ExitCommandSelected -= HandleExitCommandSelected;
     }
+
 
     private void ThrowIfDisposed()
     {

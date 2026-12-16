@@ -5,7 +5,9 @@ using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 
@@ -51,6 +53,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.IsTrue(persisted.IsIntegrityValid());
     }
 
+
     [TestMethod]
     public async Task DeviceUpdate_UsesOriginalTokenAndSupportsRepeatedFlushes()
     {
@@ -84,7 +87,7 @@ public sealed class SqliteDeviceRepositoryTests
         var stale = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => secondSession.FlushWritesAsync());
         Assert.IsTrue(DeviceWriteConflict.IsStaleDevice(stale));
         Assert.IsFalse(DeviceWriteConflict.IsStaleDevice(
-            new StorageWriteException(StorageWriteException.FailureKind.StaleRow, typeof(UserDevice))));
+            new StorageWriteException(StorageWriteFailureKind.StaleRow, typeof(UserDevice))));
 
         var persisted = (await database.Devices.GetDetachedByIdAsync(baseline.Id))!;
         Assert.AreEqual(left.LastModifiedAt, persisted.LastModifiedAt);
@@ -92,6 +95,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.IsFalse(persisted.IsBlocked);
         Assert.IsTrue(persisted.IsIntegrityValid());
     }
+
 
     [TestMethod]
     public async Task DeviceLookup_RequiresFullSigningKeyAndNormalizesFingerprint()
@@ -117,6 +121,7 @@ public sealed class SqliteDeviceRepositoryTests
         CollectionAssert.AreEquivalent(new[] { match.Id },
             (await devices.ListLocalSelfDevicesAsync(Guid.NewGuid(), match.SignPublicKey, "")).Select(row => row.Id).ToArray());
     }
+
 
     [TestMethod]
     public async Task LinksAndRoutes_MatchExpectedScopeVerifyIntegrityAndCascade()
@@ -179,6 +184,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.IsTrue(await localLinks.IsSyncOnAsync(user.UId));
     }
 
+
     private static LocalDeviceIdentity CreateIdentity()
     {
         var row = new LocalDeviceIdentity
@@ -192,6 +198,7 @@ public sealed class SqliteDeviceRepositoryTests
         row.GenerateIntegrityHash();
         return row;
     }
+
 
     private static Device CreateDevice(string fingerprint, byte[] signingKey) => new()
     {

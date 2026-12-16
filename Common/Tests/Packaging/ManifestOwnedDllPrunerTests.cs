@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Manifests;
 
 namespace PasswordManagerLocal.Common.Tests.Packaging;
 
@@ -51,6 +51,7 @@ public sealed class ManifestOwnedDllPrunerTests
             Directory.Delete(root, recursive: true);
         }
     }
+
 
     private static string CreateTemporaryDirectory()
     {

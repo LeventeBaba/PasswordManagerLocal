@@ -6,6 +6,9 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
 namespace PasswordManagerLocal.Common.Profiling;
 
@@ -16,6 +19,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
     private readonly Random _random = new(dataset.Seed);
 
     internal Guid NextId() => new(NextBytes(16));
+
 
     internal async Task<HashSet<string>> SeedAsync(IServiceProvider services, FixtureDeviceIdentity local,
         FixtureDeviceIdentity peer, CancellationToken ct)
@@ -100,6 +104,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
         return expectedUsers;
     }
 
+
     private User CreateUser(FixtureDeviceIdentity local)
     {
         var user = new User
@@ -128,6 +133,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
         });
         return user;
     }
+
 
     private async Task SeedControlHistoryAsync(IUserControlOperationRepository operations, User user,
         FixtureDeviceIdentity local, CancellationToken ct)
@@ -158,6 +164,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
             await operations.AddAsync(storedOperation, ct);
         }
     }
+
 
     private UserSyncSnapshot CreateSnapshot(User user, FixtureDeviceIdentity origin, List<Guid> deviceIds)
     {
@@ -211,6 +218,7 @@ internal sealed class InventoryFixture(InventoryDataset dataset)
             Status = UserSyncSnapshotStatus.Pending
         };
     }
+
 
     private byte[] NextBytes(int length)
     {

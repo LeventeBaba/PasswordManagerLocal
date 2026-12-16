@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -6,8 +7,12 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 
@@ -24,7 +29,7 @@ public sealed class SqliteAccountRepositoryTests
         var users = new UserRepository(session);
         var projection = new UserLoginIdentityProjectionService(
             users, new FakeUserSyncSnapshotRepository(), new FakeUserMembershipAuthorizationService(),
-            new UserLifecycleCoordinator(), session);
+            new UserLifecycleCoordinatorService(), session);
         var username = Encoding.UTF8.GetBytes("first-login");
         var user = CreateUser(username);
 
@@ -62,6 +67,7 @@ public sealed class SqliteAccountRepositoryTests
 
         Assert.AreEqual(UserLoginIdentityMatchState.Matched, (await projection.FindByUsernameAsync(username)).State);
     }
+
 
     [TestMethod]
     public async Task UserUpdate_UsesOriginalBlobAfterBufferIsClearedAndRejectsStaleEpoch()
@@ -104,7 +110,7 @@ public sealed class SqliteAccountRepositoryTests
         first.GenerateIntegrityHash();
         users.Update(first);
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(User), failure.RowType);
         var stored = (await baseline.Users.GetDetachedByIdAsync(original.UId))!;
         Assert.AreEqual(latest.MembershipEpoch, stored.MembershipEpoch);
@@ -112,6 +118,7 @@ public sealed class SqliteAccountRepositoryTests
         CollectionAssert.AreEqual(original.EncryptedUserDevicesDataPayload, stored.EncryptedUserDevicesDataPayload);
         Assert.IsTrue(stored.IsIntegrityValid());
     }
+
 
     [TestMethod]
     public async Task SavedKeyWrite_IsImmediateAndSurvivesAnUnrelatedStagedUpdate()
@@ -147,6 +154,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.HasCount(1, await users.GetAllRememberMeEnabledUsersAsync());
     }
 
+
     [TestMethod]
     public async Task LoginProjectionUpdate_RejectsStaleVersionEvenWhenOnlyProjectionChanged()
     {
@@ -169,11 +177,12 @@ public sealed class SqliteAccountRepositoryTests
 
         users.DeleteLoginIdentityState(stale);
         var failure = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, failure.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, failure.Kind);
         Assert.AreEqual(typeof(UserLoginIdentityState), failure.RowType);
         Assert.AreEqual(UserLoginIdentityStatus.InvalidSource,
             (await baseline.Users.ListLoginIdentityStatesAsync()).Single().Status);
     }
+
 
     [TestMethod]
     public async Task UserGraph_ReadsCommittedIdentityLinksAndRejectsTampering()
@@ -220,6 +229,7 @@ public sealed class SqliteAccountRepositoryTests
         await Assert.ThrowsExactlyAsync<InvalidDataIntegrityException>(() => users.GetByIdWithRelationsAsync(user.UId));
     }
 
+
     [TestMethod]
     public async Task FileBackedFixture_PreservesSchemaAndCommittedDataAcrossIndependentSessions()
     {
@@ -244,6 +254,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.IsNotNull(saved);
         CollectionAssert.AreEqual(user.EncryptedPayload, saved.EncryptedPayload);
     }
+
 
     private static User CreateUser(byte[] username)
     {

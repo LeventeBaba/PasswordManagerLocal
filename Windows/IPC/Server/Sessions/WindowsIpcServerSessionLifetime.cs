@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Server.Sessions;
+namespace PasswordManagerLocal.Windows.IPC.Server.Sessions;
 
 internal sealed class WindowsIpcServerSessionLifetime
 {
@@ -24,11 +24,13 @@ internal sealed class WindowsIpcServerSessionLifetime
         _ = RunAsync(cancellationToken);
     }
 
+
     public Task DisposeAsync()
     {
         lock (_gate)
             return _disposeTask ??= DisposeCoreAsync();
     }
+
 
     private async Task RunAsync(CancellationToken cancellationToken)
     {
@@ -45,6 +47,7 @@ internal sealed class WindowsIpcServerSessionLifetime
             _completion.TrySetResult();
         }
     }
+
 
     private async Task DisposeCoreAsync()
     {

@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Lifecycle;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Lifecycle;
 
 public interface IWindowsIpcConnectionLifecycleObserver
 {

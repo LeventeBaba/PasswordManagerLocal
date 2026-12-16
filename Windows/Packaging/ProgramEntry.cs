@@ -1,10 +1,13 @@
-using PasswordManagerLocal.Windows.Packaging;
+using PasswordManagerLocal.Windows.Packaging.Analysis;
+using PasswordManagerLocal.Windows.Packaging.Manifests;
+using PasswordManagerLocal.Windows.Packaging.Product;
+using PasswordManagerLocal.Windows.Packaging.Reporting;
 
-return ProgramEntry.Run(args);
+namespace PasswordManagerLocal.Windows.Packaging;
 
 internal static class ProgramEntry
 {
-    public static int Run(string[] args)
+    public static int Main(string[] args)
     {
         try
         {
@@ -40,6 +43,7 @@ internal static class ProgramEntry
         }
     }
 
+
     private static int RunMerge(IReadOnlyDictionary<string, string> values)
     {
         var options = new PackageOptions(
@@ -60,6 +64,7 @@ internal static class ProgramEntry
         Console.WriteLine($"Deduplicated bytes: {report.Summary.BytesRemovedThroughDeduplication}");
         return 0;
     }
+
 
     private static int RunCollisionAnalysis(IReadOnlyDictionary<string, string> values)
     {
@@ -82,6 +87,7 @@ internal static class ProgramEntry
         return 0;
     }
 
+
     private static int RunPruneUnownedDlls(IReadOnlyDictionary<string, string> values)
     {
         var directory = Required(values, "directory");
@@ -94,6 +100,7 @@ internal static class ProgramEntry
             Console.WriteLine($"  {relativePath}");
         return 0;
     }
+
 
     private static Dictionary<string, string> ParseArguments(string[] args)
     {
@@ -110,13 +117,16 @@ internal static class ProgramEntry
         return values;
     }
 
+
     private static string Required(IReadOnlyDictionary<string, string> values, string name) =>
         values.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value)
             ? value
             : throw new ArgumentException($"Missing required argument: --{name}");
 
+
     private static string? Optional(IReadOnlyDictionary<string, string> values, string name) =>
         values.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value : null;
+
 
     private static long? ParseOptionalLong(IReadOnlyDictionary<string, string> values, string name)
     {
@@ -127,6 +137,7 @@ internal static class ProgramEntry
             throw new ArgumentException($"--{name} must be a non-negative integer byte count.");
         return parsed;
     }
+
 
     private static void PrintUsage()
     {

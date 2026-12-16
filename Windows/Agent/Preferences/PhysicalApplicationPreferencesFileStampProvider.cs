@@ -1,4 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Constants;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Windows.Agent.Preferences;
 
@@ -13,6 +14,9 @@ public sealed class PhysicalApplicationPreferencesFileStampProvider : IApplicati
             Path.GetFullPath(applicationDataDirectory),
             ApplicationFileNames.ApplicationPreferencesFileName);
     }
+
+
+
 
     public ApplicationPreferencesFileStamp GetStamp()
     {

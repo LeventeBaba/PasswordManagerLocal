@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 
@@ -12,8 +12,12 @@ public interface IBackendRuntimeLifetimeCoordinator
     Task<IBackendRuntimeLease> AcquireAsync(
         BackendLifetimeReason reason,
         CancellationToken cancellationToken = default);
+
+
     Task<IBackendRuntimeLease> ResetDatabaseAndAcquireAsync(
         BackendLifetimeReason reason,
         CancellationToken cancellationToken = default);
+
+
     Task RecoverRuntimeAsync(CancellationToken cancellationToken = default);
 }

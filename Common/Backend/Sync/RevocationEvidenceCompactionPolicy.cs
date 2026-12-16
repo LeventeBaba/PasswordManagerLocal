@@ -4,6 +4,8 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Sync;
 
@@ -26,7 +28,7 @@ internal static class RevocationEvidenceCompactionPolicy
 
         try
         {
-            var (operation, members) = RevocationReceiptService.ReadEvidence(evidence);
+            var (operation, members) = RevocationReceiptRules.ReadEvidence(evidence);
             if (operation.OperationType is not (UserControlOperationType.DeviceRemoval or UserControlOperationType.AccountDeletion))
                 return (StorageRetentionReason.InsufficientProof, null);
             if (operation.RevocationHistoryProofs.Count == 0)
@@ -58,6 +60,7 @@ internal static class RevocationEvidenceCompactionPolicy
             return (StorageRetentionReason.InsufficientProof, null);
         }
     }
+
 
     internal static StorageEvidenceRetentionDecision Describe(RevocationReceiptEvidence evidence)
     {

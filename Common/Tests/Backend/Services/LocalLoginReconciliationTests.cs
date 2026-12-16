@@ -9,8 +9,18 @@ using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Recovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
@@ -65,6 +75,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(bundle.GeneralUserData.Username, current.GeneralUserData.Username);
     }
 
+
     [TestMethod]
     public async Task ReflectedPendingSecurityOperation_IsReconciledBeforeLocalLogin()
     {
@@ -96,8 +107,9 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsTrue(tokens.Validate(loggedIn));
         MSTestAssert.AreEqual(UserControlOperationStatus.Applied, (await operations.GetByIdAsync(operation.OperationId))!.Status);
         MSTestAssert.AreEqual(1, inbox.ApplyCalls.Count);
-        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
+
 
     [TestMethod]
     public async Task AppliedReceiptWithoutDurableResolution_DoesNotAdmitLogin()
@@ -122,6 +134,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(1, inbox.ApplyCalls.Count);
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(user).Count);
     }
+
 
     [TestMethod]
     public async Task RememberMe_ReconcilesAndReloadsBeforeUnprotectingTheSavedKey()
@@ -159,9 +172,11 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(userId).Count);
     }
 
+
     private static UserControlOperationReceiptResult ControlReceipt(UserControlOperation operation, UserControlOperationReceiptState state) =>
         new(operation.OperationId, operation.UserId, operation.OriginDeviceId, operation.OriginInstanceId,
             operation.OriginSequence, operation.OperationHash, state);
+
 
     [TestMethod]
     public async Task TransientMergeFailure_PreservesVerifiedSessionAndCanBeRetried()
@@ -171,7 +186,7 @@ public sealed class LocalLoginReconciliationTests
         var token = await services.GetRequiredService<IAuthService>().RegisterAsync(host.CreateValidRegistrationRequest());
         var tokens = services.GetRequiredService<ITokenService>();
         var user = tokens.GetUidOrThrow(token);
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         scheduler.DeferUntilInitialRead(user, 1, 1, token);
         scheduler.ReleaseInitialRead(user, token);
         var work = scheduler.TryTakeReady()!;
@@ -188,6 +203,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsNull(scheduler.TryTakeReady());
     }
 
+
     [TestMethod]
     public async Task ConflictDiscoveredByDeferredMerge_InvalidatesTheLocalSession()
     {
@@ -196,7 +212,7 @@ public sealed class LocalLoginReconciliationTests
         var token = await services.GetRequiredService<IAuthService>().RegisterAsync(host.CreateValidRegistrationRequest());
         var tokens = services.GetRequiredService<ITokenService>();
         var user = tokens.GetUidOrThrow(token);
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         scheduler.DeferUntilInitialRead(user, 1, 1, token);
         scheduler.ReleaseInitialRead(user, token);
         var work = scheduler.TryTakeReady()!;
@@ -220,6 +236,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsFalse(services.GetRequiredService<IDataCachingService>().TryGetUserDataBundle(token, out _));
     }
 
+
     [TestMethod]
     public async Task WrongPassword_DoesNotIssueASessionOrAttributeLocalCorruption()
     {
@@ -236,8 +253,9 @@ public sealed class LocalLoginReconciliationTests
 
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(user).Count);
         MSTestAssert.AreEqual(0, (await services.GetRequiredService<IUserSyncFaultRepository>().ListActiveForUserAsync(user)).Count);
-        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
+
 
     [TestMethod]
     public async Task HealthyLogin_IssuesCachedSessionBeforeMergeAndReconcilesAfterInitialList()
@@ -261,7 +279,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(0, recovery.Calls.Count);
         MSTestAssert.IsTrue(services.GetRequiredService<IDataCachingService>().TryGetUserDataBundle(token, out var cached));
         cached!.Dispose();
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         MSTestAssert.IsTrue(scheduler.IsInitialReadPending(user));
         MSTestAssert.IsNull(scheduler.TryTakeReady());
 
@@ -289,6 +307,7 @@ public sealed class LocalLoginReconciliationTests
         using (refreshed) MSTestAssert.AreEqual("Reconciled profile", refreshed!.GeneralUserData.FirstName);
     }
 
+
     [TestMethod]
     public async Task RememberMe_UsesTheSameVerifiedLocalFastPathAndCachesTheBundle()
     {
@@ -309,12 +328,13 @@ public sealed class LocalLoginReconciliationTests
 
         MSTestAssert.AreEqual(before, merge.Calls);
         MSTestAssert.AreEqual(0, recovery.Calls.Count);
-        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
         MSTestAssert.IsTrue(services.GetRequiredService<IDataCachingService>().TryGetUserDataBundle(token, out var cached));
         cached!.Dispose();
         auth.Logout(token);
-        MSTestAssert.IsNull(services.GetRequiredService<UserPostLoginWorkScheduler>().TryTakeReady());
+        MSTestAssert.IsNull(services.GetRequiredService<UserPostLoginWorkSchedulerService>().TryTakeReady());
     }
+
 
     [TestMethod]
     public async Task MissingCheckpoint_PreservesSynchronousRecoveryBeforeLogin()
@@ -333,8 +353,9 @@ public sealed class LocalLoginReconciliationTests
 
         MSTestAssert.IsTrue(services.GetRequiredService<ITokenService>().Validate(loggedIn));
         MSTestAssert.AreEqual(UserDataRecoveryTrigger.Login, recovery.Calls.Single().Trigger);
-        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkScheduler>().IsInitialReadPending(user));
+        MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
+
 
     [TestMethod]
     public async Task PendingSecurityOperation_DoesNotAdmitLocalLogin()
@@ -355,6 +376,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(user).Count);
     }
 
+
     [TestMethod]
     public async Task RememberMe_RejectsRemovedMembershipWithoutErasingTheSavedKey()
     {
@@ -374,6 +396,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsNotNull((await services.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!.SavedKey);
     }
 
+
     [TestMethod]
     public async Task Worker_RejectsRetiredEpochBeforeResolvingKeysOrMerging()
     {
@@ -381,7 +404,7 @@ public sealed class LocalLoginReconciliationTests
         var services = host.Services;
         var token = await services.GetRequiredService<IAuthService>().RegisterAsync(host.CreateValidRegistrationRequest());
         var user = services.GetRequiredService<ITokenService>().GetUidOrThrow(token);
-        var scheduler = services.GetRequiredService<UserPostLoginWorkScheduler>();
+        var scheduler = services.GetRequiredService<UserPostLoginWorkSchedulerService>();
         scheduler.DeferUntilInitialRead(user, 999, 1, token);
         scheduler.ReleaseInitialRead(user, token);
         var work = scheduler.TryTakeReady()!;

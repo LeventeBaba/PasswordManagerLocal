@@ -2,20 +2,23 @@ using Avalonia;
 using Avalonia.Controls;
 using ReactiveUI.Avalonia;
 using PasswordManagerLocal.Common.Frontend;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Firewall;
+using PasswordManagerLocal.Common.Frontend.Services.Platform;
 using PasswordManagerLocal.Windows.Frontend.Activation;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Coordination;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.Frontend.Firewall;
 using PasswordManagerLocal.Windows.Frontend.Installation;
 using PasswordManagerLocal.Windows.Frontend.Lifecycle;
-using PasswordManagerLocal.Windows.Frontend.Notifications;
+using PasswordManagerLocal.Windows.Frontend.Platform;
 using PasswordManagerLocal.Windows.Frontend.Settings;
 using PasswordManagerLocal.Windows.Frontend.SingleInstance;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Lifecycle;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
 
 namespace PasswordManagerLocal.Windows.Frontend;
 
@@ -164,6 +167,7 @@ internal sealed class Program
         }
     }
 
+
     private static async Task ObserveBackendStartupAsync(Task startup, CancellationToken token)
     {
         try { await startup.ConfigureAwait(false); }
@@ -173,6 +177,7 @@ internal sealed class Program
             Trace.TraceError($"Windows backend startup failed: {exception.GetType().Name}");
         }
     }
+
 
     public static AppBuilder BuildAvaloniaApp(FrontendApplicationContext frontendContext)
     {

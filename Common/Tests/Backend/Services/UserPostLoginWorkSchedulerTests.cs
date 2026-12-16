@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
@@ -10,7 +11,7 @@ public sealed class UserPostLoginWorkSchedulerTests
     [TestMethod]
     public async Task IdleConsumer_WakesOnNewWorkAndCanBeCanceledWithoutPolling()
     {
-        var scheduler = new UserPostLoginWorkScheduler(TimeProvider.System);
+        var scheduler = new UserPostLoginWorkSchedulerService(TimeProvider.System);
         var waiting = scheduler.WaitForWorkAsync(TimeSpan.FromMinutes(1), CancellationToken.None);
         MSTestAssert.IsFalse(waiting.IsCompleted);
         scheduler.Schedule(Guid.NewGuid());
@@ -23,10 +24,11 @@ public sealed class UserPostLoginWorkSchedulerTests
         await MSTestAssert.ThrowsAsync<OperationCanceledException>(() => canceled);
     }
 
+
     [TestMethod]
     public void InitialReadGate_CoalescesSyncAndRequiresTheIssuingToken()
     {
-        var scheduler = new UserPostLoginWorkScheduler(new ManualTime());
+        var scheduler = new UserPostLoginWorkSchedulerService(new ManualTime());
         var user = Guid.NewGuid();
         var token = Guid.NewGuid();
         scheduler.DeferUntilInitialRead(user, 2, 3, token);
@@ -45,11 +47,12 @@ public sealed class UserPostLoginWorkSchedulerTests
         MSTestAssert.IsNull(scheduler.TryTakeReady());
     }
 
+
     [TestMethod]
     public void MissingInitialRead_HasABoundedFallbackWithoutBlockingOtherUsers()
     {
         var time = new ManualTime();
-        var scheduler = new UserPostLoginWorkScheduler(time);
+        var scheduler = new UserPostLoginWorkSchedulerService(time);
         var waiting = Guid.NewGuid();
         var ready = Guid.NewGuid();
         scheduler.DeferUntilInitialRead(waiting, 1, 1, Guid.NewGuid());
@@ -57,17 +60,18 @@ public sealed class UserPostLoginWorkSchedulerTests
         var first = scheduler.TryTakeReady()!;
         MSTestAssert.AreEqual(ready, first.UserId);
         scheduler.Complete(first, retry: false);
-        time.Advance(UserPostLoginWorkScheduler.InitialReadTimeout);
+        time.Advance(UserPostLoginWorkSchedulerService.InitialReadTimeout);
         MSTestAssert.IsFalse(scheduler.IsInitialReadPending(waiting));
         var second = scheduler.TryTakeReady()!;
         MSTestAssert.AreEqual(waiting, second.UserId);
         scheduler.Complete(second, retry: false);
     }
 
+
     [TestMethod]
     public void Logout_CancelsRunningWorkAndOldCompletionCannotRetireANewSession()
     {
-        var scheduler = new UserPostLoginWorkScheduler(new ManualTime());
+        var scheduler = new UserPostLoginWorkSchedulerService(new ManualTime());
         var user = Guid.NewGuid();
         var oldToken = Guid.NewGuid();
         var newToken = Guid.NewGuid();
@@ -85,11 +89,12 @@ public sealed class UserPostLoginWorkSchedulerTests
         scheduler.Complete(current, retry: false);
     }
 
+
     [TestMethod]
     public void TriggersDuringWork_RequestOneFollowUpAndFailuresBackOff()
     {
         var time = new ManualTime();
-        var scheduler = new UserPostLoginWorkScheduler(time);
+        var scheduler = new UserPostLoginWorkSchedulerService(time);
         var user = Guid.NewGuid();
         scheduler.Schedule(user);
         var first = scheduler.TryTakeReady()!;
@@ -103,12 +108,5 @@ public sealed class UserPostLoginWorkSchedulerTests
         var last = scheduler.TryTakeReady()!;
         scheduler.Complete(last, retry: false);
         MSTestAssert.IsNull(scheduler.TryTakeReady());
-    }
-
-    private sealed class ManualTime : TimeProvider
-    {
-        private DateTimeOffset _now = new(2026, 11, 3, 0, 0, 0, TimeSpan.Zero);
-        public override DateTimeOffset GetUtcNow() => _now;
-        public void Advance(TimeSpan duration) => _now += duration;
     }
 }

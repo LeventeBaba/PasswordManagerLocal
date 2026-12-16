@@ -2,6 +2,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
 using System.Text;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -16,6 +18,7 @@ public sealed class KeyVaultServiceTests
         ITokenService tokens = new TokenService();
         return tokens.Issue(Guid.NewGuid());
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -39,6 +42,7 @@ public sealed class KeyVaultServiceTests
         MSTestAssert.IsFalse(vault.HasUserKey(token));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -55,6 +59,7 @@ public sealed class KeyVaultServiceTests
         MSTestAssert.IsFalse(vault.HasUserKey(token));
         MSTestAssert.IsFalse(vault.TryGetEncryptionKey(token, out _));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -76,6 +81,7 @@ public sealed class KeyVaultServiceTests
             CollectionAssert.AreEqual(secondRaw, loaded.AsSpan().ToArray());
         }
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

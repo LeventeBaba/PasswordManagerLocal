@@ -35,6 +35,7 @@ public sealed class BoundedUiTestRunnerTests
         }
     }
 
+
     [TestMethod]
     public async Task ScenarioCancellationAllowsAsyncCleanupBeforeHeadlessShutdown()
     {

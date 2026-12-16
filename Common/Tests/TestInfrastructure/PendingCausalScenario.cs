@@ -10,11 +10,18 @@ using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Security.Cryptography;
 
-using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.CausalCollectionTestSupport;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
 {
@@ -30,6 +37,8 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
     public IServiceProvider Services => _scope?.ServiceProvider ?? Host.Services;
     public ProductionSyncTestHost SqliteHost => _sqliteHost ?? throw new InvalidOperationException("This scenario uses the fast fixture.");
     public Task ObserveNextLifecycleAttempt() => (_observedLifecycle ?? throw new InvalidOperationException("Lifecycle observation requires SQLite.")).Arm();
+
+
     public async Task CloseScopeForRestartAsync()
     {
         if (_scope is not AsyncServiceScope scope) return;
@@ -49,17 +58,19 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
         catch { scenario.Dispose(); throw; }
     }
 
+
     public static async Task<PendingCausalScenario> CreateSqliteAsync()
     {
         var host = await ProductionSyncTestHost.CreateAsync(configureServices: services =>
             services.Replace(ServiceDescriptor.Singleton<IUserLifecycleCoordinator>(provider => new ObservedLifecycleCoordinator(
-                new UserLifecycleCoordinator(provider.GetRequiredService<ICriticalControlIngressStore>())))));
+                new UserLifecycleCoordinatorService(provider.GetRequiredService<ICriticalControlIngressStore>())))));
         var scope = host.Services.CreateAsyncScope();
         var scenario = new PendingCausalScenario(null, host, scope);
         scenario._observedLifecycle = (ObservedLifecycleCoordinator)host.Services.GetRequiredService<IUserLifecycleCoordinator>();
         try { await scenario.InitializeAsync(); return scenario; }
         catch { await scenario.DisposeAsync(); throw; }
     }
+
 
     private async Task InitializeAsync()
     {
@@ -162,14 +173,17 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
         await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 
+
     private static UserSnapshotCoverageEntry Coverage(UserSnapshotEnvelope envelope) => new()
     {
         OriginDeviceId = envelope.OriginDeviceId, OriginInstanceId = envelope.OriginInstanceId,
         UserKeyEpoch = envelope.UserKeyEpoch, OriginRevision = envelope.OriginRevision
     };
 
+
     public void SignPending(UserSnapshotEnvelope envelope) => UserSnapshotEnvelopeUtil.FillOriginAuthentication(envelope,
         RecoveryTestMaterial.CreateIdentity(envelope.OriginDeviceId, envelope.OriginInstanceId, _peerSigningKey));
+
 
     public void SignPeerControl(UserControlOperationEnvelope envelope)
     {
@@ -178,7 +192,10 @@ internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
             envelope.OriginDeviceId, envelope.OriginInstanceId, _peerSigningKey));
     }
 
+
     public void Dispose() { _fastHost?.Dispose(); Key.Dispose(); _peerSigningKey.Dispose(); _material.Dispose(); }
+
+
     public async ValueTask DisposeAsync()
     {
         await CloseScopeForRestartAsync();

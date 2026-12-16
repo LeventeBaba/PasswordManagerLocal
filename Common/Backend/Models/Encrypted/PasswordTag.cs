@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Security;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 using System.Security.Cryptography;
 using PasswordManagerLocal.Common.Backend.Utils;
 
@@ -29,6 +29,7 @@ public sealed class PasswordTag : IntegrityCheckableBase, IDisposable
         _disposed = true;
         GC.SuppressFinalize(this);
     }
+
 
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>

@@ -1,11 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
@@ -31,6 +33,7 @@ public sealed class InteractiveBackendSessionTests
         Assert.IsTrue(callbackSawActiveState);
         Assert.IsFalse(state.IsActive);
     }
+
 
     [TestMethod]
     public async Task ClosingRejectsNewOperationsAndWaitsForAdmittedOperation()
@@ -77,6 +80,7 @@ public sealed class InteractiveBackendSessionTests
         await disposal;
     }
 
+
     [TestMethod]
     public async Task ClosingWaitsForAllAdmittedOperations()
     {
@@ -117,6 +121,7 @@ public sealed class InteractiveBackendSessionTests
         await disposal;
     }
 
+
     [TestMethod]
     public async Task OperationExceptionStillAllowsSessionToDrain()
     {
@@ -141,6 +146,7 @@ public sealed class InteractiveBackendSessionTests
         await session.DisposeAsync();
         Assert.IsFalse(state.IsActive);
     }
+
 
     [TestMethod]
     public async Task AdmittedOperationKeepsSessionKeyCopyWhileNewAcquisitionIsRejected()
@@ -198,6 +204,7 @@ public sealed class InteractiveBackendSessionTests
         Assert.IsFalse(tokens.Validate(token));
     }
 
+
     [TestMethod]
     public async Task CacheAndTokenStateRemainForAdmittedWorkThenClearAfterDrain()
     {
@@ -208,7 +215,7 @@ public sealed class InteractiveBackendSessionTests
         var keys = host.Services.GetRequiredService<IKeyVaultService>();
         var cache = host.Services.GetRequiredService<IDataCachingService>();
         var memoryCache = host.Services.GetRequiredService<SafeMemoryCache>();
-        var resetter = new InteractiveSensitiveStateResetter(tokens, cache, keys, memoryCache);
+        var resetter = new InteractiveSensitiveStateResetService(tokens, cache, keys, memoryCache);
         var token = tokens.Issue(Guid.NewGuid());
         using var bundle = new UserDataBundle();
         cache.SetUserDataBundle(token, bundle);
@@ -256,6 +263,7 @@ public sealed class InteractiveBackendSessionTests
         Assert.IsFalse(tokens.Validate(token));
         Assert.IsFalse(cache.TryGetUserDataBundle(token, out _));
     }
+
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {

@@ -1,7 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
 
@@ -21,6 +23,7 @@ public sealed class BackendExecutionProfileChangeSignalTests
         Assert.IsTrue(await wait.WaitAsync(TimeSpan.FromSeconds(2)));
     }
 
+
     [TestMethod]
     public async Task RepeatedSameProfile_DoesNotWakeCurrentDelay()
     {
@@ -37,6 +40,7 @@ public sealed class BackendExecutionProfileChangeSignalTests
             async () => await signal.WaitAsync(TimeSpan.FromMinutes(1), version, cancellation.Token));
     }
 
+
     [TestMethod]
     public async Task HostedServiceCancellation_CancelsDelayInsteadOfReportingProfileWake()
     {
@@ -50,12 +54,14 @@ public sealed class BackendExecutionProfileChangeSignalTests
         await Assert.ThrowsAsync<OperationCanceledException>(async () => await wait);
     }
 
+
     private static FakeBackendExecutionProfileProvider CreateProvider(TimeSpan interval, bool isInteractive)
     {
         var provider = new FakeBackendExecutionProfileProvider();
         provider.SetProfile(CreateProfile(interval), isInteractive);
         return provider;
     }
+
 
     private static BackendExecutionProfile CreateProfile(TimeSpan interval) =>
         new(interval, interval, TimeSpan.FromSeconds(35));

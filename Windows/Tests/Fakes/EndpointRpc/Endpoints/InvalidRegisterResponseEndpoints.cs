@@ -1,0 +1,18 @@
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+
+
+
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
+
+public sealed class InvalidRegisterResponseEndpoints : ThrowingRecordingEndpoints
+{
+    public int InvocationCount { get; private set; }
+
+    public override Task<Guid> RegisterAsync(
+        RegistrationRequest request,
+        CancellationToken ct = default)
+    {
+        InvocationCount++;
+        return Task.FromResult(Guid.Empty);
+    }
+}

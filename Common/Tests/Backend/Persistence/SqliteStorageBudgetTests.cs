@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Constants;
@@ -5,8 +6,8 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Errors;
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
@@ -46,6 +47,7 @@ public sealed class SqliteStorageBudgetTests
         }
     }
 
+
     [TestMethod]
     public async Task FlushOverBudget_RollsBackEarlierRowsAccountingAndNotifications()
     {
@@ -67,6 +69,7 @@ public sealed class SqliteStorageBudgetTests
         Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
     }
 
+
     [TestMethod]
     public async Task SavepointExhaustion_KeepsEarlierFlush_AndOuterRollbackRestoresCounters()
     {
@@ -86,6 +89,7 @@ public sealed class SqliteStorageBudgetTests
         await transaction.RollbackAsync();
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT SUM(UsedBytes) FROM StorageBudgets;"));
     }
+
 
     [TestMethod]
     public async Task Utf8AndBlobGrowth_IsCharged_AndRejectedUpdatePreservesPriorValue()
@@ -108,6 +112,7 @@ public sealed class SqliteStorageBudgetTests
         await ExecuteAsync(connection, "DELETE FROM Devices;");
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT SUM(UsedBytes) FROM StorageBudgets;"));
     }
+
 
     [TestMethod]
     public async Task FullCollection_AllowsIdempotentUpsert_AndDeleteReleasesCapacity()
@@ -133,6 +138,7 @@ public sealed class SqliteStorageBudgetTests
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT UsedBytes FROM StorageBudgets WHERE Category='Work';"));
     }
 
+
     [TestMethod]
     public async Task IndependentReserve_AndReadOnlyAnalyzer_PreservePermanentBarrier()
     {
@@ -153,6 +159,7 @@ public sealed class SqliteStorageBudgetTests
         Assert.AreEqual(1L, await ScalarAsync(connection, "SELECT COUNT(*) FROM DeletedUserBarriers;"));
     }
 
+
     [TestMethod]
     public async Task Cascades_ReleaseBothTablesAccounting_AndStartupNeverResetsUsage()
     {
@@ -170,15 +177,17 @@ public sealed class SqliteStorageBudgetTests
         Assert.AreEqual(0L, await ScalarAsync(connection, "SELECT SUM(RowCount) FROM StorageUsage;"));
     }
 
+
     internal static void StageWork(SqliteSession session)
     {
         var id = Guid.NewGuid();
         var changes = new BackendChangeSet();
         changes.Add(id, FrontendChangeScope.Passwords);
-        session.Stage<SyncItem>(SqliteMutation.Operation.Insert, """
+        session.Stage<SyncItem>(SqliteMutationOperation.Insert, """
             INSERT INTO SyncItems (Id, ChangeType, ChangedAtTs, ModelId, ModelType) VALUES ($id, 1, 1, $id, 1);
             """, null, changes, ("$id", id));
     }
+
 
     [TestMethod]
     public async Task ProfileCount_StopsAtProtocolCompatibleLimit_WithoutDeletingExistingProfiles()

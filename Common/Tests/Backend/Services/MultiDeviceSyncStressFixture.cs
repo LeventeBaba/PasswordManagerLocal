@@ -1,11 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -30,13 +30,13 @@ public abstract class MultiDeviceSyncStressFixture
 
     public TestContext TestContext { get; set; } = null!;
 
-    protected async Task<FiveDeviceSetup> CreateFiveDeviceSetupAsync(int seed)
+    protected async Task<FiveDeviceSyncStressSetup> CreateFiveDeviceSetupAsync(int seed)
     {
-        var setup = new FiveDeviceSetup($"syncstress{seed}{Guid.NewGuid():N}"[..24]);
+        var setup = new FiveDeviceSyncStressSetup($"syncstress{seed}{Guid.NewGuid():N}"[..24]);
         try
         {
             for (var index = 0; index < DeviceCount; index++)
-                setup.Devices.Add(new TestDevice(await ProductionSyncTestHost.CreateAsync()));
+                setup.Devices.Add(new SyncStressDevice(await ProductionSyncTestHost.CreateAsync()));
 
             var original = setup.Devices[0];
             original.Token = await original.Host.Endpoints.RegisterAsync(
@@ -94,8 +94,9 @@ public abstract class MultiDeviceSyncStressFixture
         }
     }
 
+
     protected async Task HealUntilAsync(
-        FiveDeviceSetup setup, int seed, (int A, int B)[] links,
+        FiveDeviceSyncStressSetup setup, int seed, (int A, int B)[] links,
         Func<Task<bool>> converged, string description)
     {
         for (var pass = 0; pass < MaximumHealingPasses; pass++)
@@ -184,20 +185,24 @@ public abstract class MultiDeviceSyncStressFixture
                     $"Reachability={FormatLinks(links)}\n{diagnostics}");
     }
 
-    protected static async Task KickAsync(TestDevice source, TestDevice target)
+
+    protected static async Task KickAsync(SyncStressDevice source, SyncStressDevice target)
     {
         using var deadline = new CancellationTokenSource(SessionTimeout);
         await source.Host.StartSyncToAsync(target.Host, deadline.Token);
         await source.Host.WaitForSyncIdleAsync(target.Host.Identity.LocalDeviceId, deadline.Token);
     }
 
-    protected static Task<SavedPasswordsResponse> ReadAsync(TestDevice device) =>
+
+    protected static Task<SavedPasswordsResponse> ReadAsync(SyncStressDevice device) =>
         device.Host.Endpoints.GetSavedPasswordsAsync(device.Token);
 
-    protected static async Task<bool> ContainsAsync(TestDevice device, string name) =>
+
+    protected static async Task<bool> ContainsAsync(SyncStressDevice device, string name) =>
         (await ReadAsync(device)).Passwords.Any(password => password.Name == name);
 
-    protected static async Task<bool> EveryReplicaHasAsync(FiveDeviceSetup setup, IReadOnlySet<string> names)
+
+    protected static async Task<bool> EveryReplicaHasAsync(FiveDeviceSyncStressSetup setup, IReadOnlySet<string> names)
     {
         foreach (var device in setup.Devices)
         {
@@ -208,7 +213,8 @@ public abstract class MultiDeviceSyncStressFixture
         return true;
     }
 
-    protected static async Task<bool> AllQueuesIdleAsync(FiveDeviceSetup setup)
+
+    protected static async Task<bool> AllQueuesIdleAsync(FiveDeviceSyncStressSetup setup)
     {
         foreach (var source in setup.Devices)
         foreach (var target in setup.Devices)
@@ -220,7 +226,8 @@ public abstract class MultiDeviceSyncStressFixture
         return true;
     }
 
-    protected static async Task<bool> EquivalentLogicalStatesAsync(FiveDeviceSetup setup)
+
+    protected static async Task<bool> EquivalentLogicalStatesAsync(FiveDeviceSyncStressSetup setup)
     {
         var baseline = (await CaptureLogicalStateAsync(setup.Devices[0])).Lines;
         foreach (var device in setup.Devices.Skip(1))
@@ -234,7 +241,8 @@ public abstract class MultiDeviceSyncStressFixture
         return true;
     }
 
-    protected static async Task<LogicalState> CaptureLogicalStateAsync(TestDevice device)
+
+    protected static async Task<SyncStressLogicalState> CaptureLogicalStateAsync(SyncStressDevice device)
     {
         var response = await ReadAsync(device);
         var lines = new List<string>();
@@ -249,7 +257,7 @@ public abstract class MultiDeviceSyncStressFixture
         foreach (var color in response.CustomColors.OrderBy(color => color.Id))
             lines.Add($"color:{color.Id:N}:{color.ColorName}:{color.ColorCode}");
         lines.Sort(StringComparer.Ordinal);
-        return new LogicalState(
+        return new SyncStressLogicalState(
             lines.ToArray(),
             response.Passwords.Select(password => password.Id).ToHashSet(),
             response.Passwords.Select(password => password.Name).ToHashSet(StringComparer.Ordinal),
@@ -257,7 +265,8 @@ public abstract class MultiDeviceSyncStressFixture
             response.CustomColors.Select(color => color.ColorName ?? "").ToHashSet(StringComparer.Ordinal));
     }
 
-    protected static Task AddAsync(TestDevice device, string name, string secret, string description) =>
+
+    protected static Task AddAsync(SyncStressDevice device, string name, string secret, string description) =>
         device.Host.Endpoints.AddNewPasswordAsync(device.Token, new NewPasswordRequest
         {
             Name = name,
@@ -266,6 +275,7 @@ public abstract class MultiDeviceSyncStressFixture
             Color = "#FF245678",
             TagIds = []
         });
+
 
     protected static T[] Shuffle<T>(IEnumerable<T> values, Random random)
     {
@@ -278,54 +288,10 @@ public abstract class MultiDeviceSyncStressFixture
         return result;
     }
 
+
     protected static string FormatLinks(IEnumerable<(int A, int B)> links) =>
         string.Join(" ", links.Select(edge => $"{edge.A}<->{edge.B}"));
 
+
     protected void Trace(int seed, string message) => TestContext.WriteLine($"[SyncStress seed={seed}] {message}");
-
-    protected sealed class TestDevice(ProductionSyncTestHost host)
-    {
-        public ProductionSyncTestHost Host { get; set; } = host;
-        public Guid Token { get; set; }
-    }
-
-    protected sealed record LogicalState(
-        string[] Lines,
-        HashSet<Guid> PasswordIds,
-        HashSet<string> PasswordNames,
-        HashSet<string> TagNames,
-        HashSet<string> ColorNames);
-
-    protected sealed class FiveDeviceSetup(string username) : IAsyncDisposable
-    {
-        public string Username { get; } = username;
-        public List<TestDevice> Devices { get; } = [];
-
-        public void SetLinks(IEnumerable<(int A, int B)> links)
-        {
-            foreach (var device in Devices)
-                device.Host.Transport.Disconnect();
-            foreach (var (a, b) in links)
-            {
-                Devices[a].Host.ConnectTo(Devices[b].Host);
-                Devices[b].Host.ConnectTo(Devices[a].Host);
-            }
-        }
-
-        public async Task RestartAsync(int index)
-        {
-            var device = Devices[index];
-            device.Host = await device.Host.RestartAsync();
-            device.Token = await device.Host.Endpoints.LoginAsync(device.Host.CreateLoginRequest(Username));
-            await device.Host.ActivateImportedSynchronizationAsync();
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            foreach (var device in Devices)
-                device.Host.Transport.Disconnect();
-            foreach (var device in Devices.AsEnumerable().Reverse())
-                await device.Host.DisposeAsync();
-        }
-    }
 }

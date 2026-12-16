@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Utils;
 
@@ -12,7 +12,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
     internal const int FailureThreshold = 3;
 
     private readonly object _gate = new();
-    private readonly Dictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DevicePresenceRegistryEntry> _entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly Func<DateTimeOffset> _utcNow;
     private readonly IBackendChangePublisher? _changePublisher;
 
@@ -31,11 +31,15 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         _changePublisher = changePublisher;
     }
 
+
+
+
     public void RefreshAuthenticated(
         string tlsCertificateFingerprint,
         DiscoveredDeviceEndpoint? endpoint,
         DevicePresenceObservationSource source) =>
         RefreshAuthenticatedCore(tlsCertificateFingerprint, endpoint, source, compatibility: null);
+
 
     public void RefreshSyncCompatibility(
         string tlsCertificateFingerprint,
@@ -43,6 +47,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         DevicePresenceObservationSource source,
         DeviceSyncCompatibility compatibility) =>
         RefreshAuthenticatedCore(tlsCertificateFingerprint, endpoint, source, compatibility);
+
 
     private void RefreshAuthenticatedCore(
         string tlsCertificateFingerprint,
@@ -63,7 +68,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         {
             if (!_entries.TryGetValue(fingerprint, out var entry))
             {
-                entry = new Entry();
+                entry = new DevicePresenceRegistryEntry();
                 _entries[fingerprint] = entry;
             }
 
@@ -92,6 +97,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
             _changePublisher?.Publish(FrontendChangeScope.DevicePresence);
     }
 
+
     public void RecordFailure(
         string tlsCertificateFingerprint,
         DiscoveredDeviceEndpoint? endpoint,
@@ -109,7 +115,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         {
             if (!_entries.TryGetValue(fingerprint, out var entry))
             {
-                entry = new Entry();
+                entry = new DevicePresenceRegistryEntry();
                 _entries[fingerprint] = entry;
             }
 
@@ -147,6 +153,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
             _changePublisher?.Publish(FrontendChangeScope.DevicePresence);
         }
     }
+
 
     public void HandleEndpointChanged(
         string tlsCertificateFingerprint,
@@ -186,6 +193,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         }
     }
 
+
     public bool IsOnline(string tlsCertificateFingerprint, TimeSpan maximumAge)
     {
         if (maximumAge <= TimeSpan.Zero)
@@ -224,6 +232,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         return false;
     }
 
+
     public int ExpireStale(TimeSpan maximumAge)
     {
         if (maximumAge <= TimeSpan.Zero)
@@ -261,6 +270,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         return expired.Count;
     }
 
+
     public void InvalidateAll(string reason)
     {
         var changed = 0;
@@ -288,6 +298,7 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         if (changedOnline)
             _changePublisher?.Publish(FrontendChangeScope.DevicePresence);
     }
+
 
     public bool TryGetSnapshot(
         string tlsCertificateFingerprint,
@@ -325,8 +336,10 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
             DevicePresenceFailureKind.ProtocolUnavailable or
             DevicePresenceFailureKind.InvalidResponse;
 
+
     private static string Normalize(string fingerprint) =>
         FingerprintUtil.NormalizeOrEmpty(fingerprint);
+
 
     private static string? BuildEndpointKey(DiscoveredDeviceEndpoint? endpoint)
     {
@@ -336,21 +349,13 @@ public sealed class DevicePresenceRegistry : IDevicePresenceRegistry
         return $"{endpoint.Host.Trim()}:{endpoint.Port}";
     }
 
+
     private static string Prefix(string fingerprint) =>
         fingerprint[..Math.Min(16, fingerprint.Length)];
+
 
     private static string SanitizeReason(string reason) =>
         string.IsNullOrWhiteSpace(reason)
             ? "unspecified"
             : reason.Trim().Replace('\r', ' ').Replace('\n', ' ');
-
-    private sealed class Entry
-    {
-        public bool IsOnline { get; set; }
-        public DateTimeOffset? LastAuthenticatedAt { get; set; }
-        public DevicePresenceObservationSource? LastObservationSource { get; set; }
-        public int ConsecutiveFailures { get; set; }
-        public string? EndpointKey { get; set; }
-        public DeviceSyncCompatibility SyncCompatibility { get; set; }
-    }
 }

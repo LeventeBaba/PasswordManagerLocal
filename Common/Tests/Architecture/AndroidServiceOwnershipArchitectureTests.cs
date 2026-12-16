@@ -38,6 +38,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
             callers);
     }
 
+
     [TestMethod]
     public void ActivityAndApplicationOwnNoRuntimeOrFallbackComposition()
     {
@@ -61,6 +62,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
         StringAssert.Contains(activity, "AndroidActivityServiceAttachmentHandle");
         StringAssert.Contains(application, "AndroidRuntimeServiceConnector");
     }
+
 
     [TestMethod]
     public void AndroidManifestDeclaresConnectedDeviceForegroundServiceAndMinimalRestorationReceivers()
@@ -151,6 +153,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
             "AndroidUserUnlockedReceiver.cs")));
     }
 
+
     [TestMethod]
     public void ServiceUsesStickyRestorationButRejectsImmediateStartupFailureRestartLoops()
     {
@@ -165,6 +168,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
         StringAssert.Contains(source, "StartCommandResult.NotSticky");
         StringAssert.Contains(source, "RequestStop");
     }
+
 
     [TestMethod]
     public void UnsafeServiceProcessCannotReenterForegroundOnRestartCommand()
@@ -185,6 +189,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
         StringAssert.Contains(source, "RequestProcessTermination");
         StringAssert.Contains(source, "StartCommandResult.NotSticky");
     }
+
 
     [TestMethod]
     public void NotificationTextAndIntentContainNoSensitiveRuntimeData()
@@ -220,6 +225,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void WindowsProductionProjectsAndSourcesRemainIndependentOfAndroidRuntime()
     {
@@ -236,6 +242,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
                 Path.GetRelativePath(windowsRoot, path));
         }
     }
+
 
     [TestMethod]
     public void AndroidProjectUsesServiceRuntimeProjectWithoutFrontendFallback()
@@ -259,6 +266,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
             source.Contains("StoreBackgroundSyncSettingsClient", StringComparison.Ordinal)));
     }
 
+
     [TestMethod]
     public void ActivityBackgroundMutationsCarryCurrentAttachmentAuthority()
     {
@@ -279,6 +287,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
             root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
 
         StringAssert.Contains(settingsClient, "_backendClient");
@@ -302,6 +311,7 @@ public sealed class AndroidServiceOwnershipArchitectureTests
         Assert.IsTrue(settingsRead > authorityCheck);
     }
 
+
     [TestMethod]
     public void UnsafeInteractiveCleanupClosesBackgroundAndProcessAdmission()
     {
@@ -309,11 +319,13 @@ public sealed class AndroidServiceOwnershipArchitectureTests
             TestRepository.Root,
             "Android",
             "Runtime",
+            "Hosting",
             "AndroidRuntimeServiceHost.cs"));
         var client = File.ReadAllText(Path.Combine(
             TestRepository.Root,
             "Android",
             "Runtime",
+            "Attachments",
             "AndroidServiceFrontendBackendClient.cs"));
         var handle = File.ReadAllText(Path.Combine(
             TestRepository.Root,

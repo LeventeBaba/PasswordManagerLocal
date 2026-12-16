@@ -1,10 +1,11 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
@@ -58,6 +59,7 @@ public sealed class BackendChangeUnitOfWorkTests
         CollectionAssert.AreEqual(standalonePayload, persisted.EncryptedGeneralUserDataPayload);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -88,6 +90,7 @@ public sealed class BackendChangeUnitOfWorkTests
 
         Assert.AreEqual(committedSequence, hub.CurrentPosition.Sequence);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -126,6 +129,7 @@ public sealed class BackendChangeUnitOfWorkTests
         Assert.AreEqual(sequenceAfterProjection + 1, hub.CurrentPosition.Sequence);
     }
 
+
     private static async Task<User> AddUserAsync(
         UserRepository users,
         SqliteSession unitOfWork)
@@ -158,6 +162,7 @@ public sealed class BackendChangeUnitOfWorkTests
         await unitOfWork.FlushWritesAsync();
         return user;
     }
+
 
     private static async Task<IReadOnlyList<BackendChangeDelivery>> ReadExactlyAsync(
         IBackendChangeSubscription subscription,

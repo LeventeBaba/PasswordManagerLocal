@@ -1,12 +1,17 @@
+using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
-using PasswordManagerLocal.Common.Backend.State;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 
@@ -29,6 +34,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
         await WaitForAsync(() => transport.MulticastPayloads.Count >= 2);
     }
 
+
     [TestMethod]
     public async Task SameProfileNotificationSuppression_DoesNotCreateBusyLoop()
     {
@@ -45,6 +51,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
 
         Assert.AreEqual(1, transport.MulticastPayloads.Count);
     }
+
 
     [TestMethod]
     public async Task BackgroundOnly_KeepsGeneralDiscoveryRunningAndRejectsEnrollmentActivation()
@@ -65,6 +72,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
         Assert.IsTrue(transport.IsStarted);
     }
 
+
     [TestMethod]
     public async Task Stop_CancelsCurrentWaitAndDoesNotStartReplacementLoop()
     {
@@ -80,6 +88,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
 
         Assert.AreEqual(1, transport.MulticastPayloads.Count);
     }
+
 
     private static LocalDiscoveryHostedService CreateService(
         FakeLocalDiscoveryTransport transport,
@@ -99,6 +108,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
             new FakeLocalDiscoveryNetworkLease(),
             profiles);
 
+
     private static FakeBackendExecutionProfileProvider CreateProfiles(TimeSpan interval, bool isInteractive)
     {
         var provider = new FakeBackendExecutionProfileProvider();
@@ -106,8 +116,10 @@ public sealed class LocalDiscoveryExecutionProfileTests
         return provider;
     }
 
+
     private static BackendExecutionProfile CreateProfile(TimeSpan interval) =>
         new(interval, interval, TimeSpan.FromSeconds(35));
+
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

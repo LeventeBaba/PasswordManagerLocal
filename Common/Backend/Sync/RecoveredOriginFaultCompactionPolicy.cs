@@ -6,6 +6,8 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 
 namespace PasswordManagerLocal.Common.Backend.Sync;
 
@@ -82,6 +84,7 @@ internal static class RecoveredOriginFaultCompactionPolicy
         return new("UserSyncFaults", fault.Id, fault.UserId, StorageRetentionReason.SafeToCompact,
             Encoding.UTF8.GetByteCount(fault.DiagnosticCode));
     }
+
 
     internal static bool SameCapture(UserSyncFault left, UserSyncFault right) =>
         left.Id == right.Id && left.UserId == right.UserId && left.Scope == right.Scope && left.Kind == right.Kind &&

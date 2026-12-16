@@ -4,7 +4,11 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -123,9 +127,9 @@ public sealed class DisconnectedProfileCleanupTests
             Assert.AreEqual(DeviceEnrollmentCommitStatus.Transferred, originalCommit.Status);
             var originalCommitVersion = originalCommit.Version;
             var retry = await restart.Endpoints.StartDeviceEnrollmentAsync();
-            var denied = await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Errors.DeviceEnrollmentException>(
+            var denied = await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Core.Exceptions.Devices.DeviceEnrollmentException>(
                 () => source.Endpoints.AddDeviceByCodeAsync(token, retry.Code));
-            Assert.AreEqual(PasswordManagerLocal.Common.Contracts.Enrollment.DeviceEnrollmentErrorCode.NewDeviceRejected, denied.ErrorCode);
+            Assert.AreEqual(PasswordManagerLocal.Common.Core.Models.Enrollment.DeviceEnrollmentErrorCode.NewDeviceRejected, denied.ErrorCode);
             Assert.IsTrue(denied.IsKnownNotCommitted, "A revoked installation must be rejected without a new enrollment commit.");
             var afterDenied = (await commits.ListForUserAsync(userId))
                 .Single(row => row.TargetDeviceId == originalDevice && row.TargetOriginInstanceId == originalOrigin);
@@ -141,6 +145,7 @@ public sealed class DisconnectedProfileCleanupTests
         }
         finally { await restart.DisposeAsync(); }
     }
+
 
     [TestMethod]
     [TestCategory("EnrollmentSecurity")]
@@ -229,6 +234,7 @@ public sealed class DisconnectedProfileCleanupTests
         Assert.AreEqual("Preserved", (await healthy.Endpoints.GetSavedPasswordsAsync(healthyToken)).Passwords.Single().Name);
     }
 
+
     private static async Task<Guid> GetAdditionOperationIdAsync(
         ProductionSyncTestHost source, ProductionSyncTestHost enrolled, Guid userId)
     {
@@ -239,6 +245,7 @@ public sealed class DisconnectedProfileCleanupTests
         Assert.IsTrue(authorization.AdditionOperationId.HasValue, "Enrollment must create a signed device addition.");
         return authorization.AdditionOperationId.Value;
     }
+
 
     private static async Task DeliverControlAsync(
         ProductionSyncTestHost source, ProductionSyncTestHost target, Guid operationId)
@@ -254,6 +261,7 @@ public sealed class DisconnectedProfileCleanupTests
         Assert.AreEqual(UserControlOperationReceiptState.Applied, receipt.State,
             $"{operation.OperationType} {operationId} to {target.Identity.LocalDeviceId}: {receipt.Detail}");
     }
+
 
     private static byte[] Password() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

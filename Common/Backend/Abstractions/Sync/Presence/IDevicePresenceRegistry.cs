@@ -10,6 +10,7 @@ public interface IDevicePresenceRegistry
         DiscoveredDeviceEndpoint? endpoint,
         DevicePresenceObservationSource source);
 
+
     void RefreshSyncCompatibility(
         string tlsCertificateFingerprint,
         DiscoveredDeviceEndpoint? endpoint,
@@ -17,20 +18,26 @@ public interface IDevicePresenceRegistry
         DeviceSyncCompatibility compatibility) =>
         RefreshAuthenticated(tlsCertificateFingerprint, endpoint, source);
 
+
     void RecordFailure(
         string tlsCertificateFingerprint,
         DiscoveredDeviceEndpoint? endpoint,
         DevicePresenceFailureKind failureKind);
 
+
     void HandleEndpointChanged(
         string tlsCertificateFingerprint,
         DiscoveredDeviceEndpoint endpoint);
 
+
     bool IsOnline(string tlsCertificateFingerprint, TimeSpan maximumAge);
+
 
     int ExpireStale(TimeSpan maximumAge);
 
+
     void InvalidateAll(string reason);
+
 
     bool TryGetSnapshot(
         string tlsCertificateFingerprint,

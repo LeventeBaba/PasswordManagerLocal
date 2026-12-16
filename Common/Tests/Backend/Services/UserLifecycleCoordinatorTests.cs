@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -13,7 +14,7 @@ public sealed class UserLifecycleCoordinatorTests
     [TestCategory("Unit")]
     public async Task ExecuteAsync_IsReentrantWithinSameAsyncFlow()
     {
-        var coordinator = new UserLifecycleCoordinator();
+        var coordinator = new UserLifecycleCoordinatorService();
         var userId = Guid.NewGuid();
         var order = new List<int>();
 
@@ -32,12 +33,13 @@ public sealed class UserLifecycleCoordinatorTests
         CollectionAssert.AreEqual(new[] { 1, 2, 3 }, order);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
     public async Task ExecuteAsync_SerializesSameUserAndAllowsDifferentUsers()
     {
-        var coordinator = new UserLifecycleCoordinator();
+        var coordinator = new UserLifecycleCoordinatorService();
         var firstUser = Guid.NewGuid();
         var secondUser = Guid.NewGuid();
         var firstEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

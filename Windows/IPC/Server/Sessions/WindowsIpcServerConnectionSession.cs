@@ -1,12 +1,11 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Transport;
-using PasswordManagerLocal.Windows.Ipc.Validation;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
+using PasswordManagerLocal.Windows.IPC.Transport;
 using System.Collections.Concurrent;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Sessions;
+namespace PasswordManagerLocal.Windows.IPC.Server.Sessions;
 
 public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
 {
@@ -114,6 +113,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     public ValueTask DisposeAsync()
     {
         lock (_disposeGate)
@@ -127,6 +127,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             return new ValueTask(_disposeTask);
         }
     }
+
 
     private async Task RunCoreAsync(CancellationToken cancellationToken)
     {
@@ -286,6 +287,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private async Task DisposeCoreAsync()
     {
         Interlocked.CompareExchange(
@@ -333,6 +335,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         if (cleanupFailure is not null)
             throw cleanupFailure;
     }
+
 
     private async Task<IpcConnectionContext?> PerformHandshakeAsync(
         CancellationToken cancellationToken)
@@ -481,6 +484,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         return connectionContext;
     }
 
+
     private async Task StartRequestAsync(
         IpcConnectionContext connectionContext,
         IpcFrame frame,
@@ -623,6 +627,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private async Task ProcessRequestAsync(
         IpcConnectionContext connectionContext,
         long correlationId,
@@ -700,6 +705,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private async Task ProcessRequestCancellationAsync(IpcFrame frame)
     {
         if (frame.Payload.Length != 0)
@@ -736,6 +742,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private void CancelActiveRequests(ICollection<Exception> cleanupFailures)
     {
         foreach (var execution in _activeRequests.Values)
@@ -753,6 +760,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             }
         }
     }
+
 
     private async Task<IReadOnlyCollection<Exception>> AwaitActiveRequestsAsync()
     {
@@ -786,6 +794,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         return failures;
     }
 
+
     private async Task SendDuplicateHandshakeRejectionAsync(
         long correlationId,
         CancellationToken cancellationToken)
@@ -796,6 +805,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             "The IPC handshake has already completed.",
             cancellationToken);
     }
+
 
     private async Task SendHandshakeRejectionAsync(
         long correlationId,
@@ -820,6 +830,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         await SendHandshakeResponseAsync(correlationId, response, cancellationToken);
     }
 
+
     private async Task SendHandshakeResponseAsync(
         long correlationId,
         IpcHandshakeResponse response,
@@ -840,6 +851,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
                 payload),
             cancellationToken);
     }
+
 
     private async Task SendResponseAsync(
         IpcResponseEnvelope response,
@@ -886,6 +898,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             }
         }
     }
+
 
     private async Task RunNotificationWriterAsync(CancellationToken connectionCancellationToken)
     {
@@ -936,6 +949,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private void EnsureNotificationWriterStarted(CancellationToken connectionCancellationToken)
     {
         lock (_notificationWriterGate)
@@ -944,6 +958,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
                 _notificationWriterTask = RunNotificationWriterAsync(connectionCancellationToken);
         }
     }
+
 
     private IpcResponseEnvelope CreateTransportResponse(
         IpcResponseEnvelope response)
@@ -962,6 +977,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private static IpcResponseEnvelope PayloadLimitFailure(
         IpcErrorCode errorCode,
         string safeMessage) =>
@@ -970,6 +986,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             IpcErrorCategory.Validation,
             safeMessage,
             isRetryable: false);
+
 
     private async Task<Exception?> NotifyAsync(
         IpcConnectionLifecycleNotification notification,
@@ -991,6 +1008,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         return CombineFailures(failures);
     }
 
+
     private Task DisposeConnectionOnceAsync()
     {
         lock (_connectionDisposalGate)
@@ -998,6 +1016,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             return _connectionDisposalTask ??= _connection.DisposeAsync().AsTask();
         }
     }
+
 
     private async Task<Exception?> CaptureConnectionDisposalFailureAsync()
     {
@@ -1012,12 +1031,14 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private async Task ObserveConnectionDisposalFailureAsync()
     {
         var failure = await CaptureConnectionDisposalFailureAsync();
         if (failure is not null)
             _backgroundCleanupFailures.Enqueue(failure);
     }
+
 
     private Exception? GetFirstBackgroundFailure()
     {
@@ -1026,17 +1047,20 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             : null;
     }
 
+
     private void RecordTerminationFailure(Exception exception)
     {
         lock (_failureGate)
             _terminationFailure = CombineFailures(_terminationFailure, exception);
     }
 
+
     private void RecordCleanupFailure(Exception exception)
     {
         lock (_failureGate)
             _cleanupFailure = CombineFailures(_cleanupFailure, exception);
     }
+
 
     private static void ValidateFrame(IpcFrame frame)
     {
@@ -1070,6 +1094,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private static IpcResponseEnvelope Failure(
         IpcErrorCode errorCode,
         IpcErrorCategory category,
@@ -1084,6 +1109,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
                 isRetryable,
                 RequiresProcessRestart: false));
 
+
     private static Exception? CaptureCancellationFailure(CancellationTokenSource source)
     {
         try
@@ -1097,6 +1123,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         }
     }
 
+
     private static void AddFailure(
         ICollection<Exception> failures,
         Exception? failure)
@@ -1105,6 +1132,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             failures.Add(failure);
     }
 
+
     private static void AddFailures(
         ICollection<Exception> failures,
         IEnumerable<Exception> additionalFailures)
@@ -1112,6 +1140,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
         foreach (var failure in additionalFailures)
             AddFailure(failures, failure);
     }
+
 
     private static Exception? CombineFailures(IEnumerable<Exception> failures)
     {
@@ -1125,6 +1154,7 @@ public sealed class WindowsIpcServerConnectionSession : IWindowsIpcServerSession
             _ => new AggregateException(unique)
         };
     }
+
 
     private static Exception? CombineFailures(Exception? first, Exception? second)
     {

@@ -68,6 +68,7 @@ public sealed class User : IntegrityCheckableBase
         OriginInstanceId = GeneralDataVersionOriginInstanceId
     };
 
+
     public void SetGeneralUserDataVersion(SyncVersionStamp version)
     {
         ArgumentNullException.ThrowIfNull(version);

@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Constants.Launch;
+namespace PasswordManagerLocal.Windows.IPC.Constants.Launch;
 
 public static class WindowsExecutableNames
 {

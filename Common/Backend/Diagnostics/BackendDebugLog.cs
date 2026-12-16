@@ -47,9 +47,11 @@ public static class BackendDebugLog
 #endif
     }
 
+
     [Conditional("DEBUG")]
     public static void Debug(string message, string category = "Backend") =>
         Write("DEBUG", category, message, null);
+
 
     [Conditional("DEBUG")]
     public static void DebugRateLimited(
@@ -86,25 +88,31 @@ public static class BackendDebugLog
 #endif
     }
 
+
     [Conditional("DEBUG")]
     public static void Info(string message, string category = "Backend") =>
         Write("INFO", category, message, null);
+
 
     [Conditional("DEBUG")]
     public static void Warning(string message, Exception? exception = null, string category = "Backend") =>
         Write("WARN", category, message, exception);
 
+
     [Conditional("DEBUG")]
     public static void Error(string message, Exception? exception = null, string category = "Backend") =>
         Write("ERROR", category, message, exception);
+
 
     [Conditional("DEBUG")]
     public static void OperationStarted(string operationName, string category = "Operation") =>
         Write("INFO", category, $"{operationName} started.", null);
 
+
     [Conditional("DEBUG")]
     public static void OperationCompleted(string operationName, string category = "Operation") =>
         Write("INFO", category, $"{operationName} completed successfully.", null);
+
 
     private static void Write(string level, string category, string message, Exception? exception)
     {
@@ -158,6 +166,7 @@ public static class BackendDebugLog
         _globalExceptionHandlersRegistered = true;
     }
 
+
     private static void HandleUnhandledException(object sender, UnhandledExceptionEventArgs args)
     {
         var exception = args.ExceptionObject as Exception;
@@ -166,6 +175,7 @@ public static class BackendDebugLog
             exception,
             "UnhandledException");
     }
+
 
     private static void HandleUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs args)
     {

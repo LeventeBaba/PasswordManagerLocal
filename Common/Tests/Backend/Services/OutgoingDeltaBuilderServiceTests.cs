@@ -10,7 +10,17 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Persistence;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 
@@ -107,6 +117,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         Assert.IsTrue(payload.UserSnapshot.User.DeviceIds.Contains(target.Id));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -153,6 +164,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         Assert.IsNull(payload.Device);
         SyncCryptoUtil.ValidatePayloadIntegrity(payload, delta.Ts);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -293,6 +305,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         Assert.IsNotNull(payload?.Device);
         CollectionAssert.AreEquivalent(new[] { eligibleUserId }, payload.Device.UserIds);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -488,6 +501,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         UserControlOperationEnvelopeUtil.VerifyWithSigningKey(relayed, trustedOrigin.SignPublicKey);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -535,8 +549,6 @@ public sealed class OutgoingDeltaBuilderServiceTests
     }
 
 
-
-
     private static User CreateControlReplacementUser()
     {
         var now = DateTimeOffset.UtcNow;
@@ -565,6 +577,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         user.GenerateIntegrityHash();
         return user;
     }
+
 
     private static UserSnapshotEnvelope CreateSignedForeignEnvelope(Guid originDeviceId, Guid originInstanceId, Key signingKey)
     {
@@ -615,6 +628,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         return envelope;
     }
 
+
     private static void AddSourceLink(Device sourceDevice, Guid userId, bool isSyncOn)
     {
         var link = new UserDevice
@@ -627,6 +641,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         link.GenerateIntegrityHash();
         sourceDevice.UserDevices.Add(link);
     }
+
 
     private static UserDevice CreateTargetLink(Guid userId, Guid targetDeviceId, bool isSyncOn)
     {
@@ -641,6 +656,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         return link;
     }
 
+
     private static ServiceProvider CreateIdentityProvider()
     {
         var services = new ServiceCollection();
@@ -654,10 +670,12 @@ public sealed class OutgoingDeltaBuilderServiceTests
         });
     }
 
+
     private static DeviceIdentityService CreateIdentity(IServiceProvider provider) =>
         new(
             provider.GetRequiredService<IServiceScopeFactory>(),
             () => DeviceType.WindowsPc);
+
 
     private static Device CreateTargetDevice(DeviceIdentityService recipient) =>
         new()

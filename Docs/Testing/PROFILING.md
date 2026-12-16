@@ -4,7 +4,7 @@
 
 ## Run a workload
 
-Run from the repository root with the repository .NET SDK and PowerShell. Managed runs can also use PowerShell 7 on Linux. Windows Native AOT needs the Visual Studio C++ build tools and Windows SDK listed in [Windows build prerequisites](../WINDOWS_INSTALLER.md#build-prerequisites).
+Run from the repository root with the repository .NET SDK and PowerShell. Managed runs can also use PowerShell 7 on Linux. Windows Native AOT needs the Visual Studio C++ build tools and Windows SDK listed in [Windows build prerequisites](../../Windows/Packaging/README.md#build-prerequisites).
 
 ```powershell
 .\Tools\Profiling\Run-Profiling.ps1

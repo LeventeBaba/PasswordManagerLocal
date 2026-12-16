@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Vault;
 
@@ -13,6 +14,7 @@ internal static class VaultItemRules
             throw new InvalidInputException([fieldName]);
         }
     }
+
 
     internal static List<T> SelectForExport<T>(
         IReadOnlyList<Guid> ids,
@@ -31,6 +33,7 @@ internal static class VaultItemRules
 
         return selected;
     }
+
 
     internal static string NormalizeColorCode(string colorCode) => colorCode.Trim().ToUpperInvariant();
 }

@@ -64,14 +64,13 @@ The fixed seeds and healing-pass limits are part of regression coverage. Failure
 | Revocation and deletion | `RevocationReceiptServiceTests`, `AccountLifecycleSyncTests`, `RevocationDeliverySyncTests`, `RevocationRestartBeforeExportTests` |
 | Recovery durability/concurrency | `UserDataRecoveryCoordinatorTests`, `AutomaticRecoveryTriggerTests`, `UserRecoverySessionServiceTests`, lifecycle and tombstone suites |
 | Android ownership/restoration | `AndroidRuntimeAttachmentTests`, `AndroidRuntimeDatabaseResetTests`, `AndroidRuntimeCleanupTests`, `AndroidBackgroundRuntimeTests`, `AndroidFrontendChangeDeliveryTests`, `AndroidBackgroundRestorationPolicyTests`, `AndroidServiceStartStateMachineTests` |
-| Windows ownership/IPC | `WindowsAgentBackendRuntimeOwnerTests`, `WindowsBackgroundSyncCoordinatorTests`, Windows IPC and Endpoint RPC suites |
+| Windows ownership/IPC | `WindowsAgentBackendRuntimeOwnerTests`, `WindowsBackgroundSyncCoordinatorTests`, Windows.Tests suite |
 
 ```powershell
 dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~SyncRuntime|FullyQualifiedName~DeviceSyncTaskServiceTests|FullyQualifiedName~NetworkSignatureChangeTrackerTests'
 dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~RevocationReceiptServiceTests|FullyQualifiedName~CriticalIngressStorageTests|FullyQualifiedName~RevocationReceiptDeliveryTests|FullyQualifiedName~RevocationEvidenceCompactionTests|FullyQualifiedName~RevocationEvidencePaginationTests|FullyQualifiedName~FinalDeletionReceipt_RestartBeforeExport|FullyQualifiedName~UserDataRecoveryCoordinatorTests|FullyQualifiedName~RecoveryConcurrencyAndDurabilityTests'
 dotnet test .\Common\Tests\PasswordManagerLocal.Common.Tests.csproj -c Debug --no-build --no-restore --filter 'FullyQualifiedName~AndroidFrontendChangeDeliveryTests|FullyQualifiedName~AndroidBackgroundRuntimeTests|FullyQualifiedName~AndroidRuntimeCleanupTests|FullyQualifiedName~AndroidRuntimeAttachmentTests|FullyQualifiedName~AndroidRuntimeDatabaseResetTests|FullyQualifiedName~AndroidBackgroundRestorationPolicyTests|FullyQualifiedName~AndroidServiceStartStateMachineTests'
-dotnet test .\Windows\Tests.IPC\PasswordManagerLocal.Windows.Tests.IPC.csproj -c Debug --no-build --no-restore
-dotnet test .\Windows\Tests.EndpointRpc\PasswordManagerLocal.Windows.Tests.EndpointRpc.csproj -c Debug --no-build --no-restore
+dotnet test .\Windows\Tests\PasswordManagerLocal.Windows.Tests.csproj -c Debug --no-build --no-restore
 ```
 
 ## Fixture ownership and deterministic boundaries
@@ -162,7 +161,7 @@ Passing the seeded cases establishes behavior for those scenarios. It does not e
 
 ## Platform verification
 
-The CI workflow runs `Common.Tests` in Release on Ubuntu. The hosted network refresh cases in `SyncNetworkRefreshExecutionProfileTests` require access to network-interface enumeration. Run the Windows IPC and Endpoint RPC suites on Windows using the commands under [Supporting regression suites](#supporting-regression-suites).
+The CI workflow runs `Common.Tests` in Release on Ubuntu. The hosted network refresh cases in `SyncNetworkRefreshExecutionProfileTests` require access to network-interface enumeration. Run the Windows.Tests suite on Windows using the commands under [Supporting regression suites](#supporting-regression-suites).
 
 The manually dispatched **Android package check** workflow builds the ARM64 Debug APK and runs `VerifyAndroidPackage.ps1` on the generated package. It uses debug signing and exercises package structure independently of release credentials. Device launch and Android lifecycle diagnostics can be checked on a supported test device or emulator with `Tools/Android/InvokeAndroidIntegrationChecks.ps1`. Pass the generated APK, the application ID, the launcher activity from the packaged manifest, and the intended test-device serial.
 

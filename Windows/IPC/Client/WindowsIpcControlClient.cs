@@ -1,10 +1,9 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Validation;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
-namespace PasswordManagerLocal.Windows.Ipc.Client;
+namespace PasswordManagerLocal.Windows.IPC.Client;
 
 public sealed class WindowsIpcControlClient
 {
@@ -22,17 +21,22 @@ public sealed class WindowsIpcControlClient
         _contractValidator = contractValidator ?? new WindowsIpcContractValidator();
     }
 
+
+
+
     public Task<PingResponseDto> PingAsync(CancellationToken cancellationToken = default) =>
         SendForResultAsync(
             IpcOperationId.Ping,
             WindowsIpcJsonContext.Default.PingResponseDto,
             cancellationToken);
 
+
     public Task<AgentStatusDto> GetAgentStatusAsync(CancellationToken cancellationToken = default) =>
         SendForResultAsync(
             IpcOperationId.GetAgentStatus,
             WindowsIpcJsonContext.Default.AgentStatusDto,
             cancellationToken);
+
 
     public Task<BackendRuntimeStatusDto> GetBackendRuntimeStatusAsync(
         CancellationToken cancellationToken = default) =>
@@ -41,12 +45,14 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.BackendRuntimeStatusDto,
             cancellationToken);
 
+
     public Task<InteractiveSessionStatusDto> GetInteractiveSessionStatusAsync(
         CancellationToken cancellationToken = default) =>
         SendForResultAsync(
             IpcOperationId.GetInteractiveSessionStatus,
             WindowsIpcJsonContext.Default.InteractiveSessionStatusDto,
             cancellationToken);
+
 
     public Task<SynchronizationStatusDto> GetSynchronizationStatusAsync(
         CancellationToken cancellationToken = default) =>
@@ -55,6 +61,7 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.SynchronizationStatusDto,
             cancellationToken);
 
+
     public Task<UiConnectionRegistrationResponseDto> RegisterUiConnectionAsync(
         CancellationToken cancellationToken = default) =>
         SendForResultAsync(
@@ -62,12 +69,14 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.UiConnectionRegistrationResponseDto,
             cancellationToken);
 
+
     public Task<UiConnectionRegistrationResponseDto> UnregisterUiConnectionAsync(
         CancellationToken cancellationToken = default) =>
         SendForResultAsync(
             IpcOperationId.UnregisterUiConnection,
             WindowsIpcJsonContext.Default.UiConnectionRegistrationResponseDto,
             cancellationToken);
+
 
     public Task<RequestAcceptedDto> SetChangeNotificationUserAsync(
         Guid? userId,
@@ -80,6 +89,7 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.RequestAcceptedDto,
             cancellationToken);
 
+
     public Task<RequestAcceptedDto> RequestUiOpenAsync(
         UiOpenRequestDto request,
         CancellationToken cancellationToken = default) =>
@@ -89,6 +99,7 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.UiOpenRequestDto,
             WindowsIpcJsonContext.Default.RequestAcceptedDto,
             cancellationToken);
+
 
     public Task<RequestAcceptedDto> RequestUiActivationAsync(
         UiActivationRequestDto request,
@@ -100,6 +111,7 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.RequestAcceptedDto,
             cancellationToken);
 
+
     public Task<RequestAcceptedDto> RequestAgentExitAsync(
         AgentExitRequestDto request,
         CancellationToken cancellationToken = default) =>
@@ -110,6 +122,7 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.RequestAcceptedDto,
             cancellationToken);
 
+
     public Task<DatabaseResetResultDto> ResetDatabaseAsync(
         CancellationToken cancellationToken = default) =>
         SendForResultAsync(
@@ -117,12 +130,14 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.DatabaseResetResultDto,
             cancellationToken);
 
+
     public Task<WindowsBackgroundSyncStateDto> GetBackgroundSyncStateAsync(
         CancellationToken cancellationToken = default) =>
         SendForResultAsync(
             IpcOperationId.GetBackgroundSyncState,
             WindowsIpcJsonContext.Default.WindowsBackgroundSyncStateDto,
             cancellationToken);
+
 
     public Task<WindowsBackgroundSyncStateDto> SetBackgroundSyncEnabledAsync(
         SetBackgroundSyncEnabledRequestDto request,
@@ -134,12 +149,14 @@ public sealed class WindowsIpcControlClient
             WindowsIpcJsonContext.Default.WindowsBackgroundSyncStateDto,
             cancellationToken);
 
+
     public Task<RequestAcceptedDto> ReloadApplicationPreferencesAsync(
         CancellationToken cancellationToken = default) =>
         SendForResultAsync(
             IpcOperationId.ReloadApplicationPreferences,
             WindowsIpcJsonContext.Default.RequestAcceptedDto,
             cancellationToken);
+
 
     private async Task<TResponse> SendForResultAsync<TResponse>(
         IpcOperationId operationId,
@@ -149,6 +166,7 @@ public sealed class WindowsIpcControlClient
         var response = await _client.SendAsync(operationId, null, cancellationToken);
         return DeserializeRequiredResult(response, responseTypeInfo);
     }
+
 
     private async Task<TResponse> SendForResultAsync<TRequest, TResponse>(
         IpcOperationId operationId,
@@ -163,6 +181,7 @@ public sealed class WindowsIpcControlClient
         var response = await _client.SendAsync(operationId, payload, cancellationToken);
         return DeserializeRequiredResult(response, responseTypeInfo);
     }
+
 
     private async Task<TResponse> SendTransmissionAwareForResultAsync<TRequest, TResponse>(
         IpcOperationId operationId,
@@ -180,6 +199,7 @@ public sealed class WindowsIpcControlClient
             cancellationToken);
         return DeserializeRequiredResult(response.Response, responseTypeInfo);
     }
+
 
     private TResponse DeserializeRequiredResult<TResponse>(
         IpcResponseEnvelope response,

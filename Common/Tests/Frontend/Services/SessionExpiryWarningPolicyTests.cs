@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Services;
 
@@ -20,10 +20,11 @@ public sealed class SessionExpiryWarningPolicyTests
         Assert.IsTrue(SessionExpiryWarningPolicy.IsWarningDue(expiresAt, expiresAt, leadTime));
     }
 
+
     [TestMethod]
     public void OneShotDeadlineRunsOnceAndCanBeCancelled()
     {
-        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler();
+        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler();
         var deadline = scheduler.NowUtc.AddMinutes(1);
         var calls = 0;
         var timer = scheduler.Schedule(deadline, () => calls++);

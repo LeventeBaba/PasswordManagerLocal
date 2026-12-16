@@ -4,7 +4,12 @@ using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Utils;
-using static PasswordManagerLocal.Common.Contracts.Validation.DataValidation;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using static PasswordManagerLocal.Common.Core.Validation.DataValidation;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Devices;
 
@@ -41,6 +46,9 @@ public sealed class UserDeviceMetadataEditor
         _membershipAuthorizations = membershipAuthorizations;
         _userDevices = userDevices;
     }
+
+
+
 
     public Task SetNameAsync(Guid token, Guid deviceId, string name, CancellationToken ct)
     {
@@ -97,6 +105,7 @@ public sealed class UserDeviceMetadataEditor
         }, ct);
     }
 
+
     private async Task<HashSet<Guid>> GetActiveDeviceIdsAsync(Guid userId, CancellationToken ct)
     {
         var activeDeviceIds = (await _membershipAuthorizations.ListForUserAsync(userId, ct))
@@ -112,6 +121,7 @@ public sealed class UserDeviceMetadataEditor
         return activeDeviceIds;
     }
 
+
     private string BuildUniqueEncryptedDeviceName(UserDevicesData userDevicesData, string requestedName, Guid deviceId)
     {
         var baseName = string.IsNullOrWhiteSpace(requestedName) ? DeviceNameUtil.BuildDefaultDeviceName(deviceId) : requestedName.Trim();
@@ -125,11 +135,14 @@ public sealed class UserDeviceMetadataEditor
         throw new InvalidInputException();
     }
 
+
     private bool IsEncryptedNameTaken(UserDevicesData userDevicesData, string name, Guid exceptDeviceId) =>
         userDevicesData.Devices.Any(d => d.Id != exceptDeviceId && string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
 
+
     public Task PersistAsync(UserDataBundle bundle, Guid token, CancellationToken ct, bool enqueueSync = true) =>
         _userDataWriter.UpdateUserDataBundleAsync(bundle, token, UserDataBlobKind.Devices, enqueueSync, ct);
+
 
     private string NormalizeUserDeviceName(string name)
     {

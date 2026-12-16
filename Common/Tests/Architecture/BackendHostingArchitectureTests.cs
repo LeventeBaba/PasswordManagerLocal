@@ -10,10 +10,11 @@ public sealed class BackendHostingArchitectureTests
     public void BackendServicesAndStorageAreIndependentOfRuntimeHosting()
     {
         var backendRoot = Path.Combine(TestRepository.Root, "Common", "Backend");
-        var folders = new[] { "DependencyInjection", "Services", "Repositories", "Persistence" };
+        var folders = new[] { "Services", "Repositories", "Persistence" };
         var violations = folders
             .SelectMany(folder => Directory.EnumerateFiles(
                 Path.Combine(backendRoot, folder), "*.cs", SearchOption.AllDirectories))
+            .Append(Path.Combine(backendRoot, "BackendServiceCollectionExtensions.cs"))
             .Where(path =>
             {
                 var source = File.ReadAllText(path);

@@ -3,9 +3,13 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Sync;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.CausalCollectionTestSupport;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.CausalGc;
 
 [TestClass]
 public sealed class TombstonePendingEvidenceTests
@@ -49,6 +53,7 @@ public sealed class TombstonePendingEvidenceTests
         using var data = await services.GetRequiredService<IUserDataReaderService>().GetAndVerifyUserDataBundleAsync(user, scenario.Key);
         Assert.AreEqual(2, data.UserPasswordsData.DeletedPasswords.Count);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

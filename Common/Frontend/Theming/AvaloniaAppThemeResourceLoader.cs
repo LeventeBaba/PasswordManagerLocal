@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 
@@ -15,6 +16,9 @@ public sealed class AvaloniaAppThemeResourceLoader : IAppThemeResourceLoader
             [AppThemeId.Light] = static () => new LightThemeResources()
         };
     }
+
+
+
 
     public ValueTask<IAppThemeResourceSet> LoadAsync(
         AppThemeDescriptor descriptor,

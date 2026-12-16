@@ -1,12 +1,18 @@
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Responses;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
+using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 
@@ -19,7 +25,7 @@ public sealed class MainViewModelHeaderPrivacyTests
     public async Task IdleHeaderDoesNotRevealUsernameOrFallbackEmailAfterRememberedSignIn(string username)
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync(
-            resourceLoader: new ShippedLocalizationLoader());
+            resourceLoader: new HeaderPrivacyLocalizationLoader());
         var endpoints = DispatchProxy.Create<IEndpoints, HeaderEndpoints>();
         var recording = (HeaderEndpoints)(object)endpoints;
         recording.Profile.Username = username;
@@ -42,11 +48,12 @@ public sealed class MainViewModelHeaderPrivacyTests
             "The explicit account view still needs the actual username.");
     }
 
+
     [TestMethod]
     public async Task HeaderKeepsMessagePriorityAndLocalizesIdleStatusWithoutKeepingItAfterLogout()
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync(
-            resourceLoader: new ShippedLocalizationLoader());
+            resourceLoader: new HeaderPrivacyLocalizationLoader());
         var endpoints = DispatchProxy.Create<IEndpoints, HeaderEndpoints>();
         await using var runtime = new ReadyRuntime();
         using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences,
@@ -81,48 +88,5 @@ public sealed class MainViewModelHeaderPrivacyTests
         Assert.IsFalse(shell.IsAuthenticated);
         Assert.IsFalse(shell.IsHeaderSubtitleIdle);
         Assert.IsFalse(shell.HasHeaderSubtitle);
-    }
-
-    public class HeaderEndpoints : DispatchProxy
-    {
-        private readonly Guid _token = Guid.NewGuid();
-        public UserProfileInfoResponse Profile { get; } = new()
-        {
-            UId = Guid.NewGuid(), Username = "private-login-name", Email = "private-email@example.test",
-            FirstName = "Example", LastName = "Person", IsRememberMeEnabled = true
-        };
-
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) => targetMethod?.Name switch
-        {
-            nameof(IEndpoints.RestoreRememberedSessionsAsync) => Task.FromResult<IReadOnlyList<Guid>>([_token]),
-            nameof(IEndpoints.GetAuthSessionStatusAsync) => Task.FromResult(new AuthSessionStatusResponse { IsAuthenticated = true }),
-            nameof(IEndpoints.GetUserProfileInfoAsync) => Task.FromResult(Profile),
-            nameof(IEndpoints.GetSavedPasswordsAsync) => Task.FromResult(new SavedPasswordsResponse()),
-            nameof(IEndpoints.SetRememberMeAsync) => Task.FromException(new InvalidOperationException()),
-            nameof(IEndpoints.LogoutAsync) => Task.CompletedTask,
-            _ => throw new InvalidOperationException($"Unexpected endpoint: {targetMethod?.Name}")
-        };
-    }
-
-    private sealed class ReadyRuntime : IBackendRuntimeClient
-    {
-        public TaskCompletionSource Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public BackendRuntimeSnapshot Snapshot { get; } = new(BackendRuntimeState.Ready,
-            BackendRuntimeFailureKind.None, null, DateTimeOffset.UtcNow);
-        public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged { add { } remove { } }
-        public Task ConnectAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task WaitUntilReadyAsync(CancellationToken cancellationToken = default) => Ready.Task;
-        public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-    }
-
-    private sealed class ShippedLocalizationLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(AppLanguage language, CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return ValueTask.FromResult<Stream>(File.OpenRead(Path.Combine(AppContext.BaseDirectory,
-                "Localization", language == AppLanguage.Hungarian ? "hu.json" : "en_us.json")));
-        }
     }
 }

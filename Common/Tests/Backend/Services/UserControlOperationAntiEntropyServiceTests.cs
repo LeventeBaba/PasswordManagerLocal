@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -42,6 +43,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
         CollectionAssert.AreEqual(missing.OperationHash.ToByteArray(), requests[0].ExpectedOperationHash.ToByteArray());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -77,6 +79,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
             requests.Select(request => request.OperationId).ToArray());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -111,6 +114,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
             requests.Select(request => request.OperationId).ToArray());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -136,6 +140,7 @@ public sealed class UserControlOperationAntiEntropyServiceTests
             local,
             new[] { new UserControlOperationUserInventory { UserId = userId.ToString("N"), Operations = { remoteEntry } } }));
     }
+
 
     private static UserControlOperationInventoryEntry CreateEntry(long originSequence, byte hashMarker) =>
         new()

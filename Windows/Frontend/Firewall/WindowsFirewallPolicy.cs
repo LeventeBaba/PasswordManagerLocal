@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions;
 using System.Runtime.InteropServices;
 
 namespace PasswordManagerLocal.Windows.Frontend.Firewall;
@@ -12,8 +13,8 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
     private static readonly Guid RuleClass = new("2C5BC43E-3369-4C33-AB0C-BE9469677AF4");
     private static readonly Guid RuleInterface = new("AF230D27-BABA-4E42-ACED-F524F22CFCE2");
     private static readonly Guid EnumInterface = new("00020404-0000-0000-C000-000000000046");
-    private readonly NativeObject _policy;
-    private readonly NativeObject _rules;
+    private readonly WindowsFirewallComObject _policy;
+    private readonly WindowsFirewallComObject _rules;
     private readonly bool _uninitialize;
     private bool _disposed;
 
@@ -25,10 +26,10 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
             Marshal.ThrowExceptionForHR(initialized);
             _uninitialize = true; // Both S_OK and S_FALSE require CoUninitialize.
         }
-        NativeObject? policy = null;
+        WindowsFirewallComObject? policy = null;
         try
         {
-            policy = NativeObject.Create(PolicyClass, PolicyInterface);
+            policy = WindowsFirewallComObject.Create(PolicyClass, PolicyInterface);
             _rules = policy.GetObject(18); // INetFwPolicy2.Rules
             _policy = policy;
         }
@@ -41,6 +42,9 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
         }
     }
 
+
+
+
     public WindowsFirewallSnapshot Read()
     {
         var profiles = new[] { 1, 2, 4 }.Select(type => new WindowsFirewallProfile(
@@ -49,9 +53,10 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
         return new(_policy.GetInteger(7), _policy.GetInteger(28), profiles, ReadRules());
     }
 
+
     public void Add(WindowsFirewallRule rule)
     {
-        using var native = NativeObject.Create(RuleClass, RuleInterface);
+        using var native = WindowsFirewallComObject.Create(RuleClass, RuleInterface);
         native.SetString(8, rule.Name);
         native.SetString(10, "Password Manager Local Agent synchronization and device discovery.");
         native.SetString(12, rule.Program);
@@ -70,7 +75,9 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
         _rules.Add(native);
     }
 
+
     public void Remove(string name) => _rules.Remove(name);
+
 
     public void Dispose()
     {
@@ -83,11 +90,12 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
             CoUninitialize();
     }
 
+
     private unsafe IReadOnlyList<WindowsFirewallRule> ReadRules()
     {
         var result = new List<WindowsFirewallRule>();
         using var unknown = _rules.GetObject(11); // INetFwRules._NewEnum
-        using var enumerator = NativeObject.Query(unknown.Pointer, EnumInterface);
+        using var enumerator = WindowsFirewallComObject.Query(unknown.Pointer, EnumInterface);
         // VARIANT is 24 bytes on 64-bit and 16 on 32-bit; this buffer fits both.
         byte* variant = stackalloc byte[24];
         while (true)
@@ -103,7 +111,7 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
                 var type = *(ushort*)variant;
                 if (type is not (9 or 13)) // VT_DISPATCH / VT_UNKNOWN
                     throw new COMException("Unexpected Windows Firewall rule enumerator value.");
-                using var rule = NativeObject.Query(*(nint*)(variant + 8), RuleInterface);
+                using var rule = WindowsFirewallComObject.Query(*(nint*)(variant + 8), RuleInterface);
                 var protocol = rule.GetInteger(15);
                 result.Add(new WindowsFirewallRule(
                     rule.GetString(7), rule.GetString(35), rule.GetString(11), protocol,
@@ -121,113 +129,14 @@ internal sealed class WindowsFirewallPolicy : IWindowsFirewallPolicy
         return result;
     }
 
-    private sealed unsafe class NativeObject(nint pointer) : IDisposable
-    {
-        internal nint Pointer { get; private set; } = pointer;
-        internal nint Method(int slot) => (*(nint**)Pointer)[slot];
-
-        internal static NativeObject Create(Guid classId, Guid interfaceId)
-        {
-            Marshal.ThrowExceptionForHR(CoCreateInstance(in classId, 0, 1, in interfaceId, out var value));
-            return new(value);
-        }
-
-        internal static NativeObject Query(nint value, Guid interfaceId)
-        {
-            nint queried = 0;
-            var query = (delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(nint**)value)[0];
-            Marshal.ThrowExceptionForHR(query(value, &interfaceId, &queried));
-            return new(queried);
-        }
-
-        internal int GetInteger(int slot)
-        {
-            var value = 0;
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, int*, int>)Method(slot))(Pointer, &value));
-            return value;
-        }
-
-        internal int GetProfileInteger(int slot, int profile)
-        {
-            var value = 0;
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, int, int*, int>)Method(slot))(Pointer, profile, &value));
-            return value;
-        }
-
-        internal bool GetBoolean(int slot)
-        {
-            short value = 0;
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, short*, int>)Method(slot))(Pointer, &value));
-            return value != 0;
-        }
-
-        internal bool GetProfileBoolean(int slot, int profile)
-        {
-            short value = 0;
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, int, short*, int>)Method(slot))(Pointer, profile, &value));
-            return value != 0;
-        }
-
-        internal string GetString(int slot)
-        {
-            nint value = 0;
-            try
-            {
-                Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Method(slot))(Pointer, &value));
-                return value == 0 ? string.Empty : Marshal.PtrToStringBSTR(value);
-            }
-            finally
-            {
-                if (value != 0)
-                    Marshal.FreeBSTR(value);
-            }
-        }
-
-        internal NativeObject GetObject(int slot)
-        {
-            nint value = 0;
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Method(slot))(Pointer, &value));
-            return new(value);
-        }
-
-        internal void SetString(int slot, string value)
-        {
-            var bstr = Marshal.StringToBSTR(value);
-            try
-            {
-                Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int>)Method(slot))(Pointer, bstr));
-            }
-            finally { Marshal.FreeBSTR(bstr); }
-        }
-
-        internal void SetInteger(int slot, int value) =>
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, int, int>)Method(slot))(Pointer, value));
-
-        internal void SetBoolean(int slot, bool value) =>
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, short, int>)Method(slot))(Pointer, value ? (short)-1 : (short)0));
-
-        internal void Add(NativeObject rule) =>
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int>)Method(8))(Pointer, rule.Pointer));
-
-        internal void Remove(string name) => SetString(9, name);
-
-        public void Dispose()
-        {
-            if (Pointer == 0)
-                return;
-            ((delegate* unmanaged[Stdcall]<nint, uint>)Method(2))(Pointer);
-            Pointer = 0;
-        }
-    }
 
     [DllImport("ole32.dll", ExactSpelling = true)]
     private static extern int CoInitializeEx(nint reserved, uint concurrencyModel);
 
+
     [DllImport("ole32.dll", ExactSpelling = true)]
     private static extern void CoUninitialize();
 
-    [DllImport("ole32.dll", ExactSpelling = true)]
-    private static extern int CoCreateInstance(in Guid classId, nint outer, uint context, in Guid interfaceId, out nint value);
 
     [DllImport("oleaut32.dll", ExactSpelling = true)]
     private static extern int VariantClear(nint variant);

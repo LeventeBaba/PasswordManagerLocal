@@ -1,7 +1,6 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Security;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
 
@@ -55,7 +54,7 @@ internal sealed class EndpointLargeResultTransfer : IDisposable
     public int ChunkCount { get; }
     public int TotalLength => _payload?.Length ?? 0;
 
-    public EndpointLargeResultDescriptor CreateDescriptor() =>
+    public EndpointLargeResultDescriptorResponse CreateDescriptor() =>
         new()
         {
             TransferId = TransferId,
@@ -65,6 +64,7 @@ internal sealed class EndpointLargeResultTransfer : IDisposable
             ChunkSize = EndpointRpcLimits.MaximumLargeResultChunkBytes,
             ExpiresAtUtc = ExpiresAtUtc
         };
+
 
     public GetEndpointLargeResultChunkResponse ReadChunk(int chunkIndex)
     {
@@ -94,7 +94,9 @@ internal sealed class EndpointLargeResultTransfer : IDisposable
         };
     }
 
+
     public bool IsExpired(DateTimeOffset utcNow) => utcNow >= ExpiresAtUtc;
+
 
     public void Dispose()
     {

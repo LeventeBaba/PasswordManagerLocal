@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Utils;
 
@@ -29,6 +30,7 @@ public sealed class UserDataBlobCodecTests
         using var child = await UserDataBlobCodec.DecryptChildAsync(encrypted.General, root.GeneralUserDataKey, json.GeneralUserData, ct);
         Assert.AreEqual("Ada", child.FirstName);
     }
+
 
     [TestMethod]
     public async Task DecryptAndVerifyChildAsync_ClearsRejectedDataAndPropagatesVerificationFailure()

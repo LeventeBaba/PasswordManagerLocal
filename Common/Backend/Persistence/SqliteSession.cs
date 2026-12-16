@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 
@@ -17,7 +18,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
     private readonly IRevocationDeliveryActivity? _deliveryActivity;
     private readonly SynchronizationEvidenceMaintenanceState? _evidenceMaintenance;
     private readonly List<SqliteMutation> _pending = [];
-    private SessionTransaction? _active;
+    private SqliteSessionTransaction? _active;
     private SqliteTransaction? _readSnapshot;
     private bool _disposed;
 
@@ -45,6 +46,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         return command;
     }
 
+
     public async Task<T> ReadSnapshotAsync<T>(Func<Task<T>> read, CancellationToken ct)
     {
         await EnsureOpenAsync(ct);
@@ -64,8 +66,9 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
     }
 
+
     public void Stage<TRow>(
-        SqliteMutation.Operation operation,
+        SqliteMutationOperation operation,
         string sql,
         Guid? userId,
         BackendChangeSet? changes,
@@ -77,7 +80,8 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         _pending.Add(new SqliteMutation(rowType, operation, userId, changes, sql, parameters));
     }
 
-    public IEnumerable<(T Row, SqliteMutation.Operation Operation)> GetPendingRows<T>() where T : class
+
+    public IEnumerable<(T Row, SqliteMutationOperation Operation)> GetPendingRows<T>() where T : class
     {
         foreach (var mutation in _pending)
         {
@@ -86,8 +90,10 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
     }
 
-    public SqliteMutation.Operation? GetPendingOperation(object row) =>
+
+    public SqliteMutationOperation? GetPendingOperation(object row) =>
         _pending.Find(mutation => ReferenceEquals(mutation.Row, row))?.Kind;
+
 
     public void DiscardPendingRow(object row)
     {
@@ -98,6 +104,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         _pending[index].Dispose();
         _pending.RemoveAt(index);
     }
+
 
     public void StageRow(SqliteMutation mutation)
     {
@@ -114,8 +121,10 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
     }
 
+
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
         await BeginTransactionAsync(discardPendingOnRollback: true, ct);
+
 
     public async Task<int> FlushWritesAsync(CancellationToken ct = default)
     {
@@ -150,24 +159,26 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
             _evidenceMaintenance?.CapacityPressure();
             throw SqliteCapacityError.Wrap(exception);
         }
-        catch (PasswordManagerLocal.Common.Contracts.Errors.StorageCapacityExceededException)
+        catch (PasswordManagerLocal.Common.Core.Exceptions.StorageCapacityExceededException)
         {
             _evidenceMaintenance?.CapacityPressure();
             throw;
         }
         catch (SqliteException exception) when (IsBusy(exception))
         {
-            throw new StorageWriteException(StorageWriteException.FailureKind.Busy, innerException: exception);
+            throw new StorageWriteException(StorageWriteFailureKind.Busy, innerException: exception);
         }
 
         return count;
     }
+
 
     public void DiscardPendingWrites()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ClearPending();
     }
+
 
     public void Dispose()
     {
@@ -186,7 +197,8 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
     }
 
-    private async Task<SessionTransaction> BeginTransactionAsync(bool discardPendingOnRollback, CancellationToken ct)
+
+    private async Task<SqliteSessionTransaction> BeginTransactionAsync(bool discardPendingOnRollback, CancellationToken ct)
     {
         if (_active is not null || _readSnapshot is not null)
             throw new InvalidOperationException("A unit-of-work transaction is already active.");
@@ -197,7 +209,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
             await EnsureOpenAsync(ct);
             lease = AppDatabaseTransactionRegistry.Enter(AppDatabaseTransactionRegistry.GetDatabaseKey(_connection));
             var transaction = _connection.BeginTransaction(deferred: false);
-            _active = new SessionTransaction(this, transaction, lease, discardPendingOnRollback);
+            _active = new SqliteSessionTransaction(this, transaction, lease, discardPendingOnRollback);
             lease = null;
             return _active;
         }
@@ -208,13 +220,14 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
         catch (SqliteException exception) when (IsBusy(exception))
         {
-            throw new StorageWriteException(StorageWriteException.FailureKind.Busy, innerException: exception);
+            throw new StorageWriteException(StorageWriteFailureKind.Busy, innerException: exception);
         }
         finally
         {
             lease?.Dispose();
         }
     }
+
 
     private async Task FlushWithSavepointAsync(SqliteTransaction transaction, BackendChangeSet changes, CancellationToken ct)
     {
@@ -247,6 +260,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
     }
 
+
     private async Task FlushAsync(SqliteTransaction transaction, BackendChangeSet changes, CancellationToken ct)
     {
         await ValidateAccountWritesAsync(transaction, ct);
@@ -258,13 +272,14 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
     }
 
+
     private async Task ValidateAccountWritesAsync(SqliteTransaction transaction, CancellationToken ct)
     {
         HashSet<Guid> userIds = [];
         HashSet<Guid> stagedBarriers = [];
         foreach (var mutation in _pending)
         {
-            if (mutation.Kind == SqliteMutation.Operation.Delete ||
+            if (mutation.Kind == SqliteMutationOperation.Delete ||
                 mutation.UserId is not Guid userId || userId == Guid.Empty)
                 continue;
 
@@ -292,6 +307,7 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         }
     }
 
+
     private async Task EnsureOpenAsync(CancellationToken ct)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -303,7 +319,8 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         ct.ThrowIfCancellationRequested();
     }
 
-    private void AcceptPending(SessionTransaction? transaction)
+
+    private void AcceptPending(SqliteSessionTransaction? transaction)
     {
         foreach (var mutation in _pending)
         {
@@ -316,14 +333,16 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         ClearPending();
     }
 
-    private static void RequireAccountId(Type rowType, SqliteMutation.Operation operation, Guid? userId)
+
+    private static void RequireAccountId(Type rowType, SqliteMutationOperation operation, Guid? userId)
     {
-        if (operation != SqliteMutation.Operation.Delete && userId is null &&
+        if (operation != SqliteMutationOperation.Delete && userId is null &&
             (rowType == typeof(User) || rowType == typeof(UserLoginIdentityState) || rowType == typeof(DeletedUserBarrier)))
         {
             throw new ArgumentNullException(nameof(userId), "This row write requires its account identity.");
         }
     }
+
 
     private void ClearPending()
     {
@@ -332,96 +351,19 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
         _pending.Clear();
     }
 
-    private static bool IsBusy(SqliteException exception) => exception.SqliteErrorCode is 5 or 6;
 
-    private sealed class SessionTransaction(
-        SqliteSession owner,
-        SqliteTransaction transaction,
-        IDisposable registryLease,
-        bool discardPendingOnRollback) : IUnitOfWorkTransaction, IDisposable
-    {
-        private readonly List<Action<bool>> _rollbackActions = [];
-        private bool _completed;
+    internal void ReportTransactionCapacityPressure() => _evidenceMaintenance?.CapacityPressure();
 
-        public SqliteTransaction Native => transaction;
-        public BackendChangeSet Changes { get; } = new();
 
-        public void RegisterRollback(Action<bool> settle) => _rollbackActions.Add(settle);
+    internal void DetachTransaction() => _active = null;
 
-        public async Task CommitAsync(CancellationToken ct = default)
-        {
-            if (_completed)
-                throw new InvalidOperationException("The unit-of-work transaction has already completed.");
-            ct.ThrowIfCancellationRequested();
-            try
-            {
-                await transaction.CommitAsync(ct);
-            }
-            catch (SqliteException exception) when (SqliteCapacityError.IsCapacityFailure(exception))
-            {
-                owner._evidenceMaintenance?.CapacityPressure();
-                throw SqliteCapacityError.Wrap(exception);
-            }
-            catch (SqliteException exception) when (IsBusy(exception))
-            {
-                // A busy COMMIT can be retried or rolled back by the caller.
-                throw new StorageWriteException(StorageWriteException.FailureKind.Busy, innerException: exception);
-            }
 
-            Complete(committed: true);
-        }
+    internal void DiscardPendingChanges() => ClearPending();
 
-        public async Task RollbackAsync(CancellationToken ct = default)
-        {
-            if (_completed)
-                return;
 
-            ct.ThrowIfCancellationRequested();
-            await transaction.RollbackAsync(ct);
-            Complete(committed: false);
-        }
+    internal void PublishTransactionChanges(BackendChangeSet changes) =>
+        changes.Publish(_publisher, _deliveryActivity, _evidenceMaintenance);
 
-        public ValueTask DisposeAsync()
-        {
-            Dispose();
-            return ValueTask.CompletedTask;
-        }
 
-        public void Dispose()
-        {
-            if (!_completed)
-                Complete(committed: false);
-        }
-
-        private void Complete(bool committed)
-        {
-            _completed = true;
-            try
-            {
-                // Disposing a live provider transaction rolls back any uncommitted work.
-                transaction.Dispose();
-            }
-            catch
-            {
-                // A failed rollback leaves the connection unsuitable for more use.
-                owner.Dispose();
-                throw;
-            }
-            finally
-            {
-                owner._active = null;
-                registryLease.Dispose();
-                if (!committed)
-                {
-                    for (var index = _rollbackActions.Count - 1; index >= 0; index--)
-                        _rollbackActions[index](false);
-                    if (discardPendingOnRollback)
-                        owner.ClearPending();
-                }
-                _rollbackActions.Clear();
-                if (committed)
-                    Changes.Publish(owner._publisher, owner._deliveryActivity, owner._evidenceMaintenance);
-            }
-        }
-    }
+    internal static bool IsBusy(SqliteException exception) => exception.SqliteErrorCode is 5 or 6;
 }

@@ -1,5 +1,4 @@
 using Android.Content;
-using PasswordManagerLocal.Android.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Configuration;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Hosting;

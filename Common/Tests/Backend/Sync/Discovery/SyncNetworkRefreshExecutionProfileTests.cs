@@ -1,7 +1,10 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using System.Net;
 using PasswordManagerLocal.Common.Backend.Constants;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 
@@ -28,6 +31,7 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
         Assert.IsFalse(service.HasPendingRefresh);
     }
 
+
     [TestMethod]
     public async Task BackgroundPollingWait_InteractiveProfileChangeWakesImmediately()
     {
@@ -44,6 +48,7 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
         await service.StopAsync(CancellationToken.None);
     }
 
+
     [TestMethod]
     public async Task OperatingSystemNetworkEvent_SchedulesRefreshWithoutWaitingForPollingInterval()
     {
@@ -57,6 +62,7 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
         Assert.IsTrue(service.HasPendingRefresh);
         await service.StopAsync(CancellationToken.None);
     }
+
 
     [TestMethod]
     public async Task DuplicateNetworkEvent_WithUnchangedSignature_DoesNotRestartNetworking()
@@ -85,6 +91,7 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
             await service.StopAsync(CancellationToken.None);
         }
     }
+
 
     [TestMethod]
     [DoNotParallelize]
@@ -118,6 +125,7 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
         Assert.IsFalse(service.RequiresProcessRestart);
     }
 
+
     [TestMethod]
     public async Task Stop_CancelsPollingWaitAndProfileChangeDoesNotRestartIt()
     {
@@ -133,6 +141,7 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
         Assert.IsFalse(service.HasPendingRefresh);
     }
 
+
     private static FakeBackendExecutionProfileProvider CreateProfiles(TimeSpan interval, bool isInteractive)
     {
         var provider = new FakeBackendExecutionProfileProvider();
@@ -140,8 +149,10 @@ public sealed class SyncNetworkRefreshExecutionProfileTests
         return provider;
     }
 
+
     private static BackendExecutionProfile CreateProfile(TimeSpan interval) =>
         new(interval, interval, TimeSpan.FromSeconds(35));
+
 
     private static async Task WaitForAsync(Func<bool> condition, TimeSpan? timeout = null)
     {

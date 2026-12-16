@@ -6,7 +6,11 @@ namespace PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 public interface IUserAccountDeletionStore
 {
     Task DeleteDependentStateAsync(Guid userId, CancellationToken ct);
+
+
     // Device disconnection retains fork and fault evidence and revision knowledge.
     Task DeleteLocalProfileStateAsync(Guid userId, CancellationToken ct);
+
+
     void StageUserDelete(User user);
 }

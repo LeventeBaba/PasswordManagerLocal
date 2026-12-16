@@ -1,5 +1,6 @@
 using Avalonia.Platform;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Common.Frontend.Localization;
 

@@ -1,4 +1,3 @@
-using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
 using System.Security.Cryptography;
@@ -37,6 +36,7 @@ public sealed class GeneralUserData : IntegrityCheckableBase, IDisposable
         _disposed = true;
         GC.SuppressFinalize(this);
     }
+
 
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>

@@ -3,27 +3,28 @@ using PasswordManagerLocal.Windows.Agent.Background;
 using PasswordManagerLocal.Windows.Agent.Lifecycle;
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Windows.Agent.Native;
-using PasswordManagerLocal.Windows.Agent.Notifications;
 using PasswordManagerLocal.Windows.Agent.Preferences;
 using PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Preferences;
 using PasswordManagerLocal.Windows.Agent.DatabaseReset;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Hosting;
-using PasswordManagerLocal.Windows.Agent.Status;
+using PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 using PasswordManagerLocal.Windows.Agent.Tray;
 using PasswordManagerLocal.Windows.Agent.Ui;
-using PasswordManagerLocal.Windows.Ipc.Authorization;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Ipc.Transport;
-using PasswordManagerLocal.Windows.Ipc.Validation;
+using PasswordManagerLocal.Windows.IPC.Authorization;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Coordination;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.IPC.Transport;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Windows.Agent;
 
@@ -31,6 +32,7 @@ internal sealed class Program
 {
     [STAThread]
     public static int Main(string[] args) => Run(args, unifiedExecutable: false);
+
 
     internal static int Run(string[] args, bool unifiedExecutable)
     {
@@ -427,6 +429,7 @@ internal sealed class Program
 
         return (int)exitCode;
     }
+
 
     private static void TryShowStartupFailure(
         IAgentLocalizer? localizer,

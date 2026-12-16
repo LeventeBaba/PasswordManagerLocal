@@ -3,9 +3,12 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -41,6 +44,7 @@ public sealed class UserDataWriterServiceTests
         MSTestAssert.IsFalse(originalRoot.AsSpan().SequenceEqual(persisted.EncryptedPayload));
         MSTestAssert.IsFalse(originalPasswords.AsSpan().SequenceEqual(persisted.EncryptedUserPasswordsDataPayload));
     }
+
 
     [TestMethod]
     public async Task UpdateUserDataBundle_ChangedPasswordWithoutUpdatedChildHash_Throws()

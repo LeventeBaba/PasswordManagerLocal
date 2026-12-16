@@ -3,7 +3,6 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Backend.Abstractions.State;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Internal.Devices;
 using PasswordManagerLocal.Common.Backend.Models;
@@ -18,6 +17,10 @@ using System.Security.Cryptography;
 using static PasswordManagerLocal.Common.Backend.Constants.SyncConstants;
 
 using PasswordManagerLocal.Common.Backend.Diagnostics;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 
@@ -152,15 +155,22 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
         catch { _passiveOwner = false; throw; }
     }
 
+
     internal async Task StopPassiveAsync(CancellationToken ct = default)
     {
         _passiveOwner = false;
         await StopAsync(ct);
     }
 
+
     public Task StopAsync(CancellationToken ct = default) => StopCoreAsync(ct, force: false);
+
+
     internal Task StopForNetworkRefreshAsync(CancellationToken ct) => StopCoreAsync(ct, force: true);
+
+
     internal Task RestorePassiveAsync(CancellationToken ct) => _passiveOwner ? StartAsync(ct) : Task.CompletedTask;
+
 
     private async Task StopCoreAsync(CancellationToken ct, bool force)
     {
@@ -386,6 +396,7 @@ internal sealed class LocalDiscoveryHostedService : ISyncControlledHostedService
         _syncQueryLoopTask = null;
         cancellation.Dispose();
     }
+
 
     private async Task SyncQueryLoopAsync(CancellationToken ct)
     {

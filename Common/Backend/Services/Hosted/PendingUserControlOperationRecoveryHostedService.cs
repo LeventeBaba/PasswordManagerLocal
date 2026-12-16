@@ -4,6 +4,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Utils;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 
@@ -17,6 +19,9 @@ public sealed class PendingUserControlOperationRecoveryHostedService : IBackendH
 
     public PendingUserControlOperationRecoveryHostedService(IServiceScopeFactory scopeFactory) =>
         _scopeFactory = scopeFactory;
+
+
+
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -62,6 +67,7 @@ public sealed class PendingUserControlOperationRecoveryHostedService : IBackendH
             }
         }
     }
+
 
     public Task StopAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 }

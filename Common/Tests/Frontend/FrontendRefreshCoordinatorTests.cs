@@ -1,8 +1,9 @@
 using System.Collections.Concurrent;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Notifications;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Refresh;
+using PasswordManagerLocal.Common.Frontend.Services.Refresh;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend;
 
@@ -14,7 +15,7 @@ public sealed class FrontendRefreshCoordinatorTests
     [TestMethod]
     public async Task StartWithoutReconciliationMarkerDoesNotScheduleStatusReads()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -31,10 +32,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(0, delay.ScheduledCount);
     }
 
+
     [TestMethod]
     public async Task BurstMergesScopesAndUsesOneCachedDeviceRead()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -61,10 +63,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(1, endpoints.MaximumConcurrentCalls);
     }
 
+
     [TestMethod]
     public async Task SequenceGapRequestsFullAuthoritativeReconciliation()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -93,10 +96,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(1, target.RevalidationCount);
     }
 
+
     [TestMethod]
     public async Task StartMarkerReconnectMarkerAndResumeRequestFullReconciliation()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -127,10 +131,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(3, target.RevalidationCount);
     }
 
+
     [TestMethod]
     public async Task HiddenPageBecomesDirtyAndRefreshesWhenShown()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -160,10 +165,11 @@ public sealed class FrontendRefreshCoordinatorTests
             endpoints.Calls[0].Scopes & (FrontendChangeScope.Devices | FrontendChangeScope.DevicePresence));
     }
 
+
     [TestMethod]
     public async Task NavigationCancelsInFlightPageAndKeepsItDirty()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -203,10 +209,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.IsFalse(coordinator.IsDirty(FrontendRefreshPage.UserProfile));
     }
 
+
     [TestMethod]
     public async Task ForeignUserHintDoesNotRefreshCurrentProfile()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var currentUser = Guid.Parse("22222222-2222-2222-2222-222222222222");
@@ -234,10 +241,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(FrontendRefreshPage.UserProfile, endpoints.Calls[0].Page);
     }
 
+
     [TestMethod]
     public async Task UnsafeEditorKeepsPageDirtyUntilItIsSafe()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -267,10 +275,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.IsFalse(coordinator.IsDirty(FrontendRefreshPage.Passwords));
     }
 
+
     [TestMethod]
     public async Task FailedQueryLeavesDirtyStateAndLaterRetryCanClearIt()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient { Result = false };
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -296,10 +305,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.IsFalse(coordinator.IsDirty(FrontendRefreshPage.UserProfile));
     }
 
+
     [TestMethod]
     public async Task FailedSessionRevalidationDoesNotBlockIndependentPages()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -320,10 +330,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.IsTrue(coordinator.IsDirty(FrontendRefreshPage.AuthenticationSessions));
     }
 
+
     [TestMethod]
     public async Task NewEventDuringRefreshSchedulesOnePendingRerun()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -368,10 +379,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(1, endpoints.MaximumConcurrentCalls);
     }
 
+
     [TestMethod]
     public async Task RuntimeChangeCancelsOldGenerationAndRefreshesAllVisiblePages()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -442,10 +454,11 @@ public sealed class FrontendRefreshCoordinatorTests
             endpoints.Calls.Skip(1).Select(call => call.Page).Distinct().Count());
     }
 
+
     [TestMethod]
     public async Task AuthenticationGenerationChangeDiscardsInFlightResult()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -479,10 +492,11 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.IsFalse(coordinator.IsDirty(FrontendRefreshPage.Passwords));
     }
 
+
     [TestMethod]
     public async Task DisposalAfterDebounceCompletionDoesNotLeaveCompletedWorkInIdleWait()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new CompletingAfterCancellationDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -514,10 +528,11 @@ public sealed class FrontendRefreshCoordinatorTests
         }
     }
 
+
     [TestMethod]
     public async Task DisposalCancelsQueuedAndInFlightDelivery()
     {
-        var source = new FakeChangeHintSource();
+        var source = new FakeChangeHintSource(RuntimeId);
         var delay = new FakeRefreshDelay();
         var endpoints = new FakeFrontendRefreshEndpointClient();
         var target = new FakeFrontendRefreshTarget(endpoints)
@@ -536,7 +551,7 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(0, endpoints.Calls.Count);
         Assert.IsTrue(coordinator.IsDisposed);
 
-        var activeSource = new FakeChangeHintSource();
+        var activeSource = new FakeChangeHintSource(RuntimeId);
         var activeDelay = new FakeRefreshDelay();
         var activeEndpoints = new FakeFrontendRefreshEndpointClient();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -561,236 +576,10 @@ public sealed class FrontendRefreshCoordinatorTests
         Assert.AreEqual(0, activeEndpoints.CommittedCount);
     }
 
+
     private static FrontendRefreshCoordinator CreateCoordinator(
         FakeChangeHintSource source,
         FakeFrontendRefreshTarget target,
         FakeRefreshDelay delay) =>
         new(source, target, target.Dispatcher, delay, TimeSpan.FromMilliseconds(200));
-
-    private sealed class FakeChangeHintSource : IFrontendChangeHintSource
-    {
-        public event Action<FrontendChangeStreamDelivery>? ChangeHintReceived;
-
-        public void Publish(long sequence, FrontendChangeScope scope, Guid? userId = null) =>
-            ChangeHintReceived?.Invoke(new FrontendChangeStreamDelivery(
-                RuntimeId,
-                sequence,
-                new FrontendChangeNotification(RuntimeId, sequence, scope, userId, DateTimeOffset.UnixEpoch),
-                RequiresAuthoritativeRefresh: false));
-
-        public void PublishMarker(long sequence, Guid runtimeId) =>
-            ChangeHintReceived?.Invoke(new FrontendChangeStreamDelivery(
-                runtimeId,
-                sequence,
-                Notification: null,
-                RequiresAuthoritativeRefresh: true));
-    }
-
-    private sealed class FakeRefreshDispatcher : IFrontendRefreshDispatcher
-    {
-        public int DispatchCount { get; private set; }
-
-        public Task<T> InvokeAsync<T>(Func<Task<T>> operation, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            DispatchCount++;
-            return operation();
-        }
-    }
-
-    private sealed class CompletingAfterCancellationDelay : IFrontendRefreshDelay
-    {
-        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource Complete { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public Task DelayAsync(TimeSpan delay, CancellationToken cancellationToken)
-        {
-            Entered.TrySetResult();
-            return Complete.Task;
-        }
-    }
-
-    private sealed class FakeRefreshDelay : IFrontendRefreshDelay
-    {
-        private readonly object _gate = new();
-        private readonly List<TaskCompletionSource> _pending = [];
-        private readonly SemaphoreSlim _scheduled = new(0);
-        private int _scheduledCount;
-
-        public int ScheduledCount
-        {
-            get { lock (_gate) return _scheduledCount; }
-        }
-
-        public Task DelayAsync(TimeSpan delay, CancellationToken cancellationToken)
-        {
-            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            lock (_gate)
-            {
-                _pending.Add(completion);
-                _scheduledCount++;
-            }
-            _scheduled.Release();
-            return completion.Task.WaitAsync(cancellationToken);
-        }
-
-        public async Task WaitForScheduledCountAsync(int count)
-        {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            while (true)
-            {
-                lock (_gate)
-                {
-                    if (_scheduledCount >= count)
-                        return;
-                }
-                await _scheduled.WaitAsync(timeout.Token);
-            }
-        }
-
-        public void AdvanceAll()
-        {
-            TaskCompletionSource[] pending;
-            lock (_gate)
-            {
-                pending = _pending.ToArray();
-                _pending.Clear();
-            }
-            foreach (var completion in pending)
-                completion.TrySetResult();
-        }
-    }
-
-    private sealed class FakeFrontendRefreshTarget(FakeFrontendRefreshEndpointClient endpoints)
-        : IFrontendRefreshTarget
-    {
-        public FakeRefreshDispatcher Dispatcher { get; } = new();
-        public bool IsActive { get; set; } = true;
-        public Guid CurrentAuthenticationToken { get; set; }
-        public Guid? CurrentUserId { get; set; }
-        public IReadOnlyCollection<FrontendRefreshPage> VisiblePages { get; set; } = [];
-        public bool CanRefresh { get; set; } = true;
-        public bool FailRevalidation { get; set; }
-        public string UnsavedText { get; set; } = string.Empty;
-        public int RevalidationCount { get; private set; }
-
-        public IReadOnlyCollection<FrontendRefreshPage> GetVisiblePages() => VisiblePages;
-
-        public bool CanRefreshPage(FrontendRefreshPage page) => CanRefresh;
-
-        public async Task<bool> RefreshPageAsync(
-            FrontendRefreshPage page,
-            FrontendChangeScope scopes,
-            Func<bool> isCurrent,
-            CancellationToken cancellationToken)
-        {
-            if (!isCurrent())
-                return false;
-            var result = await endpoints.RefreshAsync(page, scopes, cancellationToken);
-            return result && isCurrent();
-        }
-
-        public Task<bool> RevalidateCurrentSessionAsync(
-            Func<bool> isCurrent,
-            CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            RevalidationCount++;
-            if (FailRevalidation)
-                return Task.FromException<bool>(new InvalidOperationException("session status failed"));
-            return Task.FromResult(isCurrent());
-        }
-    }
-
-    private sealed class FakeFrontendRefreshEndpointClient
-    {
-        private readonly ConcurrentQueue<EndpointCall> _calls = new();
-        private readonly SemaphoreSlim _callSignal = new(0);
-        private readonly SemaphoreSlim _completionSignal = new(0);
-        private int _activeCalls;
-        private int _maximumConcurrentCalls;
-        private int _committedCount;
-        private int _completedCount;
-
-        public IReadOnlyList<EndpointCall> Calls => _calls.ToArray();
-        public bool Result { get; set; } = true;
-        public int MaximumConcurrentCalls => Volatile.Read(ref _maximumConcurrentCalls);
-        public int CommittedCount => Volatile.Read(ref _committedCount);
-        public int CompletedCount => Volatile.Read(ref _completedCount);
-        public Func<EndpointCall, CancellationToken, Task>? BeforeResult { get; set; }
-
-        public async Task<bool> RefreshAsync(
-            FrontendRefreshPage page,
-            FrontendChangeScope scopes,
-            CancellationToken cancellationToken)
-        {
-            var index = _calls.Count + 1;
-            var call = new EndpointCall(index, page, scopes);
-            _calls.Enqueue(call);
-            _callSignal.Release();
-            var active = Interlocked.Increment(ref _activeCalls);
-            UpdateMaximum(active);
-            try
-            {
-                if (BeforeResult is { } beforeResult)
-                    await beforeResult(call, cancellationToken);
-                cancellationToken.ThrowIfCancellationRequested();
-                if (Result)
-                    Interlocked.Increment(ref _committedCount);
-                return Result;
-            }
-            finally
-            {
-                Interlocked.Decrement(ref _activeCalls);
-                Interlocked.Increment(ref _completedCount);
-                _completionSignal.Release();
-            }
-        }
-
-        public async Task WaitForCallCountAsync(int count)
-        {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            try
-            {
-                while (_calls.Count < count)
-                    await _callSignal.WaitAsync(timeout.Token);
-            }
-            catch (OperationCanceledException) when (timeout.IsCancellationRequested)
-            {
-                throw new AssertFailedException(
-                    $"Timed out waiting for {count} endpoint calls. " +
-                    $"Observed={_calls.Count}, completed={CompletedCount}, " +
-                    $"calls=[{string.Join(", ", _calls.Select(call => $"{call.Index}:{call.Page}:{call.Scopes}"))}].");
-            }
-        }
-
-        public async Task WaitForCompletedCallCountAsync(int count)
-        {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            try
-            {
-                while (CompletedCount < count)
-                    await _completionSignal.WaitAsync(timeout.Token);
-            }
-            catch (OperationCanceledException) when (timeout.IsCancellationRequested)
-            {
-                throw new AssertFailedException(
-                    $"Timed out waiting for {count} completed endpoint calls. " +
-                    $"Started={_calls.Count}, completed={CompletedCount}, " +
-                    $"calls=[{string.Join(", ", _calls.Select(call => $"{call.Index}:{call.Page}:{call.Scopes}"))}].");
-            }
-        }
-
-        private void UpdateMaximum(int active)
-        {
-            while (active > Volatile.Read(ref _maximumConcurrentCalls))
-            {
-                var current = Volatile.Read(ref _maximumConcurrentCalls);
-                if (active <= current || Interlocked.CompareExchange(ref _maximumConcurrentCalls, active, current) == current)
-                    return;
-            }
-        }
-    }
-
-    private sealed record EndpointCall(int Index, FrontendRefreshPage Page, FrontendChangeScope Scopes);
 }

@@ -1,10 +1,9 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Validation;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Dispatching;
+namespace PasswordManagerLocal.Windows.IPC.Server.Dispatching;
 
 public sealed class IpcRequestContext
 {
@@ -37,6 +36,7 @@ public sealed class IpcRequestContext
             throw new IpcPayloadException("The IPC request must not contain a payload.");
     }
 
+
     public T GetRequiredPayload<T>(JsonTypeInfo<T> typeInfo)
     {
         if (Request.Payload is null)
@@ -46,6 +46,7 @@ public sealed class IpcRequestContext
         _contractValidator.ValidateForTransport(result);
         return result;
     }
+
 
     public T? GetOptionalPayload<T>(JsonTypeInfo<T> typeInfo)
     {
@@ -57,12 +58,14 @@ public sealed class IpcRequestContext
         return result;
     }
 
+
     public IpcResponseEnvelope Success<T>(T result, JsonTypeInfo<T> typeInfo)
     {
         var response = IpcResponseEnvelope.Success(_serializer.Serialize(result, typeInfo));
         _contractValidator.Validate(response, CorrelationId);
         return response;
     }
+
 
     public IpcResponseEnvelope Success() =>
         IpcResponseEnvelope.Success();

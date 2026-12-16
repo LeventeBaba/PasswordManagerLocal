@@ -1,22 +1,31 @@
 using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Configuration;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Enrollment;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 using System.Text;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
@@ -105,7 +114,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         }));
         services.Replace(ServiceDescriptor.Singleton<ISyncRuntimeService>(provider =>
             new EnrollmentAwareFakeSyncRuntimeService(
-                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.State.IEnrollmentRuntimeState>())));
+                provider.GetRequiredService<PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment.IEnrollmentRuntimeState>())));
         services.Replace(ServiceDescriptor.Singleton<ILocalDiscoveryTransport>(discoveryTransport ?? new FakeLocalDiscoveryTransport()));
         services.AddSingleton<PeerPenaltyRecorder>();
         services.AddScoped<DeviceSecurityService>();
@@ -143,8 +152,10 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         }
     }
 
+
     public void ConnectTo(ProductionSyncTestHost remote) =>
         Transport.ConnectTo(remote.ProtocolHandler, remote.Identity);
+
 
     public async Task EnterBackgroundOnlyAsync(CancellationToken ct = default)
     {
@@ -163,6 +174,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
                 TimeSpan.FromSeconds(125)),
             isInteractive: false);
     }
+
 
     public async Task<Device> CacheEndpointForAsync(
         ProductionSyncTestHost remote,
@@ -186,11 +198,14 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         return device;
     }
 
+
     public Task<DevicePresenceProbeResult> ProbeAsync(Device remoteDevice, bool force = true, CancellationToken ct = default) =>
         PresenceProbe.ProbeAsync(remoteDevice, force, ct);
 
+
     public bool IsOnline(ProductionSyncTestHost remote) =>
-        _services.GetRequiredService<DeviceOnlineStatusEvaluator>().IsOnline(remote.Identity.FingerprintHex);
+        _services.GetRequiredService<DeviceOnlineStatusEvaluationService>().IsOnline(remote.Identity.FingerprintHex);
+
 
     public RegistrationRequest CreateRegistrationRequest(string username) =>
         new()
@@ -203,6 +218,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             RememberMe = false
         };
 
+
     public LoginRequest CreateLoginRequest(string username) =>
         new()
         {
@@ -210,6 +226,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             Password = CreatePassword(),
             RememberMe = false
         };
+
 
     public async Task EnableSyncAsync(Guid token, CancellationToken ct = default)
     {
@@ -222,6 +239,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             await Identity.SetSyncOnAsync(true, ct);
     }
 
+
     public async Task ActivateImportedSynchronizationAsync(CancellationToken ct = default)
     {
         // Enrollment imports the local user-device link as synchronization-enabled. The production
@@ -230,6 +248,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         if (!Identity.IsSyncOn)
             await Identity.SetSyncOnAsync(true, ct);
     }
+
 
     public async Task<UserCanonicalCheckpoint?> GetOnlyCanonicalCheckpointAsync(CancellationToken ct = default)
     {
@@ -243,6 +262,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             .GetAsync(userIds[0], ct);
     }
 
+
     public async Task<UserLoginIdentityState> GetOnlyLoginIdentityAsync(CancellationToken ct = default)
     {
         using var scope = _services.CreateScope();
@@ -253,6 +273,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             throw new InvalidOperationException("The regular-sync test host must contain exactly one login projection.");
         return identities[0];
     }
+
 
     public async Task<bool> StartSyncToAsync(
         ProductionSyncTestHost remote,
@@ -291,8 +312,10 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         }
     }
 
+
     public Task WaitForSyncIdleAsync(Guid remoteDeviceId, CancellationToken ct = default) =>
         SyncTasks.WaitForIdleAsync(remoteDeviceId, ct);
+
 
     public async Task<bool> HasPendingForAsync(Guid remoteDeviceId, CancellationToken ct = default)
     {
@@ -301,6 +324,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             .GetRequiredService<ISyncQueueRepository>()
             .HasPendingForDeviceAsync(remoteDeviceId, ct);
     }
+
 
     public async Task PublishCurrentUserSnapshotAsync(CancellationToken ct = default)
     {
@@ -317,6 +341,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             .GetOrCreateAsync(user, ct);
     }
 
+
     public async Task<int> DeletePendingForAsync(Guid remoteDeviceId, CancellationToken ct = default)
     {
         using var scope = _services.CreateScope();
@@ -329,6 +354,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         return pending.Count;
     }
 
+
     public async Task<ProductionSyncTestHost> RestartAsync()
     {
         _preserveDirectory = true;
@@ -336,6 +362,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         await DisposeAsync();
         return await CreateAsync(deviceType: deviceType, existingDirectory: _rootDirectory);
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -392,6 +419,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
         }
     }
 
+
     private async Task<bool> TryRunCleanupAsync(
         string step,
         Func<CancellationToken, Task> cleanup)
@@ -432,6 +460,7 @@ public sealed class ProductionSyncTestHost : IAsyncDisposable
             return false;
         }
     }
+
 
     private static byte[] CreatePassword() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

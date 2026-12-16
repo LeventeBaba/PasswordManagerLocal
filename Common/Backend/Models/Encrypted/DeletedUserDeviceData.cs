@@ -28,6 +28,7 @@ public sealed class DeletedUserDeviceData : IntegrityCheckableBase, IDisposable
         GC.SuppressFinalize(this);
     }
 
+
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>
         {

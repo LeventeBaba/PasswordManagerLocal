@@ -1,16 +1,22 @@
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal sealed class RevocationDeliveryNode : IAsyncDisposable
 {
     private readonly bool _owns;
-    private readonly UserLifecycleCoordinator _lifecycle = new();
+    private readonly UserLifecycleCoordinatorService _lifecycle = new();
     public SqliteRepositoryTestDatabase Db { get; }
     public FakeDeviceIdentityService Identity { get; }
     public RevocationReceiptService Receipts { get; }
@@ -26,12 +32,18 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         Inbox = new(Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices, Db.UserSyncSnapshots,
             _lifecycle, new FakeInteractiveSessionStateService(new FakeAuthService()), Db.UnitOfWork, membership,
             Db.UserMembershipAuthorizations, identity, new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
-            new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Repositories.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
+            new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Persistence.AccountStorage.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
             revocationReceipts: Receipts);
         Writer = new(Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices,
             Db.UserMembershipAuthorizations, membership, identity, _lifecycle, Db.UnitOfWork, revocationReceipts: Receipts);
     }
+
+
+
+
     public static RevocationDeliveryNode Wrap(RevocationReceiptScenario scenario) => new(scenario.Db, scenario.Peers[1], false);
+
+
     public static async Task<RevocationDeliveryNode> CreateAsync(RevocationReceiptScenario scenario, int index)
     {
         var db = await SqliteRepositoryTestDatabase.CreateAsync();
@@ -51,17 +63,23 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         await db.UnitOfWork.FlushWritesAsync();
         return new(db, scenario.Peers[index], true);
     }
+
+
     public Task<UserControlOperationReceiptResult> ApplyAsync(UserControlOperationEnvelope operation) => Inbox.StoreAndApplyAsync(operation, Guid.NewGuid());
+
+
     public async Task<UserControlOperationEnvelope> CreateDeletionAsync(User user)
     {
         await using var transaction = await Db.UnitOfWork.BeginTransactionAsync();
         var operation = await Writer.CreateAppliedAccountDeletionUnderLifecycleAsync(user);
         var payload = UserControlOperationEnvelopeUtil.DeserializeAccountDeletionPayload(operation.OperationPayload);
         await Db.DeletedUserBarriers.AddAsync(DeletedUserBarrierUtil.Create(operation, payload, DateTimeOffset.UtcNow));
-        await new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Repositories.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users)
+        await new UserAccountDeletionCleanupService(new PasswordManagerLocal.Common.Backend.Persistence.AccountStorage.UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users)
             .DeleteCanonicalAndPendingStateAsync(user.UId);
         await Receipts.StageAppliedAsync(operation); await Db.UnitOfWork.FlushWritesAsync(); await transaction.CommitAsync();
         return operation;
     }
+
+
     public async ValueTask DisposeAsync() { if (_owns) await Db.DisposeAsync(); }
 }

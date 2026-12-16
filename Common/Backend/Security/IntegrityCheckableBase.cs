@@ -1,6 +1,7 @@
 ﻿using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Security;
 
@@ -9,6 +10,7 @@ public abstract class IntegrityCheckableBase : IIntegrityCheckable
     public byte[] IntegrityHash { get; set; } = [];
 
     public abstract byte[] CalculateIntegrityHash();
+
 
     public virtual bool IsIntegrityValid()
     {
@@ -20,6 +22,7 @@ public abstract class IntegrityCheckableBase : IIntegrityCheckable
                Hashing.Verify(IntegrityHash, calculatedHash);
     }
 
+
     public virtual void GenerateIntegrityHash()
     {
         var calculatedHash = CalculateIntegrityHash();
@@ -28,6 +31,7 @@ public abstract class IntegrityCheckableBase : IIntegrityCheckable
 
         IntegrityHash = calculatedHash;
     }
+
 
     public virtual void VerifyIntegrity()
     {

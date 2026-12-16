@@ -1,7 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Background;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Coordination;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 
@@ -57,6 +58,9 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(uiPresencePollInterval));
     }
 
+
+
+
     public void Start()
     {
         ThrowIfDisposed();
@@ -71,6 +75,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
                 : TimeSpan.Zero);
         }
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -103,6 +108,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
+
     private void HandleRegistrationChanged(
         object? sender,
         UiConnectionRegistrationChangedEventArgs args)
@@ -118,6 +124,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
 
         ScheduleEvaluation(_uiDisconnectGracePeriod);
     }
+
 
     private void ScheduleEvaluation(TimeSpan delay)
     {
@@ -135,11 +142,13 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
         }
     }
 
+
     private void CancelEvaluation()
     {
         lock (_gate)
             _evaluationSource?.Cancel();
     }
+
 
     private async Task EvaluateAsync(TimeSpan delay, CancellationToken cancellationToken)
     {
@@ -182,6 +191,7 @@ public sealed class WindowsAgentProcessLifetimeCoordinator : IAsyncDisposable
             }
         }
     }
+
 
     private void ThrowIfDisposed()
     {

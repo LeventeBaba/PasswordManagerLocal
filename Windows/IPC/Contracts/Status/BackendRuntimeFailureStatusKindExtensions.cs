@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Status;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Status;
 
 public static class BackendRuntimeFailureStatusKindExtensions
 {
@@ -7,6 +7,7 @@ public static class BackendRuntimeFailureStatusKindExtensions
             BackendRuntimeFailureStatusKind.PlatformKeyUnavailable or
             BackendRuntimeFailureStatusKind.StorageUnavailable or
             BackendRuntimeFailureStatusKind.StartupFailure;
+
 
     public static bool RequiresDatabaseReset(this BackendRuntimeFailureStatusKind kind) => kind is
         BackendRuntimeFailureStatusKind.DatabaseCompatibility or

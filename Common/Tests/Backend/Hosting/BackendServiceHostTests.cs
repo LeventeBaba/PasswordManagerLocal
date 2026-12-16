@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Hosting;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
 
@@ -28,6 +28,7 @@ public sealed class BackendServiceHostTests
             new[] { "start:first", "start:second", "stop:second", "stop:first" },
             calls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+
 namespace PasswordManagerLocal.Common.Backend.Exceptions;
 
 public class MutationPartiallyCommittedException : Exception, IPartiallyCommittedOperation

@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Backend.Hosting;
 
@@ -66,6 +67,7 @@ internal sealed class BackendExecutionProfileProvider :
     void IBackendExecutionProfileProviderLifecycle.InitializeCurrent() =>
         Refresh(publishChange: false);
 
+
     void IBackendExecutionProfileProviderLifecycle.OpenEnrollmentAdmission()
     {
         lock (_stateLock)
@@ -78,11 +80,13 @@ internal sealed class BackendExecutionProfileProvider :
         }
     }
 
+
     void IBackendExecutionProfileProviderLifecycle.CloseEnrollmentAdmission()
     {
         lock (_stateLock)
             _enrollmentAdmissionOpen = false;
     }
+
 
     void IBackendExecutionProfileProviderLifecycle.StopPublishing()
     {
@@ -102,8 +106,10 @@ internal sealed class BackendExecutionProfileProvider :
         ProfileChanged = null;
     }
 
+
     private void HandleActiveReasonsChanged(object? sender, EventArgs args) =>
         Refresh(publishChange: true);
+
 
     private void Refresh(bool publishChange)
     {

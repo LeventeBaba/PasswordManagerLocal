@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
 
 public sealed class EndpointRpcPayloadException : Exception
 {

@@ -23,8 +23,10 @@ public sealed class UserDevice : IntegrityCheckableBase
         base.GenerateIntegrityHash();
     }
 
+
     public override bool IsIntegrityValid() =>
         ModelId == Sync.SyncIdentityUtil.BuildUserDeviceModelId(UserId, DeviceId) && base.IsIntegrityValid();
+
 
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>

@@ -16,6 +16,7 @@ internal sealed class PendingEnrollmentDiscovery : IDisposable
     public void AddNonce(byte[] nonce, DateTimeOffset expiresAt) =>
         _outstandingNonces[Convert.ToHexString(nonce)] = expiresAt;
 
+
     public bool ContainsNonce(byte[] nonce, DateTimeOffset now)
     {
         var key = Convert.ToHexString(nonce);
@@ -25,6 +26,7 @@ internal sealed class PendingEnrollmentDiscovery : IDisposable
         return true;
     }
 
+
     public void PruneNonces(DateTimeOffset now)
     {
         foreach (var item in _outstandingNonces)
@@ -33,6 +35,7 @@ internal sealed class PendingEnrollmentDiscovery : IDisposable
                 _outstandingNonces.TryRemove(item.Key, out _);
         }
     }
+
 
     public void Dispose()
     {

@@ -6,12 +6,13 @@ PasswordManagerLocal maintains an encrypted local vault on each installation and
 
 | Project area | Responsibility |
 | --- | --- |
-| [Common/Contracts](../../Common/Contracts) | Endpoint interfaces, DTOs, notifications, and shared boundary types |
+| [Common/Core](../../Common/Core) | Endpoint interfaces, DTOs, notifications, shared validation, and application preference storage |
 | [Common/Backend](../../Common/Backend) | Domain services, direct SQLite persistence, security, peer protocols, and runtime hosting |
-| [Common/Frontend](../../Common/Frontend) | Avalonia views/view models, UI sessions, localization, themes, and refresh coordination |
-| [Common/Preferences](../../Common/Preferences) | Application preference storage |
+| [Common/Frontend](../../Common/Frontend/README.md) | Avalonia views/view models, UI sessions, localization, themes, and refresh coordination |
 | [Windows](../../Windows) | Frontend, Agent, IPC, Endpoint RPC, OS integration, and packaging |
-| [Android](../../Android) | Activity, private bound/foreground service, runtime owner, and OS integration |
+| [Android/Frontend](../../Android/Frontend/README.md) | Android app, activity, and private bound and foreground service |
+| [Android/Runtime](../../Android/Runtime/README.md) | Backend composition, interactive attachments, and background ownership |
+| [Android/Backend](../../Android/Backend/README.md) | Android key protection, app-private storage paths, and multicast integration |
 
 The [project map](../SOLUTION_PROJECT_ARCHITECTURE.html) shows default project references and runtime boundaries.
 
@@ -25,18 +26,18 @@ The [project map](../SOLUTION_PROJECT_ARCHITECTURE.html) shows default project r
 
 ## Windows runtime
 
-The frontend owns UI. The Agent owns the backend, vault, peer networking, endpoint host, and tray integration. Requests cross named pipes.
+The frontend owns UI. The Agent owns the backend, vault, peer networking, endpoint host, and tray integration. The Agent composes the shared runtime from `Common.Backend` and provides Windows DPAPI key protection and local discovery integration. Frontend requests cross named pipes. [Windows Agent backend](../../Windows/Agent/Backend/)
 
 | Publish mode | Process layout |
 | --- | --- |
 | Managed / ReadyToRun | Separate frontend and Agent executables |
 | Native AOT | One executable; UI entry point and `--agent` entry point run as separate processes |
 
-Both layouts retain separate instance locks and the same IPC boundary. Windows firewall integration targets the executable running the Agent role. [Publishing](../WINDOWS_INSTALLER.md) defines the product layout, sign-in registration, installation, and removal behavior.
+Both layouts retain separate instance locks and the same IPC boundary. Windows firewall integration targets the executable running the Agent role. The publishing and installer guides describe the product layout, sign-in registration, installation, and removal behavior. [Windows publishing](../../Windows/Packaging/README.md#publish-modes-and-outputs) · [MSI installation and upgrades](../../Windows/Installer/README.md#installation-and-upgrades)
 
 ### IPC and commit outcomes
 
-[Windows/IPC](../../Windows/IPC) owns named-pipe transport, framing, handshake/authorization, instance coordination, and UI registration. [Windows/EndpointRpc](../../Windows/EndpointRpc) owns endpoint payloads, client/proxy behavior, and server dispatch. [EndpointOperationManifest](../../Windows/EndpointRpc/Contracts/Metadata/EndpointOperationManifest.cs) assigns stable operation IDs and commit models.
+[Windows/IPC](../../Windows/IPC/README.md) owns named-pipe transport, framing, handshake/authorization, instance coordination, and UI registration. [Windows/EndpointRpc](../../Windows/EndpointRpc) owns endpoint payloads, client/proxy behavior, and server dispatch. [EndpointOperationManifest](../../Windows/EndpointRpc/Contracts/Metadata/EndpointOperationManifest.cs) assigns stable operation IDs and commit models.
 
 | Commit model | Boundary |
 | --- | --- |
@@ -46,15 +47,17 @@ Both layouts retain separate instance locks and the same IPC boundary. Windows f
 | `MultiStageRecoverableCommit` | Durable subset can precede a later failure |
 | `ExternallyObservableSideEffect` | Process, network, listener, or session effect independent of a database commit |
 
-[Dispatcher](../../Windows/EndpointRpc/Server/EndpointRpcDispatcher.cs) results distinguish `NotCommitted`, `PartiallyCommittedRecoveryRequired`, and `OutcomeUnknown` where applicable. Process restart requirements are separate from commit outcome. Authoritative readback or an operation-specific recovery path resolves uncertain effects; blind mutation replay is unsafe.
+[Dispatcher](../../Windows/EndpointRpc/Server/Dispatch/EndpointRpcDispatcher.cs) results distinguish `NotCommitted`, `PartiallyCommittedRecoveryRequired`, and `OutcomeUnknown` where applicable. Process restart requirements are separate from commit outcome. Authoritative readback or an operation-specific recovery path resolves uncertain effects; blind mutation replay is unsafe.
 
 ## Android runtime
 
-[MainActivity](../../Android/Frontend/MainActivity.cs) binds to the private [PasswordManagerBackgroundService](../../Android/Frontend/Runtime/PasswordManagerBackgroundService.cs) in the app process. [AndroidRuntimeServiceHost](../../Android/Runtime/AndroidRuntimeServiceHost.cs) owns the backend composition and foreground/background leases.
+[MainActivity](../../Android/Frontend/MainActivity.cs) binds to the private [PasswordManagerBackgroundService](../../Android/Frontend/Runtime/PasswordManagerBackgroundService.cs) in the app process. [AndroidRuntimeServiceHost](../../Android/Runtime/Hosting/AndroidRuntimeServiceHost.cs) owns the backend composition and foreground/background leases.
 
 Each activity attachment has a generation. Replacement/detachment revokes the old generation's endpoint and notification authority. Enrollment, database reset, and attachment-owned settings changes require the current authorized attachment. Activity closure cancels or drains work according to its commit boundary.
 
 The [manifest](../../Android/Frontend/Properties/AndroidManifest.xml) declares a non-exported `connectedDevice` foreground service and boot/package-replacement receivers. Restoration respects the saved preference, protected-storage availability, first unlock, and Android service-start restrictions.
+
+The Android projects use two empty lines between adjacent methods and four between an adjacent constructor and method. Give each handwritten type its own matching filename. Put interfaces under `Abstractions` and keep at least two files in each source folder. The frontend keeps the manifest in `Properties` and resource files in Android's required `Resources` hierarchy, including folders with a single file. The [source architecture tests](../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout and spacing. Prefer English for new source comments.
 
 ## Background ownership and health
 
@@ -69,7 +72,7 @@ Platform status distinguishes enabled idle, startup, running synchronization, re
 
 ## Persistence and transactions
 
-[SqliteSession](../../Common/Backend/Persistence/SqliteSession.cs) provides direct SQLite repository/unit-of-work transactions over SQLite3MC. [AppDatabaseInitializer](../../Common/Backend/Persistence/AppDatabaseInitializer.cs) creates the [schema](../../Common/Backend/Persistence/Schema/InitialSchema.sql), installs admission guards, and performs structural integrity checks. [DbConfigManager](../../Common/Backend/Security/DbConfigManager.cs) checks the protected configuration's database version. [DatabaseSchemaMigrator](../../Common/Backend/Persistence/Migrations/DatabaseSchemaMigrator.cs) upgrades the schema of existing SQLite3MC vaults with their current protected key.
+[SqliteSession](../../Common/Backend/Persistence/SqliteSession.cs) provides direct SQLite repository/unit-of-work transactions over SQLite3MC. [AppDatabaseInitializer](../../Common/Backend/Persistence/AppDatabaseInitializer.cs) creates the [schema](../../Common/Backend/Persistence/InitialSchema.sql), installs admission guards, and performs structural integrity checks. [DbConfigManager](../../Common/Backend/Security/DbConfigManager.cs) checks the protected configuration's database version. [DatabaseSchemaMigrator](../../Common/Backend/Persistence/Migrations/DatabaseSchemaMigrator.cs) upgrades the schema of existing SQLite3MC vaults with their current protected key.
 
 Windows DPAPI and Android Keystore protect the installation's database key. The vault file alone cannot transfer that OS protection to another installation. Enrollment transfers authorized profile data instead of copying protected local keys.
 
@@ -203,7 +206,7 @@ Startup opens vaults with SQLite3MC ChaCha20 and refuses a main image above 8 Gi
 
 [BoundedDatabaseFileCopy](../../Common/Backend/Persistence/BoundedDatabaseFileCopy.cs) creates the schema stage and backup with `CreateNew`, copying encrypted bytes in 64 KiB chunks up to the admitted source length, capped at 8 GiB per copy. It rejects oversized sources before creating a destination, detects shortening and growth, honors cancellation, and flushes completed copies. Failed copies remove only their own partial files when possible.
 
-[DatabaseMigrationStoragePolicy](../../Common/Backend/Persistence/DatabaseMigrationStoragePolicy.cs) requires reported available space of at least four source-image lengths plus 64 MiB before creating schema copies. The estimate allows a staged image, a backup, and two source-sized rewrite allowances. The probe uses the longest matching reported filesystem mount. If space information is unavailable, the schema upgrade stops and preserves the source.
+[DatabaseMigrationStoragePolicy](../../Common/Backend/Persistence/Migrations/DatabaseMigrationStoragePolicy.cs) requires reported available space of at least four source-image lengths plus 64 MiB before creating schema copies. The estimate allows a staged image, a backup, and two source-sized rewrite allowances. The probe uses the longest matching reported filesystem mount. If space information is unavailable, the schema upgrade stops and preserves the source.
 
 [SqliteProviderInitializer](../../Common/Backend/Persistence/SqliteProviderInitializer.cs) initializes SQLite3MC once per process and freezes the selected provider before factory connections open. Backend restart, bounded-VFS registration and test fixtures share this initializer. The provider owns the managed delegates passed to native SQLite; replacing it while existing handles retain callback addresses can collect a live callback and terminate the process. Provider ownership therefore spans host generations and pooled connections. The provider is not reset during database reset or service-host disposal.
 
@@ -211,7 +214,7 @@ Startup opens vaults with SQLite3MC ChaCha20 and refuses a main image above 8 Gi
 
 Newly opened handles and already-open sessions outside their explicit read/write snapshots attempt a TRUNCATE checkpoint only under pressure. One factory coalesces concurrent maintenance probes and throttles them to once per second using a monotonic clock, avoiding repeated file-size queries on ordinary reads. Write admission always samples afresh, independently of that cooldown. SQLite's busy handler is temporarily disabled and restored; provider lock retries have a one-second command timeout. A blocked checkpoint leaves readers and existing evidence intact. A later ordinary retry after readers release can checkpoint and resume writes. There is no maintenance daemon, SQL inside the admission callback, forced reader cancellation, or manual deletion/truncation of live sidecars. Reads remain available while writes are refused. Even deletes and no-growth updates can be refused, since they also require WAL space; duplicate UPSERTs may conservatively fail before conflict resolution.
 
-[SqliteBoundedVfs](../../Common/Backend/Persistence/SqliteBoundedVfs.cs) enforces hard file-length limits below the SQLite3MC encryption wrapper. The factory registers both layers before opening connections. The same stack serves schema upgrades, critical ingress, the version clock, and pooled connections. SQLite3MC handles encryption, and the platform VFS handles reads, locks, synchronization, and file retirement. Unsupported native VFS layouts fail registration.
+[SqliteBoundedVfs](../../Common/Backend/Persistence/Vfs/SqliteBoundedVfs.cs) enforces hard file-length limits below the SQLite3MC encryption wrapper. The factory registers both layers before opening connections. The same stack serves schema upgrades, critical ingress, the version clock, and pooled connections. SQLite3MC handles encryption, and the platform VFS handles reads, locks, synchronization, and file retirement. Unsupported native VFS layouts fail registration.
 
 | File class | Hard allowance | Enforcement |
 | --- | ---: | --- |
@@ -249,6 +252,6 @@ Database reset has a scrollable warning, an initially unchecked acknowledgement,
 
 ## Frontend state
 
-The backend publishes scoped, sequenced change notifications. Windows carries them over IPC; Android delivers them through the authorized activity attachment. [FrontendRefreshCoordinator](../../Common/Frontend/Services/FrontendRefreshCoordinator.cs) coalesces refreshes, handles missed notifications/runtime replacement, and preserves in-progress edits. Device views consume cached presence; backend discovery/probing owns network work.
+The backend publishes scoped, sequenced change notifications. Windows carries them over IPC; Android delivers them through the authorized activity attachment. [FrontendRefreshCoordinator](../../Common/Frontend/Services/Refresh/FrontendRefreshCoordinator.cs) coalesces refreshes, handles missed notifications/runtime replacement, and preserves in-progress edits. Device views consume cached presence; backend discovery/probing owns network work.
 
-[ApplicationPreferences](../../Common/Contracts/Preferences/ApplicationPreferences.cs) stores language, theme, and presentation settings. The frontend applies localization/theme per UI session. The Agent reads its language independently for tray text. Presentation preferences, background configuration, and vault state remain separate stores.
+[ApplicationPreferences](../../Common/Core/Models/Preferences/ApplicationPreferences.cs) stores language, theme, and presentation settings. The frontend applies localization/theme per UI session. The Agent reads its language independently for tray text. Presentation preferences, background configuration, and vault state remain separate stores.

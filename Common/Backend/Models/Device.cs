@@ -34,11 +34,13 @@ public sealed class Device : IntegrityCheckableBase
         base.GenerateIntegrityHash();
     }
 
+
     public override bool IsIntegrityValid()
     {
         var expectedHash = SignPublicKey.Length == 0 ? [] : Hashing.SHA256Hash(SignPublicKey);
         return Hashing.Verify(SignPublicKeyHash, expectedHash) && base.IsIntegrityValid();
     }
+
 
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>

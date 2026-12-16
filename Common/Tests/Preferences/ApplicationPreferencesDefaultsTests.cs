@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Preferences;
 using System.Globalization;
 
 namespace PasswordManagerLocal.Common.Tests.Preferences;

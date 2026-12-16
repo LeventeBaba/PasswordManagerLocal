@@ -1,14 +1,22 @@
 using System.Reflection;
 using System.Windows.Input;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Responses;
+using PasswordManagerLocal.Common.Core.Responses.Vault;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Frontend.Information.Help;
+using PasswordManagerLocal.Common.Frontend.Information.Legal;
+using PasswordManagerLocal.Common.Frontend.Services.Refresh;
+using PasswordManagerLocal.Common.Frontend.Services.Sessions;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Shell;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
+using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 
@@ -44,6 +52,7 @@ public sealed class MainViewModelStartupTests
         Assert.IsTrue(shell.PasswordsViewModel.IsPasswordPaneContentEnabled);
     }
 
+
     [TestMethod]
     public async Task ConstructionPreparesLocalViewsWithoutStartingConnectionOrRestoration()
     {
@@ -59,6 +68,7 @@ public sealed class MainViewModelStartupTests
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
         Assert.IsFalse(shell.LoginViewModel.CanLogin);
     }
+
 
     [TestMethod]
     public async Task LoginPresentationReadinessAndDisposalDoNotConstructOptionalPagesOrReadCatalogs()
@@ -90,6 +100,7 @@ public sealed class MainViewModelStartupTests
         AssertOptionalPagesUncreated(shell);
     }
 
+
     [TestMethod]
     public async Task SettingsCreatedAfterReadinessUsesCurrentPreferencesAndIsReused()
     {
@@ -118,6 +129,7 @@ public sealed class MainViewModelStartupTests
         shell.Dispose();
         Assert.IsTrue(settings.IsDisposed);
     }
+
 
     [TestMethod]
     public async Task InformationCatalogsLoadOnlyWhenTheirPagesAreRequested()
@@ -160,6 +172,7 @@ public sealed class MainViewModelStartupTests
         Assert.IsTrue(privacy.IsDisposed);
     }
 
+
     private static void AssertOptionalPagesUncreated(MainViewModel shell)
     {
         foreach (var name in new[] { "_settingsViewModel", "_aboutViewModel", "_privacyPolicyViewModel",
@@ -168,14 +181,17 @@ public sealed class MainViewModelStartupTests
         AssertPublicCatalogsUncreated(shell);
     }
 
+
     private static void AssertPublicCatalogsUncreated(MainViewModel shell)
     {
         Assert.IsFalse(ReadShellField<Lazy<HelpCatalog>>(shell, "_helpCatalog").IsValueCreated);
         Assert.IsFalse(ReadShellField<Lazy<ThirdPartyNoticeCatalog>>(shell, "_noticeCatalog").IsValueCreated);
     }
 
+
     private static T ReadShellField<T>(MainViewModel shell, string name) =>
         (T)typeof(MainViewModel).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(shell)!;
+
 
     [TestMethod]
     public async Task AuthenticationStaysDisabledUntilRememberedSessionDecisionCompletes()
@@ -204,6 +220,7 @@ public sealed class MainViewModelStartupTests
         Assert.IsFalse(shell.CanRetryStartup);
     }
 
+
     [TestMethod]
     public async Task ConcurrentAndRepeatedInitializationRestoresOnlyOnce()
     {
@@ -225,6 +242,7 @@ public sealed class MainViewModelStartupTests
         Assert.AreEqual(1, recording.RestoreCalls);
         Assert.AreEqual(1, runtime.ConnectCalls);
     }
+
 
     [TestMethod]
     public async Task CompletedReadinessWaitStillRequiresCurrentReadySnapshot()
@@ -253,6 +271,7 @@ public sealed class MainViewModelStartupTests
         Assert.IsTrue(shell.CanRetryStartup);
     }
 
+
     [TestMethod]
     public async Task HostConnectionIsJoinedAndFailedAttemptCanBeRetried()
     {
@@ -279,6 +298,7 @@ public sealed class MainViewModelStartupTests
         Assert.IsFalse(shell.CanRetryStartup);
     }
 
+
     [TestMethod]
     public async Task LocalSettingsRemainAvailableWhileConnectionIsPending()
     {
@@ -304,6 +324,7 @@ public sealed class MainViewModelStartupTests
         Assert.AreEqual(1, recording.RestoreCalls);
     }
 
+
     [TestMethod]
     public async Task AutomaticSignInDoesNotReplaceSettingsTheUserOpenedDuringStartup()
     {
@@ -327,6 +348,7 @@ public sealed class MainViewModelStartupTests
         Assert.AreEqual(1, recording.RestoreCalls);
     }
 
+
     [TestMethod]
     public async Task MultipleRememberedProfilesAreOfferedWithoutAutomaticallySelectingTheFirst()
     {
@@ -349,6 +371,7 @@ public sealed class MainViewModelStartupTests
         Assert.AreEqual(1, recording.RestoreCalls);
     }
 
+
     [TestMethod]
     public async Task RetiredConnectionCannotPublishItsRememberedSessions()
     {
@@ -358,21 +381,25 @@ public sealed class MainViewModelStartupTests
         var release = new TaskCompletionSource<IReadOnlyList<Guid>>(TaskCreationOptions.RunContinuationsAsynchronously);
         recording.RestoreResult = release.Task;
         await using var runtime = new StartupRuntime();
-        var registry = new AuthSessionRegistry();
+        using var registry = new AuthSessionRegistry();
         using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences,
             registry, deadlineScheduler: new ManualFrontendDeadlineScheduler());
 
         var initialization = shell.InitializeAsync();
+        bool? completedWhenNotified = null;
+        shell.BackendInitializationCompleted += (_, _) => completedWhenNotified = initialization.IsCompleted;
         runtime.SetState(BackendRuntimeState.Failed, publish: true);
         release.SetResult(new[] { token });
         await initialization;
 
+        Assert.AreEqual(1, recording.RestoreCalls);
         Assert.IsFalse(shell.IsAuthenticated);
         Assert.AreEqual(0, registry.ListTokens().Count);
         Assert.IsFalse(shell.LoginViewModel.IsBackendInitialized);
         Assert.IsTrue(shell.CanRetryStartup);
-        registry.Dispose();
+        Assert.IsTrue(completedWhenNotified is false, "The startup task completed before the final state was published.");
     }
+
 
     [TestMethod]
     public async Task TemporarilyUnavailableSavedKeyCanBeRetriedWithoutReopeningTheUi()
@@ -397,6 +424,7 @@ public sealed class MainViewModelStartupTests
         Assert.IsTrue(shell.LoginViewModel.IsBackendInitialized);
     }
 
+
     [TestMethod]
     public async Task RestoreFailureAllowsManualLoginWithoutAnAutomaticRetryLoop()
     {
@@ -414,87 +442,11 @@ public sealed class MainViewModelStartupTests
         Assert.AreEqual(1, recording.RestoreCalls);
     }
 
+
     private static IEndpoints CreateEndpoints(out StartupEndpoints recording)
     {
         var endpoints = DispatchProxy.Create<IEndpoints, StartupEndpoints>();
         recording = (StartupEndpoints)(object)endpoints;
         return endpoints;
-    }
-
-    public class StartupEndpoints : DispatchProxy
-    {
-        public int RestoreCalls { get; private set; }
-        public Task<IReadOnlyList<Guid>> RestoreResult { get; set; } =
-            Task.FromResult<IReadOnlyList<Guid>>(Array.Empty<Guid>());
-        public Task<SavedPasswordsResponse>? PasswordsResult { get; set; }
-        public TaskCompletionSource PasswordsRequested { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private readonly Dictionary<Guid, UserProfileInfoResponse> _profiles = new();
-
-        public Guid AddProfile()
-        {
-            var token = Guid.NewGuid();
-            _profiles.Add(token, new UserProfileInfoResponse
-            {
-                UId = Guid.NewGuid(), Username = "test-user", FirstName = "Test", IsRememberMeEnabled = true
-            });
-            return token;
-        }
-
-        protected override object? Invoke(MethodInfo? method, object?[]? args)
-        {
-            switch (method?.Name)
-            {
-                case nameof(IEndpoints.RestoreRememberedSessionsAsync):
-                    RestoreCalls++;
-                    return RestoreResult;
-                case nameof(IEndpoints.GetAuthSessionStatusAsync):
-                    return Task.FromResult(new AuthSessionStatusResponse { IsAuthenticated = true });
-                case nameof(IEndpoints.GetUserProfileInfoAsync):
-                    return Task.FromResult(_profiles[(Guid)args![0]!]);
-                case nameof(IEndpoints.GetSavedPasswordsAsync):
-                    PasswordsRequested.TrySetResult();
-                    return PasswordsResult ?? Task.FromResult(new SavedPasswordsResponse());
-                case nameof(IEndpoints.LogoutAsync):
-                    return Task.CompletedTask;
-                default:
-                    throw new InvalidOperationException($"Unexpected endpoint: {method?.Name}");
-            }
-        }
-    }
-
-    private sealed class StartupRuntime : IBackendRuntimeClient
-    {
-        public int ConnectCalls { get; private set; }
-        public int ReadinessWaitCalls { get; private set; }
-        public bool MarkReadyOnConnect { get; init; } = true;
-        public bool CompleteReadinessWithoutReadySnapshot { get; init; }
-        public BackendRuntimeSnapshot Snapshot { get; private set; } =
-            new(BackendRuntimeState.Ready, BackendRuntimeFailureKind.None, null, DateTimeOffset.UtcNow);
-        public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged;
-        public Task ConnectAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            ConnectCalls++;
-            if (MarkReadyOnConnect)
-                SetState(BackendRuntimeState.Ready, publish: false);
-            return Task.CompletedTask;
-        }
-        public Task WaitUntilReadyAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            ReadinessWaitCalls++;
-            return Snapshot.IsReady || CompleteReadinessWithoutReadySnapshot
-                ? Task.CompletedTask : Task.FromException(new IOException());
-        }
-        public void SetState(BackendRuntimeState state, bool publish)
-        {
-            var previous = Snapshot;
-            Snapshot = new BackendRuntimeSnapshot(state, BackendRuntimeFailureKind.None, null, DateTimeOffset.UtcNow);
-            if (publish)
-                StateChanged?.Invoke(this, new BackendRuntimeStateChangedEventArgs(previous, Snapshot));
-        }
-        public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }

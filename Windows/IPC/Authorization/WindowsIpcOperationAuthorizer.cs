@@ -1,9 +1,9 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
 
-namespace PasswordManagerLocal.Windows.Ipc.Authorization;
+namespace PasswordManagerLocal.Windows.IPC.Authorization;
 
 public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthorizer
 {
@@ -13,6 +13,9 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
     {
         _uiCoordinator = uiCoordinator ?? throw new ArgumentNullException(nameof(uiCoordinator));
     }
+
+
+
 
     public IpcAuthorizationDecision Authorize(IpcRequestContext context)
     {
@@ -41,6 +44,7 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
         };
     }
 
+
     private static IpcAuthorizationDecision AuthorizeRegistration(IpcRequestContext context) =>
         context.Connection.PeerRole == IpcPeerRole.Ui
             ? IpcAuthorizationDecision.Allowed
@@ -48,6 +52,7 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
                 IpcErrorCode.UnauthorizedOperation,
                 IpcErrorCategory.Validation,
                 "Only a UI connection can register as the interactive UI.");
+
 
     private IpcAuthorizationDecision AuthorizeRegisteredUi(IpcRequestContext context)
     {
@@ -63,6 +68,7 @@ public sealed class WindowsIpcOperationAuthorizer : IWindowsIpcOperationAuthoriz
 
         return IpcAuthorizationDecision.Allowed;
     }
+
 
     private IpcAuthorizationDecision AuthorizeChangeNotificationUser(IpcRequestContext context)
     {

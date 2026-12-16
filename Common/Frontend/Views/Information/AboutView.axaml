@@ -4,7 +4,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Controls"
-    xmlns:info="clr-namespace:PasswordManagerLocal.Common.Frontend.Information"
+    xmlns:info="clr-namespace:PasswordManagerLocal.Common.Frontend.Information.About"
     xmlns:vm="clr-namespace:PasswordManagerLocal.Common.Frontend.ViewModels.Information"
     x:DataType="vm:AboutViewModel">
 

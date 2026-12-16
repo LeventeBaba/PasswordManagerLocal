@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Profiling;
 
@@ -23,7 +24,10 @@ internal sealed class ProfilingEnvironment : IKeyProtector, ILocalDiscoveryNetwo
     }
 
     public ValueTask AcquireAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+
     public ValueTask ReleaseAsync() => ValueTask.CompletedTask;
+
 
     public byte[] Protect(ReadOnlySpan<byte> plaintext)
     {
@@ -34,6 +38,7 @@ internal sealed class ProfilingEnvironment : IKeyProtector, ILocalDiscoveryNetwo
         cipher.Encrypt(nonce, plaintext, result.AsSpan(HeaderBytes), result.AsSpan(NonceBytes, TagBytes));
         return result;
     }
+
 
     public byte[] Unprotect(ReadOnlySpan<byte> protectedBlob)
     {
@@ -46,6 +51,7 @@ internal sealed class ProfilingEnvironment : IKeyProtector, ILocalDiscoveryNetwo
             protectedBlob[NonceBytes..HeaderBytes], plaintext);
         return plaintext;
     }
+
 
     public void Dispose() => CryptographicOperations.ZeroMemory(_key);
 }

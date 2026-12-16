@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 

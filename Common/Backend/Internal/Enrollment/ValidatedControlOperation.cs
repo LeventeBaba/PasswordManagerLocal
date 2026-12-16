@@ -10,6 +10,7 @@ using PasswordManagerLocal.Common.Backend.Utils;
 using System.Text.Json;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 

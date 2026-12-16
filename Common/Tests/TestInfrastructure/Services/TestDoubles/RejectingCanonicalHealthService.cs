@@ -4,6 +4,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -33,11 +34,13 @@ internal sealed class RejectingCanonicalHealthService : IUserCanonicalHealthServ
         });
     }
 
+
     public Task UpdateCheckpointAsync(User user, CancellationToken ct = default)
     {
         UpdateCheckpointCalls++;
         return Task.CompletedTask;
     }
+
 
     public Task DeleteCheckpointAsync(Guid userId, CancellationToken ct = default) => Task.CompletedTask;
 }

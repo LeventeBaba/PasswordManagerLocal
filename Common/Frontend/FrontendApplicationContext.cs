@@ -1,8 +1,12 @@
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Platform;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Core.Preferences;
 
 namespace PasswordManagerLocal.Common.Frontend;
 

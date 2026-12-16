@@ -8,8 +8,12 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using System.Text.Json;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Recovery;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -39,7 +43,7 @@ public sealed class UserSnapshotPublisherServiceTests
             new UserRevisionKnowledgeRepository(writes),
             identity,
             writes,
-            new UserLifecycleCoordinator());
+            new UserLifecycleCoordinatorService());
 
         var first = await service.GetOrCreateAsync(user);
         var firstEnvelope = JsonSerializer.Deserialize(
@@ -86,6 +90,7 @@ public sealed class UserSnapshotPublisherServiceTests
         MSTestAssert.AreEqual(2L, knowledge.HighestMergedRevision);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -105,7 +110,7 @@ public sealed class UserSnapshotPublisherServiceTests
             new UserRevisionKnowledgeRepository(writes),
             identity,
             writes,
-            new UserLifecycleCoordinator());
+            new UserLifecycleCoordinatorService());
 
         var first = await service.GetOrCreateAsync(user);
         var oldInstance = identity.OriginInstanceId;
@@ -139,7 +144,7 @@ public sealed class UserSnapshotPublisherServiceTests
             database.UserRevisionKnowledge,
             identity,
             database.UnitOfWork,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             canonicalHealth: new FixedCanonicalHealthService(new CanonicalHealthResult(
                 UserDataVerificationState.CheckpointFailure,
                 UserDataBlobKind.All,
@@ -169,7 +174,7 @@ public sealed class UserSnapshotPublisherServiceTests
         await database.UnitOfWork.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var initialPublisher = new UserSnapshotPublisherService(
             database.UserSyncSnapshots,
             database.UserSyncStates,
@@ -208,6 +213,7 @@ public sealed class UserSnapshotPublisherServiceTests
             scheduler.Calls.Single());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -219,7 +225,7 @@ public sealed class UserSnapshotPublisherServiceTests
         await database.UnitOfWork.FlushWritesAsync();
         using var signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
         var identity = CreateIdentity(signingKey);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var initialPublisher = new UserSnapshotPublisherService(
             database.UserSyncSnapshots,
             database.UserSyncStates,
@@ -262,6 +268,7 @@ public sealed class UserSnapshotPublisherServiceTests
         MSTestAssert.IsNull(republished.QuarantineReason);
     }
 
+
     private static User CreateUser()
     {
         var now = DateTimeOffset.UtcNow;
@@ -290,6 +297,7 @@ public sealed class UserSnapshotPublisherServiceTests
         user.GenerateIntegrityHash();
         return user;
     }
+
 
     private static FakeDeviceIdentityService CreateIdentity(Key key) =>
         new()

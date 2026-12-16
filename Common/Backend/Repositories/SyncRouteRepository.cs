@@ -20,9 +20,11 @@ internal sealed class SyncRouteRepository(SqliteSession session) : ISyncRouteRep
         remoteDeviceId == Guid.Empty ? [] : await session.ReadAsync(
             $"SELECT DISTINCT ud.\"UserId\" {ActiveRoutes} ORDER BY ud.\"UserId\";", row => row.GetGuid(0), ct, ("$device", remoteDeviceId));
 
+
     public Task<bool> IsControlEligibleAsync(Guid userId, Guid remoteDeviceId, CancellationToken ct = default) =>
         userId == Guid.Empty || remoteDeviceId == Guid.Empty ? Task.FromResult(false) : session.ExistsAsync(
             $"""SELECT 1 {ActiveRoutes} AND ud."UserId" = $user""", ct, ("$device", remoteDeviceId), ("$user", userId));
+
 
     public Task<bool> IsEligibleAsync(Guid userId, Guid remoteDeviceId, CancellationToken ct = default) =>
         userId == Guid.Empty || remoteDeviceId == Guid.Empty
@@ -30,8 +32,10 @@ internal sealed class SyncRouteRepository(SqliteSession session) : ISyncRouteRep
             : session.ExistsAsync($"""SELECT 1 {EligibleRoutes} AND ud."UserId" = $user""",
                 ct, ("$device", remoteDeviceId), ("$user", userId));
 
+
     public async Task<bool> HasAnyEligibleAsync(IReadOnlyCollection<Guid> userIds, Guid remoteDeviceId, CancellationToken ct = default) =>
         (await ListEligibleUserIdsAsync(userIds, remoteDeviceId, ct)).Count != 0;
+
 
     public async Task<IReadOnlyList<Guid>> ListEligibleUserIdsAsync(
         IReadOnlyCollection<Guid> userIds, Guid remoteDeviceId, CancellationToken ct = default)
@@ -44,6 +48,7 @@ internal sealed class SyncRouteRepository(SqliteSession session) : ISyncRouteRep
             row => row.GetGuid(0), ct, ("$device", remoteDeviceId));
     }
 
+
     public async Task<IReadOnlyList<Guid>> ListAllEligibleUserIdsAsync(Guid remoteDeviceId, CancellationToken ct = default)
     {
         if (remoteDeviceId == Guid.Empty)
@@ -53,6 +58,7 @@ internal sealed class SyncRouteRepository(SqliteSession session) : ISyncRouteRep
             SELECT DISTINCT ud."UserId" {EligibleRoutes} ORDER BY ud."UserId";
             """, row => row.GetGuid(0), ct, ("$device", remoteDeviceId));
     }
+
 
     public Task<bool> HasEligibleUserForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
         deviceId == Guid.Empty

@@ -7,11 +7,16 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using System.Text;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Storage;
 
 [TestClass]
 [DoNotParallelize]
@@ -76,6 +81,7 @@ public sealed class SyncStorageGrowthTests
         }, cancellation.Token);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -129,6 +135,7 @@ public sealed class SyncStorageGrowthTests
         (await SqliteStorageMeasurement.CaptureAsync(pair.Source)).WriteTo(TestContext, "no-op-sync-checkpointed");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -171,6 +178,7 @@ public sealed class SyncStorageGrowthTests
             measurement.WriteTo(TestContext, ReferenceEquals(host, pair.Source) ? "merge-source-final" : "merge-target-final");
         }
     }
+
 
     private static async Task<string[]> BaselineSnapshotIdentitiesAsync(ProductionSyncTestHost host)
     {

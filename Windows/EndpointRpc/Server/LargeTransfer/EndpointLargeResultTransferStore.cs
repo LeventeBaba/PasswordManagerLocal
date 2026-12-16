@@ -1,7 +1,9 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Dispatch;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
 
@@ -39,7 +41,7 @@ internal sealed class EndpointLargeResultTransferStore :
         }
     }
 
-    public EndpointLargeResultDescriptor Create(
+    public EndpointLargeResultDescriptorResponse Create(
         EndpointRequestContext context,
         byte[] payload)
     {
@@ -93,6 +95,7 @@ internal sealed class EndpointLargeResultTransferStore :
         return transfer.CreateDescriptor();
     }
 
+
     public GetEndpointLargeResultChunkResponse GetChunk(
         Guid connectionId,
         Guid sessionId,
@@ -130,6 +133,7 @@ internal sealed class EndpointLargeResultTransferStore :
                 DisposeAll(expired);
         }
     }
+
 
     public bool Release(
         Guid connectionId,
@@ -188,6 +192,7 @@ internal sealed class EndpointLargeResultTransferStore :
         return invalidated is not null;
     }
 
+
     public ValueTask OnConnectionLifecycleChangedAsync(
         IpcConnectionLifecycleNotification notification,
         CancellationToken cancellationToken = default)
@@ -210,6 +215,7 @@ internal sealed class EndpointLargeResultTransferStore :
         return ValueTask.CompletedTask;
     }
 
+
     public ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -226,6 +232,7 @@ internal sealed class EndpointLargeResultTransferStore :
         return ValueTask.CompletedTask;
     }
 
+
     internal int SweepExpired()
     {
         if (Volatile.Read(ref _disposed) != 0)
@@ -241,6 +248,7 @@ internal sealed class EndpointLargeResultTransferStore :
         }
     }
 
+
     private List<EndpointLargeResultTransfer> RemoveExpiredLocked()
     {
         var now = _timeProvider.GetUtcNow();
@@ -249,6 +257,7 @@ internal sealed class EndpointLargeResultTransferStore :
             _transfers.Remove(transfer.TransferId);
         return expired;
     }
+
 
     private void ValidateOwner(
         EndpointLargeResultTransfer transfer,
@@ -264,11 +273,13 @@ internal sealed class EndpointLargeResultTransferStore :
         }
     }
 
+
     private void DisposeAll(IEnumerable<EndpointLargeResultTransfer> transfers)
     {
         foreach (var transfer in transfers)
             transfer.Dispose();
     }
+
 
     private void ThrowIfDisposed()
     {

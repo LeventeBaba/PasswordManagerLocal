@@ -7,7 +7,13 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
@@ -39,6 +45,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(firstOrder, reverseOrder);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -66,6 +73,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.InvalidProjection,
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Beta"))).State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -111,6 +119,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Old"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -149,6 +158,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.NotFound,
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Old"))).State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -196,6 +206,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("ImpossibleReceipt"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -241,6 +252,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Unrelated"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -258,6 +270,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.IsNull(result.UserId);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -265,7 +278,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
     public async Task HistoricalPreRemovalUsernameIsAccepted_PostCutoffChangeIsRejected()
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var identity = new FakeDeviceIdentityService
         {
             LocalDeviceId = Guid.NewGuid(),
@@ -376,6 +389,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("PostCutoff"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -396,6 +410,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.NotFound,
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Obsolete"))).State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -454,6 +469,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("PendingDeleted"))).State);
     }
 
+
     private static async Task<string> ResolveConcurrentWinnerAsync(bool receiveBetaFirst)
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
@@ -486,7 +502,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             restartedUsers,
             new UserSyncSnapshotRepository(restartedSession),
             new FakeUserMembershipAuthorizationService(),
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             restartedSession,
             new DeletedUserBarrierRepository(restartedSession));
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.Matched,
@@ -501,14 +517,16 @@ public sealed class UserLoginIdentityProjectionServiceTests
             : "Unexpected";
     }
 
+
     private static UserLoginIdentityProjectionService CreateService(SqliteRepositoryTestDatabase database) =>
         new(
             database.Users,
             database.UserSyncSnapshots,
             new FakeUserMembershipAuthorizationService(),
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             database.UnitOfWork,
             database.DeletedUserBarriers);
+
 
     private static async Task<User> AddCanonicalAsync(
         SqliteRepositoryTestDatabase database,
@@ -547,6 +565,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         CryptographicOperations.ZeroMemory(bytes);
         return user;
     }
+
 
     private static UserSnapshotEnvelope CreateEnvelope(
         User user,
@@ -605,6 +624,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         return envelope;
     }
 
+
     private static async Task AddSnapshotAsync(
         SqliteRepositoryTestDatabase database,
         UserSnapshotEnvelope envelope,
@@ -630,6 +650,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         });
         await database.UnitOfWork.FlushWritesAsync();
     }
+
 
     private static SyncVersionStamp Stamp(long physical, long logical, Guid device, Guid instance) => new()
     {

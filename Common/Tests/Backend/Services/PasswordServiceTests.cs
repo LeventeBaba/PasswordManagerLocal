@@ -1,11 +1,16 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Vault;
 using System.Security.Cryptography;
 using System.Text;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Passwords;
+using PasswordManagerLocal.Common.Core.Exceptions.Tags;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -19,6 +24,7 @@ public sealed class PasswordServiceTests
         passwords.GenerateIntegrityHash();
         return passwords;
     }
+
 
     [TestMethod]
     public async Task AddNewPassword_InvalidInput_Throws()
@@ -58,6 +64,7 @@ public sealed class PasswordServiceTests
 
         Assert.HasCount(1, passwords.Passwords);
     }
+
 
     [TestMethod]
     public async Task AddNewPassword_WhenLimitReached_Throws()
@@ -192,6 +199,7 @@ public sealed class PasswordServiceTests
         Assert.AreEqual("Bank", passwords.Passwords.Single(password => password.Id == bankId).Name);
     }
 
+
     [TestMethod]
     public void RemovePasswords_MultipleItems_RemovesAllAndCreatesTombstones()
     {
@@ -238,6 +246,7 @@ public sealed class PasswordServiceTests
         passwords.VerifyIntegrity();
     }
 
+
     [TestMethod]
     public void RemovePasswords_NonExisting_ThrowsWithoutRemovingExistingPasswords()
     {
@@ -267,6 +276,7 @@ public sealed class PasswordServiceTests
         passwords.VerifyIntegrity();
     }
 
+
     [TestMethod]
     public async Task UpdatePassword_AllowsClearingDescription()
     {
@@ -291,6 +301,7 @@ public sealed class PasswordServiceTests
         Assert.AreEqual(string.Empty, passwords.Passwords[0].Description);
         passwords.VerifyIntegrity();
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

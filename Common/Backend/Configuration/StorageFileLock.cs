@@ -18,6 +18,7 @@ internal static class StorageFileLock
         }
     }
 
+
     public static async Task<FileStream> AcquireAsync(string path, CancellationToken ct)
     {
         var elapsed = Stopwatch.StartNew();
@@ -31,6 +32,7 @@ internal static class StorageFileLock
             }
         }
     }
+
 
     // Keep the empty lock file after close: unlinking it could split competing owners.
     private static FileStream Open(string path) =>

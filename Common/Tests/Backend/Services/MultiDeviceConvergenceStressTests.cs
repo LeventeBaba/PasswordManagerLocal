@@ -1,6 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using System.Text;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
+using PasswordManagerLocal.Common.Core.Requests.Tags;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -192,7 +194,7 @@ public sealed class MultiDeviceConvergenceStressTests : MultiDeviceSyncStressFix
                         await EquivalentLogicalStatesAsync(setup),
             "full-mesh quiescence and byte-for-byte logical agreement");
 
-        var snapshots = new List<LogicalState>();
+        var snapshots = new List<SyncStressLogicalState>();
         foreach (var device in setup.Devices)
             snapshots.Add(await CaptureLogicalStateAsync(device));
         for (var index = 1; index < snapshots.Count; index++)

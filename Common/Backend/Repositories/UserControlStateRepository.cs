@@ -39,14 +39,17 @@ internal sealed class UserControlStateRepository(SqliteSession session) : IUserC
             ReadForWrite, ct, ("$user", userId));
     }
 
+
     public Task AddAsync(UserControlState state, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(state, SqliteMutation.Operation.Insert);
+        _rows.Stage(state, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserControlState state) => _rows.Stage(state, SqliteMutation.Operation.Update);
+
+    public void Update(UserControlState state) => _rows.Stage(state, SqliteMutationOperation.Update);
+
 
     private UserControlState ReadForWrite(SqliteDataReader row) => _rows.Remember(new UserControlState
     {

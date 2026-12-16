@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 
-namespace PasswordManagerLocal.Windows.Ipc.Contracts;
+namespace PasswordManagerLocal.Windows.IPC.Contracts;
 
 /// <summary>
 /// Metadata-only invalidation sent to the registered UI. It deliberately has no user ID,

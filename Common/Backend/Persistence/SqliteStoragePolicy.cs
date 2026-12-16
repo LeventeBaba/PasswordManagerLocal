@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Constants;
-using PasswordManagerLocal.Common.Contracts.Errors;
+using PasswordManagerLocal.Common.Core.Exceptions;
 using static PasswordManagerLocal.Common.Backend.Constants.StorageCapacityConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
@@ -166,6 +166,7 @@ internal static class SqliteStoragePolicy
         await VerifyInstallationAsync(connection, transaction, ct);
     }
 
+
     private static async Task VerifyInstallationAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken ct)
     {
         var usage = await ReadStringsAsync(connection, transaction, "SELECT TableName FROM StorageUsage;", ct);
@@ -180,11 +181,21 @@ internal static class SqliteStoragePolicy
             throw new InvalidOperationException("The vault storage admission schema is incomplete or over capacity. Existing data was preserved.");
     }
 
+
     private static string TriggerName(SqliteStorageTablePolicy policy, string operation) => $"Storage_{policy.TableName}_{operation}";
+
+
     private static string WalTriggerName(string table, string operation) => $"WalPressure_{table}_{operation}";
+
+
     private static string Identifier(string value) => "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+
+
     private static string Literal(string value) => "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
+
+
     private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+
 
     private static async Task<List<string>> ReadStringsAsync(SqliteConnection connection, SqliteTransaction transaction, string sql, CancellationToken ct)
     {
@@ -196,6 +207,7 @@ internal static class SqliteStoragePolicy
         while (await reader.ReadAsync(ct)) values.Add(reader.GetString(0));
         return values;
     }
+
 
     private static async Task ExecuteAsync(SqliteConnection connection, SqliteTransaction transaction, string sql, CancellationToken ct)
     {

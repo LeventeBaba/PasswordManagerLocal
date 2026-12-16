@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
+
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 
 internal sealed class AppThemeCandidate : IDisposable
@@ -27,6 +29,7 @@ internal sealed class AppThemeCandidate : IDisposable
     public CancellationToken CancellationToken => RequestCancellation.Token;
 
     public void MarkCommitted() => Interlocked.Exchange(ref _committed, 1);
+
 
     public void Dispose()
     {

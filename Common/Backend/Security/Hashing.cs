@@ -9,10 +9,12 @@ public static class Hashing
         return SHA256.HashData(data);
     }
 
+
     public static byte[] SHA512Hash(ReadOnlySpan<byte> data)
     {
         return SHA512.HashData(data);
     }
+
 
     public static byte[] SHA256Hash(Action<Sha256HashBuilder> writeData)
     {
@@ -20,6 +22,7 @@ public static class Hashing
         writeData(builder);
         return builder.GetHashAndReset();
     }
+
 
     public static byte[] SHA256Hash(ReadOnlySpan<byte> data, ReadOnlySpan<byte> salt)
     {
@@ -36,6 +39,7 @@ public static class Hashing
         }
     }
 
+
     public static byte[] SHA512Hash(ReadOnlySpan<byte> data, ReadOnlySpan<byte> salt)
     {
         var buf = new byte[data.Length + salt.Length];
@@ -50,6 +54,7 @@ public static class Hashing
             CryptographicOperations.ZeroMemory(buf);
         }
     }
+
 
     public static byte[] HMACSHA256(ReadOnlySpan<byte> key, ReadOnlySpan<byte> data)
     {
@@ -66,6 +71,7 @@ public static class Hashing
         }
     }
 
+
     public static byte[] HMACSHA512(ReadOnlySpan<byte> key, ReadOnlySpan<byte> data)
     {
         var keyBuffer = key.ToArray();
@@ -81,10 +87,12 @@ public static class Hashing
         }
     }
 
+
     public static bool Verify(ReadOnlySpan<byte> expected, ReadOnlySpan<byte> actual)
     {
         return CryptographicOperations.FixedTimeEquals(expected, actual);
     }
+
 
     public static byte[] GenerateSalt(int length = 32)
     {

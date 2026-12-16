@@ -50,7 +50,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -103,6 +103,7 @@ public sealed class ControlThemeArchitectureTests
         });
     }
 
+
     private static void AssertDisabledButtonStyle(
         IReadOnlyDictionary<string, XElement> styles,
         string selector,
@@ -123,6 +124,7 @@ public sealed class ControlThemeArchitectureTests
         Assert.IsFalse(setters.ContainsKey("Opacity"),
             $"Disabled Button style {selector} must preserve label contrast without opacity fading.");
     }
+
 
     [TestMethod]
     public void CheckBoxUsesAnApplicationOwnedSemanticThemeWithSelectionAndFocusStates()
@@ -192,7 +194,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -209,6 +211,7 @@ public sealed class ControlThemeArchitectureTests
         Assert.IsTrue(viewFiles.Any(path => XDocument.Load(path).Descendants(avalonia + "CheckBox").Any()),
             "The source audit expects the app's CheckBox control to remain represented in the UI.");
     }
+
 
     [TestMethod]
     public void ToggleSwitchUsesAnApplicationOwnedThemeWithRequiredPartsAndTouchStates()
@@ -298,7 +301,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -315,6 +318,7 @@ public sealed class ControlThemeArchitectureTests
         Assert.IsTrue(viewFiles.Any(path => XDocument.Load(path).Descendants(avalonia + "ToggleSwitch").Any()),
             "The source audit expects the app's ToggleSwitch control to remain represented in the UI.");
     }
+
 
     [TestMethod]
     public void PathIconUsesAnApplicationOwnedTemplateAndPreservesInheritedForeground()
@@ -366,6 +370,7 @@ public sealed class ControlThemeArchitectureTests
             "The four ScrollBar arrow glyphs should use the application-owned PathIcon theme.");
     }
 
+
     [TestMethod]
     public void ExistingButtonVariantsKeepTheirLayoutIntentOnTheSharedTemplate()
     {
@@ -389,6 +394,7 @@ public sealed class ControlThemeArchitectureTests
         Assert.IsTrue(HasSetter(buttonVariants[1], avalonia,
             "CornerRadius", "8"));
     }
+
 
     [TestMethod]
     public void ProgressBarUsesAnApplicationOwnedThemeForDeterminateAndIndeterminateStates()
@@ -459,7 +465,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -479,6 +485,7 @@ public sealed class ControlThemeArchitectureTests
         Assert.IsTrue(progressBars.All(progressBar => (string?)progressBar.Attribute("IsIndeterminate") == "True"),
             "The current ProgressBar usages are indeterminate indicators.");
     }
+
 
     [TestMethod]
     public void ToolTipUsesAnApplicationOwnedThemeWithBoundedWrappingContent()
@@ -525,7 +532,7 @@ public sealed class ControlThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)

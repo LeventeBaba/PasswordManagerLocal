@@ -10,7 +10,19 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Vault;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text.Json;
 
@@ -29,7 +41,7 @@ internal sealed class CoordinatorHarness : IDisposable
         RecoveryTestMaterial material,
         NSecKey localSigningKey,
         FakeDeviceIdentityService localIdentity,
-        UserDataRecoveryCoordinator coordinator,
+        UserDataRecoveryCoordinatorService coordinator,
         UserDataBundleVerificationService verification,
         FakeSyncQueueWriterService queue,
         ControllableQueueWriterService queueControl,
@@ -60,7 +72,7 @@ internal sealed class CoordinatorHarness : IDisposable
     public Guid UserId { get; }
     public EncryptionKey Key { get; }
     public FakeDeviceIdentityService LocalIdentity { get; }
-    public UserDataRecoveryCoordinator Coordinator { get; }
+    public UserDataRecoveryCoordinatorService Coordinator { get; }
     public UserDataBundleVerificationService Verification { get; }
     public FakeSyncQueueWriterService Queue { get; }
     public ControllableQueueWriterService QueueControl { get; }
@@ -102,7 +114,7 @@ internal sealed class CoordinatorHarness : IDisposable
             faults,
             localIdentity,
             database.DeletedUserBarriers);
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
 
         using (var localBundle = material.CreateBundle(
                    "damaged-local-user",
@@ -216,7 +228,7 @@ internal sealed class CoordinatorHarness : IDisposable
             database.UnitOfWork,
             database.DeletedUserBarriers,
             canonicalHealth);
-        var coordinator = new UserDataRecoveryCoordinator(
+        var coordinator = new UserDataRecoveryCoordinatorService(
             database.Users,
             database.UserSyncSnapshots,
             database.UserRevisionKnowledge,
@@ -257,6 +269,7 @@ internal sealed class CoordinatorHarness : IDisposable
             versionClock);
     }
 
+
     public async Task<PasswordManagerLocal.Common.Backend.Sync.Recovery.PreparedCanonicalRecovery> CreateNewerCanonicalAsync()
     {
         using var bundle = _material.CreateBundle("newer-local-user",
@@ -265,6 +278,7 @@ internal sealed class CoordinatorHarness : IDisposable
                 "newer-local-password", RecoveryTestMaterial.Version(8_100, LocalIdentity.LocalDeviceId, LocalIdentity.OriginInstanceId), 0x71)]);
         return new(await _material.EncryptUserAsync(bundle, Key), new(true, []));
     }
+
 
     public void Dispose()
     {

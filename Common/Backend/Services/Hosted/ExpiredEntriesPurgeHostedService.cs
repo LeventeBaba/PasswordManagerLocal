@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using static PasswordManagerLocal.Common.Backend.Constants.EntryExpirationConstants;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
@@ -17,6 +18,9 @@ public sealed class ExpiredEntriesPurgeHostedService : IInteractiveBackendHosted
         _keys = keys;
     }
 
+
+
+
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -32,6 +36,7 @@ public sealed class ExpiredEntriesPurgeHostedService : IInteractiveBackendHosted
 
         return Task.CompletedTask;
     }
+
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
@@ -63,6 +68,7 @@ public sealed class ExpiredEntriesPurgeHostedService : IInteractiveBackendHosted
             lifetimeCancellation.Dispose();
         }
     }
+
 
     private async Task ExecuteAsync(CancellationToken cancellationToken)
     {

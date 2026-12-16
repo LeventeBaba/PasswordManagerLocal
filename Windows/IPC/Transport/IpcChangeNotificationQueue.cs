@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
-using PasswordManagerLocal.Common.Contracts.Notifications;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Transport;
+namespace PasswordManagerLocal.Windows.IPC.Transport;
 
 /// <summary>
 /// Bounded, non-blocking notification queue. Adjacent changes coalesce; overflow collapses
@@ -80,6 +80,7 @@ public sealed class IpcChangeNotificationQueue : IAsyncDisposable
         }
     }
 
+
     public void ClearPending()
     {
         lock (_gate)
@@ -90,6 +91,7 @@ public sealed class IpcChangeNotificationQueue : IAsyncDisposable
             Signal();
         }
     }
+
 
     public async ValueTask<IpcChangeNotificationDto?> ReadAsync(
         CancellationToken cancellationToken = default)
@@ -121,12 +123,14 @@ public sealed class IpcChangeNotificationQueue : IAsyncDisposable
         }
     }
 
+
     public async IAsyncEnumerable<IpcChangeNotificationDto> ReadAllAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         while (await ReadAsync(cancellationToken) is { } item)
             yield return item;
     }
+
 
     public ValueTask DisposeAsync()
     {
@@ -142,6 +146,7 @@ public sealed class IpcChangeNotificationQueue : IAsyncDisposable
         return ValueTask.CompletedTask;
     }
 
+
     private void ReplaceLast(IpcChangeNotificationDto value)
     {
         var values = _items.ToArray();
@@ -151,7 +156,9 @@ public sealed class IpcChangeNotificationQueue : IAsyncDisposable
         _items.Enqueue(value);
     }
 
+
     private void Signal() => _signal.Writer.TryWrite(true);
+
 
     private static IpcChangeNotificationDto Merge(
         IpcChangeNotificationDto left,

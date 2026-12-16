@@ -3,7 +3,10 @@ using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -50,6 +53,7 @@ public sealed class PendingSyncActivationServiceTests
         MSTestAssert.AreEqual(device.Id, tasks.Starts[0].Device.Id);
     }
 
+
     [TestMethod]
     public void ActivateDevices_LocalSyncDisabled_RemovesDiscoveryState()
     {
@@ -86,6 +90,7 @@ public sealed class PendingSyncActivationServiceTests
         MSTestAssert.IsFalse(identities.ContainsId(device.Id));
         MSTestAssert.IsFalse(endpoints.TryGetByFingerprint(device.TlsCertFingerprint, out _));
     }
+
 
     private static Device CreateRemoteDevice()
     {

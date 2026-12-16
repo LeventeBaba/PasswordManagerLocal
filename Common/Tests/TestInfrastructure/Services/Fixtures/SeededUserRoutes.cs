@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
 

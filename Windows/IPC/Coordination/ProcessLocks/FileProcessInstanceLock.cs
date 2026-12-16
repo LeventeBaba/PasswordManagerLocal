@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.ProcessLocks;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.ProcessLocks;
 
 public sealed class FileProcessInstanceLock : IProcessInstanceLock
 {
@@ -41,12 +41,14 @@ public sealed class FileProcessInstanceLock : IProcessInstanceLock
         }
     }
 
+
     public void EnsureOwnership()
     {
         ThrowIfDisposed();
         if (!IsOwner)
             throw new ProcessInstanceAlreadyOwnedException(LockFilePath);
     }
+
 
     public void Dispose()
     {
@@ -64,6 +66,7 @@ public sealed class FileProcessInstanceLock : IProcessInstanceLock
         }
         GC.SuppressFinalize(this);
     }
+
 
     private void ThrowIfDisposed()
     {

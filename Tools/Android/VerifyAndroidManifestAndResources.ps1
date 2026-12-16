@@ -38,7 +38,7 @@ $serviceText = Read-RequiredText 'Android\Frontend\Runtime\PasswordManagerBackgr
 $receiverText = Read-RequiredText 'Android\Frontend\Background\AndroidBackgroundRestorationReceiver.cs'
 $connectorText = Read-RequiredText 'Android\Frontend\Runtime\AndroidRuntimeServiceConnector.cs'
 $foregroundControllerText = Read-RequiredText 'Android\Frontend\Runtime\AndroidForegroundServiceController.cs'
-$runtimeHostText = Read-RequiredText 'Android\Runtime\AndroidRuntimeServiceHost.cs'
+$runtimeHostText = Read-RequiredText 'Android\Runtime\Hosting\AndroidRuntimeServiceHost.cs'
 
 if (-not [string]::IsNullOrWhiteSpace($manifestText)) {
     try {

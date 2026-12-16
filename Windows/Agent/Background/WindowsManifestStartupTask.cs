@@ -1,5 +1,6 @@
 #if PML_WINDOWS_STORE
 using global::Windows.ApplicationModel;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
 
 namespace PasswordManagerLocal.Windows.Agent.Background;
 
@@ -15,6 +16,7 @@ public sealed class WindowsManifestStartupTask : IWindowsStartupTask
         return ConvertState(task.State);
     }
 
+
     public async Task<WindowsStartupTaskState> RequestEnableAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -23,6 +25,7 @@ public sealed class WindowsManifestStartupTask : IWindowsStartupTask
         return ConvertState(await task.RequestEnableAsync());
     }
 
+
     public async Task DisableAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -30,6 +33,7 @@ public sealed class WindowsManifestStartupTask : IWindowsStartupTask
         cancellationToken.ThrowIfCancellationRequested();
         task.Disable();
     }
+
 
     private static WindowsStartupTaskState ConvertState(StartupTaskState state) => state switch
     {

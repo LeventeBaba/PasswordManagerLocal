@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Utils;
@@ -40,6 +41,7 @@ internal sealed class SyncVersionClockStore(SqliteConnectionFactory connections)
             }
             : null;
     }
+
 
     public bool TryWrite(SyncVersionClockState state, long? expectedVersion, int? timeoutSeconds = null)
     {

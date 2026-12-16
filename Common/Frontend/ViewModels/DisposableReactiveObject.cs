@@ -18,6 +18,7 @@ public abstract class DisposableReactiveObject : ReactiveObject, IDisposable
         return resource;
     }
 
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -31,6 +32,7 @@ public abstract class DisposableReactiveObject : ReactiveObject, IDisposable
             GC.SuppressFinalize(this);
         }
     }
+
 
     protected virtual void DisposeManaged() { }
 }

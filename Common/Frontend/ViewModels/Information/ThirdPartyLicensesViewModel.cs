@@ -1,6 +1,6 @@
 using System.Globalization;
-using PasswordManagerLocal.Common.Frontend.Information;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Information.Legal;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -96,12 +96,14 @@ public sealed class ThirdPartyLicensesViewModel : ViewModelBase
         ]);
     }
 
+
     protected override void DisposeManaged()
     {
         foreach (var item in _allItems)
             item.Dispose();
         base.DisposeManaged();
     }
+
 
     private void ApplyFilter()
     {
@@ -117,6 +119,7 @@ public sealed class ThirdPartyLicensesViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(HasNoResults));
         this.RaisePropertyChanged(nameof(ResultSummary));
     }
+
 
     private string GetPlatformText(ThirdPartyPlatform platforms) => platforms switch
     {

@@ -2,7 +2,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Internal.Sync;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -42,6 +43,7 @@ public sealed class PendingSyncQueueCleanupTests
             new[] { shared.Id, unrelatedTarget.Id },
             queue.Items.Select(item => item.Id).ToArray());
     }
+
 
     private static SyncQueueItem CreateQueueItem(Guid targetDeviceId, SyncModelType modelType, Guid modelId)
     {

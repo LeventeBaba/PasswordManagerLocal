@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
@@ -5,7 +6,8 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -29,6 +31,7 @@ public sealed class SyncVersionClockServiceTests
         MSTestAssert.IsTrue(afterRestart.LogicalCounter > generated.Max(stamp => stamp.LogicalCounter));
     }
 
+
     [TestMethod]
     public async Task Next_WhenClockMovesBack_DoesNotDecrease()
     {
@@ -40,6 +43,7 @@ public sealed class SyncVersionClockServiceTests
         MSTestAssert.AreEqual(first.PhysicalTimeUnixMilliseconds, second.PhysicalTimeUnixMilliseconds);
         MSTestAssert.IsTrue(second.LogicalCounter > first.LogicalCounter);
     }
+
 
     [TestMethod]
     public async Task Observe_RemoteMaximum_AdvancesSubsequentLocalMutation()
@@ -59,6 +63,7 @@ public sealed class SyncVersionClockServiceTests
         MSTestAssert.AreEqual(50_000, next.PhysicalTimeUnixMilliseconds);
         MSTestAssert.AreEqual(8, next.LogicalCounter);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -99,6 +104,7 @@ public sealed class SyncVersionClockServiceTests
         MSTestAssert.AreEqual(competingState.LastLogicalCounter + 1, issued.LogicalCounter);
         MSTestAssert.AreEqual(competingState.Version + 1, fixture.Store.Read()!.Version);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -215,29 +221,7 @@ public sealed class SyncVersionClockServiceTests
         }
     }
 
+
     private static string Format(SyncVersionStamp stamp) =>
         $"{stamp.PhysicalTimeUnixMilliseconds}:{stamp.LogicalCounter}:{stamp.OriginDeviceId:N}:{stamp.OriginInstanceId:N}";
-
-    private sealed class ClockWriteGate(ISyncVersionClockStore store) : ISyncVersionClockStore
-    {
-        private int _armed;
-        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public string DatabaseKey => store.DatabaseKey;
-
-        public void Arm() => Volatile.Write(ref _armed, 1);
-
-        public SyncVersionClockState? Read(int? timeoutSeconds = null) => store.Read(timeoutSeconds);
-
-        public bool TryWrite(SyncVersionClockState state, long? expectedVersion, int? timeoutSeconds = null)
-        {
-            if (Interlocked.Exchange(ref _armed, 0) == 1)
-            {
-                Entered.TrySetResult();
-                Release.Task.GetAwaiter().GetResult();
-            }
-            return store.TryWrite(state, expectedVersion, timeoutSeconds);
-        }
-    }
 }

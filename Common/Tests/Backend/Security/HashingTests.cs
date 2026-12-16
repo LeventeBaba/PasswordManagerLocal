@@ -21,6 +21,7 @@ public sealed class HashingTests
             digest);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -32,6 +33,7 @@ public sealed class HashingTests
             Convert.FromHexString("DDAF35A193617ABACC417349AE20413112E6FA4E89A97EA20A9EEEE64B55D39A2192992A274FC1A836BA3C23A3FEEBBD454D4423643CE80E2A9AC94FA54CA49F"),
             digest);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -46,6 +48,7 @@ public sealed class HashingTests
             Convert.FromHexString("F7BC83F430538424B13298E6AA6FB143EF4D59A14946175997479DBC2D1A3CD8"),
             digest);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -64,6 +67,7 @@ public sealed class HashingTests
         Assert.IsFalse(actual.SequenceEqual(reversed));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -76,6 +80,7 @@ public sealed class HashingTests
         Assert.IsFalse(Hashing.Verify(expected, changed));
         Assert.IsFalse(Hashing.Verify(expected, expected[..^1]));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

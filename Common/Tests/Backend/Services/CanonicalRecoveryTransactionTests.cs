@@ -6,6 +6,8 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Recovery;
+using PasswordManagerLocal.Common.Backend.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
 
@@ -63,6 +65,7 @@ public sealed class CanonicalRecoveryTransactionTests
         finally { release.TrySetResult(); await attempt; }
     }
 
+
     [TestMethod]
     public async Task NewAuthenticatedCanonicalGeneration_RejectsPreparedOutputAndPreservesNewLocalPassword()
     {
@@ -102,6 +105,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.HasCount(0, harness.VersionClock.Observed);
     }
 
+
     [TestMethod]
     public async Task DeletionBarrierCommittedAfterPreparation_WinsAndNeverRecreatesAccount()
     {
@@ -133,6 +137,7 @@ public sealed class CanonicalRecoveryTransactionTests
         await AssertNoPublicationAsync(database, harness);
         AssertPreparedCleared(harness);
     }
+
 
     [TestMethod]
     [DataRow("key-epoch")]
@@ -215,6 +220,7 @@ public sealed class CanonicalRecoveryTransactionTests
         AssertPreparedCleared(harness);
     }
 
+
     [TestMethod]
     [DataRow("capture")]
     [DataRow("verification")]
@@ -250,6 +256,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.AreEqual(UserDataRecoveryState.Recovered, (await RecoverAsync(harness)).State);
     }
 
+
     [TestMethod]
     [DataRow("Users", "UPDATE")]
     [DataRow("UserCanonicalCheckpoints", "UPDATE")]
@@ -274,6 +281,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.AreEqual(UserDataRecoveryState.Recovered, (await RecoverAsync(harness)).State);
     }
 
+
     [TestMethod]
     public async Task FinalCommitFailure_RollsBackFlushedState_AndRetryPublishesOnlyOneRevision()
     {
@@ -288,6 +296,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.AreEqual(UserDataRecoveryState.Recovered, recovered.State);
         Assert.AreEqual(1L, recovered.RecoveryRevision);
     }
+
 
     [TestMethod]
     [DataRow("Snapshots")]
@@ -304,6 +313,7 @@ public sealed class CanonicalRecoveryTransactionTests
         await AssertUncommittedAsync(database, harness, before);
         AssertPreparedCleared(harness);
     }
+
 
     [TestMethod]
     public async Task MutatedPreparedCiphertext_CannotBypassPublicationHealthGate()
@@ -322,6 +332,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.AreEqual(UserDataRecoveryState.Failed, (await RecoverAsync(harness)).State);
         await AssertUncommittedAsync(database, harness, before);
     }
+
 
     [TestMethod]
     public async Task DiscardedPreparation_FreshReadAndAttemptSeeOnlyOriginalDurableEvidence()
@@ -342,6 +353,7 @@ public sealed class CanonicalRecoveryTransactionTests
             (await new UserRepository(fresh).GetLoginIdentityStateAsync(harness.UserId))!.Status);
         Assert.HasCount(1, await database.ReadQueueRowsAsync());
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -378,9 +390,11 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.IsFalse(database.UnitOfWork.HasPendingChanges);
     }
 
+
     private static Task<UserDataRecoveryResult> RecoverAsync(CoordinatorHarness harness, CancellationToken ct = default) =>
         harness.Coordinator.TryRecoverAsync(harness.UserId, harness.Key, UserSyncKeyConfidence.AuthenticatedSession,
             UserDataRecoveryTrigger.ManualRetry, ct);
+
 
     private static async Task AssertNoPublicationAsync(SqliteRepositoryTestDatabase database, CoordinatorHarness harness)
     {
@@ -391,6 +405,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.HasCount(0, await database.ReadQueueRowsAsync());
         Assert.IsNull(await new UserRepository(read).GetLoginIdentityStateAsync(harness.UserId));
     }
+
 
     private static async Task AssertUncommittedAsync(SqliteRepositoryTestDatabase database, CoordinatorHarness harness, byte[] before)
     {
@@ -410,6 +425,7 @@ public sealed class CanonicalRecoveryTransactionTests
         Assert.IsFalse(database.UnitOfWork.HasActiveReadSnapshot);
         await AssertNoPublicationAsync(database, harness);
     }
+
 
     private static void AssertPreparedCleared(CoordinatorHarness harness)
     {

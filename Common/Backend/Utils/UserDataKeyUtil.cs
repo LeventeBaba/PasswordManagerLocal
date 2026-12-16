@@ -12,12 +12,14 @@ public static class UserDataKeyUtil
         return key.ExportCopy();
     }
 
+
     public static void InitializeUserDataKeys(UserData userData)
     {
         ReplaceGeneralUserDataKey(userData);
         ReplaceUserPasswordsDataKey(userData);
         ReplaceUserDevicesDataKey(userData);
     }
+
 
     public static void ReplaceUserBlobKeys(UserData userData)
     {
@@ -26,17 +28,20 @@ public static class UserDataKeyUtil
         ReplaceUserDevicesDataKey(userData);
     }
 
+
     private static void ReplaceGeneralUserDataKey(UserData userData)
     {
         CryptographicOperations.ZeroMemory(userData.GeneralUserDataKey);
         userData.GeneralUserDataKey = GenerateBlobKey();
     }
 
+
     private static void ReplaceUserPasswordsDataKey(UserData userData)
     {
         CryptographicOperations.ZeroMemory(userData.UserPasswordsDataKey);
         userData.UserPasswordsDataKey = GenerateBlobKey();
     }
+
 
     private static void ReplaceUserDevicesDataKey(UserData userData)
     {

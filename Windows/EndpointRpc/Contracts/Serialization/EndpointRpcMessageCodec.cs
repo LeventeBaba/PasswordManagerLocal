@@ -1,9 +1,12 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using System.Buffers.Binary;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
 
 /// <summary>
 /// Encodes endpoint messages inside the IPC request/response payload. Since v5,
@@ -26,6 +29,9 @@ public sealed class EndpointRpcMessageCodec
         _largeResultValidator = new EndpointLargeResultContractValidator();
     }
 
+
+
+
     public byte[] EncodeRequest(EndpointOperationId operationId, ReadOnlySpan<byte> payload)
     {
         if (!Enum.IsDefined(operationId))
@@ -33,11 +39,14 @@ public sealed class EndpointRpcMessageCodec
         return EncodeRequestCore((int)operationId, payload);
     }
 
+
     public byte[] EncodeLargeResultChunkRequest(ReadOnlySpan<byte> payload) =>
         EncodeRequestCore(LargeResultChunkOperationId, payload);
 
+
     public byte[] EncodeLargeResultReleaseRequest(ReadOnlySpan<byte> payload) =>
         EncodeRequestCore(LargeResultReleaseOperationId, payload);
+
 
     public EndpointRpcDecodedRequest DecodeRequest(ReadOnlySpan<byte> message)
     {
@@ -62,15 +71,17 @@ public sealed class EndpointRpcMessageCodec
             body.ToArray());
     }
 
+
     public byte[] EncodeSuccess(ReadOnlySpan<byte> payload) =>
         CopyBounded(payload, EndpointRpcLimits.MaximumResponsePayloadSize);
 
-    public byte[] EncodeLargeResult(EndpointLargeResultDescriptor descriptor)
+
+    public byte[] EncodeLargeResult(EndpointLargeResultDescriptorResponse descriptor)
     {
         _largeResultValidator.Validate(descriptor);
         var payload = _serializer.Serialize(
             descriptor,
-            EndpointRpcJsonContext.Default.EndpointLargeResultDescriptor);
+            EndpointRpcJsonContext.Default.EndpointLargeResultDescriptorResponse);
         try
         {
             return CopyBounded(payload, EndpointRpcLimits.MaximumSmallResponsePayloadSize);
@@ -81,10 +92,11 @@ public sealed class EndpointRpcMessageCodec
         }
     }
 
-    public byte[] EncodeFailure(EndpointRpcError error)
+
+    public byte[] EncodeFailure(EndpointRpcErrorResponse error)
     {
         _validator.Validate(error);
-        var payload = _serializer.Serialize(error, EndpointRpcJsonContext.Default.EndpointRpcError);
+        var payload = _serializer.Serialize(error, EndpointRpcJsonContext.Default.EndpointRpcErrorResponse);
         try
         {
             return CopyBounded(payload, EndpointRpcLimits.MaximumErrorPayloadSize);
@@ -95,16 +107,18 @@ public sealed class EndpointRpcMessageCodec
         }
     }
 
-    public EndpointRpcError DecodeFailure(ReadOnlySpan<byte> payload)
+
+    public EndpointRpcErrorResponse DecodeFailure(ReadOnlySpan<byte> payload)
     {
         if (payload.IsEmpty || payload.Length > EndpointRpcLimits.MaximumErrorPayloadSize)
             throw new EndpointRpcPayloadException("The endpoint RPC error payload is invalid.");
-        var error = _serializer.Deserialize(payload, EndpointRpcJsonContext.Default.EndpointRpcError);
+        var error = _serializer.Deserialize(payload, EndpointRpcJsonContext.Default.EndpointRpcErrorResponse);
         _validator.Validate(error);
         return error;
     }
 
-    public EndpointLargeResultDescriptor DecodeLargeResult(
+
+    public EndpointLargeResultDescriptorResponse DecodeLargeResult(
         ReadOnlySpan<byte> payload,
         long expectedCorrelationId)
     {
@@ -116,12 +130,13 @@ public sealed class EndpointRpcMessageCodec
 
         var descriptor = _serializer.Deserialize(
             payload,
-            EndpointRpcJsonContext.Default.EndpointLargeResultDescriptor);
+            EndpointRpcJsonContext.Default.EndpointLargeResultDescriptorResponse);
         _largeResultValidator.Validate(descriptor);
         if (descriptor.OriginalCorrelationId != expectedCorrelationId)
             throw new EndpointRpcCorrelationMismatchException();
         return descriptor;
     }
+
 
     private static byte[] EncodeRequestCore(int operationId, ReadOnlySpan<byte> payload)
     {
@@ -133,6 +148,7 @@ public sealed class EndpointRpcMessageCodec
         payload.CopyTo(result.AsSpan(OperationIdPrefixSize));
         return result;
     }
+
 
     private static byte[] CopyBounded(ReadOnlySpan<byte> payload, int maximumPayloadSize)
     {

@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Handshake;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Handshake;
 
 public sealed record IpcHandshakeRequest(
     IpcPeerRole ClientRole,

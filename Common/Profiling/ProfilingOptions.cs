@@ -47,6 +47,7 @@ internal sealed record ProfilingOptions(
             bool.Parse(values.GetValueOrDefault("--traced", "false")));
     }
 
+
     private static int ParseCount(Dictionary<string, string> values, string option, string defaultValue, int minimum)
     {
         if (!int.TryParse(values.GetValueOrDefault(option, defaultValue), NumberStyles.None,

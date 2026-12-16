@@ -1,20 +1,45 @@
 using Microsoft.Extensions.Caching.Memory;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Core.Requests.Accounts;
+using PasswordManagerLocal.Common.Core.Requests.Authentication;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
 using PasswordManagerLocal.Common.Backend.Internal.Devices;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Vault;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Enrollment;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Persistence;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Recovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Snapshots;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.State;
 using System.Text;
 
 namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
@@ -87,7 +112,7 @@ public sealed class BackendTestHost : IDisposable
         sc.AddSingleton<IBackendExecutionProfileProvider>(executionProfileProvider);
         sc.AddSingleton<IDeviceEnrollmentAvailability>(executionProfileProvider);
         sc.AddSingleton<IDevicePresenceProbeService, DevicePresenceProbeService>();
-        sc.AddSingleton<DeviceOnlineStatusEvaluator>();
+        sc.AddSingleton<DeviceOnlineStatusEvaluationService>();
         sc.AddSingleton<IUnitOfWork, FakeUnitOfWork>();
         sc.AddSingleton<IUserSyncSnapshotRepository, FakeUserSyncSnapshotRepository>();
         sc.AddSingleton<IUserSyncStateRepository, FakeUserSyncStateRepository>();
@@ -102,10 +127,10 @@ public sealed class BackendTestHost : IDisposable
         sc.AddSingleton<IDeletedUserBarrierRepository, FakeDeletedUserBarrierRepository>();
         sc.AddSingleton<IUserMembershipAuthorizationService, UserMembershipAuthorizationService>();
         sc.AddSingleton<IUserSyncKeyResolverService, UserSyncKeyResolverService>();
-        sc.AddSingleton<IUserLifecycleCoordinator, UserLifecycleCoordinator>();
+        sc.AddSingleton<IUserLifecycleCoordinator, UserLifecycleCoordinatorService>();
         sc.AddSingleton<IInteractiveSessionStateService, InteractiveSessionStateService>();
         sc.AddSingleton<IInteractiveSessionLifetime>(sp => (IInteractiveSessionLifetime)sp.GetRequiredService<IInteractiveSessionStateService>());
-        sc.AddSingleton<IInteractiveUserDataStateAccessor, InteractiveUserDataStateAccessor>();
+        sc.AddSingleton<IInteractiveUserDataStateAccessor, InteractiveUserDataStateService>();
         sc.AddSingleton<FakeUserDataRecoveryCoordinator>();
         sc.AddSingleton<IUserDataRecoveryCoordinator>(sp => sp.GetRequiredService<FakeUserDataRecoveryCoordinator>());
         sc.AddSingleton<IUserControlOperationWriterService, FakeUserControlOperationWriterService>();
@@ -119,7 +144,7 @@ public sealed class BackendTestHost : IDisposable
             sc.AddSingleton<IUserDataBundleVerificationService, UserDataBundleVerificationService>();
             sc.AddSingleton<IUserSnapshotBatchVerificationService, UserSnapshotBatchVerificationService>();
             sc.AddSingleton<IUserDataBundleSyncService, UserDataBundleSyncService>();
-            sc.AddSingleton<IUserSnapshotMergeCoordinator, UserSnapshotMergeCoordinator>();
+            sc.AddSingleton<IUserSnapshotMergeCoordinator, UserSnapshotMergeCoordinatorService>();
         }
         else
         {
@@ -132,9 +157,9 @@ public sealed class BackendTestHost : IDisposable
         sc.AddSingleton<IUserLoginIdentityProjectionService, UserLoginIdentityProjectionService>();
         sc.AddSingleton<IUserLookupService, UserLookupService>();
         sc.AddSingleton<IUserDataReaderService, UserDataReaderService>();
-        sc.AddSingleton<IUserDataPersistenceValidator, UserDataPersistenceValidator>();
+        sc.AddSingleton<IUserDataPersistenceValidator, UserDataPersistenceValidationService>();
         sc.AddSingleton<IUserDataWriterService, UserDataWriterService>();
-        sc.AddSingleton<IUserTombstoneGarbageCollector, UserTombstoneGarbageCollector>();
+        sc.AddSingleton<IUserTombstoneGarbageCollector, UserTombstoneGarbageCollectionService>();
         sc.AddSingleton<IUserAccountDeletionCleanupService, FakeUserAccountDeletionCleanupService>();
         sc.AddSingleton<IUserDeletionService, UserDeletionService>();
         sc.AddSingleton<IUserProfileService, UserProfileService>();
@@ -171,8 +196,8 @@ public sealed class BackendTestHost : IDisposable
             sc.AddSingleton<FakeUserControlOperationInboxService>();
             sc.AddSingleton<IUserControlOperationInboxService>(sp => sp.GetRequiredService<FakeUserControlOperationInboxService>());
             sc.AddSingleton<IUserLoginPreparationService, UserLoginPreparationService>();
-            sc.AddSingleton<UserPostLoginWorkScheduler>();
-            sc.AddSingleton<IUserPostLoginWorkScheduler>(sp => sp.GetRequiredService<UserPostLoginWorkScheduler>());
+            sc.AddSingleton<UserPostLoginWorkSchedulerService>();
+            sc.AddSingleton<IUserPostLoginWorkScheduler>(sp => sp.GetRequiredService<UserPostLoginWorkSchedulerService>());
         }
 
         _sp = sc.BuildServiceProvider(new ServiceProviderOptions

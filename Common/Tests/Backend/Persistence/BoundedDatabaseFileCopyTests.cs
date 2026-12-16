@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Persistence;
-using PasswordManagerLocal.Common.Contracts.Errors;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
 
@@ -24,6 +24,7 @@ public sealed class BoundedDatabaseFileCopyTests
             Assert.AreEqual(2, Directory.GetFiles(directory).Length);
         });
     }
+
 
     [TestMethod]
     public async Task OversizedSource_RejectsBeforeCreatingOrOverwritingTheDestination()
@@ -49,6 +50,7 @@ public sealed class BoundedDatabaseFileCopyTests
         });
     }
 
+
     [TestMethod]
     public async Task ExistingStagingSlot_IsNeverOverwrittenOrDeletedByAFailedCreate()
     {
@@ -69,6 +71,7 @@ public sealed class BoundedDatabaseFileCopyTests
         });
     }
 
+
     [TestMethod]
     public async Task CancellationBeforeCopy_DoesNotAllocateAStagingFile()
     {
@@ -86,6 +89,7 @@ public sealed class BoundedDatabaseFileCopyTests
         });
     }
 
+
     [TestMethod]
     public async Task ChangedSourceLength_NeverCopiesPastItsAdmittedImage()
     {
@@ -102,6 +106,7 @@ public sealed class BoundedDatabaseFileCopyTests
         Assert.AreEqual(16L, incomplete.Length);
     }
 
+
     [TestMethod]
     public async Task CancellationDuringCopy_StopsBeforeFurtherChunks()
     {
@@ -114,20 +119,12 @@ public sealed class BoundedDatabaseFileCopyTests
         Assert.AreEqual(128 * 1024L, source.Length);
     }
 
+
     private static async Task WithDirectoryAsync(Func<string, Task> action)
     {
         var directory = Path.Combine(Path.GetTempPath(), $"pml-bounded-copy-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         try { await action(directory); }
         finally { Directory.Delete(directory, recursive: true); }
-    }
-
-    private sealed class CancellingDestination(CancellationTokenSource cancellation) : MemoryStream
-    {
-        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
-        {
-            await base.WriteAsync(buffer, cancellationToken);
-            cancellation.Cancel();
-        }
     }
 }

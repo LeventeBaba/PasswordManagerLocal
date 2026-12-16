@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Frontend.Information;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Information.Help;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Information;
 
@@ -35,12 +35,14 @@ public sealed class HelpCatalogTests
         }
     }
 
+
     [TestMethod]
     public void UnsupportedLanguageUsesBundledEnglishContent()
     {
         var catalog = HelpCatalogLoader.Load();
         Assert.AreSame(catalog.ForLanguage(AppLanguage.English), catalog.ForLanguage((AppLanguage)int.MaxValue));
     }
+
 
     [TestMethod]
     public void TroubleshootingProvidesSymptomsReasonsAndActionableNextStepsInBothLanguages()

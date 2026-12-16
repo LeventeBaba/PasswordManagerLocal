@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
-using PasswordManagerLocal.Windows.Frontend.Diagnostics;
-using PasswordManagerLocal.Windows.Ipc.Constants.Launch;
+using PasswordManagerLocal.Windows.IPC.Constants.Launch;
 
 namespace PasswordManagerLocal.Windows.Frontend.Firewall;
 
@@ -15,6 +14,7 @@ internal static class WindowsFirewallSetup
             Program.UseUnifiedExecutable
                 ? WindowsExecutableNames.UiExecutableFileName
                 : WindowsExecutableNames.AgentExecutableFileName));
+
 
     internal static int Run()
     {
@@ -45,6 +45,7 @@ internal static class WindowsFirewallSetup
             return 1;
         }
     }
+
 
     internal static string DescribeExitCode(int code) => code switch
     {

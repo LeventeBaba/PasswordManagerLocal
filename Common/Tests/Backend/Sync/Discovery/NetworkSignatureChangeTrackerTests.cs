@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
+using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Discovery;
 
@@ -21,6 +22,7 @@ public sealed class NetworkSignatureChangeTrackerTests
         Assert.AreEqual(initialObservationVersion, tracker.ObservationVersion);
     }
 
+
     [TestMethod]
     public void ChangedSignature_RequiresRestartEvenIfItRevertsDuringDebounce()
     {
@@ -33,6 +35,7 @@ public sealed class NetworkSignatureChangeTrackerTests
 
         Assert.IsFalse(tracker.RequiresRefresh("True:interface-a"));
     }
+
 
     [TestMethod]
     public void ActualChange_IsRecordedByPoller_AndRetriesAfterFailedRestart()
@@ -51,6 +54,7 @@ public sealed class NetworkSignatureChangeTrackerTests
         Assert.IsFalse(tracker.HasUnappliedTransition);
     }
 
+
     [TestMethod]
     public void AvailabilityLostAndRecovered_RequiresRestartWhenAddressesStayTheSame()
     {
@@ -60,6 +64,7 @@ public sealed class NetworkSignatureChangeTrackerTests
             "True:interface-a", isNetworkEvent: true, reportedAvailability: false));
         Assert.IsTrue(tracker.RequiresRefresh("True:interface-a"));
     }
+
 
     [TestMethod]
     public void ObservationsDuringRestart_AreNotClearedByOlderCompletion()
@@ -75,6 +80,7 @@ public sealed class NetworkSignatureChangeTrackerTests
         Assert.IsTrue(tracker.HasUnappliedTransition);
         Assert.IsTrue(tracker.RequiresRefresh("True:interface-c"));
     }
+
 
     [TestMethod]
     public void UnknownNetworkSignature_OnOsEvent_FailsSafe()

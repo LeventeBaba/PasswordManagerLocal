@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Constants;
+namespace PasswordManagerLocal.Windows.IPC.Constants;
 
 public static class ClientConstants
 {

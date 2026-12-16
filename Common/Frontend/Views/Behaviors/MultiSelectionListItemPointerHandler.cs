@@ -4,7 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using PasswordManagerLocal.Common.Frontend.ViewModels.Pages;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Pages.Passwords;
 
 namespace PasswordManagerLocal.Common.Frontend.Views.Behaviors;
 
@@ -38,6 +38,9 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
             AttachTopLevelInputHandlers();
         }
     }
+
+
+
 
     public void HandlePointerPressed(Border item, PointerPressedEventArgs e)
     {
@@ -81,6 +84,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         }
     }
 
+
     public void HandlePointerMoved(PointerEventArgs e)
     {
         if (!Equals(_trackedPointer, e.Pointer))
@@ -108,6 +112,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
 
         ResetTrackedPress();
     }
+
 
     public bool HandlePointerReleased(Border releasedItem, PointerReleasedEventArgs e)
     {
@@ -157,6 +162,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         return false;
     }
 
+
     public void HandlePointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         if (!Equals(_trackedPointer, e.Pointer))
@@ -167,6 +173,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         CancelPointerTracking();
     }
 
+
     public void CancelPointerTracking()
     {
         CancelPendingLongPress();
@@ -174,14 +181,17 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         _suppressedReleasePointer = null;
     }
 
+
     private void HandleAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e) =>
         AttachTopLevelInputHandlers();
+
 
     private void HandleDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
         DetachTopLevelInputHandlers();
         CancelPointerTracking();
     }
+
 
     private void AttachTopLevelInputHandlers()
     {
@@ -215,6 +225,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
             handledEventsToo: true);
     }
 
+
     private void DetachTopLevelInputHandlers()
     {
         if (_inputTopLevel is null)
@@ -227,11 +238,14 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         _inputTopLevel = null;
     }
 
+
     private void HandleTopLevelPointerMoved(object? sender, PointerEventArgs e) =>
         HandlePointerMoved(e);
 
+
     private void HandleTopLevelScrollGesture(object? sender, ScrollGestureEventArgs e) =>
         CancelPointerTracking();
+
 
     private async Task ActivateLongPressAfterDelayAsync(
         Border item,
@@ -250,6 +264,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         }
     }
 
+
     private void ActivateTrackedLongPress(
         Border item,
         TItem itemViewModel,
@@ -264,6 +279,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         _longPressActivated = true;
     }
 
+
     private void ActivateSelection(TItem itemViewModel)
     {
         if (itemViewModel.IsSelectionModeActive)
@@ -274,6 +290,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
 
         _beginSelection(itemViewModel);
     }
+
 
     private void CancelPendingLongPress()
     {
@@ -286,6 +303,7 @@ internal sealed class MultiSelectionListItemPointerHandler<TItem>
         _longPressDelay.Dispose();
         _longPressDelay = null;
     }
+
 
     private void ResetTrackedPress()
     {

@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Authorization;
+namespace PasswordManagerLocal.Windows.IPC.Authorization;
 
 public sealed record IpcAuthorizationDecision(
     bool IsAuthorized,

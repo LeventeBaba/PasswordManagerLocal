@@ -48,6 +48,7 @@ public static class FrontendTranslationContractValidator
         return violations;
     }
 
+
     public static IReadOnlyList<FrontendTranslationContractViolation> Compare(
         IReadOnlyDictionary<string, string> expected,
         IReadOnlyDictionary<string, string> candidate)
@@ -94,6 +95,7 @@ public static class FrontendTranslationContractValidator
 
         return violations;
     }
+
 
     private static bool TryReadPlaceholderIdentities(
         string value,
@@ -165,6 +167,7 @@ public static class FrontendTranslationContractValidator
 
         return true;
     }
+
 
     private static bool IsPlaceholderIdentity(string identity)
     {

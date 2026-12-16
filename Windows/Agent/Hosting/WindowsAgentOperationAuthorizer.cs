@@ -1,12 +1,15 @@
-using PasswordManagerLocal.Windows.Ipc.Authorization;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Authorization;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
 using PasswordManagerLocal.Windows.Agent.Backend;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
 using PasswordManagerLocal.Windows.Agent.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 
@@ -31,6 +34,9 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
         _innerAuthorizer = innerAuthorizer ?? throw new ArgumentNullException(nameof(innerAuthorizer));
         _localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
     }
+
+
+
 
     public IpcAuthorizationDecision Authorize(IpcRequestContext context)
     {
@@ -65,6 +71,7 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
         return LocalizeInnerDecision(context, _innerAuthorizer.Authorize(context));
     }
 
+
     private IpcAuthorizationDecision LocalizeInnerDecision(
         IpcRequestContext context,
         IpcAuthorizationDecision decision)
@@ -85,6 +92,7 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
             decision.IsRetryable);
     }
 
+
     private static bool IsFailedBackendRecoveryOperation(IpcOperationId operationId) =>
         operationId is IpcOperationId.RegisterUiConnection or
             IpcOperationId.UnregisterUiConnection or
@@ -92,6 +100,7 @@ public sealed class WindowsAgentOperationAuthorizer : IWindowsIpcOperationAuthor
             IpcOperationId.RequestUiOpen or
             IpcOperationId.RequestUiActivation or
             IpcOperationId.ReloadApplicationPreferences;
+
 
     private static bool IsStatusOperation(IpcOperationId operationId) =>
         operationId is IpcOperationId.Ping or

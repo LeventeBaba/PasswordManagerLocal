@@ -1,12 +1,13 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Validation;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
 
 public sealed class EndpointLargeResultContractValidator
 {
-    public void Validate(EndpointLargeResultDescriptor value)
+    public void Validate(EndpointLargeResultDescriptorResponse value)
     {
         ArgumentNullException.ThrowIfNull(value);
         if (value.TransferId == Guid.Empty ||
@@ -24,6 +25,7 @@ public sealed class EndpointLargeResultContractValidator
         }
     }
 
+
     public void Validate(GetEndpointLargeResultChunkRequest value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -35,6 +37,7 @@ public sealed class EndpointLargeResultContractValidator
             throw new EndpointRpcPayloadException("The endpoint large-result chunk request is invalid.");
         }
     }
+
 
     public void Validate(GetEndpointLargeResultChunkResponse value)
     {
@@ -56,6 +59,7 @@ public sealed class EndpointLargeResultContractValidator
         }
     }
 
+
     public void Validate(ReleaseEndpointLargeResultRequest value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -63,8 +67,10 @@ public sealed class EndpointLargeResultContractValidator
             throw new EndpointRpcPayloadException("The endpoint large-result release request is invalid.");
     }
 
+
     public void Validate(ReleaseEndpointLargeResultResponse value) =>
         ArgumentNullException.ThrowIfNull(value);
+
 
     private static int CalculateChunkCount(int totalLength, int chunkSize) =>
         checked((totalLength + chunkSize - 1) / chunkSize);

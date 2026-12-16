@@ -33,6 +33,7 @@ public sealed class SynchronizationEvidenceMaintenanceTests
         Assert.IsFalse(state.TryBeginBatch(out _), "A failed unchanged generation waits for a meaningful new opportunity.");
     }
 
+
     [TestMethod]
     public void ProofChangesDuringAPass_PreserveExplicitRecoveryRequestsWithoutFollowingOrdinaryTrafficForever()
     {
@@ -49,6 +50,7 @@ public sealed class SynchronizationEvidenceMaintenanceTests
         state.CompleteBatch(null);
         Assert.IsFalse(state.TryBeginBatch(out _));
     }
+
 
     [TestMethod]
     public async Task SnapshotGenerationPublishesOnlyAfterCommit_AndTimestampOnlyUpdatesDoNotDirtyProofs()

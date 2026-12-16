@@ -1,8 +1,10 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
+using PasswordManagerLocal.Common.Frontend.ViewModels.Settings;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Settings;
 
@@ -25,6 +27,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.IsTrue(viewModel.IsBackgroundSyncToggleEnabled);
         Assert.AreEqual(1, client.GetCount);
     }
+
 
     [TestMethod]
     public async Task ToggleIsDisabledWhileMutationIsActiveAndReenabledAfterCompletion()
@@ -52,6 +55,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.IsFalse(viewModel.IsBackgroundSyncProgressVisible);
     }
 
+
     [TestMethod]
     [DataRow(false, false)]
     [DataRow(true, false)]
@@ -76,6 +80,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.IsFalse(viewModel.IsBackgroundSyncProgressVisible);
     }
 
+
     [TestMethod]
     public async Task AgentUnavailableDisplaysUnavailableStateAndDisablesToggle()
     {
@@ -99,6 +104,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.IsFalse(viewModel.IsBackgroundSyncProgressVisible);
     }
 
+
     private static async Task<SettingsViewModel> CreateViewModelAsync(
         FakeBackgroundSyncSettingsClient client) =>
         new(
@@ -106,6 +112,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
             new DeviceAppPreferencesService(client),
             () => { },
             () => { });
+
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {

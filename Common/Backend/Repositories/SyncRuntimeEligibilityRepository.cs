@@ -2,6 +2,9 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Backend.Repositories;
 
@@ -87,9 +90,9 @@ internal sealed class SyncRuntimeEligibilityRepository(SqliteSession session, ID
                     {EligiblePairs} LIMIT 1;
                     """, row =>
                     {
-                        _ = LocalUserDeviceRepository.ReadRow(row);
-                        _ = UserDeviceRepository.ReadRow(row, 4);
-                        var device = DeviceRepository.ReadRow(row, 12);
+                        _ = SqliteRowReaders.ReadLocalUserDevice(row);
+                        _ = SqliteRowReaders.ReadUserDevice(row, 4);
+                        var device = SqliteRowReaders.ReadDevice(row, 12);
                         device.VerifyIntegrity();
                         return true;
                     }, ct, parameters);

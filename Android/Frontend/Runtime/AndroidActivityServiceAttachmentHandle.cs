@@ -1,10 +1,11 @@
 using Android.Content;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Frontend.Services;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidActivityServiceAttachmentHandle : IAsyncDisposable
 {
@@ -45,6 +46,7 @@ public sealed class AndroidActivityServiceAttachmentHandle : IAsyncDisposable
         }
     }
 
+
     internal bool TryGetCompletedAttachment(out AndroidActivityServiceAttachment? attachment)
     {
         lock (_gate)
@@ -59,6 +61,7 @@ public sealed class AndroidActivityServiceAttachmentHandle : IAsyncDisposable
         attachment = null;
         return false;
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -88,6 +91,7 @@ public sealed class AndroidActivityServiceAttachmentHandle : IAsyncDisposable
             _lifetimeSource.Dispose();
         }
     }
+
 
     private void ThrowIfDisposed()
     {

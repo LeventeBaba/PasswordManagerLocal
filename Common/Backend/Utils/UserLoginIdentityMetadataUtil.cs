@@ -2,6 +2,7 @@ using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Sync.Versioning;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -18,6 +19,7 @@ public static class UserLoginIdentityMetadataUtil
         ArgumentNullException.ThrowIfNull(user);
         Verify(user.UsernameHash, user.UsernameSalt, user.GetGeneralUserDataVersion(), generalUserData);
     }
+
 
     public static void Verify(
         byte[] usernameHash,

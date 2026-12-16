@@ -6,7 +6,11 @@ using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Vault;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -118,6 +122,7 @@ public sealed class UserDataBundleRecoveryTests
         }
     }
 
+
     [TestMethod]
     [DataRow(UserDataBlobKind.General)]
     [DataRow(UserDataBlobKind.Passwords)]
@@ -220,6 +225,7 @@ public sealed class UserDataBundleRecoveryTests
         }
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -251,6 +257,7 @@ public sealed class UserDataBundleRecoveryTests
         MSTestAssert.AreEqual(concurrentLocalPassword ? 2 : 1,
             verified.VerifiedBundle!.UserPasswordsData.Passwords.Count);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -289,6 +296,7 @@ public sealed class UserDataBundleRecoveryTests
         MSTestAssert.AreEqual(concurrentRename ? "Renamed on B" : "Device A", merged.Name);
     }
 
+
     private static UserDataBundleSyncService CreateService(
         InMemoryUserRepository users,
         FakeDeviceIdentityService? identity = null)
@@ -303,6 +311,7 @@ public sealed class UserDataBundleRecoveryTests
             verification: new UserDataBundleVerificationService(integrity),
             identity: identity);
     }
+
 
     private static async Task<string> ReadFingerprintAsync(User user, EncryptionKey key)
     {

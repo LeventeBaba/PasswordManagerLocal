@@ -14,6 +14,9 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         _key = key;
     }
 
+
+
+
     public static EncryptionKey Create()
     {
         var raw = AES256.GenerateKey();
@@ -29,6 +32,7 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         }
     }
 
+
     public static EncryptionKey FromRaw(ReadOnlySpan<byte> raw)
     {
         if (raw.Length != CryptographyConstants.Aes256KeySizeInBytes)
@@ -38,6 +42,7 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         raw.CopyTo(copy);
         return new EncryptionKey(copy);
     }
+
 
     public static EncryptionKey FromPassword(ReadOnlySpan<byte> password, ReadOnlySpan<byte> salt, int iterations = Iterations, HashAlgorithmName alg = default)
     {
@@ -54,11 +59,13 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         return new EncryptionKey(raw);
     }
 
+
     public ReadOnlySpan<byte> AsSpan()
     {
         ThrowIfDisposed();
         return _key.AsSpan();
     }
+
 
     internal byte[] ExportCopy()
     {
@@ -67,6 +74,7 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         Buffer.BlockCopy(_key, 0, copy, 0, _key.Length);
         return copy;
     }
+
 
     public void Dispose()
     {
@@ -78,13 +86,15 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         GC.SuppressFinalize(this);
     }
 
+
     private void ThrowIfDisposed()
     {
         if (_disposed)
             throw new ObjectDisposedException(nameof(EncryptionKey));
     }
 
-    // === IEquatable és operátorok ===
+
+    // === IEquatable and operators ===
 
     public bool Equals(EncryptionKey? other)
     {
@@ -95,12 +105,14 @@ public sealed class EncryptionKey : IDisposable, IEquatable<EncryptionKey>
         return CryptographicOperations.FixedTimeEquals(_key, other._key);
     }
 
+
     public override bool Equals(object? obj) => Equals(obj as EncryptionKey);
+
 
     public override int GetHashCode()
     {
         ThrowIfDisposed();
-        // Egyszerű hash, de nem kriptográfiailag biztonságos. Csak dictionary-hez kell.
+        // A simple hash for dictionary use. It is not cryptographically secure.
         int hash = 17;
         foreach (var b in _key)
             hash = hash * 31 + b;

@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Platform;
 
 namespace PasswordManagerLocal.Common.Frontend.Views.Behaviors;
 
@@ -10,8 +10,10 @@ internal static class TextBoxClipboardHandler
     public static TextBox? FindSourceTextBox(Control sourceControl) =>
         sourceControl as TextBox ?? sourceControl.FindAncestorOfType<TextBox>();
 
+
     public static bool IsTextInputSource(object? source) =>
         source is Control sourceControl && FindSourceTextBox(sourceControl) is not null;
+
 
     public static async Task CopySelectedTextAsync(TextBox textBox, RoutedEventArgs e, ClipboardService? clipboard)
     {
@@ -24,6 +26,7 @@ internal static class TextBoxClipboardHandler
         e.Handled = true;
         await clipboard.TrySetTextAsync(selectedText);
     }
+
 
     public static async Task CutSelectedTextAsync(TextBox textBox, RoutedEventArgs e, ClipboardService? clipboard)
     {

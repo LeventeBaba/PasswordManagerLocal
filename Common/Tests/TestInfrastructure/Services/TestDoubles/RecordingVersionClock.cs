@@ -7,7 +7,7 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
@@ -21,6 +21,7 @@ internal sealed class RecordingVersionClock : ISyncVersionClockService
     public List<SyncVersionStamp> Observed { get; } = [];
 
     public SyncVersionStamp Next() => throw new NotSupportedException();
+
 
     public void Observe(IEnumerable<SyncVersionStamp> stamps) => Observed.AddRange(stamps);
 }

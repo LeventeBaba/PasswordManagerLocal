@@ -12,6 +12,9 @@ public sealed class WindowsAgentDistributionLease : IDisposable
 
     private WindowsAgentDistributionLease(Mutex mutex) => _mutex = mutex;
 
+
+
+
     public static WindowsAgentDistributionLease Acquire()
     {
         var sid = new WindowsUserIdentityProvider().GetStableUserIdentifier();
@@ -38,6 +41,7 @@ public sealed class WindowsAgentDistributionLease : IDisposable
         }
         catch { lease.Dispose(); throw; }
     }
+
 
     public void Dispose()
     {

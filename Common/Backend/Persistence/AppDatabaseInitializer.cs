@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Constants;
 using System.Data;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 
@@ -95,6 +96,7 @@ internal static class AppDatabaseInitializer
         }
     }
 
+
     private static async Task RemoveRetiredGroupSchemaAsync(
         SqliteConnection connection,
         SqliteTransaction transaction,
@@ -114,6 +116,7 @@ internal static class AppDatabaseInitializer
         await ExecuteAsync(connection, transaction, RetiredGroupSchemaCleanup, ct);
     }
 
+
     private static async Task<bool> HasTablesAsync(
         SqliteConnection connection,
         SqliteTransaction? transaction,
@@ -125,8 +128,10 @@ internal static class AppDatabaseInitializer
         return (long)(await command.ExecuteScalarAsync(ct))! != 0;
     }
 
+
     internal static Task EnsureRecoveryJournalAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken ct) =>
         ExecuteAsync(connection, transaction, RecoveryJournalSchema, ct);
+
 
     internal static async Task ExecuteAsync(
         SqliteConnection connection,
@@ -139,6 +144,7 @@ internal static class AppDatabaseInitializer
         command.CommandText = sql;
         await command.ExecuteNonQueryAsync(ct);
     }
+
 
     internal static async Task RunQuickCheckAsync(
         SqliteConnection connection,

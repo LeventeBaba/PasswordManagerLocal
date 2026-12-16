@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
+
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 
 /// <summary>Fallback owner for design-time or non-application service construction.</summary>
@@ -13,6 +15,7 @@ internal sealed class DetachedAppThemeResourceHost : IAppThemeResourceHost
         if (ownerId == Guid.Empty || !_owners.Add(ownerId))
             throw new InvalidOperationException("The theme resource owner is already registered or invalid.");
     }
+
 
     public void Replace(
         Guid ownerId,
@@ -30,6 +33,7 @@ internal sealed class DetachedAppThemeResourceHost : IAppThemeResourceHost
         _activeResources = resources;
         previous?.Dispose();
     }
+
 
     public void Release(Guid ownerId)
     {

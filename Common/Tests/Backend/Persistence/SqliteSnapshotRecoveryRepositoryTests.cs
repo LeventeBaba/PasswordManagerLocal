@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Constants;
@@ -6,6 +7,8 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 
@@ -54,13 +57,14 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         stale.Status = UserSyncSnapshotStatus.IsolatedCorrupt;
         snapshots.Update(stale);
         var conflict = await Assert.ThrowsExactlyAsync<StorageWriteException>(() => session.FlushWritesAsync());
-        Assert.AreEqual(StorageWriteException.FailureKind.StaleRow, conflict.Kind);
+        Assert.AreEqual(StorageWriteFailureKind.StaleRow, conflict.Kind);
         Assert.AreEqual(typeof(UserSyncSnapshot), conflict.RowType);
         Assert.IsNull(await snapshots.GetExactAsync(user.UId, pending.OriginDeviceId, pending.OriginInstanceId, user.KeyEpoch, 1));
         var durable = (await snapshots.GetExactAsync(user.UId, pending.OriginDeviceId, pending.OriginInstanceId, user.KeyEpoch, 2))!;
         Assert.AreEqual(UserSyncSnapshotStatus.Pending, durable.Status);
         CollectionAssert.AreEqual(replacement.EnvelopePayload, durable.EnvelopePayload);
     }
+
 
     [TestMethod]
     public async Task RevisionKnowledge_ReusesPendingOriginEpochAndRetainsSeparateEpochs()
@@ -92,6 +96,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         Assert.AreEqual(0L, epochs[0].HighestStoredRevision);
         Assert.AreEqual(1L, epochs[1].HighestStoredRevision);
     }
+
 
     [TestMethod]
     public async Task MergedSnapshotKnowledge_CoverageDoesNotClaimExactSnapshotStorage()
@@ -150,6 +155,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         CollectionAssert.AreEqual(covered.HighestStoredSnapshotHash, coveredResult.HighestStoredSnapshotHash);
     }
 
+
     [TestMethod]
     public async Task FaultQueries_MatchNullableScopeAndPendingRecoveryState()
     {
@@ -186,6 +192,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         Assert.AreEqual(UserSyncHealthStatus.Recovered, (await baseline.UserSyncFaults.ListForUserAsync(user.UId)).Single().Status);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("Security")]
@@ -215,6 +222,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         Assert.IsFalse(await database.UserSyncSnapshots.HasIsolatedForkAsync(user.UId));
     }
 
+
     private static async Task<User> AddUserAsync(SqliteRepositoryTestDatabase baseline)
     {
         var user = new User { KeyEpoch = 2, MembershipEpoch = 3 };
@@ -223,6 +231,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         await baseline.UnitOfWork.FlushWritesAsync();
         return user;
     }
+
 
     private static UserSyncSnapshot Snapshot(User user, UserSyncSnapshotStatus status) => new()
     {

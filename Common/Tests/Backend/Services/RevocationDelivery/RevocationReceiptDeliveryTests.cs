@@ -1,14 +1,22 @@
+using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Backend.State;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
-using PasswordManagerLocal.Common.Tests.Fakes;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.RevocationReceiptTestSupport;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Revocation;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.RevocationReceiptTestSupport;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.RevocationDelivery;
 
 [TestClass]
 [TestCategory("Backend")]
@@ -45,6 +53,7 @@ public sealed class RevocationReceiptDeliveryTests
         Assert.AreNotEqual(RevocationDeliveryState.Blocked, (await SnapshotAsync(recipient, envelope.OperationId)).State);
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -73,6 +82,7 @@ public sealed class RevocationReceiptDeliveryTests
         CollectionAssert.AreEqual(decoded.OperationHash, ended.RemovalOperationHash!);
         Assert.AreEqual(1, (await author.Db.UserOriginRemovalCutoffs.ListForUserAsync(scenario.User.UId)).Count);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -104,6 +114,7 @@ public sealed class RevocationReceiptDeliveryTests
         CollectionAssert.AreEqual(removal.OperationHash, retained.RemovalOperationHash);
     }
 
+
     [TestMethod]
     public async Task OptionalHashNormalization_NeverAcceptsMalformedHashesOrSuppliesMissingAuthority()
     {
@@ -125,6 +136,7 @@ public sealed class RevocationReceiptDeliveryTests
             "Absent hashes cannot replace the signed addition proof needed to establish delivery membership.");
     }
 
+
     [TestMethod]
     public async Task Relay_ExportsRetainedVerifiedProofPrefixesWithoutChangingOriginalOperationIdentity()
     {
@@ -141,13 +153,14 @@ public sealed class RevocationReceiptDeliveryTests
         var delta = await builder.BuildUserControlOperationRelayAsync(stored, target);
         // The focused fake identity returns plaintext; production uses the existing encrypted relay.
         var payload = System.Text.Json.JsonSerializer.Deserialize(delta.Payload,
-            PasswordManagerLocal.Common.Backend.Utils.BackendJsonSerializerContext.Default.SyncDeltaPayload)!;
+            PasswordManagerLocal.Common.Backend.Internal.Serialization.BackendJsonSerializerContext.Default.SyncDeltaPayload)!;
         var sent = payload.UserControlOperation!;
         Assert.AreEqual(1, sent.RevocationHistoryProofs.Count);
         CollectionAssert.AreEqual(scenario.Operation.OperationHash, sent.OperationHash);
         CollectionAssert.AreEqual(scenario.Operation.OriginSignature, sent.OriginSignature);
         UserControlOperationEnvelopeUtil.VerifyWithSigningKey(sent.RevocationHistoryProofs.Single(), scenario.Peers[0].SignPublicKey);
     }
+
 
     [TestMethod]
     public async Task MissingPeerEvidence_RemainsDurableUntilTheExactCommittedInventoryAcknowledgesIt()
@@ -162,7 +175,7 @@ public sealed class RevocationReceiptDeliveryTests
             OperationHash = Google.Protobuf.ByteString.CopyFrom(scenario.Operation.OperationHash) });
         inventory.Receipts.AddRange(await peer.Receipts.GetInventoryAsync(scenario.Operation.OperationId));
         var missing = inventory.Receipts.First(r => r.Kind == (int)RevocationReceiptKind.AppliedReceiptStored).Clone();
-        inventory.Receipts.Remove(inventory.Receipts.Single(r => RevocationReceiptService.Key(r) == RevocationReceiptService.Key(missing)));
+        inventory.Receipts.Remove(inventory.Receipts.Single(r => RevocationReceiptRules.Key(r) == RevocationReceiptRules.Key(missing)));
         await author.Receipts.ObservePeerInventoryAsync(peer.Identity.LocalDeviceId, [inventory]);
         await author.Receipts.ObservePeerInventoryAsync(peer.Identity.LocalDeviceId, [inventory]);
         using (var reopened = author.Db.OpenSession())
@@ -184,6 +197,7 @@ public sealed class RevocationReceiptDeliveryTests
             "Deleting a remembered debt must compare its binary hash key by content.");
         Assert.AreEqual(RevocationDeliveryState.Completed, (await SnapshotAsync(author, scenario.Operation.OperationId)).State);
     }
+
 
     [TestMethod]
     public async Task Completion_RequiresSignedCustody_ThenSurvivesReopenWithoutErasingHistory()
@@ -212,6 +226,7 @@ public sealed class RevocationReceiptDeliveryTests
         Assert.IsNotNull(await author.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     public async Task OfflineRecipient_AndThreeDeviceRelay_ConvergeWithoutAuthorRecipientContact()
     {
@@ -238,6 +253,7 @@ public sealed class RevocationReceiptDeliveryTests
             .Count(r => r.Kind == RevocationReceiptKind.Applied));
     }
 
+
     [TestMethod]
     public async Task RemovedTargetIsBestEffort_WithoutPretendingThatItAcknowledged()
     {
@@ -255,6 +271,7 @@ public sealed class RevocationReceiptDeliveryTests
         Assert.IsFalse((await author.Db.UserMembershipAuthorizations.GetByIdAsync(scenario.Members[2].AuthorizationId))!.IsActive);
         Assert.IsTrue(await author.Db.UserControlOperations.HasAppliedRevocationAsync());
     }
+
 
     [TestMethod]
     public async Task CompletedLaterRemoval_RetiresOldOfflineObligationWithoutAnInventedReceipt()
@@ -278,6 +295,7 @@ public sealed class RevocationReceiptDeliveryTests
         Assert.IsFalse((await author.Db.RevocationReceipts.ListAsync(first.OperationId))
             .Any(r => r.Kind == RevocationReceiptKind.Applied && r.RecipientDeviceId == scenario.Peers[2].LocalDeviceId));
     }
+
 
     [TestMethod]
     public async Task DeletedAccountWithMissedRemoval_VerifiesHistoricalProofsWithoutRestoringLiveMembership()
@@ -310,6 +328,7 @@ public sealed class RevocationReceiptDeliveryTests
             "A fully delivered terminal barrier safely discharges the older security-delivery obligation.");
     }
 
+
     [TestMethod]
     public async Task MissingMembershipProofs_BlockCompletion_AndAuthenticatedDuplicateRepairsOnlyEvidence()
     {
@@ -327,6 +346,7 @@ public sealed class RevocationReceiptDeliveryTests
         Assert.AreNotEqual(RevocationDeliveryState.Blocked, (await SnapshotAsync(node, scenario.Operation.OperationId)).State);
         Assert.IsNull(await node.Db.Users.GetByIdAsync(scenario.User.UId));
     }
+
 
     [TestMethod]
     public async Task SignedRecipientManifestAndCustodyFields_RejectTamperingAndSelfCustody()
@@ -346,6 +366,7 @@ public sealed class RevocationReceiptDeliveryTests
         self.AttestedReceiptHash[0] ^= 1;
         Assert.ThrowsExactly<InvalidDataException>(() => RevocationDeliveryReceiptUtil.Verify(self, scenario.Operation, scenario.Members[0]));
     }
+
 
     [TestMethod]
     public async Task AuthorityConflictAndConfirmedHistoryReset_RemainBlockedWithoutDiscardingReceipts()
@@ -375,6 +396,7 @@ public sealed class RevocationReceiptDeliveryTests
         Assert.IsNotNull(await node.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     public async Task DormantResetEvidenceReactivatesConservativelyWhenALiveOperationReturns()
     {
@@ -401,6 +423,7 @@ public sealed class RevocationReceiptDeliveryTests
         Assert.IsTrue((await node.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId))!.HistoryResetBlocked);
         Assert.IsNotNull(await node.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
+
 
     [TestMethod]
     public async Task CompletedHistory_DoesNotDriveRuntime_AndFinalExchangeLeaseDrainsBeforeShutdown()
@@ -437,6 +460,7 @@ public sealed class RevocationReceiptDeliveryTests
         await runtime.StopAsync();
     }
 
+
     [TestMethod]
     public async Task ANewRevocationAfterCompletion_ReactivatesDeliveryWithoutReactivatingOldHistory()
     {
@@ -468,6 +492,7 @@ public sealed class RevocationReceiptDeliveryTests
         await runtime.StopAsync();
     }
 
+
     [TestMethod]
     public async Task FiveDevicePartitionAndDuplicateCustody_ConvergeWithBoundedReceiptBatches()
     {
@@ -493,10 +518,12 @@ public sealed class RevocationReceiptDeliveryTests
         finally { foreach (var node in nodes) await node.DisposeAsync(); }
     }
 
+
     private static async Task ConvergeAsync(RevocationDeliveryNode a, RevocationDeliveryNode b, Guid operation)
     {
         for (var round = 0; round < 3; round++) { await TransferAsync(a, b, operation); await TransferAsync(b, a, operation); }
     }
+
 
     private static UserControlOperationEnvelope CreateRemoval(RevocationReceiptScenario scenario, UserControlOperationEnvelope template, int removedIndex)
     {
@@ -508,6 +535,7 @@ public sealed class RevocationReceiptDeliveryTests
         UserControlOperationEnvelopeUtil.FillOriginAuthentication(operation, scenario.Peers[0]);
         return operation;
     }
+
 
     private static DeviceRemovalPayload RemovalPayload(User user, UserMembershipAuthorization member)
     {

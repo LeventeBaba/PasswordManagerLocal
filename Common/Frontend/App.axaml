@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:converters="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Converters"
+             xmlns:converters="clr-namespace:PasswordManagerLocal.Common.Frontend.Views.Styling"
              x:Class="PasswordManagerLocal.Common.Frontend.App">
 
   <Application.Resources>
     <ResourceDictionary>
       <converters:UserColorBrushConverter x:Key="UserColorBrushConverter" />
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://PasswordManagerLocal.Common.Frontend/Assets/Icons/IconGeometries.axaml" />
+        <ResourceInclude Source="avares://PasswordManagerLocal.Common.Frontend/Assets/IconGeometries.axaml" />
         <ResourceInclude Source="avares://PasswordManagerLocal.Common.Frontend/Assets/Styles/SharedUiResources.axaml" />
         <ResourceInclude Source="avares://PasswordManagerLocal.Common.Frontend/Assets/Styles/ControlThemes.axaml" />
       </ResourceDictionary.MergedDictionaries>

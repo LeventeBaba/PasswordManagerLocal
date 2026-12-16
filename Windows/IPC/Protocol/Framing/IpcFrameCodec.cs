@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace PasswordManagerLocal.Windows.Ipc.Protocol.Framing;
+namespace PasswordManagerLocal.Windows.IPC.Protocol.Framing;
 
 public sealed class IpcFrameCodec
 {
@@ -13,6 +13,9 @@ public sealed class IpcFrameCodec
 
         _maximumPayloadSize = maximumPayloadSize;
     }
+
+
+
 
     public async ValueTask<IpcFrame?> ReadAsync(
         Stream stream,
@@ -56,6 +59,7 @@ public sealed class IpcFrameCodec
         return new IpcFrame(header, payload);
     }
 
+
     public async ValueTask WriteAsync(
         Stream stream,
         IpcFrame frame,
@@ -81,6 +85,7 @@ public sealed class IpcFrameCodec
             await stream.WriteAsync(frame.Payload, cancellationToken);
     }
 
+
     public IpcFrameHeader ParseHeader(ReadOnlySpan<byte> headerBytes)
     {
         if (headerBytes.Length != WindowsIpcProtocol.HeaderSize)
@@ -104,6 +109,7 @@ public sealed class IpcFrameCodec
         return header;
     }
 
+
     public void WriteHeader(IpcFrameHeader header, Span<byte> destination)
     {
         ArgumentNullException.ThrowIfNull(header);
@@ -117,6 +123,7 @@ public sealed class IpcFrameCodec
         BinaryPrimitives.WriteInt64BigEndian(destination[12..20], header.CorrelationId);
         BinaryPrimitives.WriteInt32BigEndian(destination[20..24], header.PayloadLength);
     }
+
 
     public void ValidateHeader(IpcFrameHeader header)
     {
@@ -151,6 +158,7 @@ public sealed class IpcFrameCodec
                 "The IPC frame payload length is outside the permitted range.");
         }
     }
+
 
     private static async ValueTask ReadExactlyAsync(
         Stream stream,

@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 
@@ -34,6 +34,7 @@ public sealed class WindowsAgentAdmissionGate : IWindowsAgentAdmissionGate
         }
     }
 
+
     public void ClosePermanently()
     {
         TaskCompletionSource? drained = null;
@@ -57,6 +58,7 @@ public sealed class WindowsAgentAdmissionGate : IWindowsAgentAdmissionGate
         drained?.TrySetResult();
     }
 
+
     public bool TryEnter(out IDisposable? lease)
     {
         lock (_gate)
@@ -72,6 +74,7 @@ public sealed class WindowsAgentAdmissionGate : IWindowsAgentAdmissionGate
             return true;
         }
     }
+
 
     public Task WaitForDrainAsync(CancellationToken cancellationToken = default)
     {
@@ -90,6 +93,7 @@ public sealed class WindowsAgentAdmissionGate : IWindowsAgentAdmissionGate
             ? task.WaitAsync(cancellationToken)
             : task;
     }
+
 
     private void Release()
     {

@@ -10,8 +10,17 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Enrollment;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -74,6 +83,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         Assert.AreEqual(1, transport.EnrollmentInfoCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -98,6 +108,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         Assert.IsEmpty(commits);
         Assert.AreEqual(1, transport.EnrollmentInfoCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -125,6 +136,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         Assert.AreEqual(1, transport.EnrollmentCompletionCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -140,6 +152,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
 
         Assert.IsFalse(exception.RequiresProcessRestart);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -161,6 +174,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         Assert.AreEqual(requiresRestart, exception.RequiresProcessRestart);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -176,14 +190,16 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         Assert.IsTrue(rolledBack.IsKnownNotCommitted);
     }
 
+
     private static async Task<(Guid Token, Guid UserId)> RegisterSyncingUserAsync(BackendTestHost host, string username)
     {
-        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Contracts.Endpoints.IEndpoints>();
+        var endpoints = host.Services.GetRequiredService<PasswordManagerLocal.Common.Core.Abstractions.Endpoints.IEndpoints>();
         var token = await endpoints.RegisterAsync(host.CreateValidRegistrationRequest(username));
         await endpoints.SetLocalUserSyncOnAsync(token, true);
         var user = await host.Services.GetRequiredService<IUserLookupService>().GetAndVerifyUserAsync(token);
         return (token, user.UId);
     }
+
 
     private static async Task<DeviceEnrollmentPartiallyCommittedException> ExerciseRecoverableTransferFailureAsync(
         FakeSyncTransportClientService transport)
@@ -208,6 +224,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
         return exception;
     }
 
+
     private static string CreateRemoteEnrollmentCode(string? fingerprint = null) =>
         DeviceEnrollmentCode.Create(new DeviceEnrollmentDirectEndpointInfo
         {
@@ -221,6 +238,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
             Hosts = ["192.168.1.50"]
         }).Code;
 
+
     private static GetDeviceEnrollmentInfoReply CreateMatchingEnrollmentInfoReply() =>
         new()
         {
@@ -232,6 +250,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
             SignPub = ByteString.CopyFrom(RemoteSignPublicKey),
             AgreementPub = ByteString.CopyFrom(RemoteAgreementPublicKey)
         };
+
 
     private static GetDeviceEnrollmentInfoReply CreateSuccessfulEnrollmentInfoReply(string fingerprint) =>
         new()
@@ -245,6 +264,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
             AgreementPub = ByteString.CopyFrom(Enumerable.Repeat((byte)0x62, 32).ToArray())
         };
 
+
     private static CompleteDeviceEnrollmentReply CreateRejectedCompletionReply(DeviceEnrollmentErrorCode errorCode) =>
         new()
         {
@@ -252,6 +272,7 @@ public sealed class DeviceEnrollmentPartialCommitContractTests
             ErrorCode = errorCode.ToString(),
             Error = "The target rejected the enrollment import."
         };
+
 
     private static DeviceEnrollmentService CreateService(
         IServiceProvider services,

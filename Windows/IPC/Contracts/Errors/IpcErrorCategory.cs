@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Errors;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Errors;
 
 public enum IpcErrorCategory
 {

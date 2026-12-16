@@ -5,6 +5,7 @@ using Avalonia.Android;
 using ReactiveUI.Avalonia;
 using PasswordManagerLocal.Common.Frontend;
 using PasswordManagerLocal.Common.Backend.Constants;
+using PasswordManagerLocal.Android.Frontend.Runtime;
 
 namespace PasswordManagerLocal.Android.Frontend;
 
@@ -31,6 +32,8 @@ public sealed class PasswordManagerLocalApplication : AvaloniaAndroidApplication
         RuntimeServiceConnector = new AndroidRuntimeServiceConnector();
         base.OnCreate();
     }
+
+
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) =>
         base.CustomizeAppBuilder(builder)
             .WithInterFont()

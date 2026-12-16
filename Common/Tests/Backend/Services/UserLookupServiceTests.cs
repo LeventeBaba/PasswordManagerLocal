@@ -3,9 +3,11 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -30,6 +32,7 @@ public sealed class UserLookupServiceTests
         MSTestAssert.AreEqual(uid, fetched.UId);
     }
 
+
     [TestMethod]
     public async Task GetAndVerifyUserByUid_NonExisting_Throws()
     {
@@ -39,6 +42,7 @@ public sealed class UserLookupServiceTests
         await MSTestAssert.ThrowsExactlyAsync<UserNotFoundException>(
             () => lookup.GetAndVerifyUserByUidAsync(Guid.NewGuid()));
     }
+
 
     [TestMethod]
     public async Task GetUserByUsername_UsesLightweightLookupInsteadOfListingFullUsers()
@@ -59,6 +63,7 @@ public sealed class UserLookupServiceTests
         MSTestAssert.AreEqual(listAllCallsBefore, repository.ListAllCallCount);
     }
 
+
     [TestMethod]
     public async Task GetUserByUsername_NonExisting_ReturnsNull()
     {
@@ -69,6 +74,7 @@ public sealed class UserLookupServiceTests
 
         MSTestAssert.IsNull(user);
     }
+
 
     [TestMethod]
     public async Task GetAndVerifyRememberMeEnabledUsers_ReturnsOnlyEnabled()

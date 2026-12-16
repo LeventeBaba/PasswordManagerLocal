@@ -6,11 +6,16 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.RevocationReceiptTestSupport;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.RevocationReceiptTestSupport;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.EvidenceCompaction;
 
 [TestClass]
 [TestCategory("Backend")]
@@ -46,7 +51,7 @@ public sealed class RevocationEvidenceCompactionTests
         CollectionAssert.AreEqual(original.EnvelopePayload,
             (await new RevocationReceiptRepository(session).GetEvidenceAsync(original.OperationId))!.EnvelopePayload,
             "Analysis must be read-only.");
-        var compactor = new SqliteSynchronizationEvidenceCompactor(session, new UserLifecycleCoordinator());
+        var compactor = new SqliteSynchronizationEvidenceCompactor(session, new UserLifecycleCoordinatorService());
         Assert.AreEqual(finding.ReclaimableBytes, await compactor.CompactAsync(scenario.User.UId));
         Assert.AreEqual(0L, await compactor.CompactAsync(scenario.User.UId));
         var after = await SqliteStorageMeasurement.CaptureAsync(author.Db.Connections, "");
@@ -58,7 +63,7 @@ public sealed class RevocationEvidenceCompactionTests
         var retained = (await new RevocationReceiptRepository(reopened).GetEvidenceAsync(original.OperationId))!;
         CollectionAssert.AreEqual(original.MembershipProofPayload, retained.MembershipProofPayload);
         CollectionAssert.AreEqual(original.AuthorizationPayload, retained.AuthorizationPayload);
-        var core = RevocationReceiptService.ReadEvidence(retained);
+        var core = RevocationReceiptRules.ReadEvidence(retained);
         CollectionAssert.AreEqual(scenario.Operation.OperationHash, core.Operation.OperationHash);
         CollectionAssert.AreEqual(scenario.Operation.OriginSignature, core.Operation.OriginSignature);
         Assert.AreEqual(1, RevocationDeliveryHistoryUtil.Validate(retained, core.Operation, core.Members).Count(m => m.StartedMembershipEpoch == 1));
@@ -67,6 +72,7 @@ public sealed class RevocationEvidenceCompactionTests
         var remaining = await new RevocationReceiptRepository(reopened).ListAsync(original.OperationId);
         for (var index = 0; index < receipts.Length; index++) CollectionAssert.AreEqual(receipts[index], remaining[index].Payload);
     }
+
 
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
@@ -89,6 +95,7 @@ public sealed class RevocationEvidenceCompactionTests
         CollectionAssert.AreEqual(scenario.Operation.RevocationHistoryProofs.Select(p => Convert.ToHexString(p.OriginSignature)).ToArray(),
             proofs.Select(p => Convert.ToHexString(p.OriginSignature)).ToArray());
     }
+
 
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
@@ -122,6 +129,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
     [DataRow(false)]
@@ -149,6 +157,7 @@ public sealed class RevocationEvidenceCompactionTests
             (await new RevocationReceiptRepository(session).GetEvidenceAsync(original.OperationId))!.EnvelopePayload);
     }
 
+
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
     [TestCategory("StorageBudget")]
@@ -170,6 +179,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.AreEqual(before.ChargedBytes["Revocation"], after.ChargedBytes["Revocation"]);
         Assert.IsFalse(session.HasPendingChanges);
     }
+
 
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
@@ -193,6 +203,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.AreEqual(1, results.Count(value => value == 0));
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
+
 
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
@@ -246,6 +257,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
     [TestCategory("BoundedGrowth")]
@@ -280,6 +292,7 @@ public sealed class RevocationEvidenceCompactionTests
         }
     }
 
+
     private static async Task<RevocationReceiptEvidence> RestoreDuplicateProofsAsync(
         SqliteRepositoryTestDatabase database, UserControlOperationEnvelope operation)
     {
@@ -289,23 +302,12 @@ public sealed class RevocationEvidenceCompactionTests
         return evidence;
     }
 
+
     private static async Task PersistEvidenceAsync(SqliteRepositoryTestDatabase database, RevocationReceiptEvidence evidence)
     {
         await using var transaction = await database.UnitOfWork.BeginTransactionAsync();
         database.RevocationReceipts.UpdateEvidence(evidence);
         await database.UnitOfWork.FlushWritesAsync();
         await transaction.CommitAsync();
-    }
-
-    private sealed class CompactionEntryCoordinator(Func<Task> beforeEntry) : IUserLifecycleCoordinator
-    {
-        private readonly UserLifecycleCoordinator _inner = new();
-        public async Task<T> ExecuteAsync<T>(Guid userId, Func<CancellationToken, Task<T>> action, CancellationToken ct = default)
-        {
-            await beforeEntry();
-            return await _inner.ExecuteAsync(userId, action, ct);
-        }
-        public Task ExecuteAsync(Guid userId, Func<CancellationToken, Task> action, CancellationToken ct = default) =>
-            ExecuteAsync<object?>(userId, async token => { await action(token); return null; }, ct);
     }
 }

@@ -1,7 +1,12 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
+using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Services.Hosted;
 
@@ -14,9 +19,6 @@ public sealed class RevocationDeliveryRuntimeHostedService(IRevocationDeliveryAc
     private CancellationTokenSource? _lifetime;
     private Task? _work;
     private int _insideReconciliation;
-    internal static TimeSpan HealthCheckInterval => TimeSpan.FromSeconds(30);
-    internal static TimeSpan RetryDelay(int attempt) =>
-        TimeSpan.FromSeconds(Math.Min(60, 1 << Math.Clamp(attempt - 1, 0, 6)));
 
     public Task StartAsync(CancellationToken ct = default)
     {
@@ -30,6 +32,7 @@ public sealed class RevocationDeliveryRuntimeHostedService(IRevocationDeliveryAc
         activity.RequestRefresh();
         return Task.CompletedTask;
     }
+
 
     public async Task StopAsync(CancellationToken ct = default)
     {
@@ -47,12 +50,16 @@ public sealed class RevocationDeliveryRuntimeHostedService(IRevocationDeliveryAc
         _work = null;
     }
 
+
     private void OnProfileChanged(object? sender, EventArgs args) => activity.RequestRefresh();
+
+
     private void OnRuntimeChanged(object? sender, SyncRuntimeStateChangedEventArgs args)
     {
         // A direct foreground refresh can fail outside this loop. Preserve its retry obligation.
         if (args.Current.IsRetryable && Volatile.Read(ref _insideReconciliation) == 0) activity.RequestRefresh();
     }
+
 
     private async Task RunAsync(CancellationToken ct)
     {
@@ -67,9 +74,9 @@ public sealed class RevocationDeliveryRuntimeHostedService(IRevocationDeliveryAc
                 signal ??= reader.MoveNextAsync().AsTask();
                 var snapshot = runtime.Snapshot;
                 var delay = snapshot.RequiresProcessRestart ? Timeout.InfiniteTimeSpan
-                    : snapshot.IsRetryable ? RetryDelay(attempt)
+                    : snapshot.IsRetryable ? RevocationDeliveryRetryPolicy.RetryDelay(attempt)
                     : snapshot.State == SyncRuntimeState.Running || snapshot.IsPassiveListening
-                        ? HealthCheckInterval : Timeout.InfiniteTimeSpan;
+                        ? RevocationDeliveryConstants.HealthCheckInterval : Timeout.InfiniteTimeSpan;
                 using var timerCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 var timer = Task.Delay(delay, _clock, timerCancellation.Token);
                 var winner = await Task.WhenAny(signal, timer);
@@ -79,7 +86,7 @@ public sealed class RevocationDeliveryRuntimeHostedService(IRevocationDeliveryAc
                     if (!await signal) break;
                     signal = null;
                     // One bounded debounce; a continuous stream cannot postpone the decision forever.
-                    await Task.Delay(TimeSpan.FromMilliseconds(75), _clock, ct);
+                    await Task.Delay(RevocationDeliveryConstants.ChangeDebounce, _clock, ct);
                 }
                 else
                 {

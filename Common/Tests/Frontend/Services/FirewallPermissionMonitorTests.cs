@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Services.Firewall;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Services;
 
@@ -21,6 +21,7 @@ public sealed class FirewallPermissionMonitorTests
         CollectionAssert.AreEqual(new[] { blocked, canAllow, configured }, observed);
         Assert.AreEqual(0, checks.Count);
     }
+
 
     [TestMethod]
     public async Task CheckCompletingAfterDismissalDoesNotUpdateTheDialog()

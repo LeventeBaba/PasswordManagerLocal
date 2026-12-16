@@ -2,7 +2,10 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Persistence;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -36,6 +39,7 @@ public sealed class DeviceSecurityServiceTests
         device.VerifyIntegrity();
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -67,6 +71,7 @@ public sealed class DeviceSecurityServiceTests
         device.VerifyIntegrity();
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -84,6 +89,7 @@ public sealed class DeviceSecurityServiceTests
 
         MSTestAssert.AreEqual("Invalid incoming sync data.", device.BlockedReason);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -111,6 +117,7 @@ public sealed class DeviceSecurityServiceTests
         device.VerifyIntegrity();
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -129,6 +136,7 @@ public sealed class DeviceSecurityServiceTests
         MSTestAssert.AreEqual(0, devices.UpdateCalls);
         MSTestAssert.AreEqual(0, unitOfWork.FlushCalls);
     }
+
 
     private static Device CreateDevice()
     {

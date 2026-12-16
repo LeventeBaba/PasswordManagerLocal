@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 using Avalonia.Threading;
 
 namespace PasswordManagerLocal.Windows.Frontend.Activation;

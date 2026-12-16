@@ -4,12 +4,10 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
-using PasswordManagerLocal.Common.Contracts.Responses;
 using PasswordManagerLocal.Common.Backend.Security;
 using System.Security.Cryptography;
 using System.Text;
-using static PasswordManagerLocal.Common.Backend.Utils.DataCodec;
+using static PasswordManagerLocal.Common.Backend.Internal.Serialization.DataCodec;
 using PasswordManagerLocal.Common.Backend.Utils;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Authentication;
@@ -61,7 +59,11 @@ internal sealed class CanonicalUserState
         _devicesLastModifiedAt = user.UserDevicesDataLastModifiedAt;
     }
 
+
+
+
     public static CanonicalUserState Capture(User user) => new(user);
+
 
     public void Restore(User user)
     {
@@ -97,6 +99,7 @@ internal sealed class CanonicalUserState
         user.UserDevicesDataLastModifiedAt = _devicesLastModifiedAt;
     }
 
+
     public void ZeroCopies()
     {
         CryptographicOperations.ZeroMemory(_usernameHash);
@@ -110,6 +113,7 @@ internal sealed class CanonicalUserState
         if (_savedKey is not null)
             CryptographicOperations.ZeroMemory(_savedKey);
     }
+
 
     private static void ZeroIfDifferent(byte[] current, byte[] backup)
     {

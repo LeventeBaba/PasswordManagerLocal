@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.Notifications;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
 
 namespace PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 

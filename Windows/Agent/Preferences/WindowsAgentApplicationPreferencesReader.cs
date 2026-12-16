@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Windows.Agent.Preferences;
 
@@ -11,6 +11,9 @@ public sealed class WindowsAgentApplicationPreferencesReader
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
     }
+
+
+
 
     public async Task<AppLanguage> ReadLanguageAsync(
         CancellationToken cancellationToken = default)

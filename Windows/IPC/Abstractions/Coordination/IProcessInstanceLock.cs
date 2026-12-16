@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Coordination;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Coordination;
 
 public interface IProcessInstanceLock : IDisposable
 {
@@ -6,5 +6,7 @@ public interface IProcessInstanceLock : IDisposable
     bool IsOwner { get; }
 
     bool TryAcquire();
+
+
     void EnsureOwnership();
 }

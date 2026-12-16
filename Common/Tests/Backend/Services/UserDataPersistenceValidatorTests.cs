@@ -2,6 +2,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -36,6 +39,7 @@ public sealed class UserDataPersistenceValidatorTests
 
         validator.EnsureUserDataBundleCanBePersisted(bundle, user);
     }
+
 
     [TestMethod]
     public async Task EnsureUserDataBundleCanBePersisted_ConcurrentDuplicateTagAndColorFields_AreAllowed()

@@ -15,7 +15,7 @@ public sealed class WindowsPublicationArchitectureTests
         var content = project.Descendants().Where(element => element.Name.LocalName is "None" or "Content")
             .Select(element => (string?)element.Attribute("Include") ?? string.Empty).ToArray();
         Assert.IsFalse(content.Any(path => path.Contains("WindowsFirewall", StringComparison.OrdinalIgnoreCase)));
-        var validator = File.ReadAllText(Path.Combine(root, "Windows", "Packaging", "WindowsProductValidator.cs"));
+        var validator = File.ReadAllText(Path.Combine(root, "Windows", "Packaging", "Product", "WindowsProductValidator.cs"));
         var verifier = File.ReadAllText(Path.Combine(root, "Tools", "Windows", "VerifyWindowsPublishedLayout.ps1"));
         foreach (var extension in new[] { ".ps1", ".bat", ".cmd" })
         {
@@ -27,6 +27,7 @@ public sealed class WindowsPublicationArchitectureTests
         Assert.IsFalse(signing.Contains("ResetWindowsFirewall", StringComparison.Ordinal));
         Assert.IsTrue(File.Exists(Path.Combine(root, "Tools", "ResetWindowsFirewall.ps1")));
     }
+
 
     [TestMethod]
     public void ReleaseWindowsProjectsDeclareCompatibleTrimSettings()
@@ -52,6 +53,7 @@ public sealed class WindowsPublicationArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void AgentHasNoBroadTrimmerRootOrGlobalWarningSuppression()
     {
@@ -65,6 +67,7 @@ public sealed class WindowsPublicationArchitectureTests
             element.Value.Contains("ILLink", StringComparison.OrdinalIgnoreCase)));
         AssertProperty(project, "SuppressTrimAnalysisWarnings", "false");
     }
+
 
     [TestMethod]
     public void WindowsPublishToolingStagesSeparateProjectsAndValidatesSharedProductLayout()
@@ -94,7 +97,9 @@ public sealed class WindowsPublicationArchitectureTests
             "PasswordManagerLocal.deps.json", "PasswordManagerLocal.Windows.Agent.deps.json"
         })
             StringAssert.Contains(verifier, required);
+        Assert.IsFalse(packager.Contains("PasswordManagerLocal.Windows.Backend.dll", StringComparison.Ordinal));
     }
+
 
     [TestMethod]
     public void WindowsArchiveUsesZipSafeDeterministicTimestampsAndSelfValidation()
@@ -115,6 +120,7 @@ public sealed class WindowsPublicationArchitectureTests
         Assert.IsFalse(script.Contains("Compress-Archive", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void AgentOptimizerRemovesCopyPromotedXmlSerializerFacadeAndManifestAsset()
     {
@@ -123,7 +129,7 @@ public sealed class WindowsPublicationArchitectureTests
             root, "Windows", "Agent", "PasswordManagerLocal.Windows.Agent.csproj"));
         var optimizer = File.ReadAllText(Path.Combine(root, "Tools", "OptimizeWindowsPublish.ps1"));
         var validator = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "WindowsProductValidator.cs"));
+            root, "Windows", "Packaging", "Product", "WindowsProductValidator.cs"));
 
         StringAssert.Contains(agentProject, "-RemoveUnusedXmlSerializerAssembly");
         StringAssert.Contains(optimizer, "[switch]$RemoveUnusedXmlSerializerAssembly");
@@ -135,6 +141,7 @@ public sealed class WindowsPublicationArchitectureTests
         StringAssert.Contains(validator, "System.Xml.XmlSerializer.dll");
     }
 
+
     [TestMethod]
     public void PublicationPrunesAndRejectsDllsNotOwnedByDependencyManifests()
     {
@@ -142,11 +149,11 @@ public sealed class WindowsPublicationArchitectureTests
         var packager = File.ReadAllText(Path.Combine(
             root, "Tools", "Windows", "PublishWindowsProduct.ps1"));
         var validator = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "WindowsProductValidator.cs"));
+            root, "Windows", "Packaging", "Product", "WindowsProductValidator.cs"));
         var pruner = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "ManifestOwnedDllPruner.cs"));
+            root, "Windows", "Packaging", "Manifests", "ManifestOwnedDllPruner.cs"));
         var inventory = File.ReadAllText(Path.Combine(
-            root, "Windows", "Packaging", "DependencyManifestAssetInventory.cs"));
+            root, "Windows", "Packaging", "Manifests", "DependencyManifestAssetInventory.cs"));
         var program = File.ReadAllText(Path.Combine(
             root, "Windows", "Packaging", "ProgramEntry.cs"));
 
@@ -163,6 +170,38 @@ public sealed class WindowsPublicationArchitectureTests
         StringAssert.Contains(validator, "final product");
         StringAssert.Contains(validator, "not owned by its dependency manifest(s)");
     }
+
+
+    [TestMethod]
+    public void ManagedStagesUseTheSameDiagnosticSourcePackage()
+    {
+        const string packageName = "System.Diagnostics.DiagnosticSource";
+        var root = TestRepository.Root;
+        var sharedTargets = XDocument.Load(Path.Combine(
+            root, "Windows", "Packaging", "SharedRuntimeTrimming.targets"));
+        var packageReference = sharedTargets.Descendants("PackageReference")
+            .Single(reference => (string?)reference.Attribute("Include") == packageName);
+        Assert.IsNull(packageReference.Attribute("Version"));
+        Assert.AreEqual(
+            "'$(PmlWindowsProductStaging)' == 'true' and '$(PmlWindowsUnifiedNativeAot)' != 'true'",
+            (string?)packageReference.Parent?.Attribute("Condition"));
+
+        var centralPackages = XDocument.Load(Path.Combine(root, "Directory.Packages.props"));
+        var version = centralPackages.Descendants("PackageVersion")
+            .Single(package => (string?)package.Attribute("Include") == packageName);
+        Assert.IsFalse(string.IsNullOrWhiteSpace((string?)version.Attribute("Version")));
+        var versionScope = (string?)version.Parent?.Attribute("Condition") ?? string.Empty;
+
+        foreach (var role in new[] { "Frontend", "Agent" })
+        {
+            var projectName = "PasswordManagerLocal.Windows." + role;
+            StringAssert.Contains(versionScope, $"'$(MSBuildProjectName)' == '{projectName}'");
+            var project = XDocument.Load(Path.Combine(root, "Windows", role, projectName + ".csproj"));
+            Assert.IsTrue(project.Descendants("Import").Any(import =>
+                ((string?)import.Attribute("Project"))?.EndsWith("SharedRuntimeTrimming.targets", StringComparison.Ordinal) == true));
+        }
+    }
+
 
     [TestMethod]
     public void SharedRuntimeUsesCollisionDrivenDirectLinkerActions()
@@ -226,6 +265,7 @@ public sealed class WindowsPublicationArchitectureTests
             Assert.IsFalse(projectText.Contains("<IntermediateLinkDir", StringComparison.Ordinal));
         }
     }
+
 
     private static void AssertProperty(XContainer project, string name, string expected)
     {

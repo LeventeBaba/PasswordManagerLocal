@@ -1,4 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Backend.Exceptions;
 
@@ -13,6 +15,7 @@ public static class ExceptionRestartRequirementClassifier
             exception,
             new HashSet<Exception>(ReferenceEqualityComparer.Instance));
     }
+
 
     private static bool RequiresProcessRestart(
         Exception exception,

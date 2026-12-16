@@ -33,6 +33,7 @@ public sealed class AndroidPublishConfigurationArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void AndroidReleasePublishGuardLeavesDebugPackageSigningAvailableForDeployment()
     {

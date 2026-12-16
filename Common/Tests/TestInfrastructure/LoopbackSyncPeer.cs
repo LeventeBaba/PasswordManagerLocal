@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -50,6 +51,7 @@ internal sealed class LoopbackSyncPeer(TcpClient client, SslStream stream) : IAs
         }
     }
 
+
     public static async Task<LoopbackSyncPeer> AcceptAsync(
         TcpListener listener, IDeviceIdentityService server, IDeviceIdentityService expectedClient, CancellationToken ct)
     {
@@ -76,11 +78,13 @@ internal sealed class LoopbackSyncPeer(TcpClient client, SslStream stream) : IAs
         }
     }
 
+
     public static void RequireStressTestsEnabled()
     {
         if (Environment.GetEnvironmentVariable("PASSWORDMANAGERLOCAL_SECURITY_STRESS") != "1")
             Assert.Inconclusive("Set PASSWORDMANAGERLOCAL_SECURITY_STRESS=1 to exercise large or platform-dependent wire limits.");
     }
+
 
     public static async Task<SyncTcpFrame> ReadFrameAsync(Stream stream, SyncTcpMessageType expected, CancellationToken ct)
     {
@@ -89,6 +93,7 @@ internal sealed class LoopbackSyncPeer(TcpClient client, SslStream stream) : IAs
         Assert.AreEqual(expected, frame.Type);
         return frame;
     }
+
 
     public static async Task<SyncTcpFrame?> ReadUntilCloseAsync(Stream stream, CancellationToken ct)
     {
@@ -102,6 +107,7 @@ internal sealed class LoopbackSyncPeer(TcpClient client, SslStream stream) : IAs
             return null;
         }
     }
+
 
     public async ValueTask DisposeAsync()
     {

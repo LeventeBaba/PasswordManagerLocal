@@ -1,3 +1,3 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Requests;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Requests;
 
 public sealed record UiOpenRequestDto(UiActivationReason Reason);

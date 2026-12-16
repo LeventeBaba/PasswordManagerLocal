@@ -1,2 +1,2 @@
-global using PasswordManagerLocal.Common.Contracts.BackgroundSync;
-global using PasswordManagerLocal.Common.Contracts.Runtime;
+global using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+global using PasswordManagerLocal.Common.Core.Models.Runtime;

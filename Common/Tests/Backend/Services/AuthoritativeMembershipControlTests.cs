@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Persistence;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSec.Cryptography;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
@@ -6,7 +7,14 @@ using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 
@@ -45,6 +53,7 @@ public sealed class AuthoritativeMembershipControlTests
         MSTestAssert.HasCount(32, deletionHash);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -57,7 +66,7 @@ public sealed class AuthoritativeMembershipControlTests
 
         var conflict = await MSTestAssert.ThrowsExactlyAsync<StorageWriteException>(
             () => database.UnitOfWork.FlushWritesAsync());
-        MSTestAssert.AreEqual(StorageWriteException.FailureKind.UniqueKeyConflict, conflict.Kind);
+        MSTestAssert.AreEqual(StorageWriteFailureKind.UniqueKeyConflict, conflict.Kind);
         MSTestAssert.AreEqual(typeof(UserControlOperation), conflict.RowType);
         database.UnitOfWork.DiscardPendingWrites();
         MSTestAssert.IsEmpty(await database.UserControlOperations.ListForUserAsync(userId));
@@ -71,6 +80,7 @@ public sealed class AuthoritativeMembershipControlTests
         await database.UnitOfWork.FlushWritesAsync();
         MSTestAssert.HasCount(2, await database.UserControlOperations.ListForUserAsync(userId));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -158,7 +168,7 @@ public sealed class AuthoritativeMembershipControlTests
         };
         var inbox = new UserControlOperationInboxService(
             database.UserControlOperations, database.UserControlStates, database.Users, database.Devices,
-            database.UserDevices, database.UserSyncSnapshots, new UserLifecycleCoordinator(), new FakeInteractiveSessionStateService(auth),
+            database.UserDevices, database.UserSyncSnapshots, new UserLifecycleCoordinatorService(), new FakeInteractiveSessionStateService(auth),
             database.UnitOfWork, membershipService, database.UserMembershipAuthorizations,
             target, runtime, deletionCleanup: cleanup);
 
@@ -190,21 +200,6 @@ public sealed class AuthoritativeMembershipControlTests
         MSTestAssert.AreEqual(1, runtime.RefreshSyncEnabledCalls);
     }
 
-    private sealed class InterruptibleDisconnectionCleanup(UserAccountDeletionCleanupService inner)
-        : PasswordManagerLocal.Common.Backend.Abstractions.Services.IUserAccountDeletionCleanupService
-    {
-        public bool FailAfterStaging { get; set; }
-
-        public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
-            inner.DeleteCanonicalAndPendingStateAsync(userId, ct);
-
-        public async Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default)
-        {
-            await inner.DeleteDisconnectedProfileAsync(user, ct);
-            if (FailAfterStaging)
-                throw new IOException("Injected failure before committing disconnection cleanup.");
-        }
-    }
 
     private static UserControlOperation CreateStoredRow(Guid userId, UserControlOperationType type, long previousMembershipEpoch) => new()
     {
@@ -217,6 +212,7 @@ public sealed class AuthoritativeMembershipControlTests
         OriginSignPublicKey = Enumerable.Repeat((byte)2, 32).ToArray(), OriginSignature = Enumerable.Repeat((byte)3, 64).ToArray(),
         EnvelopePayload = [4], Status = UserControlOperationStatus.StoredPending
     };
+
 
     private static UserControlOperationEnvelope CreateRemovalEnvelope(Guid userId, FakeDeviceIdentityService author, DeviceRemovalPayload payload, long originSequence)
     {
@@ -233,6 +229,7 @@ public sealed class AuthoritativeMembershipControlTests
         return envelope;
     }
 
+
     private static UserMembershipAuthorization CreateAuthorization(Guid userId, FakeDeviceIdentityService identity, long startedMembershipEpoch, bool isGenesis) => new()
     {
         AuthorizationId = Guid.NewGuid(),
@@ -243,6 +240,7 @@ public sealed class AuthoritativeMembershipControlTests
         IsActive = true, IsGenesis = isGenesis
     };
 
+
     private static FakeDeviceIdentityService CreateIdentity(Key key, Guid deviceId, Guid originId, char fingerprintMarker) => new()
     {
         LocalDeviceId = deviceId, OriginInstanceId = originId,
@@ -250,6 +248,7 @@ public sealed class AuthoritativeMembershipControlTests
         FingerprintHex = new string(fingerprintMarker, 64), DeviceType = DeviceType.WindowsPc,
         SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(key, bytes)
     };
+
 
     private static Device CreateDevice(FakeDeviceIdentityService identity)
     {
@@ -261,6 +260,7 @@ public sealed class AuthoritativeMembershipControlTests
         device.GenerateIntegrityHash();
         return device;
     }
+
 
     private static User CreateUser(long membershipEpoch, byte[]? savedKey)
     {

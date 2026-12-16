@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
+using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
@@ -58,6 +59,7 @@ public sealed class SyncTombstoneRepositoryTests
         CollectionAssert.AreEqual(Enumerable.Range(0, capacity).Select(index => startTs + index).ToArray(), timestamps);
         Assert.IsNull(await new SyncTombstoneRepository(reader).GetAsync(rejectedModelId, SyncModelType.Device));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

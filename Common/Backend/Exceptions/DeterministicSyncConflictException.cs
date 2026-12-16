@@ -37,6 +37,7 @@ public sealed class DeterministicSyncConflictException : InvalidOperationExcepti
             Convert.FromHexString(SecondContentHashHex),
             userId);
 
+
     private static string BuildMessage(
         string itemType,
         Guid itemId,

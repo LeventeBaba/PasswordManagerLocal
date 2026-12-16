@@ -58,6 +58,7 @@ public sealed class SqliteProviderInitializerTests
         }
     }
 
+
     [TestMethod]
     public void ApplicationAndFixturesHaveOneProviderRegistrationOwner()
     {

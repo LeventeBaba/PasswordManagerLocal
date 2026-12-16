@@ -13,10 +13,19 @@ internal sealed class RetainingThrowingStream : Stream
     public override long Length => _inner.Length;
     public override long Position { get => _inner.Position; set => _inner.Position = value; }
     public override void Flush() => _inner.Flush();
+
+
     public override int Read(byte[] buffer, int offset, int count) => _inner.Read(buffer, offset, count);
+
+
     public override long Seek(long offset, SeekOrigin origin) => _inner.Seek(offset, origin);
+
+
     public override void SetLength(long value) => _inner.SetLength(value);
+
+
     public override void Write(byte[] buffer, int offset, int count) => _inner.Write(buffer, offset, count);
+
 
     protected override void Dispose(bool disposing) =>
         throw new IOException("The test host intentionally retained the process-lock handle.");

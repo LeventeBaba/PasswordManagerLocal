@@ -1,7 +1,9 @@
-using PasswordManagerLocal.Common.Contracts.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.Agent.Backend;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Dispatch;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Agent.Endpoint;
 
@@ -63,12 +65,14 @@ public sealed class AgentInteractiveEndpointAdapter :
         }
     }
 
+
     public bool IsReady(IpcConnectionContext connection)
     {
         ArgumentNullException.ThrowIfNull(connection);
         lock (_gate)
             return _connectionId == connection.ConnectionId && _binding is not null && _openingFailure is null;
     }
+
 
     public async ValueTask OnConnectionLifecycleChangedAsync(
         IpcConnectionLifecycleNotification notification,
@@ -95,12 +99,14 @@ public sealed class AgentInteractiveEndpointAdapter :
         _backendOwner.RequireProcessRestart(failure);
     }
 
+
     public Task CloseAllAsync(CancellationToken cancellationToken = default)
     {
         if (Volatile.Read(ref _disposed) != 0)
             return Task.CompletedTask;
         return CloseAllCoreAsync(cancellationToken);
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -111,6 +117,7 @@ public sealed class AgentInteractiveEndpointAdapter :
         _transitionGate.Dispose();
         GC.SuppressFinalize(this);
     }
+
 
     private async Task CloseAllCoreAsync(CancellationToken cancellationToken)
     {
@@ -134,6 +141,7 @@ public sealed class AgentInteractiveEndpointAdapter :
             _transitionGate.Release();
         }
     }
+
 
     private async Task OpenAsync(Guid connectionId, CancellationToken cancellationToken)
     {
@@ -192,6 +200,7 @@ public sealed class AgentInteractiveEndpointAdapter :
             _transitionGate.Release();
         }
     }
+
 
     private async Task CloseIfCurrentAsync(Guid connectionId)
     {

@@ -2,6 +2,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Devices;
 
@@ -24,11 +26,15 @@ public sealed class LocalUserDeviceLinkManager
         _syncRuntime = syncRuntime;
     }
 
+
+
+
     public async Task<LocalUserDevice> GetForDisplayAsync(Guid userId, CancellationToken ct) =>
         await _localUserDevices.GetAsync(userId, ct) ?? new LocalUserDevice
         {
             UserId = userId, LocalDeviceIdentityId = _identity.LocalDeviceId, IsSyncOn = false
         };
+
 
     public async Task<LocalUserDevice> GetOrCreateAsync(Guid userId, CancellationToken ct)
     {

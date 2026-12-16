@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 using PasswordManagerLocal.Common.Backend.Constants;
-using PasswordManagerLocal.Common.Contracts.Errors;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Persistence;
 
@@ -30,6 +30,7 @@ internal static class SqliteStorageMaintenance
         command.ExecuteNonQuery();
     }
 
+
     // Called only before creating the first application table. Existing images retain their
     // format; converting them would require a full rewrite and separate verified promotion.
     public static void ConfigureNewDatabase(SqliteConnection connection)
@@ -41,6 +42,7 @@ internal static class SqliteStorageMaintenance
         if (Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 2)
             throw new InvalidOperationException("Incremental database compaction could not be configured.");
     }
+
 
     // SQLite moves only live pages and retires only freelist pages. No table/evidence deletion.
     // One bounded batch at startup avoids a full-vault rewrite or a background polling loop.

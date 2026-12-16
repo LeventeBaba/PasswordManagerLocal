@@ -1,8 +1,11 @@
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Runtime;
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.Notifications;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
+using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidDeferredServiceFrontendBackendClient :
     IFrontendBackendClient<IEndpoints>,
@@ -60,17 +63,22 @@ public sealed class AndroidDeferredServiceFrontendBackendClient :
         return notificationClient.SubscribeChangeNotifications(userId, capacity);
     }
 
+
     public async Task ConnectAsync(CancellationToken cancellationToken = default) =>
         await (await ResolveAsync(cancellationToken)).ConnectAsync(cancellationToken);
+
 
     public async Task WaitUntilReadyAsync(CancellationToken cancellationToken = default) =>
         await (await ResolveAsync(cancellationToken)).WaitUntilReadyAsync(cancellationToken);
 
+
     public async Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) =>
         await (await ResolveAsync(cancellationToken)).ResetDatabaseAndRestartAsync(cancellationToken);
 
+
     public async Task<IEndpoints> GetEndpointsAsync(CancellationToken cancellationToken = default) =>
         await (await ResolveAsync(cancellationToken)).GetEndpointsAsync(cancellationToken);
+
 
     public async ValueTask DisposeAsync()
     {
@@ -93,6 +101,7 @@ public sealed class AndroidDeferredServiceFrontendBackendClient :
         await _attachmentHandle.DisposeAsync();
         GC.SuppressFinalize(this);
     }
+
 
     private async Task<IFrontendBackendClient<IEndpoints>> ResolveAsync(
         CancellationToken cancellationToken)
@@ -130,6 +139,7 @@ public sealed class AndroidDeferredServiceFrontendBackendClient :
         }
     }
 
+
     private void HandleInnerStateChanged(
         object? sender,
         BackendRuntimeStateChangedEventArgs args)
@@ -139,6 +149,7 @@ public sealed class AndroidDeferredServiceFrontendBackendClient :
             : args.Current;
         ApplyInnerSnapshot(current);
     }
+
 
     private void HandleInnerChangeSourceChanged(object? sender, EventArgs args)
     {
@@ -162,6 +173,7 @@ public sealed class AndroidDeferredServiceFrontendBackendClient :
         }
     }
 
+
     private void ApplyInnerSnapshot(BackendRuntimeSnapshot current)
     {
         BackendRuntimeSnapshot previous;
@@ -180,6 +192,7 @@ public sealed class AndroidDeferredServiceFrontendBackendClient :
         PublishStateChanged(new BackendRuntimeStateChangedEventArgs(previous, current));
     }
 
+
     private void PublishStateChanged(BackendRuntimeStateChangedEventArgs args)
     {
         var handlers = StateChanged;
@@ -197,6 +210,7 @@ public sealed class AndroidDeferredServiceFrontendBackendClient :
             }
         }
     }
+
 
     private void ThrowIfDisposed()
     {

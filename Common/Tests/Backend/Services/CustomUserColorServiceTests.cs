@@ -1,10 +1,14 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
 using PasswordManagerLocal.Common.Backend.Services;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Vault;
 using System.Security.Cryptography;
-using static PasswordManagerLocal.Common.Contracts.Constants.PasswordConstants;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
+using static PasswordManagerLocal.Common.Core.Constants.PasswordConstants;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -234,7 +238,6 @@ public sealed class CustomUserColorServiceTests
         CollectionAssert.AreEqual(originalHash, passwords.IntegrityHash);
         passwords.VerifyIntegrity();
     }
-
 
 
     [TestMethod]

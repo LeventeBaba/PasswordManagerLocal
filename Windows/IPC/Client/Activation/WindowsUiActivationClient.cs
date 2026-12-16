@@ -1,11 +1,10 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Transport;
-using PasswordManagerLocal.Windows.Ipc.Validation;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
+using PasswordManagerLocal.Windows.IPC.Transport;
 using System.IO.Pipes;
 
-namespace PasswordManagerLocal.Windows.Ipc.Client.Activation;
+namespace PasswordManagerLocal.Windows.IPC.Client.Activation;
 
 public sealed class WindowsUiActivationClient : IWindowsUiActivationClient
 {
@@ -28,6 +27,9 @@ public sealed class WindowsUiActivationClient : IWindowsUiActivationClient
         if (_connectionTimeout <= TimeSpan.Zero)
             throw new ArgumentOutOfRangeException(nameof(connectionTimeout));
     }
+
+
+
 
     public async Task<UiActivationResult> TryActivateAsync(
         UiActivationRequestDto request,

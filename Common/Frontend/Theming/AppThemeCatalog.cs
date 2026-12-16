@@ -39,10 +39,12 @@ public sealed class AppThemeCatalog
         return false;
     }
 
+
     public AppThemeDescriptor GetRequired(AppThemeId id) =>
         TryGet(id, out var descriptor)
             ? descriptor
             : throw new ArgumentOutOfRangeException(nameof(id), id, null);
+
 
     public static AppThemeCatalog CreateDefault() =>
         new(

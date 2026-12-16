@@ -9,7 +9,11 @@ using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 
@@ -31,6 +35,7 @@ public sealed class DevicePresenceProbeServiceTests
         Assert.AreEqual(1, fixture.Transport.ProbeCalls);
     }
 
+
     [TestMethod]
     public async Task FailedTlsValidation_DoesNotMarkDeviceOnline()
     {
@@ -43,6 +48,7 @@ public sealed class DevicePresenceProbeServiceTests
         Assert.IsFalse(result.IsSuccess);
         Assert.IsFalse(fixture.Presence.IsOnline(fixture.Device.TlsCertFingerprint, TimeSpan.FromSeconds(35)));
     }
+
 
     [TestMethod]
     public async Task UnknownOrUnauthorizedDevice_IsNotProbedOrMarkedOnline()
@@ -63,6 +69,7 @@ public sealed class DevicePresenceProbeServiceTests
         Assert.IsFalse(fixture.Presence.IsOnline(fixture.Device.TlsCertFingerprint, TimeSpan.FromSeconds(35)));
     }
 
+
     [TestMethod]
     public async Task BackgroundOnlyMode_DoesNotRunUiFacingProbe()
     {
@@ -74,6 +81,7 @@ public sealed class DevicePresenceProbeServiceTests
         Assert.IsFalse(result.IsSuccess);
         Assert.AreEqual(0, fixture.Transport.ProbeCalls);
     }
+
 
     [TestMethod]
     public async Task EndpointChange_KeepsPresenceOnlineWhileSuccessfulReprobeAdoptsNewEndpoint()
@@ -103,6 +111,7 @@ public sealed class DevicePresenceProbeServiceTests
         Assert.AreEqual("10.0.1.25:26688", afterProbe!.EndpointKey);
     }
 
+
     [TestMethod]
     public async Task InteractivePolling_StartsAndStopsWhileBackgroundPollIsSkipped()
     {
@@ -129,7 +138,8 @@ public sealed class DevicePresenceProbeServiceTests
         Assert.AreEqual(0, transport.ProbeCalls);
     }
 
-    private static Fixture CreateFixture(bool isInteractive)
+
+    private static DevicePresenceProbeFixture CreateFixture(bool isInteractive)
     {
         var identity = new FakeDeviceIdentityService
         {
@@ -149,7 +159,7 @@ public sealed class DevicePresenceProbeServiceTests
         var presence = new DevicePresenceRegistry(TimeProvider.System);
         var transport = new FakeSyncTransportClientService();
         var routeServices = new ServiceCollection();
-        routeServices.AddScoped<ISyncRouteRepository, AlwaysEligibleSyncRouteRepository>();
+        routeServices.AddScoped<ISyncRouteRepository, PresenceProbeSyncRouteRepository>();
         var routeProvider = routeServices.BuildServiceProvider();
         var service = new DevicePresenceProbeService(
             identity,
@@ -174,40 +184,6 @@ public sealed class DevicePresenceProbeServiceTests
             Port = 26688,
             TlsCertFingerprint = device.TlsCertFingerprint
         };
-        return new Fixture(service, endpoints, presence, transport, device, endpoint, routeProvider);
-    }
-
-    private sealed record Fixture(
-        DevicePresenceProbeService Service,
-        IDiscoveredDeviceEndpointRegistry Endpoints,
-        IDevicePresenceRegistry Presence,
-        FakeSyncTransportClientService Transport,
-        Device Device,
-        DiscoveredDeviceEndpoint Endpoint,
-        ServiceProvider RouteProvider) : IDisposable
-    {
-        public void Dispose()
-        {
-            Service.Dispose();
-            RouteProvider.Dispose();
-        }
-    }
-
-    private sealed class AlwaysEligibleSyncRouteRepository : ISyncRouteRepository
-    {
-        public Task<bool> IsEligibleAsync(Guid userId, Guid remoteDeviceId, CancellationToken ct = default) =>
-            Task.FromResult(userId != Guid.Empty && remoteDeviceId != Guid.Empty);
-
-        public Task<bool> HasAnyEligibleAsync(IReadOnlyCollection<Guid> userIds, Guid remoteDeviceId, CancellationToken ct = default) =>
-            Task.FromResult(userIds.Count != 0 && remoteDeviceId != Guid.Empty);
-
-        public Task<IReadOnlyList<Guid>> ListEligibleUserIdsAsync(IReadOnlyCollection<Guid> userIds, Guid remoteDeviceId, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<Guid>>(remoteDeviceId == Guid.Empty ? [] : userIds.Where(id => id != Guid.Empty).Distinct().ToArray());
-
-        public Task<IReadOnlyList<Guid>> ListAllEligibleUserIdsAsync(Guid remoteDeviceId, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<Guid>>(remoteDeviceId == Guid.Empty ? [] : [Guid.NewGuid()]);
-
-        public Task<bool> HasEligibleUserForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
-            Task.FromResult(deviceId != Guid.Empty);
+        return new DevicePresenceProbeFixture(service, endpoints, presence, transport, device, endpoint, routeProvider);
     }
 }

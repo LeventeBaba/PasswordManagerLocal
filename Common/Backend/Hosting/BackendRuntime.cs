@@ -1,15 +1,21 @@
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Database;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Abstractions.Sync.Discovery;
-using PasswordManagerLocal.Common.Backend.DependencyInjection;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Enrollment;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
 namespace PasswordManagerLocal.Common.Backend.Hosting;
 
@@ -102,6 +108,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     public async Task EnsureStartedAsync(CancellationToken cancellationToken = default)
     {
         while (true)
@@ -151,6 +158,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     public async Task WaitUntilReadyAsync(CancellationToken cancellationToken = default)
     {
         await EnsureStartedAsync(cancellationToken);
@@ -159,6 +167,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         if (!snapshot.IsReady)
             throw snapshot.Failure ?? new InvalidOperationException("The backend runtime is not ready.");
     }
+
 
     public async Task<IInteractiveBackendSession> OpenInteractiveSessionAsync(
         CancellationToken cancellationToken = default)
@@ -292,6 +301,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         throw failure;
     }
 
+
     public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -327,6 +337,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         // observe its owned operation through completion after the boundary.
         return starter.Task;
     }
+
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
@@ -394,6 +405,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     public async ValueTask DisposeAsync()
     {
         lock (_gate)
@@ -419,6 +431,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             GC.SuppressFinalize(this);
         }
     }
+
 
     private async ValueTask CloseInteractiveSessionAsync(InteractiveBackendSession session)
     {
@@ -500,6 +513,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         throw failure;
     }
 
+
     private async Task CloseInteractiveStateForShutdownAsync(BackendServiceHost? host)
     {
         await _interactiveSessionLock.WaitAsync(CancellationToken.None);
@@ -577,6 +591,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             _interactiveSessionLock.Release();
         }
     }
+
 
     private async Task StopInteractiveStateAsync(
         BackendServiceHost host,
@@ -696,6 +711,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
                 failures.Add(exception);
         }
     }
+
 
     private async Task RunStartupAsync(TaskCompletionSource completion, bool resetStorageFirst,
         CancellationToken resetCancellationToken = default)
@@ -823,6 +839,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     private async Task<(BackendServiceHost Host, ISyncRuntimeService SyncRuntime)> CreateAndStartHostAsync()
     {
         BackendDebugLog.OperationStarted("Backend service host creation and startup", "Runtime");
@@ -887,6 +904,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     private async Task RunSyncStartupAsync(long generation)
     {
         await _lifecycleLock.WaitAsync(CancellationToken.None);
@@ -941,6 +959,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             _lifecycleLock.Release();
         }
     }
+
 
     private async Task RunStopAsync(TaskCompletionSource completion)
     {
@@ -998,6 +1017,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             completion.TrySetException(failure);
         }
     }
+
 
     private async Task DisposeCurrentHostCoreAsync()
     {
@@ -1085,6 +1105,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             throw new AggregateException(failures);
     }
 
+
     private void HandleSyncStateChanged(object? sender, SyncRuntimeStateChangedEventArgs args)
     {
         SyncRuntimeStateChangedEventArgs? stateChange;
@@ -1101,6 +1122,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
 
         Publish(stateChange);
     }
+
 
     private BackendRuntimeStateChangedEventArgs? TransitionLocked(
         BackendRuntimeState state,
@@ -1123,6 +1145,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         return new BackendRuntimeStateChangedEventArgs(previous, _snapshot);
     }
 
+
     private void MarkInteractiveSessionClosing(InteractiveBackendSession session)
     {
         lock (_gate)
@@ -1134,6 +1157,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
                 SetInteractiveSessionSnapshotLocked(InteractiveSessionLifecycleState.Closing, null);
         }
     }
+
 
     private void EnsureInteractiveSessionCanOpenLocked()
     {
@@ -1153,6 +1177,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     private void SetInteractiveSessionSnapshotLocked(
         InteractiveSessionLifecycleState state,
         Exception? failure)
@@ -1169,6 +1194,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             DateTimeOffset.UtcNow);
     }
 
+
     private SyncRuntimeStateChangedEventArgs? SetSyncSnapshotLocked(SyncRuntimeSnapshot snapshot)
     {
         if (_syncSnapshot == snapshot)
@@ -1178,6 +1204,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         _syncSnapshot = snapshot;
         return new SyncRuntimeStateChangedEventArgs(previous, snapshot);
     }
+
 
     private static (BackendRuntimeState State, BackendRuntimeFailureKind FailureKind) ClassifyFailure(
         Exception exception)
@@ -1208,6 +1235,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         };
     }
 
+
     private static Exception GetPrimaryFailure(Exception exception)
     {
         while (exception is AggregateException { InnerExceptions.Count: > 0 } aggregate)
@@ -1215,6 +1243,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
 
         return exception;
     }
+
 
     private void ThrowIfRestartBlockedLocked()
     {
@@ -1226,11 +1255,13 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
         }
     }
 
+
     private void ThrowIfDisposedLocked()
     {
         if (_disposeRequested || _disposed)
             throw new ObjectDisposedException(nameof(BackendRuntime));
     }
+
 
     private void Publish(BackendRuntimeStateChangedEventArgs? stateChange)
     {
@@ -1252,6 +1283,7 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
             }
         }
     }
+
 
     private void Publish(SyncRuntimeStateChangedEventArgs? stateChange)
     {

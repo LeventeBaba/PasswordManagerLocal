@@ -1,4 +1,5 @@
 using Avalonia;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 
@@ -54,6 +55,7 @@ public sealed class AppThemeManager : IAsyncDisposable
             host);
     }
 
+
     public async Task<AppThemeChangeResult> SetThemeAsync(
         AppThemeId theme,
         CancellationToken cancellationToken = default)
@@ -70,6 +72,7 @@ public sealed class AppThemeManager : IAsyncDisposable
             return new AppThemeChangeResult(status);
         }
     }
+
 
     internal async Task<AppThemePreparation> PrepareThemeChangeAsync(
         AppThemeId theme,
@@ -162,6 +165,7 @@ public sealed class AppThemeManager : IAsyncDisposable
         }
     }
 
+
     internal bool IsCurrent(AppThemeCandidate candidate)
     {
         ArgumentNullException.ThrowIfNull(candidate);
@@ -172,6 +176,7 @@ public sealed class AppThemeManager : IAsyncDisposable
                 ReferenceEquals(_pendingRequest, candidate.RequestCancellation);
         }
     }
+
 
     internal async Task<AppThemeChangeStatus> TryActivateAsync(
         AppThemeCandidate candidate,
@@ -224,6 +229,7 @@ public sealed class AppThemeManager : IAsyncDisposable
         }
     }
 
+
     internal void Abandon(AppThemeCandidate candidate)
     {
         lock (_gate)
@@ -232,6 +238,7 @@ public sealed class AppThemeManager : IAsyncDisposable
                 _pendingRequest = null;
         }
     }
+
 
     public void Deactivate()
     {
@@ -246,6 +253,7 @@ public sealed class AppThemeManager : IAsyncDisposable
         }
         CancelSafely(pending);
     }
+
 
     public async ValueTask DisposeAsync()
     {
@@ -264,6 +272,7 @@ public sealed class AppThemeManager : IAsyncDisposable
         }
     }
 
+
     private AppThemeChangeStatus GetCancellationStatus(
         long generation,
         CancellationToken callerToken)
@@ -280,6 +289,7 @@ public sealed class AppThemeManager : IAsyncDisposable
             : AppThemeChangeStatus.Superseded;
     }
 
+
     private void ClearPendingRequest(CancellationTokenSource request)
     {
         lock (_gate)
@@ -288,6 +298,7 @@ public sealed class AppThemeManager : IAsyncDisposable
                 _pendingRequest = null;
         }
     }
+
 
     private static void CancelSafely(CancellationTokenSource? request)
     {

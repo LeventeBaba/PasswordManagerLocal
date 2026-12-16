@@ -29,6 +29,7 @@ public sealed class DeletedCustomUserColorData : IntegrityCheckableBase, IDispos
         GC.SuppressFinalize(this);
     }
 
+
     public override byte[] CalculateIntegrityHash() =>
         Hashing.SHA256Hash(hash =>
         {

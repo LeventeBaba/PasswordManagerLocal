@@ -2,7 +2,10 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Presence;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -16,7 +19,7 @@ public sealed class DeviceOnlineStatusEvaluatorTests
         var registry = new DevicePresenceRegistry(() => now);
         registry.RefreshAuthenticated("AABB", endpoint: null, DevicePresenceObservationSource.IncomingSync);
         var provider = CreateProvider(TimeSpan.FromSeconds(35), isInteractive: true);
-        var evaluator = new DeviceOnlineStatusEvaluator(provider, registry);
+        var evaluator = new DeviceOnlineStatusEvaluationService(provider, registry);
 
         now = now.AddSeconds(35);
         Assert.IsTrue(evaluator.IsOnline("AA:BB"));
@@ -40,18 +43,20 @@ public sealed class DeviceOnlineStatusEvaluatorTests
         Assert.IsFalse(evaluator.IsOnline("AA:BB"));
     }
 
+
     [TestMethod]
     public void NoActiveProfile_IsOfflineWithoutRegistryQuery()
     {
         var provider = new FakeBackendExecutionProfileProvider();
         var registry = new RecordingDevicePresenceRegistry { IsOnlineResult = true };
-        var evaluator = new DeviceOnlineStatusEvaluator(provider, registry);
+        var evaluator = new DeviceOnlineStatusEvaluationService(provider, registry);
 
         var online = evaluator.IsOnline("AA");
 
         Assert.IsFalse(online);
         Assert.IsNull(registry.LastMaximumAge);
     }
+
 
     private static FakeBackendExecutionProfileProvider CreateProvider(TimeSpan timeout, bool isInteractive)
     {

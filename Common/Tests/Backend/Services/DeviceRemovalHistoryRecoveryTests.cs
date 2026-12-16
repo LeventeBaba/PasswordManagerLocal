@@ -6,9 +6,13 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Contracts.Requests;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Services.Recovery;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
+using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -48,6 +52,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         var nextToken = await next.Endpoints.LoginAsync(next.CreateLoginRequest("removal_state"));
         Assert.IsTrue((await next.Endpoints.RunSelfDiagnosticsAndRepairAsync(nextToken)).Healthy);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -89,6 +94,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         Assert.AreEqual(1, active.Count);
         Assert.AreEqual(0, (await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token)).RepairedCount);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -154,6 +160,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         Assert.IsTrue((await next.Endpoints.RunSelfDiagnosticsAndRepairAsync(nextToken)).Healthy);
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -191,6 +198,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         CollectionAssert.AreEqual(before.IntegrityHash, (await ReadUserAsync(source, token)).IntegrityHash);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -223,6 +231,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         Assert.IsTrue((await source.Endpoints.RunSelfDiagnosticsAndRepairAsync(token)).Healthy);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]
@@ -249,6 +258,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         Assert.AreEqual(0, result.RepairedCount);
         CollectionAssert.AreEqual(before.IntegrityHash, (await ReadUserAsync(source, token)).IntegrityHash);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -277,6 +287,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         Assert.AreEqual(survivor.Identity.LocalDeviceId, rows[0].DeviceId);
         await AssertSecretAsync(survivor, token, "Surviving secret");
     }
+
 
     [TestMethod]
     [Timeout(90_000)]
@@ -331,6 +342,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         }
     }
 
+
     private static async Task EnrollAsync(ProductionSyncTestHost source, ProductionSyncTestHost target, Guid token)
     {
         source.ConnectTo(target);
@@ -340,6 +352,7 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         await source.Endpoints.AddDeviceByCodeAsync(token, code.Code);
     }
 
+
     private static async Task DisconnectAsync(ProductionSyncTestHost source, ProductionSyncTestHost target, Guid token)
     {
         var result = await source.Endpoints.DisconnectUserDeviceAsync(token,
@@ -347,12 +360,14 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         Assert.IsTrue(result.Removed);
     }
 
+
     private static async Task<User> ReadUserAsync(ProductionSyncTestHost host, Guid token)
     {
         using var scope = host.Services.CreateScope();
         var user = await scope.ServiceProvider.GetRequiredService<IUserLookupService>().GetAndVerifyUserAsync(token);
         return (await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetDetachedByIdAsync(user.UId))!;
     }
+
 
     private static async Task CorruptRemovalAsync(ProductionSyncTestHost host, Guid userId)
     {
@@ -364,11 +379,13 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 
+
     private static Task AddSecretAsync(ProductionSyncTestHost host, Guid token, string name) =>
         host.Endpoints.AddNewPasswordAsync(token, new NewPasswordRequest
         {
             Name = name, Password = Encoding.UTF8.GetBytes("RetainedSecret123!")
         });
+
 
     private static async Task AssertSecretAsync(ProductionSyncTestHost host, Guid token, string name)
     {
@@ -376,20 +393,5 @@ public sealed class DeviceRemovalHistoryRecoveryTests
         Assert.AreEqual(name, saved.Name);
         CollectionAssert.AreEqual(Encoding.UTF8.GetBytes("RetainedSecret123!"),
             await host.Endpoints.GetUnsecurePasswordAsync(token, saved.Id));
-    }
-
-    private sealed class FailCommitUnitOfWork(IUnitOfWork inner) : IUnitOfWork
-    {
-        public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
-            new FailCommitTransaction(await inner.BeginTransactionAsync(ct));
-        public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
-        public void DiscardPendingWrites() => inner.DiscardPendingWrites();
-    }
-
-    private sealed class FailCommitTransaction(IUnitOfWorkTransaction inner) : IUnitOfWorkTransaction
-    {
-        public Task CommitAsync(CancellationToken ct = default) => throw new IOException("Injected failure before commit.");
-        public Task RollbackAsync(CancellationToken ct = default) => inner.RollbackAsync(ct);
-        public ValueTask DisposeAsync() => inner.DisposeAsync();
     }
 }

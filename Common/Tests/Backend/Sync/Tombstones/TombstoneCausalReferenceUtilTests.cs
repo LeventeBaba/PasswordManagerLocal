@@ -1,11 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 using PasswordManagerLocal.Common.Backend.Utils;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-
-using PasswordManagerLocal.Common.Backend.Sync.Tombstones;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Tombstones;
 
@@ -40,6 +37,7 @@ public sealed class TombstoneCausalReferenceUtilTests
         MSTestAssert.IsTrue(tombstone.IsIntegrityValid());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void AssignAndValidate_SecondRun_IsIdempotent()
@@ -66,6 +64,7 @@ public sealed class TombstoneCausalReferenceUtilTests
         CollectionAssert.AreEqual(firstHash, bundle.UserPasswordsData.DeletedTags.Single().IntegrityHash);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void AssignAndValidate_UnanchoredRemoteDeletion_FailsClosed()
@@ -84,6 +83,7 @@ public sealed class TombstoneCausalReferenceUtilTests
                 bundle, localDeviceId, localInstanceId, 1, 1, 1, UserDataBlobKind.Devices));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Validate_MismatchedDeletionOrigin_FailsClosed()
@@ -101,6 +101,7 @@ public sealed class TombstoneCausalReferenceUtilTests
         MSTestAssert.ThrowsExactly<InvalidDataException>(() =>
             TombstoneCausalReferenceUtil.Validate(version, reference));
     }
+
 
     private static SyncVersionStamp Stamp(Guid deviceId, Guid instanceId, long logical) => new()
     {

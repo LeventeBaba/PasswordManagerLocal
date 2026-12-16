@@ -1,7 +1,8 @@
-using PasswordManagerLocal.Android.Runtime;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Android.Runtime.Attachments;
+using PasswordManagerLocal.Android.Runtime.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidServiceBackgroundSyncSettingsClient : IBackgroundSyncSettingsClient
 {
@@ -20,12 +21,16 @@ public sealed class AndroidServiceBackgroundSyncSettingsClient : IBackgroundSync
             ?? throw new ArgumentNullException(nameof(isAttachmentDisposed));
     }
 
+
+
+
     public async Task<BackgroundSyncClientState> GetStateAsync(
         CancellationToken cancellationToken = default)
     {
         ThrowIfDetached();
         return Map(await _service.GetBackgroundStateAsync(_backendClient, cancellationToken));
     }
+
 
     public async Task<BackgroundSyncChangeResult> SetEnabledAsync(
         bool isEnabled,
@@ -41,11 +46,13 @@ public sealed class AndroidServiceBackgroundSyncSettingsClient : IBackgroundSync
             WasOutcomeUncertain: state.FailureKind == AndroidBackgroundSyncFailureKind.Rollback);
     }
 
+
     private void ThrowIfDetached()
     {
         if (_isAttachmentDisposed())
             throw new ObjectDisposedException(nameof(AndroidServiceBackgroundSyncSettingsClient));
     }
+
 
     private BackgroundSyncClientState Map(AndroidBackgroundSyncServiceState state) => new(
         state.IsEnabled,
@@ -58,6 +65,7 @@ public sealed class AndroidServiceBackgroundSyncSettingsClient : IBackgroundSync
                 : !state.IsAvailable || state.IsSecureStorageDeferred ? BackgroundSyncOperationalState.Unavailable
                 : BackgroundSyncOperationalState.Unspecified
             : state.OperationalState);
+
 
     private BackgroundSyncClientFailureKind MapFailure(
         AndroidBackgroundSyncFailureKind failureKind) => failureKind switch

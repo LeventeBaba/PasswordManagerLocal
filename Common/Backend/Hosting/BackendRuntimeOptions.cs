@@ -14,6 +14,9 @@ public sealed class BackendRuntimeOptions
     {
     }
 
+
+
+
     internal BackendRuntimeOptions(
         BackendStoragePaths storagePaths,
         Func<IKeyProtector> keyProtectorFactory,

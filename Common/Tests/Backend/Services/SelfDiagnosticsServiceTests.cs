@@ -6,7 +6,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
-using PasswordManagerLocal.Common.Contracts.Requests;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 
@@ -31,6 +32,7 @@ public sealed class SelfDiagnosticsServiceTests
         Assert.AreEqual(0, result.RepairedCount);
         Assert.AreEqual(0, result.Findings.Count);
     }
+
 
     [TestMethod]
     [Timeout(90_000)]

@@ -12,15 +12,20 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
     public void FaultRecoveryAndHistoryCleanup_CannotStartEnrollmentOrTransferBootstrap()
     {
         var root = TestRepository.Root;
-        var services = Path.Combine(root, "Common", "Backend", "Services");
-        var files = Directory.EnumerateFiles(services, "*.cs", SearchOption.AllDirectories)
+        var backend = Path.Combine(root, "Common", "Backend");
+        string[] requiredFiles =
+        [
+            "SelfDiagnosticsService.cs", "UserSyncFaultService.cs", "UserCanonicalHealthService.cs",
+            "UserDataRecoveryCoordinatorService.cs", "UserSnapshotInboxService.cs", "UserSnapshotMergeCoordinatorService.cs",
+            "UserDataRecoveryHostedService.cs", "UserRecoveryJournalService.cs", "UserRecoveryJournalHostedService.cs",
+            "UserRecoverySessionService.cs", "UserDeviceDisconnectionService.cs", "UserForkRecoveryService.cs",
+            "UserAccountDeletionCleanupService.cs"
+        ];
+        var files = TestRepository.EnumerateProductionFiles(backend, "*.cs")
             .Where(path => Path.GetFileName(path).StartsWith("SelfDiagnostics", StringComparison.Ordinal) ||
-                Path.GetFileName(path) is "UserSyncFaultService.cs" or "UserCanonicalHealthService.cs" or
-                    "UserDataRecoveryCoordinator.cs" or "UserSnapshotInboxService.cs" or "UserSnapshotMergeCoordinator.cs" or
-                    "UserDataRecoveryHostedService.cs" or "UserRecoveryJournalService.cs" or "UserRecoveryJournalHostedService.cs" or
-                    "UserRecoverySessionService.cs" or "UserDeviceDisconnectionService.cs" or "UserForkRecoveryService.cs" or "UserAccountDeletionCleanupService.cs")
+                requiredFiles.Contains(Path.GetFileName(path), StringComparer.Ordinal))
             .ToArray();
-        Assert.IsTrue(files.Length >= 15);
+        CollectionAssert.IsSubsetOf(requiredFiles, files.Select(path => Path.GetFileName(path)!).ToArray());
         var forbiddenCalls = new Regex(@"\b(?:StartEnrollmentAsync|StartDeviceEnrollmentAsync|AddDeviceByCodeAsync|BeginEnrollmentOnlyAsync|RegisterRemoteDeviceAsync|RegisterIncomingEnrollmentSourceEndpointAsync|AuthorizeAdditionAsync|CreateAppliedDeviceAdditionUnderLifecycleAsync|CreateGenesisAsync|TransferSnapshotAsync|ImportSnapshotAsync)\s*\(");
         var forbiddenDependencies = new Regex(@"\b(?:IDeviceEnrollmentService|IDeviceEnrollmentRegistrationService|IDeviceEnrollmentSnapshotTransferService|IDeviceEnrollmentSnapshotImporterService|IDeviceEnrollmentSnapshotService|DeviceIdentityService)\b");
         foreach (var file in files)
@@ -31,6 +36,7 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("EnrollmentSecurity")]
     public void DatabaseResetAndRecoveryGuidanceCannotGrantMembershipOrDeleteAccountsGlobally()
@@ -40,7 +46,7 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
         {
             "Common/Backend/Persistence/BackendStorageCleaner.cs",
             "Common/Backend/Hosting/BackendRuntime.cs",
-            "Common/Frontend/ViewModels/MainViewModel.cs",
+            "Common/Frontend/ViewModels/Shell/MainViewModel.cs",
             "Windows/Agent/DatabaseReset/WindowsAgentDatabaseResetCoordinator.cs"
         })
         {

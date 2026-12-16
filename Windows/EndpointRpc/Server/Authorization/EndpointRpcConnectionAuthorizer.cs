@@ -1,9 +1,10 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 
 public sealed class EndpointRpcConnectionAuthorizer :
     IWindowsIpcHandshakeAuthorizer,
@@ -27,6 +28,9 @@ public sealed class EndpointRpcConnectionAuthorizer :
         _admissionPolicy = admissionPolicy
             ?? throw new ArgumentNullException(nameof(admissionPolicy));
     }
+
+
+
 
     public IpcHandshakeAuthorizationDecision Authorize(IpcConnectionContext connection)
     {
@@ -109,6 +113,7 @@ public sealed class EndpointRpcConnectionAuthorizer :
         }
     }
 
+
     public bool IsAuthorizedConnection(IpcConnectionContext connection)
     {
         ArgumentNullException.ThrowIfNull(connection);
@@ -126,6 +131,7 @@ public sealed class EndpointRpcConnectionAuthorizer :
                     _activeRegistrationGeneration);
         }
     }
+
 
     public ValueTask OnConnectionLifecycleChangedAsync(
         IpcConnectionLifecycleNotification notification,
@@ -146,6 +152,8 @@ public sealed class EndpointRpcConnectionAuthorizer :
 
         return ValueTask.CompletedTask;
     }
+
+
     private void ClearActiveConnection()
     {
         _activeConnectionId = null;

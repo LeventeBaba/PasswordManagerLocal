@@ -3,6 +3,7 @@ using System.Text.Json;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Recovery;
 
@@ -48,6 +49,7 @@ internal static class SelfDiagnosticsRecoveryPlanFingerprint
         }
     }
 
+
     private static void WriteRow(Utf8JsonWriter writer, string section, JsonElement row)
     {
         if (row.ValueKind != JsonValueKind.Object) { row.WriteTo(writer); return; }
@@ -56,6 +58,7 @@ internal static class SelfDiagnosticsRecoveryPlanFingerprint
             if (!IsBookkeeping(section, field.Name)) field.WriteTo(writer);
         writer.WriteEndObject();
     }
+
 
     private static bool IsBookkeeping(string section, string field) => section switch
     {

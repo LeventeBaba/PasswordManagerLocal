@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Constants.Protocol;
+namespace PasswordManagerLocal.Windows.IPC.Constants.Protocol;
 
 public static class IpcContractLimits
 {

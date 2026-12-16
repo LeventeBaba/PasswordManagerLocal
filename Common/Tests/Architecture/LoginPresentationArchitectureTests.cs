@@ -22,6 +22,7 @@ public sealed class LoginPresentationArchitectureTests
             AssertDeferredSection(login, property, 1);
     }
 
+
     [TestMethod]
     public void EveryFeatureControlViewLoadsItsThemesBeforeInitializingControls()
     {
@@ -39,20 +40,21 @@ public sealed class LoginPresentationArchitectureTests
         Assert.IsNotEmpty(consumers, "The theme-loading audit must discover feature control views.");
         foreach (var path in consumers)
         {
-            var source = File.ReadAllText(path + ".cs");
+            var source = File.ReadAllText(Path.ChangeExtension(path, ".cs"));
             var load = source.IndexOf("DeferredControlThemeResources.EnsureLoaded();", StringComparison.Ordinal);
             var initialize = source.IndexOf("InitializeComponent();", StringComparison.Ordinal);
             Assert.IsTrue(load >= 0 && initialize > load,
                 $"{Path.GetFileName(path)} must load its tab/combo-box themes before creating its controls.");
         }
 
-        var app = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "App.axaml.cs"));
+        var app = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "App.cs"));
         StringAssert.Contains(app, "if (_featureControlThemesLoaded)");
         StringAssert.Contains(app, "Resources.MergedDictionaries.Add(new FeatureControlThemes());");
         var helper = File.ReadAllText(Path.Combine(views, "Styling", "DeferredControlThemeResources.cs"));
         StringAssert.Contains(helper, "Dispatcher.UIThread.VerifyAccess();");
         StringAssert.Contains(helper, "app.EnsureFeatureControlThemes();");
     }
+
 
     private static void AssertDeferredSection(XDocument document, string property, int count)
     {

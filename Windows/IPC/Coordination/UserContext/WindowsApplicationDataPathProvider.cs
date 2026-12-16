@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.UserContext;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.UserContext;
 
 public sealed class WindowsApplicationDataPathProvider
 {
@@ -9,6 +9,9 @@ public sealed class WindowsApplicationDataPathProvider
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationFolderName);
         _applicationFolderName = applicationFolderName;
     }
+
+
+
 
     public string GetApplicationDataDirectory()
     {

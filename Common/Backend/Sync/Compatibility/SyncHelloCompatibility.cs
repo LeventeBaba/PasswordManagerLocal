@@ -22,6 +22,7 @@ internal static class SyncHelloCompatibility
         return DeviceSyncCompatibility.VersionsDiffer;
     }
 
+
     internal static bool IsUnspecifiedRejection(HelloReply reply) =>
         !reply.Ok && !reply.SyncAvailable && !reply.IncompatibleVersion &&
         reply.ProtocolVersion == 0 && reply.DatabaseVersion == 0 &&

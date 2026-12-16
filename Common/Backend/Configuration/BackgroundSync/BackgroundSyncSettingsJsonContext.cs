@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Common.Contracts.BackgroundSync;
+using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
 using System.Text.Json.Serialization;
 
 namespace PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;

@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Localization;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Ui;
 
 namespace PasswordManagerLocal.Windows.Agent.Ui;
 
@@ -22,6 +24,9 @@ public sealed class WindowsUiLauncher : IWindowsUiLauncher
         _localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         _processLauncher = processLauncher ?? new WindowsProcessLauncher();
     }
+
+
+
 
     public Task<UiLaunchResult> LaunchAsync(
         CancellationToken cancellationToken = default)

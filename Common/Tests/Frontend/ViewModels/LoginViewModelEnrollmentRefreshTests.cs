@@ -1,13 +1,12 @@
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Enrollment;
-using PasswordManagerLocal.Common.Contracts.Endpoints;
-using PasswordManagerLocal.Common.Contracts.Preferences;
-using PasswordManagerLocal.Common.Contracts.Responses;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Core.Models.Enrollment;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
+using PasswordManagerLocal.Common.Core.Responses.Enrollment;
+using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
+using PasswordManagerLocal.Common.Frontend.Abstractions;
 using PasswordManagerLocal.Common.Frontend.ViewModels.Auth;
-using PasswordManagerLocal.Common.Preferences;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.ViewModels;
 
@@ -17,7 +16,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
     [TestMethod]
     public async Task ExpirationDeadlineQueriesOnceAndAppliesAuthoritativeExpiredState()
     {
-        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler();
+        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler();
         var endpoints = CreateEndpoints();
         var recording = (EnrollmentStatusEndpoints)(object)endpoints;
         recording.StatusResponse = new DeviceEnrollmentStatusResponse
@@ -40,10 +39,11 @@ public sealed class LoginViewModelEnrollmentRefreshTests
         Assert.AreEqual(0, scheduler.ActiveCount);
     }
 
+
     [TestMethod]
     public async Task AbandoningEnrollmentCancelsItsTimerAndBackendSession()
     {
-        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler();
+        var scheduler = new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler();
         var endpoints = CreateEndpoints();
         var recording = (EnrollmentStatusEndpoints)(object)endpoints;
         using var viewModel = await CreateViewModelAsync(endpoints, scheduler);
@@ -62,6 +62,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
         Assert.IsFalse(viewModel.IsDeviceTransferCodeVisible);
     }
 
+
     [TestMethod]
     public async Task ResumeReconciliationClosesEnrollmentForTerminalOrMissingServiceState()
     {
@@ -79,7 +80,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
             recording.StatusResponse = new DeviceEnrollmentStatusResponse { State = terminalState };
             using var viewModel = await CreateViewModelAsync(
                 endpoints,
-                new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler());
+                new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler());
             SetPrivateField(viewModel, "_isDeviceTransferCodeVisible", true);
 
             Assert.IsTrue(await viewModel.RefreshEnrollmentAutomaticallyAsync(() => true, CancellationToken.None));
@@ -89,6 +90,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
         }
     }
 
+
     [TestMethod]
     public async Task BusyStartCompletionPublishesEnrollmentRefreshEligibility()
     {
@@ -96,7 +98,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
         var recording = (EnrollmentStatusEndpoints)(object)endpoints;
         using var viewModel = await CreateViewModelAsync(
             endpoints,
-            new PasswordManagerLocal.Common.Tests.Fakes.ManualFrontendDeadlineScheduler());
+            new PasswordManagerLocal.Common.Tests.Fakes.Presentation.ManualFrontendDeadlineScheduler());
         var changedProperties = new List<string?>();
         viewModel.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName);
 
@@ -127,6 +129,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
             nameof(LoginViewModel.CanAutomaticallyRefreshEnrollment));
     }
 
+
     private static async Task<LoginViewModel> CreateViewModelAsync(
         IEndpoints endpoints,
         IFrontendDeadlineScheduler scheduler)
@@ -135,8 +138,10 @@ public sealed class LoginViewModelEnrollmentRefreshTests
         return new LoginViewModel(preferences, endpoints, () => { }, _ => Task.CompletedTask, scheduler);
     }
 
+
     private static IEndpoints CreateEndpoints() =>
         DispatchProxy.Create<IEndpoints, EnrollmentStatusEndpoints>();
+
 
     private static void SetPrivateField(LoginViewModel viewModel, string fieldName, object value)
     {
@@ -144,6 +149,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
             ?? throw new MissingFieldException(typeof(LoginViewModel).FullName, fieldName);
         field.SetValue(viewModel, value);
     }
+
 
     private static void SetPrivateProperty(LoginViewModel viewModel, string propertyName, object value)
     {
@@ -154,6 +160,7 @@ public sealed class LoginViewModelEnrollmentRefreshTests
         property.SetValue(viewModel, value);
     }
 
+
     private static void ScheduleEnrollmentExpiration(LoginViewModel viewModel, DateTimeOffset expiresAt)
     {
         var method = typeof(LoginViewModel).GetMethod(
@@ -161,31 +168,5 @@ public sealed class LoginViewModelEnrollmentRefreshTests
             BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new MissingMethodException(typeof(LoginViewModel).FullName, "ScheduleEnrollmentExpiration");
         method.Invoke(viewModel, [expiresAt]);
-    }
-
-    public class EnrollmentStatusEndpoints : DispatchProxy
-    {
-        public DeviceEnrollmentStatusResponse StatusResponse { get; set; } = new() { State = DeviceEnrollmentState.Waiting };
-        public int StatusCalls { get; private set; }
-        public int CancelCalls { get; private set; }
-        public TaskCompletionSource StatusCall { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource CancelCall { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
-        {
-            switch (targetMethod?.Name)
-            {
-                case nameof(IEndpoints.GetDeviceEnrollmentStatusAsync):
-                    StatusCalls++;
-                    StatusCall.TrySetResult();
-                    return Task.FromResult(StatusResponse);
-                case nameof(IEndpoints.CancelDeviceEnrollmentAsync):
-                    CancelCalls++;
-                    CancelCall.TrySetResult();
-                    return Task.CompletedTask;
-                default:
-                    throw new NotSupportedException($"Unexpected endpoint call: {targetMethod?.Name}.");
-            }
-        }
     }
 }

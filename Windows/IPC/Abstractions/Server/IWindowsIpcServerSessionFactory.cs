@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Transport;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Server;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Server;
 
 public interface IWindowsIpcServerSessionFactory
 {

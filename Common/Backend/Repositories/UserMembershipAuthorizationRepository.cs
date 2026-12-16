@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Persistence;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Repositories;
 
@@ -55,6 +56,7 @@ internal sealed class UserMembershipAuthorizationRepository(SqliteSession sessio
         session.ReadSingleOrDefaultAsync($""" {Select} WHERE "AuthorizationId" = $id; """,
             ReadForWrite, ct, ("$id", authorizationId));
 
+
     public Task<UserMembershipAuthorization?> GetForSignedEpochAsync(
         Guid userId, Guid deviceId, Guid originInstanceId, long membershipEpoch, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($"""
@@ -63,15 +65,18 @@ internal sealed class UserMembershipAuthorizationRepository(SqliteSession sessio
             """, ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId),
             ("$epoch", membershipEpoch));
 
+
     public Task<UserMembershipAuthorization?> GetActiveAsync(
         Guid userId, Guid deviceId, Guid originInstanceId, CancellationToken ct = default) =>
         session.ReadSingleOrDefaultAsync($""" {Select} WHERE {Installation} AND "IsActive" = 1; """,
             ReadForWrite, ct, ("$user", userId), ("$device", deviceId), ("$instance", originInstanceId));
 
+
     public async Task<IReadOnlyList<UserMembershipAuthorization>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         await session.ReadAsync($"""
             {Select} WHERE "UserId" = $user ORDER BY "StartedMembershipEpoch", "DeviceId", "OriginInstanceId";
             """, ReadForWrite, ct, ("$user", userId));
+
 
     public async Task<IReadOnlyList<UserMembershipAuthorization>> ListActiveForDeviceAsync(
         Guid userId, Guid deviceId, CancellationToken ct = default) =>
@@ -79,38 +84,46 @@ internal sealed class UserMembershipAuthorizationRepository(SqliteSession sessio
             {Select} WHERE "UserId" = $user AND "DeviceId" = $device AND "IsActive" = 1 ORDER BY "OriginInstanceId";
             """, ReadForWrite, ct, ("$user", userId), ("$device", deviceId));
 
+
     public async Task<IReadOnlyList<Guid>> ListUserIdsForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
         (await session.ReadAsync($""" {IdentitySelect} WHERE a."DeviceId" = $device; """,
             ReadIdentityMatch, ct, ("$device", deviceId)))
             .Where(row => row.Matches).Select(row => row.UserId).Distinct().OrderBy(id => id).ToArray();
+
 
     public async Task<IReadOnlyList<Guid>> ListDeviceIdsForUsersAsync(
         IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
         (await session.ReadByIdsAsync(userIds, IdentitySelect + """ WHERE a."UserId" IN ({ids}); """, ReadIdentityMatch, ct))
             .Where(row => row.Matches).Select(row => row.DeviceId).Distinct().OrderBy(id => id).ToArray();
 
+
     public async Task<bool> HasHistoricalAuthorizationAsync(Guid userId, Guid deviceId, CancellationToken ct = default) =>
         (await session.ReadAsync($""" {IdentitySelect} WHERE a."UserId" = $user AND a."DeviceId" = $device; """,
             ReadIdentityMatch, ct, ("$user", userId), ("$device", deviceId))).Any(row => row.Matches);
 
-    private static (Guid UserId, Guid DeviceId, bool Matches) ReadIdentityMatch(SqliteDataReader row) =>
+
+    private (Guid UserId, Guid DeviceId, bool Matches) ReadIdentityMatch(SqliteDataReader row) =>
         (row.GetGuid(0), row.GetGuid(1), MembershipDeviceIdentity.Matches(
             row.Blob(2), row.GetString(3), row.Blob(4), row.GetString(5)));
+
 
     public Task AddAsync(UserMembershipAuthorization authorization, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        _rows.Stage(authorization, SqliteMutation.Operation.Insert);
+        _rows.Stage(authorization, SqliteMutationOperation.Insert);
         return Task.CompletedTask;
     }
 
-    public void Update(UserMembershipAuthorization authorization) => _rows.Stage(authorization, SqliteMutation.Operation.Update);
+
+    public void Update(UserMembershipAuthorization authorization) => _rows.Stage(authorization, SqliteMutationOperation.Update);
+
 
     public void DeleteRange(IEnumerable<UserMembershipAuthorization> authorizations)
     {
         foreach (var row in authorizations)
-            _rows.Stage(row, SqliteMutation.Operation.Delete);
+            _rows.Stage(row, SqliteMutationOperation.Delete);
     }
+
 
     private UserMembershipAuthorization ReadForWrite(SqliteDataReader row) => _rows.Remember(new UserMembershipAuthorization
     {

@@ -4,7 +4,10 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -55,6 +58,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         MSTestAssert.AreEqual(enrolledAtUtc, second.CreatedAtUtc);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -92,6 +96,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         var neverAuthorized = CreateSnapshot(user.UId, Guid.NewGuid(), Guid.NewGuid(), 1, 1, 1, signingKey);
         await MSTestAssert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => service.VerifySnapshotAuthorAsync(neverAuthorized));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -147,6 +152,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         MSTestAssert.AreEqual(2L, (await database.UserMembershipAuthorizations.GetByIdAsync(authorization.AuthorizationId))!.MaximumKeyEpoch);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -190,6 +196,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         MSTestAssert.AreEqual(3L, authorized.StartedMembershipEpoch);
     }
 
+
     [TestMethod]
     [DataRow(1L)]
     [DataRow(2L)]
@@ -221,6 +228,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         MSTestAssert.IsTrue((await database.UserMembershipAuthorizations.GetByIdAsync(authorization.AuthorizationId))!.IsActive);
         MSTestAssert.AreEqual(0, (await database.UserOriginRemovalCutoffs.ListForUserAsync(user.UId)).Count);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -257,6 +265,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         MSTestAssert.AreEqual(1, retained.Count);
         MSTestAssert.AreEqual(2L, retained[0].UserKeyEpoch);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -303,6 +312,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         MSTestAssert.HasCount(32, ended.RemovalOperationHash!);
         MSTestAssert.HasCount(1, await database.UserOriginRemovalCutoffs.ListForUserAsync(user.UId));
     }
+
 
     [TestMethod]
     [TestCategory("Recovery")]
@@ -356,6 +366,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         MSTestAssert.AreEqual(condition == "different-origin" ? false : true, oldOrigin == identity.OriginInstanceId);
     }
 
+
     private static DeviceRemovalOriginCutoffPayload CreateCutoff(UserMembershipAuthorization authorization, long keyEpoch, long snapshotRevision, long controlSequence) =>
         new()
         {
@@ -368,6 +379,7 @@ public sealed class UserMembershipAuthorizationServiceTests
             AdditionOperationId = authorization.AdditionOperationId,
             AdditionOperationHash = authorization.AdditionOperationHash?.ToArray()
         };
+
 
     private static UserControlOperationEnvelope CreateControl(Guid userId, FakeDeviceIdentityService identity, Key key, long sequence)
     {
@@ -402,6 +414,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         return envelope;
     }
 
+
     private static UserSnapshotEnvelope CreateSnapshot(Guid userId, Guid deviceId, Guid originId, long membershipEpoch, long keyEpoch, long revision, Key signingKey)
     {
         var createdAt = DateTimeOffset.UtcNow;
@@ -429,6 +442,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         return envelope;
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity(Key key, Guid? deviceId = null, Guid? originId = null) =>
         new()
         {
@@ -440,6 +454,7 @@ public sealed class UserMembershipAuthorizationServiceTests
             SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(key, bytes)
         };
 
+
     private static Device CreateDevice(Guid id, byte[] signKey, byte[] agreementKey, string fingerprint)
     {
         var device = new Device
@@ -450,6 +465,7 @@ public sealed class UserMembershipAuthorizationServiceTests
         device.GenerateIntegrityHash();
         return device;
     }
+
 
     private static User CreateUser()
     {

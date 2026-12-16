@@ -33,6 +33,7 @@ public static class AgentLocalizationResourceSetValidator
         }
     }
 
+
     private static int CountNewlines(string value)
     {
         var count = 0;

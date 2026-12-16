@@ -4,7 +4,17 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
@@ -38,7 +48,7 @@ public sealed class UserControlOperationServiceTests
         await database.Devices.AddAsync(authorDevice);
         await database.UserDevices.AddAsync(link);
         await database.UnitOfWork.FlushWritesAsync();
-        var lifecycle = new UserLifecycleCoordinator();
+        var lifecycle = new UserLifecycleCoordinatorService();
         var membership = new FakeUserMembershipAuthorizationService();
         var loginIdentities = new UserLoginIdentityProjectionService(
             database.Users,
@@ -95,6 +105,7 @@ public sealed class UserControlOperationServiceTests
         MSTestAssert.AreEqual(AuthSessionInvalidationReason.ProfilePasswordChanged, auth.LogoutUserCalls[0].Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -122,7 +133,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -187,7 +198,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -212,6 +223,7 @@ public sealed class UserControlOperationServiceTests
             new[] { first.OperationId, second.OperationId },
             rows.Select(operation => operation.OperationId).ToArray());
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -240,7 +252,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -265,7 +277,7 @@ public sealed class UserControlOperationServiceTests
             new DeviceRepository(restartedSession),
             new UserDeviceRepository(restartedSession),
             new UserSyncSnapshotRepository(restartedSession),
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             restartedSession,
             new FakeUserMembershipAuthorizationService(),
@@ -280,6 +292,7 @@ public sealed class UserControlOperationServiceTests
         MSTestAssert.AreEqual(3L, reloaded.KeyEpoch);
         CollectionAssert.AreEqual(epochThree.EncryptedPayload, reloaded.EncryptedPayload);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -311,7 +324,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(auth),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -333,6 +346,7 @@ public sealed class UserControlOperationServiceTests
         CollectionAssert.AreEqual(canonical.EncryptedPayload, reloaded.EncryptedPayload);
         MSTestAssert.IsEmpty(auth.LogoutUserCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -408,7 +422,7 @@ public sealed class UserControlOperationServiceTests
             database.Devices,
             database.UserDevices,
             database.UserSyncSnapshots,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             new FakeInteractiveSessionStateService(new FakeAuthService()),
             database.UnitOfWork,
             new FakeUserMembershipAuthorizationService(),
@@ -428,6 +442,7 @@ public sealed class UserControlOperationServiceTests
             new[] { newDeviceId, relayDeviceId },
             activation.ActivatedDevices.Select(device => device.Id).Distinct().ToArray());
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -452,7 +467,7 @@ public sealed class UserControlOperationServiceTests
             database.UserMembershipAuthorizations,
             new FakeUserMembershipAuthorizationService(),
             identity,
-            new UserLifecycleCoordinator(),
+            new UserLifecycleCoordinatorService(),
             database.UnitOfWork);
         var envelope = await writer.CreateAppliedKeyEpochReplacementAsync(user, previousKeyEpoch: 1);
 
@@ -465,6 +480,7 @@ public sealed class UserControlOperationServiceTests
         MSTestAssert.AreEqual(UserControlOperationStatus.Applied, retained.Status);
         CollectionAssert.AreEqual(envelope.OperationHash, retained.OperationHash);
     }
+
 
     private static FakeDeviceIdentityService CreateIdentity(Key signingKey)
     {
@@ -479,6 +495,7 @@ public sealed class UserControlOperationServiceTests
             SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(signingKey, bytes)
         };
     }
+
 
     private static UserMembershipAuthorization CreateActiveAuthorization(Guid userId, FakeDeviceIdentityService identity, long minimumKeyEpoch) =>
         new()
@@ -497,6 +514,7 @@ public sealed class UserControlOperationServiceTests
             IsGenesis = true
         };
 
+
     private static Device CreateTrustedDevice(Guid id, byte[] signPublicKey)
     {
         var device = new Device
@@ -512,6 +530,7 @@ public sealed class UserControlOperationServiceTests
         device.GenerateIntegrityHash();
         return device;
     }
+
 
     private static User CreateUser(long keyEpoch, byte marker, byte[]? savedKey = null)
     {
@@ -543,6 +562,7 @@ public sealed class UserControlOperationServiceTests
         return user;
     }
 
+
     private static User CreateReplacement(User canonical, byte marker)
     {
         var now = DateTimeOffset.UtcNow.AddSeconds(1);
@@ -571,6 +591,7 @@ public sealed class UserControlOperationServiceTests
         replacement.GenerateIntegrityHash();
         return replacement;
     }
+
 
     private static UserControlOperationEnvelope CreateSignedKeyReplacement(
         User replacement,

@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Client.Activation;
+namespace PasswordManagerLocal.Windows.IPC.Client.Activation;
 
 public enum UiActivationResultKind
 {

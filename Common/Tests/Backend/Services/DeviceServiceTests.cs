@@ -8,11 +8,19 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Delivery;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 using System.Text;
 using PasswordManagerLocal.Common.Backend.Sync.Discovery;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -57,6 +65,7 @@ public sealed class DeviceServiceTests
             entry.Item.ChangeType == SyncChangeType.Deleted));
         Assert.AreNotEqual(identity.LocalDeviceId, activeDevice.Id);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -105,6 +114,7 @@ public sealed class DeviceServiceTests
         Assert.IsFalse(bundle.UserDevicesData.Devices.Any(device => device.Id == remote.Id));
         CollectionAssert.AreEqual(generation!, bundle.CanonicalGeneration!);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -162,6 +172,7 @@ public sealed class DeviceServiceTests
         Assert.AreEqual(0, transport.ProbeCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -189,6 +200,7 @@ public sealed class DeviceServiceTests
         Assert.AreEqual("Main PC", result.Single(item => item.DeviceId == identity.LocalDeviceId).Name);
         Assert.AreEqual("Phone", result.Single(item => item.DeviceId == remote.Id).Name);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -229,6 +241,7 @@ public sealed class DeviceServiceTests
         Assert.AreEqual("Reusable device name", result.Single(item => item.IsCurrentDevice).Name);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -264,6 +277,7 @@ public sealed class DeviceServiceTests
         Assert.IsTrue(enabled.IsSyncOn);
         Assert.IsTrue(queue.UserCatchUpRequests.Contains((userId, remote.Id)));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -302,6 +316,7 @@ public sealed class DeviceServiceTests
             item.ChangeType == SyncChangeType.Updated));
         remote.VerifyIntegrity();
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -368,6 +383,7 @@ public sealed class DeviceServiceTests
         Assert.IsFalse(remaining.Any(item => item.DeviceId == remote.Id));
     }
 
+
     private static Device CreateRemoteDevice()
     {
         var device = new Device
@@ -384,6 +400,7 @@ public sealed class DeviceServiceTests
         device.GenerateIntegrityHash();
         return device;
     }
+
 
     private static UserDevice CreateLink(Guid userId, Device device, bool isSyncOn, bool isDeleted)
     {

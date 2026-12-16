@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
 namespace PasswordManagerLocal.Common.Frontend.Theming;
 
@@ -76,6 +77,7 @@ public static class ThemeContract
         ThemeResourceKey.SurfaceCardOverlay => "AppBrush.Surface.CardOverlay",
         _ => throw new ArgumentOutOfRangeException(nameof(resource), resource, null)
     };
+
 
     public static IReadOnlyList<ThemeResourceKey> FindViolations(IAppThemeResourceSet resources)
     {

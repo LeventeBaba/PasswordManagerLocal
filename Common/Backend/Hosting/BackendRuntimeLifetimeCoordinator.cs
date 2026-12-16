@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
-using PasswordManagerLocal.Common.Contracts.Runtime;
+using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 
 namespace PasswordManagerLocal.Common.Backend.Hosting;
@@ -84,6 +84,7 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
         }
     }
 
+
     public async Task<IBackendRuntimeLease> ResetDatabaseAndAcquireAsync(
         BackendLifetimeReason reason,
         CancellationToken cancellationToken = default)
@@ -134,6 +135,7 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
         }
     }
 
+
     public async Task RecoverRuntimeAsync(CancellationToken cancellationToken = default)
     {
         await _transitionLock.WaitAsync(cancellationToken);
@@ -150,6 +152,7 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
             _transitionLock.Release();
         }
     }
+
 
     internal async ValueTask ReleaseAsync(BackendLifetimeReason reason)
     {
@@ -169,11 +172,13 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
         }
     }
 
+
     private int GetTotalLeaseCount()
     {
         lock (_stateLock)
             return _interactiveUiCount + _backgroundSyncCount;
     }
+
 
     private bool Increment(BackendLifetimeReason reason)
     {
@@ -187,6 +192,7 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
             return previous != GetActiveReasonsLocked();
         }
     }
+
 
     private bool Decrement(BackendLifetimeReason reason)
     {
@@ -211,6 +217,7 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
         }
     }
 
+
     private BackendLifetimeReason GetActiveReasonsLocked()
     {
         var reasons = BackendLifetimeReason.None;
@@ -220,6 +227,7 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
             reasons |= BackendLifetimeReason.BackgroundSync;
         return reasons;
     }
+
 
     private void PublishActiveReasonsChanged()
     {
@@ -232,6 +240,7 @@ public sealed class BackendRuntimeLifetimeCoordinator : IBackendRuntimeLifetimeC
             try { handler(this, EventArgs.Empty); } catch { }
         }
     }
+
 
     private static void ValidateReason(BackendLifetimeReason reason)
     {

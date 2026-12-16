@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Localization;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Ui;
 
 namespace PasswordManagerLocal.Windows.Agent.Ui;
 
@@ -21,6 +23,9 @@ public sealed class WindowsUiCloseService : IWindowsUiCloseService
         if (_acknowledgementTimeout <= TimeSpan.Zero)
             throw new ArgumentOutOfRangeException(nameof(acknowledgementTimeout));
     }
+
+
+
 
     public async Task<WindowsUiCloseResult> RequestIntentionalShutdownAsync(
         CancellationToken cancellationToken = default)

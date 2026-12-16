@@ -9,7 +9,13 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -25,6 +31,7 @@ public sealed class AuthenticatedForkRemovalTests
     public async Task ExplicitRemoval_RetainsBothForksAndReceipts_ThenHealthyDevicesContinueAfterRestart() =>
         await ExerciseRemovalAsync(3);
 
+
     [TestMethod]
     [TestCategory("SyncStressExtended")]
     [TestCategory("DeviceRemoval")]
@@ -35,6 +42,7 @@ public sealed class AuthenticatedForkRemovalTests
             Assert.Inconclusive("Set PASSWORDMANAGERLOCAL_SYNC_STRESS=1 to run the five-device case.");
         await ExerciseRemovalAsync(5);
     }
+
 
     private static async Task ExerciseRemovalAsync(int deviceCount)
     {
@@ -54,7 +62,7 @@ public sealed class AuthenticatedForkRemovalTests
             await Assert.ThrowsExactlyAsync<InvalidInputException>(() => source.Endpoints.DisconnectUserDeviceAsync(
                 token, faulty.Identity.LocalDeviceId, Encoding.UTF8.GetBytes("WrongPassword123!")));
             await Assert.ThrowsExactlyAsync<SyncStateUnavailableException>(() => source.Endpoints.AddNewPasswordAsync(token,
-                new PasswordManagerLocal.Common.Contracts.Requests.NewPasswordRequest
+                new PasswordManagerLocal.Common.Core.Requests.Passwords.NewPasswordRequest
                 { Name = "must-not-be-saved", Password = Encoding.UTF8.GetBytes("blocked-edit") }));
             var removed = await source.Endpoints.DisconnectUserDeviceAsync(token, faulty.Identity.LocalDeviceId, Password());
             Assert.IsTrue(removed.OperationId.HasValue, "A successful device removal must create a signed control operation.");
@@ -139,7 +147,7 @@ public sealed class AuthenticatedForkRemovalTests
                     .Count(UserSyncFaultPolicy.IsTerminal));
                 Assert.IsNotNull(await scope.ServiceProvider.GetRequiredService<IUserControlOperationRepository>().GetByIdAsync(removalOperationId));
             }
-            await source.Endpoints.AddNewPasswordAsync(token, new PasswordManagerLocal.Common.Contracts.Requests.NewPasswordRequest
+            await source.Endpoints.AddNewPasswordAsync(token, new PasswordManagerLocal.Common.Core.Requests.Passwords.NewPasswordRequest
             { Name = "post-removal", Password = Encoding.UTF8.GetBytes("preserved-after-removal") });
             UserSyncSnapshot nextPublication;
             using (var scope = source.Services.CreateScope())
@@ -183,6 +191,7 @@ public sealed class AuthenticatedForkRemovalTests
             foreach (var host in hosts.AsEnumerable().Reverse()) await host.DisposeAsync();
         }
     }
+
 
     [TestMethod]
     [TestCategory("Recovery")]
@@ -281,6 +290,7 @@ public sealed class AuthenticatedForkRemovalTests
         Assert.IsTrue(await verify.ServiceProvider.GetRequiredService<IUserSyncSnapshotRepository>().HasIsolatedForkAsync(userId));
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("DeviceRemoval")]
@@ -294,7 +304,7 @@ public sealed class AuthenticatedForkRemovalTests
         var (token, userId, first, second) = await PrepareAsync([source, faulty, healthy]);
         using (var scope = source.Services.CreateScope())
         {
-            var failing = ActivatorUtilities.CreateInstance<PasswordManagerLocal.Common.Backend.Services.UserDeviceDisconnectionService>(
+            var failing = ActivatorUtilities.CreateInstance<PasswordManagerLocal.Common.Backend.Services.Devices.UserDeviceDisconnectionService>(
                 scope.ServiceProvider, new FailCommitUnitOfWork(scope.ServiceProvider.GetRequiredService<IUnitOfWork>()));
             await Assert.ThrowsExactlyAsync<IOException>(() => failing.DisconnectUserDeviceAsync(token, faulty.Identity.LocalDeviceId, Password()));
         }
@@ -316,6 +326,7 @@ public sealed class AuthenticatedForkRemovalTests
         }
         Assert.IsTrue((await source.Endpoints.DisconnectUserDeviceAsync(token, faulty.Identity.LocalDeviceId, Password())).Removed);
     }
+
 
     [TestMethod]
     [TestCategory("Recovery")]
@@ -364,19 +375,6 @@ public sealed class AuthenticatedForkRemovalTests
         await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => recipient.Endpoints.LoginAsync(recipient.CreateLoginRequest("fork_removal")));
     }
 
-    private sealed class FailCommitUnitOfWork(IUnitOfWork inner) : IUnitOfWork
-    {
-        public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
-            new FailCommitTransaction(await inner.BeginTransactionAsync(ct));
-        public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
-        public void DiscardPendingWrites() => inner.DiscardPendingWrites();
-    }
-    private sealed class FailCommitTransaction(IUnitOfWorkTransaction inner) : IUnitOfWorkTransaction
-    {
-        public Task CommitAsync(CancellationToken ct = default) => throw new IOException("Injected failure before commit.");
-        public Task RollbackAsync(CancellationToken ct = default) => inner.RollbackAsync(ct);
-        public ValueTask DisposeAsync() => inner.DisposeAsync();
-    }
 
     private static async Task<(Guid Token, Guid UserId, UserSnapshotEnvelope First, UserSnapshotEnvelope Second)> PrepareAsync(
         IReadOnlyList<ProductionSyncTestHost> hosts)
@@ -430,6 +428,7 @@ public sealed class AuthenticatedForkRemovalTests
         return (token, userId, first, second);
     }
 
+
     private static void AssertSignedProofCannotBeRebound(UserControlOperationEnvelope operation)
     {
         var modified = UserControlOperationEnvelopeUtil.Deserialize(UserControlOperationEnvelopeUtil.Serialize(operation));
@@ -445,7 +444,10 @@ public sealed class AuthenticatedForkRemovalTests
             "The same originals cannot be assigned to a different authorization.");
     }
 
+
     private static UserSnapshotEnvelope Clone(UserSyncSnapshot snapshot) =>
         JsonSerializer.Deserialize(snapshot.EnvelopePayload, BackendJsonSerializerContext.Default.UserSnapshotEnvelope)!;
+
+
     private static byte[] Password() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

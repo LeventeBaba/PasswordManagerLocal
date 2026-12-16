@@ -7,6 +7,10 @@ using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync.Tcp;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Buffers.Binary;
 using System.Net.Sockets;
@@ -19,7 +23,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Adversarial;
 
 [TestClass]
 [DoNotParallelize]
@@ -87,6 +91,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await AssertPasswordSecretAsync(pair.Target, privateToken, "Private entry", secret);
     }
 
+
     private static NetworkDelta CreateDeviceLinkDelta(
         EnrolledSyncPair pair, Guid userId, bool isDeletion, out Guid modelId, int minimumPayloadBytes = 0)
     {
@@ -144,6 +149,7 @@ public sealed class SyncTcpAndAuthorizationTests
         }
     }
 
+
     [TestMethod]
     [DataRow(SyncTcpMessageType.PushDeltaStart, "device")]
     [DataRow(SyncTcpMessageType.PushDeltaStart, "key")]
@@ -184,6 +190,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsFalse(pair.Source.IsOnline(pair.Target));
     }
 
+
     [TestMethod]
     [DataRow(SyncTcpMessageType.PushDeltaStart)]
     [DataRow(SyncTcpMessageType.UserSnapshotInventoryRequest)]
@@ -216,6 +223,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(second.Stream, ct));
         Assert.IsFalse(pair.Target.IsOnline(pair.Source));
     }
+
 
     [TestMethod]
     [DataRow("missing")]
@@ -265,6 +273,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsFalse(pair.Target.Presence.IsOnline(unknown.Identity.FingerprintHex, StepTimeout));
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Integration")]
@@ -310,9 +319,11 @@ public sealed class SyncTcpAndAuthorizationTests
         }
     }
 
+
     private static TcpSyncClientService CreateTcpClient(ProductionSyncTestHost host) =>
         new(host.Identity, host.Services.GetRequiredService<ISyncDeviceIdentityService>(), host.Presence,
             host.Services.GetRequiredService<IServiceScopeFactory>());
+
 
     private static HelloReply CreateHelloReply(IDeviceIdentityService identity) => new()
     {
@@ -323,6 +334,7 @@ public sealed class SyncTcpAndAuthorizationTests
         SignPub = ByteString.CopyFrom(identity.SignPublicKey)
     };
 
+
     private static async Task<HelloReply> AuthenticateSyncAsync(Stream stream, IDeviceIdentityService identity, CancellationToken ct)
     {
         await SyncTcpFrameIo.WriteAsync(stream, SyncTcpMessageType.HelloRequest, CreateHelloRequest(identity), ct);
@@ -332,6 +344,7 @@ public sealed class SyncTcpAndAuthorizationTests
         return reply;
     }
 
+
     private static async Task<SyncTcpFrame?> CaptureAfterHelloAsync(
         TcpListener listener, EnrolledSyncPair pair, HelloReply reply, CancellationToken ct)
     {
@@ -340,6 +353,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await SyncTcpFrameIo.WriteAsync(peer.Stream, SyncTcpMessageType.HelloReply, reply, ct);
         return await LoopbackSyncPeer.ReadUntilCloseAsync(peer.Stream, ct);
     }
+
 
     private static async Task<bool> TryOutgoingOperationAsync(TcpSyncClientService client, SyncTcpMessageType operation,
         int port, string fingerprint, NetworkDelta delta, CancellationToken ct)
@@ -372,6 +386,7 @@ public sealed class SyncTcpAndAuthorizationTests
             return false;
         }
     }
+
 
     [TestMethod]
     [DataRow("invalid-signature")]
@@ -454,6 +469,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await AssertPasswordSecretAsync(pair.Target, pair.TargetToken, "Invalid suffix", secret);
     }
 
+
     [TestMethod]
     [DataRow(false, "missing")]
     [DataRow(false, "profile")]
@@ -494,6 +510,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await Task.WhenAll(serving, result);
         Assert.AreEqual(fault is "exact" or "durable-duplicate", await result);
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -569,6 +586,7 @@ public sealed class SyncTcpAndAuthorizationTests
         }
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("SecurityRegression")]
@@ -607,6 +625,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.AreEqual(absentError, wrongProfileError);
     }
 
+
     private static async Task<NetworkDelta> BuildAdditionDeltaAsync(EnrolledSyncPair pair)
     {
         using var scope = pair.Source.Services.CreateScope();
@@ -618,6 +637,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsNotNull(device);
         return await services.GetRequiredService<IOutgoingDeltaBuilderService>().BuildUserControlOperationRelayAsync(addition, device);
     }
+
 
     private static Ack CreateReceipt(NetworkDelta delta, bool control, string fault)
     {
@@ -680,6 +700,7 @@ public sealed class SyncTcpAndAuthorizationTests
         return ack;
     }
 
+
     private static ByteString ReceiptHash(byte[] hash, string fault)
     {
         if (fault != "hash")
@@ -688,6 +709,7 @@ public sealed class SyncTcpAndAuthorizationTests
         changed[0] ^= 1;
         return ByteString.CopyFrom(changed);
     }
+
 
     private static async Task ServeAckAsync(TcpListener listener, EnrolledSyncPair pair, Ack ack, CancellationToken ct)
     {
@@ -699,6 +721,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await LoopbackSyncPeer.ReadFrameAsync(peer.Stream, SyncTcpMessageType.PushDeltaEnd, ct);
         await SyncTcpFrameIo.WriteAsync(peer.Stream, SyncTcpMessageType.Ack, ack, ct);
     }
+
 
     private static async Task ServeTimestampOnlyAckAsync(TcpListener listener, EnrolledSyncPair pair, CancellationToken ct)
     {
@@ -721,6 +744,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await SyncTcpFrameIo.WriteAsync(peer.Stream, SyncTcpMessageType.Ack, new Ack { LastSyncedTs = timestamp }, ct);
     }
 
+
     private static UserControlOperationRequest CreateControlRequest(UserControlOperation operation) => new()
     {
         OperationId = operation.OperationId.ToString("N"),
@@ -736,6 +760,7 @@ public sealed class SyncTcpAndAuthorizationTests
         ExpectedOperationHash = ByteString.CopyFrom(operation.OperationHash)
     };
 
+
     private static async Task<SyncError> RequestDeniedControlAsync(
         EnrolledSyncPair pair, LoopbackSyncListener listener, UserControlOperationRequest request, CancellationToken ct)
     {
@@ -748,6 +773,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(peer.Stream, ct));
         return error;
     }
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
@@ -828,6 +854,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await LoopbackSyncPeer.ReadFrameAsync(history.Stream, SyncTcpMessageType.DeltaChunk, ct);
         await LoopbackSyncPeer.ReadFrameAsync(history.Stream, SyncTcpMessageType.UserControlOperationRelayEnd, ct);
     }
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
@@ -931,11 +958,13 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsNull(aboveRow, "A post-cutoff snapshot must not enter the durable inbox.");
     }
 
+
     private static async Task<Guid> GetSecondUserAsync(ProductionSyncTestHost host, Guid otherUser)
     {
         using var scope = host.Services.CreateScope();
         return (await scope.ServiceProvider.GetRequiredService<IUserRepository>().ListUserIdsAsync()).Single(id => id != otherUser);
     }
+
 
     private static async Task<UserSnapshotRequest> LoadSnapshotRequestAsync(ProductionSyncTestHost host, Guid userId, CancellationToken ct)
     {
@@ -946,12 +975,14 @@ public sealed class SyncTcpAndAuthorizationTests
         return CreateSnapshotRequest(await services.GetRequiredService<IUserSnapshotPublisherService>().GetOrCreateAsync(user, ct));
     }
 
+
     private static UserSnapshotRequestBatch SnapshotBatch(UserSnapshotRequest request)
     {
         var batch = new UserSnapshotRequestBatch();
         batch.Requests.Add(request);
         return batch;
     }
+
 
     private static async Task AssertSnapshotRelayDeniedAsync(Stream stream, UserSnapshotRequest request, CancellationToken ct)
     {
@@ -960,6 +991,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.AreEqual("PermissionDenied", error.Code);
         Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(stream, ct));
     }
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
@@ -993,6 +1025,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsNotNull(learned);
         Assert.AreEqual(hint.Port, learned.Port);
     }
+
 
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
@@ -1032,6 +1065,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsFalse(receiver.IsOnline(candidate));
     }
 
+
     private static PeerEndpointHint CreateEndpointHint(ProductionSyncTestHost candidate) => new()
     {
         DeviceId = candidate.Identity.LocalDeviceId.ToString("N"),
@@ -1039,6 +1073,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Host = "127.0.0.1",
         Port = 26701
     };
+
 
     private async Task QuiesceEndpointHintWorkersAsync(
         ProductionSyncTestHost receiver, ProductionSyncTestHost sender, ProductionSyncTestHost candidate)
@@ -1053,6 +1088,7 @@ public sealed class SyncTcpAndAuthorizationTests
             receiver.Presence.InvalidateAll("Test each hint independently.");
         });
     }
+
 
     private async Task InjectEndpointHintAsync(ProductionSyncTestHost receiver, ProductionSyncTestHost sender,
         ProductionSyncTestHost candidate, PeerEndpointHint hint)
@@ -1079,6 +1115,7 @@ public sealed class SyncTcpAndAuthorizationTests
             receiver.Transport.MutateSnapshotInventoryReply = null;
         }
     }
+
 
     [TestMethod]
     [DataRow("zero")]
@@ -1132,6 +1169,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await AuthenticateSyncAsync(valid.Stream, pair.Source.Identity, ct);
         Assert.IsTrue(pair.Target.IsOnline(pair.Source));
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -1203,6 +1241,7 @@ public sealed class SyncTcpAndAuthorizationTests
         }
     }
 
+
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
@@ -1246,6 +1285,7 @@ public sealed class SyncTcpAndAuthorizationTests
         Assert.IsNull(await LoopbackSyncPeer.ReadUntilCloseAsync(peer.Stream, ct));
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Integration")]
@@ -1269,6 +1309,7 @@ public sealed class SyncTcpAndAuthorizationTests
         await SyncTcpFrameIo.WriteAsync(next.Stream, SyncTcpMessageType.PushDeltaEnd, ct);
         await LoopbackSyncPeer.ReadFrameAsync(next.Stream, SyncTcpMessageType.Ack, ct);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -1307,6 +1348,7 @@ public sealed class SyncTcpAndAuthorizationTests
             await LoopbackSyncPeer.ReadFrameAsync(peer.Stream, SyncTcpMessageType.Ack, ct);
         }
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -1352,7 +1394,9 @@ public sealed class SyncTcpAndAuthorizationTests
         }
     }
 
+
     private static bool IsClosedSocket(Exception ex) => ex is AuthenticationException or IOException or SocketException;
+
 
     private static byte[] CreateFrameHeader(int length)
     {

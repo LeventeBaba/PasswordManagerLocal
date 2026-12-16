@@ -57,6 +57,7 @@ public sealed class NavigationThemeArchitectureTests
             "All current animated view hosts use the app's shared transition-control theme.");
     }
 
+
     [TestMethod]
     public void ContentControlUsesAnApplicationOwnedTemplateWithTheFrameworkPresenterContract()
     {
@@ -108,6 +109,7 @@ public sealed class NavigationThemeArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void WindowUsesAnApplicationOwnedTemplateAndPreservesDecorationContentContracts()
     {
@@ -158,6 +160,7 @@ public sealed class NavigationThemeArchitectureTests
         Assert.AreEqual(2, viewFiles.Sum(path => XDocument.Load(path).Descendants(avalonia + "Window").Count()),
             "The audit expects both currently used Window controls to receive the app-owned default theme.");
     }
+
 
     [TestMethod]
     public void ItemsControlUsesAnApplicationOwnedPresenterAndPreservesCurrentItemLayouts()
@@ -217,6 +220,7 @@ public sealed class NavigationThemeArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void CarouselUsesAnApplicationOwnedScrollingPresenterAndRetainsMobileNavigationBindings()
     {
@@ -257,6 +261,7 @@ public sealed class NavigationThemeArchitectureTests
         Assert.AreEqual("True", (string?)carousel.Attribute("ClipToBounds"));
     }
 
+
     [TestMethod]
     public void WindowsMainNavigationHasDistinctSelectedAndHoverStates()
     {
@@ -277,7 +282,7 @@ public sealed class NavigationThemeArchitectureTests
                 .Contains("ghost", StringComparer.Ordinal) == true));
 
         var codeBehind = File.ReadAllText(Path.Combine(
-            root, "Common", "Frontend", "Views", "MainView.axaml.cs"));
+            root, "Common", "Frontend", "Views", "MainView.cs"));
         StringAssert.Contains(codeBehind, "ConfigureWindowsMainNavigationVisualStates();");
         StringAssert.Contains(codeBehind, "if (!OperatingSystem.IsWindows())");
         StringAssert.Contains(codeBehind,
@@ -330,7 +335,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -351,6 +356,7 @@ public sealed class NavigationThemeArchitectureTests
         }
     }
 
+
     private static void AssertNavigationStyle(
         IReadOnlyDictionary<string, XElement> styles,
         string selector,
@@ -362,6 +368,7 @@ public sealed class NavigationThemeArchitectureTests
         Assert.IsTrue(HasSetter(style!, XNamespace.Get("https://github.com/avaloniaui"), property, value),
             $"Windows navigation state {selector} must set {property} to {value}.");
     }
+
 
     [TestMethod]
     public void TabItemUsesAnApplicationOwnedThemeAndPreservesProfileHeadersAndSelection()
@@ -421,7 +428,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -447,6 +454,7 @@ public sealed class NavigationThemeArchitectureTests
             Assert.AreEqual("compactProfileTab", (string?)tabItem.Attribute("Classes"));
         }
     }
+
 
     [TestMethod]
     public void TabControlUsesAnApplicationOwnedHostAndPreservesProfileSelection()
@@ -516,7 +524,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             Assert.IsTrue(themeDictionary.Descendants().Attributes(xaml + "Key")
                 .Any(attribute => attribute.Value == "AppBrush.Border.Subtle"),
                 $"{themeName} is missing the TabControl semantic border brush.");
@@ -538,6 +546,7 @@ public sealed class NavigationThemeArchitectureTests
         StringAssert.Contains(singleSpectrumSource, "Find<TabControl>(\"PART_TabControl\")");
         StringAssert.Contains(singleSpectrumSource, "OfType<ItemsPresenter>()");
     }
+
 
     [TestMethod]
     public void ComboBoxAndItemsUseApplicationOwnedTemplatesAndPreserveSelectionContracts()
@@ -634,7 +643,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var availableResources = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -660,6 +669,7 @@ public sealed class NavigationThemeArchitectureTests
             Assert.IsNotNull(comboBox.Attribute("SelectedItem"));
         }
     }
+
 
     [TestMethod]
     public void MenuFlyoutPresenterUsesAnApplicationOwnedThemeAndRetainsKeyboardAndScrollContracts()
@@ -704,7 +714,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -727,6 +737,7 @@ public sealed class NavigationThemeArchitectureTests
         Assert.AreEqual("{DynamicResource AppHorizontalTextMenuItem}",
             (string?)mobileTextFlyout.Attribute("ItemContainerTheme"));
     }
+
 
     [TestMethod]
     public void MenuItemAndSeparatorUseApplicationOwnedThemesAndPreserveMenuBehavior()
@@ -821,7 +832,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -843,6 +854,7 @@ public sealed class NavigationThemeArchitectureTests
             }
         }
     }
+
 
     [TestMethod]
     public void FlyoutPresenterUsesAnApplicationOwnedThemeAndPreservesContentLayout()
@@ -899,7 +911,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -927,9 +939,10 @@ public sealed class NavigationThemeArchitectureTests
                 $"The view Flyout should use the application-owned default presenter in {flyout.BaseUri}.");
         }
         var codeFlyoutSource = File.ReadAllText(Path.Combine(
-            viewRoot, "Controls", "PasswordStrengthInfoButton.axaml.cs"));
+            viewRoot, "Controls", "PasswordStrengthInfoButton.cs"));
         StringAssert.Contains(codeFlyoutSource, "new Flyout");
     }
+
 
     [TestMethod]
     public void ScrollViewerUsesAnApplicationOwnedTemplateAndPreservesScrollingContracts()
@@ -1011,7 +1024,7 @@ public sealed class NavigationThemeArchitectureTests
         Assert.IsTrue(scrollViewers.All(control => control.Attribute("Theme") is null),
             "All view ScrollViewers should inherit the application-owned default theme without an instance override.");
         var codeScrollerSource = File.ReadAllText(Path.Combine(
-            viewRoot, "Controls", "PasswordStrengthInfoButton.axaml.cs"));
+            viewRoot, "Controls", "PasswordStrengthInfoButton.cs"));
         StringAssert.Contains(codeScrollerSource, "new ScrollViewer");
 
         var commonStyles = XDocument.Load(Path.Combine(
@@ -1026,7 +1039,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -1035,6 +1048,7 @@ public sealed class NavigationThemeArchitectureTests
                 $"{themeName} is missing AppBrush.Scrollbar.Track.");
         }
     }
+
 
     [TestMethod]
     public void ScrollBarUsesApplicationOwnedOrientationTemplatesAndKeepsRequiredPartContracts()
@@ -1235,7 +1249,7 @@ public sealed class NavigationThemeArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var resourceKeys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)

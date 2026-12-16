@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 
 namespace PasswordManagerLocal.Common.Tests.Architecture;
 
@@ -15,6 +15,7 @@ public sealed class ThemeArchitectureTests
             new[] { AppThemeId.Dark, AppThemeId.Light },
             Enum.GetValues<AppThemeId>());
     }
+
 
     [TestMethod]
     public void ThemeResourcesAreLoadedOnDemand()
@@ -38,6 +39,7 @@ public sealed class ThemeArchitectureTests
         StringAssert.Contains(loader, "[AppThemeId.Light] = static () => new LightThemeResources()");
     }
 
+
     [TestMethod]
     public void ThemeChangesDoNotRecreateFrontendGraphOrBlockLifecycleCallbacks()
     {
@@ -49,7 +51,7 @@ public sealed class ThemeArchitectureTests
                 SearchOption.AllDirectories)
             .Select(File.ReadAllText));
         var preferences = File.ReadAllText(Path.Combine(
-            root, "Common", "Frontend", "Services", "UiPreferencesService.cs"));
+            root, "Common", "Frontend", "Services", "Preferences", "UiPreferencesService.cs"));
         var activity = File.ReadAllText(Path.Combine(root, "Android", "Frontend", "MainActivity.cs"));
         var session = File.ReadAllText(Path.Combine(root, "Common", "Frontend", "FrontendUiSession.cs"));
 
@@ -62,6 +64,7 @@ public sealed class ThemeArchitectureTests
         StringAssert.Contains(session, "await _uiPreferences.DisposeAsync()");
     }
 
+
     [TestMethod]
     public void WindowsAgentHasNoFrontendOrThemeResourceDependency()
     {
@@ -69,7 +72,7 @@ public sealed class ThemeArchitectureTests
         var agentRoot = Path.Combine(root, "Windows", "Agent");
         var references = TestRepository.ReadProjectReferences(Path.Combine(agentRoot, "PasswordManagerLocal.Windows.Agent.csproj"));
         Assert.IsTrue(references.Any(reference => reference.EndsWith(
-            "PasswordManagerLocal.Common.Preferences.csproj", StringComparison.OrdinalIgnoreCase)));
+            "PasswordManagerLocal.Common.Core.csproj", StringComparison.OrdinalIgnoreCase)));
         Assert.IsFalse(references.Any(reference => reference.Contains("Common.Frontend", StringComparison.OrdinalIgnoreCase)));
         Assert.IsFalse(references.Any(reference => reference.Contains("Avalonia", StringComparison.OrdinalIgnoreCase)));
 

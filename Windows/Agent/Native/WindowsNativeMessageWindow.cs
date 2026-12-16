@@ -1,14 +1,15 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using PasswordManagerLocal.Common.Contracts.Constants;
+using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Agent.Native;
 
 internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, IDisposable
 {
     private readonly string _className = $"PasswordManagerLocal.Agent.{Guid.NewGuid():N}";
-    private readonly WindowsNativeMethods.WindowProcedure _windowProcedure;
+    private readonly WindowProcedureCallback _windowProcedure;
     private readonly nint _instance;
     private GCHandle _selfHandle;
     private ushort _classAtom;
@@ -26,9 +27,9 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
             throw new Win32Exception(Marshal.GetLastWin32Error());
 
         _windowProcedure = WindowProcedure;
-        var windowClass = new WindowsNativeMethods.WindowClassEx
+        var windowClass = new WindowClassEx
         {
-            Size = (uint)Marshal.SizeOf<WindowsNativeMethods.WindowClassEx>(),
+            Size = (uint)Marshal.SizeOf<WindowClassEx>(),
             WindowProcedure = Marshal.GetFunctionPointerForDelegate(_windowProcedure),
             Instance = _instance,
             Cursor = WindowsNativeMethods.LoadCursor(0, WindowsNativeMethods.IdcArrow),
@@ -80,6 +81,7 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
             WindowsNativeMethods.PostMessage(window, message, wParam, lParam);
     }
 
+
     internal void RunMessageLoop()
     {
         ThrowIfDisposed();
@@ -96,6 +98,7 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
         }
     }
 
+
     internal void Destroy()
     {
         var window = WindowHandle;
@@ -106,6 +109,7 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
         if (!WindowsNativeMethods.DestroyWindow(window))
             throw new Win32Exception(Marshal.GetLastWin32Error());
     }
+
 
     public void Dispose()
     {
@@ -143,6 +147,7 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
         }
     }
 
+
     private static nint WindowProcedure(nint window, uint message, nuint wParam, nint lParam)
     {
         try
@@ -150,7 +155,7 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
             nint handlePointer;
             if (message == WindowsNativeMethods.WmNcCreate)
             {
-                var create = Marshal.PtrToStructure<WindowsNativeMethods.CreateStruct>(lParam);
+                var create = Marshal.PtrToStructure<CreateStruct>(lParam);
                 handlePointer = create.CreateParameters;
                 WindowsNativeMethods.SetWindowUserData(window, handlePointer);
             }
@@ -172,6 +177,7 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
 
         return WindowsNativeMethods.DefWindowProc(window, message, wParam, lParam);
     }
+
 
     private nint ProcessMessage(nint window, uint message, nuint wParam, nint lParam)
     {
@@ -218,6 +224,7 @@ internal sealed class WindowsNativeMessageWindow : IWindowsNativeMessagePoster, 
 
         return WindowsNativeMethods.DefWindowProc(window, message, wParam, lParam);
     }
+
 
     private void ThrowIfDisposed()
     {

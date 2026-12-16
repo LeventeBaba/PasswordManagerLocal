@@ -7,6 +7,10 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts;
+using PasswordManagerLocal.Common.Backend.Services.Synchronization;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -24,7 +28,7 @@ public sealed class RevocationReceiptServiceTests
         await using var connection = scenario.Db.Connections.CreateConnection();
         await connection.OpenAsync();
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection, "Revocation", 1);
-        await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Contracts.Errors.StorageCapacityExceededException>(() =>
+        await Assert.ThrowsExactlyAsync<PasswordManagerLocal.Common.Core.Exceptions.StorageCapacityExceededException>(() =>
             scenario.Inbox.StoreAndApplyAsync(scenario.Operation, scenario.Peers[0].LocalDeviceId));
         await AssertDeletionRemainsPendingAsync(scenario);
         await PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands.SetBudgetAsync(connection,
@@ -34,6 +38,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
+
 
     [TestMethod]
     public async Task DeletionReceipt_CommitsWithCleanup_AndSurvivesLogoutDuplicateAndReopen()
@@ -59,6 +64,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsNotNull(await scenario.Db.UserControlOperations.GetByIdAsync(scenario.Operation.OperationId));
     }
 
+
     [TestMethod]
     public async Task FailedDeletion_NeverSignsAppliedReceipt_ThenPendingRetryCreatesIt()
     {
@@ -79,6 +85,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
 
+
     [TestMethod]
     public async Task DeletionWhoseSignedSummaryOmitsLocalMember_AppliesWithoutFabricatingReceipt()
     {
@@ -94,6 +101,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
         Assert.IsNotNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
     }
+
 
     [TestMethod]
     public async Task ReceiptWriteFailure_RollsBackCleanupAndReceipt_ThenRetriesSafely()
@@ -116,6 +124,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.HasCount(1, await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId));
     }
 
+
     private static async Task AssertDeletionRemainsPendingAsync(RevocationReceiptScenario scenario)
     {
         using var readback = scenario.Db.OpenSession();
@@ -129,6 +138,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsEmpty(await receipts.ListAsync(scenario.Operation.OperationId));
         Assert.IsNull(await receipts.GetEvidenceAsync(scenario.Operation.OperationId));
     }
+
 
     [TestMethod]
     public async Task ThreeDeviceRelay_VerifiesOriginalRecipient_AndDoesNotInventOfflineReceipts()
@@ -161,6 +171,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsTrue(await scenario.Db.UserControlOperations.HasAppliedRevocationAsync());
     }
 
+
     [TestMethod]
     public async Task Import_RejectsForgedAndReplayedReceiptsWithoutChangingProgress()
     {
@@ -191,6 +202,7 @@ public sealed class RevocationReceiptServiceTests
             scenario.Operation, scenario.Members[0], RevocationReceiptKind.Applied, scenario.Peers[1]));
     }
 
+
     [TestMethod]
     public async Task StoredReceipt_RemainsDistinctFromApplied_AndUnknownOperationWaitsForApplication()
     {
@@ -210,6 +222,7 @@ public sealed class RevocationReceiptServiceTests
         await scenario.Receipts.StoreAsync([RevocationDeliveryReceiptUtil.Serialize(applied)], allowed);
         Assert.AreEqual(3, (await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId)).Count);
     }
+
 
     [TestMethod]
     public async Task HistoryReplacement_PreservesEvidence_WithoutAdvertisingOldNamespaceOrReassigningReceipts()
@@ -241,6 +254,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     public async Task InstallationRetiredBeforeRevocation_CannotProduceAnApplicationReceipt()
     {
@@ -263,6 +277,7 @@ public sealed class RevocationReceiptServiceTests
             scenario.Operation, retired, RevocationReceiptKind.Applied, scenario.Peers[1]));
     }
 
+
     [TestMethod]
     public async Task Quarantine_DoesNotAdvertisePreviouslyAppliedReceipts()
     {
@@ -275,6 +290,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(0, (await scenario.Receipts.GetInventoryAsync(row.OperationId)).Count);
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(row.OperationId)).Count);
     }
+
 
     [TestMethod]
     public async Task RemovedTarget_CanSignOnlyForItsExactHistoricalInstallation()
@@ -318,6 +334,7 @@ public sealed class RevocationReceiptServiceTests
         await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => scenario.Membership.VerifyControlAuthorAsync(later));
     }
 
+
     [TestMethod]
     public async Task ReceiptExchange_RequestsOnlyUnknownEvidence_AndConvergesWithoutResendingKnownPayloads()
     {
@@ -326,22 +343,23 @@ public sealed class RevocationReceiptServiceTests
         var fromA = RevocationDeliveryReceiptUtil.Create(scenario.Operation, scenario.Members[0], RevocationReceiptKind.Applied, scenario.Peers[0]);
         var inventory = await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId);
         var localUser = UserInventory(scenario, inventory);
-        var remoteUser = UserInventory(scenario, [RevocationReceiptService.ToInventory(fromA)]);
-        var missing = UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [remoteUser]);
+        var remoteUser = UserInventory(scenario, [RevocationReceiptRules.ToInventory(fromA)]);
+        var missing = RevocationReceiptRules.FindMissingReceipts([localUser], [remoteUser]);
         Assert.AreEqual(1, missing.Count);
         var allowed = new HashSet<Guid> { scenario.Operation.OperationId };
         await scenario.Receipts.StoreAsync([RevocationDeliveryReceiptUtil.Serialize(fromA)], allowed);
         localUser = UserInventory(scenario, await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId));
-        Assert.AreEqual(0, UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [remoteUser]).Count);
+        Assert.AreEqual(0, RevocationReceiptRules.FindMissingReceipts([localUser], [remoteUser]).Count);
         var payloads = await scenario.Receipts.BuildRequestedAsync(missing, allowed);
         Assert.AreEqual(1, payloads.Count);
         CollectionAssert.AreEqual(RevocationDeliveryReceiptUtil.Serialize(fromA), payloads[0]);
         var conflicting = remoteUser.Clone(); conflicting.Receipts[0].ReceiptHash = ByteString.CopyFrom(new byte[32]);
-        Assert.ThrowsExactly<InvalidDataException>(() => UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [conflicting]));
+        Assert.ThrowsExactly<InvalidDataException>(() => RevocationReceiptRules.FindMissingReceipts([localUser], [conflicting]));
         remoteUser.UserId = Guid.NewGuid().ToString("N");
-        Assert.ThrowsExactly<InvalidDataException>(() => UserControlOperationAntiEntropyService.FindMissingReceipts([localUser], [remoteUser]));
+        Assert.ThrowsExactly<InvalidDataException>(() => RevocationReceiptRules.FindMissingReceipts([localUser], [remoteUser]));
         await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => scenario.Receipts.BuildRequestedAsync(missing, new HashSet<Guid>()));
     }
+
 
     [TestMethod]
     public async Task ReceiptExchange_BoundsBatches_AndRejectsUnsolicitedOrMissingResponses()
@@ -369,9 +387,10 @@ public sealed class RevocationReceiptServiceTests
         {
             var entry = receipts[0].Clone(); entry.RecipientAuthorizationId = Guid.NewGuid().ToString("N"); remote.Receipts.Add(entry);
         }
-        Assert.AreEqual(SyncConstants.MaxRevocationReceiptsPerCall, UserControlOperationAntiEntropyService.FindMissingReceipts(
+        Assert.AreEqual(SyncConstants.MaxRevocationReceiptsPerCall, RevocationReceiptRules.FindMissingReceipts(
             [UserInventory(scenario, [])], [remote]).Count);
     }
+
 
     [TestMethod]
     public async Task EvidenceStagingRequiresTransaction_AndRollbackNeverLeaksReceipt()
@@ -396,20 +415,12 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
 
+
     private static UserControlOperationUserInventory UserInventory(RevocationReceiptScenario scenario, IEnumerable<RevocationReceiptInventoryEntry> receipts)
     {
         var user = new UserControlOperationUserInventory { UserId = scenario.User.UId.ToString("N") };
         user.Operations.Add(new UserControlOperationInventoryEntry { OperationId = scenario.Operation.OperationId.ToString("N") });
         user.Receipts.AddRange(receipts);
         return user;
-    }
-
-    private sealed class FailingCleanup : IUserAccountDeletionCleanupService
-    {
-        public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
-            throw new InvalidOperationException("injected-cleanup-failure");
-
-        public Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default) =>
-            throw new InvalidOperationException("injected-cleanup-failure");
     }
 }

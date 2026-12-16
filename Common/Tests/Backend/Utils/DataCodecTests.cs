@@ -1,12 +1,12 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Utils;
+using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using System.Security.Cryptography;
 using System.Text;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-using PasswordManagerLocal.Common.Tests.TestInfrastructure.Serialization;
 namespace PasswordManagerLocal.Common.Tests.Backend.Utils;
 
 [TestClass]
@@ -46,6 +46,7 @@ public sealed class DataCodecTests
         MSTestAssert.AreEqual(TimeSpan.Zero, decoded.CreatedAt.Offset);
         CollectionAssert.AreEqual(payload.Data, decoded.Data);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

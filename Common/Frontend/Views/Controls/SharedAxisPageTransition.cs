@@ -9,7 +9,7 @@ namespace PasswordManagerLocal.Common.Frontend.Views.Controls;
 /// <summary>Short render-transform navigation, with no full-page opacity blending.</summary>
 internal sealed class SharedAxisPageTransition : IPageTransition
 {
-    private TransitionRun? _activeRun;
+    private SharedAxisTransitionRun? _activeRun;
 
     public async Task Start(Visual? from, Visual? to, bool forward, CancellationToken cancellationToken)
     {
@@ -24,7 +24,7 @@ internal sealed class SharedAxisPageTransition : IPageTransition
         }
 
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var run = new TransitionRun(from, to, cancellation);
+        var run = new SharedAxisTransitionRun(from, to, cancellation);
         _activeRun = run;
         var offset = Math.Max(from.Bounds.Width, to.Bounds.Width);
         if (!double.IsFinite(offset) || offset <= 0)
@@ -58,6 +58,7 @@ internal sealed class SharedAxisPageTransition : IPageTransition
         }
     }
 
+
     public void Cancel()
     {
         if (_activeRun is not { } run)
@@ -66,6 +67,7 @@ internal sealed class SharedAxisPageTransition : IPageTransition
         run.Cancellation.Cancel();
         run.Restore();
     }
+
 
     private static Animation CreateAnimation(double start, double end) => new()
     {
@@ -85,19 +87,4 @@ internal sealed class SharedAxisPageTransition : IPageTransition
             }
         }
     };
-
-    private sealed class TransitionRun(Visual from, Visual to, CancellationTokenSource cancellation)
-    {
-        private readonly ITransform? _fromTransform = from.RenderTransform;
-        private readonly ITransform? _toTransform = to.RenderTransform;
-        public CancellationTokenSource Cancellation { get; } = cancellation;
-
-        public void Restore()
-        {
-            from.RenderTransform = _fromTransform;
-            to.RenderTransform = _toTransform;
-            from.IsVisible = false;
-            to.IsVisible = true;
-        }
-    }
 }

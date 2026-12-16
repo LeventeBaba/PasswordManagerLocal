@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
 namespace PasswordManagerLocal.Common.Backend.Sync;
 
@@ -32,6 +33,7 @@ public static class DeletedUserBarrierUtil
         };
     }
 
+
     public static void ValidateEnvelopePayloadMatch(
         UserControlOperationEnvelope envelope,
         AccountDeletionPayload payload)
@@ -57,6 +59,7 @@ public static class DeletedUserBarrierUtil
             throw new InvalidDataException("The account-deletion payload does not authenticate its origin membership identity.");
     }
 
+
     public static bool Matches(DeletedUserBarrier barrier, UserControlOperationEnvelope envelope) =>
         barrier.UserId == envelope.UserId &&
         barrier.DeletionOperationId == envelope.OperationId &&
@@ -65,6 +68,7 @@ public static class DeletedUserBarrierUtil
         barrier.OriginSequence == envelope.OriginSequence &&
         barrier.OperationHash.Length == SyncConstants.SyncDeltaPayloadHashBytes &&
         CryptographicOperations.FixedTimeEquals(barrier.OperationHash, envelope.OperationHash);
+
 
     /// <summary>
     /// Returns a stable ordering for valid deletion operations. All valid operations imply deletion;
@@ -80,6 +84,7 @@ public static class DeletedUserBarrierUtil
             return hashComparison;
         return current.DeletionOperationId.CompareTo(candidate.OperationId);
     }
+
 
     public static void ReplaceCanonical(
         DeletedUserBarrier barrier,

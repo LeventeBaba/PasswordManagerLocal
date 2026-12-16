@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Repositories;
+using PasswordManagerLocal.Common.Backend.Persistence.AccountStorage;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Persistence;
@@ -28,6 +29,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         Assert.IsTrue(await store.IsCurrentAsync(input));
         await transaction.RollbackAsync();
     }
+
 
     [TestMethod]
     [DataRow(0)]
@@ -70,6 +72,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         CollectionAssert.AreEqual(new byte[] { 0x11, 0x22 }, persisted.EncryptedUserPasswordsDataPayload);
     }
 
+
     [TestMethod]
     public async Task PendingCriticalIngress_IsCapturedAsAnAccessFence()
     {
@@ -83,6 +86,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         Assert.IsFalse(database.UnitOfWork.HasActiveReadSnapshot);
         Assert.IsFalse(database.UnitOfWork.HasPendingChanges);
     }
+
 
     [TestMethod]
     public async Task ChangedCiphertextWithUnchangedIntegrityHashAndTimestamps_IsRejected()
@@ -106,6 +110,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         CollectionAssert.AreEqual(new byte[] { 0x11, 0x22, 0x44 }, current.EncryptedPayload);
     }
 
+
     [TestMethod]
     public async Task AlreadyCancelledCapture_PropagatesCancellationAndLeavesTheSessionReusable()
     {
@@ -120,6 +125,7 @@ public sealed class UserCanonicalRecoveryStoreTests
         using var input = await store.CaptureAsync(Guid.NewGuid());
         Assert.IsNull(input.User);
     }
+
 
     [TestMethod]
     public async Task ExistingReadSnapshot_CannotBeInheritedByRecoveryPreparation()

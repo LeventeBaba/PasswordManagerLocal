@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.UserContext;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.UserContext;
 
 /// <summary>Distinguishes the Store build and its stable package family from an unpackaged installation.</summary>
 public static class WindowsPackageContext
@@ -26,12 +26,14 @@ public static class WindowsPackageContext
         return applicationIdentifier + ":MSIX:" + PackageFamilyName;
     }
 
+
     public static void EnsurePackageIdentity()
     {
         if (IsStoreBuild && PackageFamilyName is null)
             throw new InvalidOperationException(
                 "Install the Microsoft Store MSIX before running this build. Its executable is not a portable release.");
     }
+
 
     private static unsafe string? ReadPackageFamilyName()
     {
@@ -54,6 +56,7 @@ public static class WindowsPackageContext
             return new string(value, 0, checked((int)length - 1));
         }
     }
+
 
     [DllImport("kernel32.dll", ExactSpelling = true)]
     private static extern unsafe int GetCurrentPackageFamilyName(ref uint packageFamilyNameLength, char* packageFamilyName);

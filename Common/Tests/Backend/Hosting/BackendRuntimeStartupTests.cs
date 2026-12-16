@@ -1,9 +1,14 @@
+using PasswordManagerLocal.Common.Backend.Notifications;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Configuration;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Models;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Common.Tests.Fakes.Discovery;
+using PasswordManagerLocal.Common.Tests.Fakes.Hosting;
+using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions;
 using static PasswordManagerLocal.Common.Tests.Backend.Hosting.BackendRuntimeTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
@@ -14,7 +19,7 @@ public sealed class BackendRuntimeStartupTests
     [TestMethod]
     public void InitialSnapshot_IsNotStarted()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(directory.Path, _ => Task.CompletedTask, new FakeSyncRuntimeService(), out _);
 
         Assert.AreEqual(BackendRuntimeState.NotStarted, runtime.Snapshot.State);
@@ -24,10 +29,11 @@ public sealed class BackendRuntimeStartupTests
             runtime.InteractiveSessionSnapshot.State);
     }
 
+
     [TestMethod]
     public async Task ConcurrentEnsureStarted_CreatesOneHost()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var releaseInitialization = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var runtime = CreateRuntime(
             directory.Path,
@@ -48,10 +54,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task RuntimeRestart_DisposesOldChangeSourceAndCreatesFreshIdentity()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(directory.Path, _ => Task.CompletedTask, new FakeSyncRuntimeService(), out _);
 
         await runtime.EnsureStartedAsync();
@@ -76,10 +83,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task CallerCancellation_DoesNotCancelSharedStartup()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var releaseInitialization = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var runtime = CreateRuntime(
             directory.Path,
@@ -100,10 +108,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task FailedStartup_CanBeRetriedWithANewHost()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var attempts = 0;
         var runtime = CreateRuntime(
             directory.Path,
@@ -123,10 +132,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task DeviceLockedFailure_TransitionsToWaitingAndCanRetry()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var keyAvailable = false;
         var hostCreations = 0;
         var paths = new BackendStoragePaths(directory.Path);
@@ -155,10 +165,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task DelayedSynchronizationNotification_CannotRestoreAnObsoleteRunningState()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var sync = new FakeSyncRuntimeService();
         var runtime = CreateRuntime(directory.Path, _ => Task.CompletedTask, sync, out _);
         await runtime.EnsureStartedAsync();
@@ -170,10 +181,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task SyncFailure_LeavesBackendReadyAndMarksSyncDegraded()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var syncFailure = new InvalidOperationException("sync failed");
         var syncRuntime = new FakeSyncRuntimeService { RefreshFailure = syncFailure };
         var runtime = CreateRuntime(directory.Path, _ => Task.CompletedTask, syncRuntime, out _);
@@ -188,10 +200,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task CleanupFailureIsFailClosedUntilCoordinatorRecoveryCompletes()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var cleanupFailure = new InvalidOperationException("interactive reset failed");
         var hostCreations = 0;
         var options = new BackendRuntimeOptions(
@@ -242,10 +255,11 @@ public sealed class BackendRuntimeStartupTests
         Assert.IsNotNull(recoveredSession.Endpoints);
     }
 
+
     [TestMethod]
     public async Task SuccessfulStartup_RaisesStartingThenReady()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(
             directory.Path,
             _ => Task.CompletedTask,
@@ -262,10 +276,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task ThrowingStateObserver_DoesNotBreakStartup()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(
             directory.Path,
             _ => Task.CompletedTask,
@@ -279,10 +294,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task StopFailureLeavesRuntimeInTruthfulFailedState()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var calls = new List<string>();
         var hostedService = new FakeBackendHostedService(
             "failing-stop",
@@ -319,10 +335,11 @@ public sealed class BackendRuntimeStartupTests
             async () => await runtime.DisposeAsync());
     }
 
+
     [TestMethod]
     public async Task StopThenStart_CreatesANewHost()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(
             directory.Path,
             _ => Task.CompletedTask,
@@ -338,10 +355,11 @@ public sealed class BackendRuntimeStartupTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public void RuntimeCreation_RejectsNullRequiredDependencies()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
 
         Assert.Throws<ArgumentNullException>(() => BackendRuntimeFactory.Create(
@@ -358,10 +376,11 @@ public sealed class BackendRuntimeStartupTests
             null!));
     }
 
+
     [TestMethod]
     public async Task FactoryReturningNull_FailsStartup()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var composition = BackendRuntimeFactory.Create(
             new BackendStoragePaths(directory.Path),
             static () => null!,

@@ -7,9 +7,12 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Services.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
+using PasswordManagerLocal.Common.Tests.Fakes.Persistence;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
+using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -29,6 +32,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.Throws<DeviceIdentityNotInitilaizedException>(() => _ = service.SignPublicKey);
         Assert.Throws<DeviceIdentityNotInitilaizedException>(() => _ = service.Certificate);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -64,6 +68,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.AreEqual(1, unitOfWork.FlushCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -95,6 +100,7 @@ public sealed class DeviceIdentityServiceTests
             recipient.DecryptFromDevice(ciphertext, ephemeralPublicKey, nonce, tag, "different"u8.ToArray()));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -111,6 +117,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.AreEqual(0, repository.CreateCalls);
         Assert.AreEqual(0, unitOfWork.FlushCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -132,6 +139,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.IsTrue(repository.Snapshot()?.IsSyncOn ?? false);
     }
 
+
     private static ServiceProvider CreateProvider(
         FakeDeviceIdentityRepository repository,
         FakeUnitOfWork unitOfWork)
@@ -146,6 +154,7 @@ public sealed class DeviceIdentityServiceTests
             ValidateScopes = true
         });
     }
+
 
     private static DeviceIdentityService CreateService(
         IServiceProvider provider,

@@ -45,6 +45,7 @@ public sealed class ColorAndThemeResourceArchitectureTests
             "Twenty-eight app-owned default control themes should cover the migrated control families and desktop/Android popup roots.");
     }
 
+
     [TestMethod]
     public void ColorViewUsesAnApplicationOwnedTemplateAndPreservesTheColorEditingContract()
     {
@@ -95,6 +96,7 @@ public sealed class ColorAndThemeResourceArchitectureTests
                 $"The ColorView template must continue forwarding {property}.");
         }
     }
+
 
     [TestMethod]
     public void ColorPickerSlidersAndComponentEditorsUseApplicationOwnedThemes()
@@ -193,6 +195,7 @@ public sealed class ColorAndThemeResourceArchitectureTests
                 "{TemplateBinding Text, Mode=TwoWay}", StringComparison.Ordinal) == true));
     }
 
+
     [TestMethod]
     public void ColorPickerSharedVisualResourcesUseTheApplicationPalette()
     {
@@ -228,7 +231,7 @@ public sealed class ColorAndThemeResourceArchitectureTests
         foreach (var themeName in new[] { "Dark", "Light" })
         {
             var themeDictionary = XDocument.Load(Path.Combine(
-                root, "Common", "Frontend", "Assets", "Themes", themeName, "Theme.axaml"));
+                root, "Common", "Frontend", "Assets", "Themes", themeName + "Theme.axaml"));
             var keys = themeDictionary.Descendants()
                 .Attributes(xaml + "Key")
                 .Select(attribute => attribute.Value)
@@ -248,6 +251,7 @@ public sealed class ColorAndThemeResourceArchitectureTests
             }
         }
     }
+
 
     [TestMethod]
     public void ColorSpectrumUsesAnApplicationOwnedTemplateAndPreservesItsInteractionParts()
@@ -327,6 +331,7 @@ public sealed class ColorAndThemeResourceArchitectureTests
         var themeText = theme.ToString();
         StringAssert.Contains(themeText, "DynamicResource AppBrush.Border.Subtle");
     }
+
 
     [TestMethod]
     public void ColorPreviewerUsesApplicationOwnedTemplateAndCheckeredBrush()

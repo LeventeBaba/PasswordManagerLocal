@@ -6,8 +6,12 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Exceptions;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Tests.Fakes.Persistence;
 using System.Linq;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
@@ -90,6 +94,7 @@ public sealed class RememberMeServiceTests
         CollectionAssert.AreEqual(savedKeyBefore, savedKeyAfter);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -128,6 +133,7 @@ public sealed class RememberMeServiceTests
         MSTestAssert.AreEqual(restoredLocalDevice.LastLoginDate, currentDeviceResponse.LastLoginDate.Value);
         MSTestAssert.AreEqual(oldLoginDate, currentDeviceResponse.PreviousLoginDate);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

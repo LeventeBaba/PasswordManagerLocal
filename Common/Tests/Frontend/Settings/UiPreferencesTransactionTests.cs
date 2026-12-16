@@ -1,11 +1,13 @@
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Common.Contracts.Preferences;
+using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Localization;
-using PasswordManagerLocal.Common.Frontend.Services;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
+using PasswordManagerLocal.Common.Frontend.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Frontend.Services.Preferences;
 using PasswordManagerLocal.Common.Frontend.ViewModels;
-using PasswordManagerLocal.Common.Preferences;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 
 namespace PasswordManagerLocal.Common.Tests.Frontend.Settings;
 
@@ -39,6 +41,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual(AppThemeId.Dark, store.Current.Theme);
     }
 
+
     [TestMethod]
     public async Task PersistenceFailureKeepsLanguageSnapshotAndPreferenceCoherent()
     {
@@ -58,6 +61,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual(AppLanguage.English, (await store.ReadAsync()).Language);
         Assert.AreEqual(0, notifier.Count);
     }
+
 
     [TestMethod]
     public async Task SupersededWriteThatIgnoresCancellationIsRolledBack()
@@ -95,6 +99,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual(AppLanguage.English, service.Localization.ActiveLanguage);
     }
 
+
     [TestMethod]
     public async Task SessionDisposalRollsBackWriteThatCompletesAfterCancellation()
     {
@@ -131,6 +136,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual(AppLanguage.English, store.Current.Language);
     }
 
+
     [TestMethod]
     public async Task AgentNotificationRunsOnlyAfterPersistenceAndLocalizationCommit()
     {
@@ -156,6 +162,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.HasCount(1, store.Writes);
     }
 
+
     [TestMethod]
     public async Task ThemeOnlyAndSameLanguageChangesDoNotNotifyAgent()
     {
@@ -170,6 +177,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.HasCount(1, store.Writes);
         Assert.AreEqual(AppThemeId.Dark, store.Current.Theme);
     }
+
 
     [TestMethod]
     public async Task NotificationFailureDoesNotRollbackPersistedPreference()
@@ -186,6 +194,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual(AppLanguage.Hungarian, store.Current.Language);
         Assert.AreEqual(1, notifier.Count);
     }
+
 
     [TestMethod]
     public async Task CloseAndReopenReleasesOldSnapshotAndLoadsPersistedLanguageAndTheme()
@@ -212,6 +221,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual("Magyar", reopened.GetString("Test_Label"));
     }
 
+
     [TestMethod]
     public async Task LanguageSwitchRefreshesTextWithoutDiscardingEditorState()
     {
@@ -237,6 +247,7 @@ public sealed class UiPreferencesTransactionTests
         Assert.AreEqual(7, editor.Selection);
     }
 
+
     private static Task<UiPreferencesService> CreateServiceAsync(
         IApplicationPreferencesStore store,
         IApplicationPreferencesChangeNotifier? notifier = null) =>
@@ -246,6 +257,7 @@ public sealed class UiPreferencesTransactionTests
             localizationResourceLoader: new TestResourceLoader(),
             themeManager: TestAppThemeFactory.CreateManager());
 
+
     private static ApplicationPreferences DefaultPreferences() =>
         new()
         {
@@ -254,116 +266,4 @@ public sealed class UiPreferencesTransactionTests
             Theme = AppThemeId.Dark,
             InterfaceAnimationsEnabled = true
         };
-
-    private sealed class TestResourceLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(
-            AppLanguage language,
-            CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var value = language switch
-            {
-                AppLanguage.English => "English",
-                AppLanguage.Hungarian => "Magyar",
-                _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
-            };
-            return ValueTask.FromResult<Stream>(new MemoryStream(
-                Encoding.UTF8.GetBytes($"{{\"Test_Label\":\"{value}\"}}"),
-                writable: false));
-        }
-    }
-
-    private sealed class CoordinatedPreferencesStore(ApplicationPreferences initial) :
-        IApplicationPreferencesStore
-    {
-        private readonly object _gate = new();
-        private ApplicationPreferences _current = initial;
-        private int _writeCount;
-
-        public Func<int, ApplicationPreferences, CancellationToken, Task>? BeforeWrite { get; init; }
-        public Exception? Failure { get; init; }
-        public bool HonorCancellation { get; init; } = true;
-        public List<ApplicationPreferences> Writes { get; } = [];
-
-        public ApplicationPreferences Current
-        {
-            get { lock (_gate) return _current; }
-        }
-
-        public Task<ApplicationPreferences> ReadAsync(
-            CancellationToken cancellationToken = default)
-        {
-            if (HonorCancellation)
-                cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(Current);
-        }
-
-        public async Task WriteAsync(
-            ApplicationPreferences preferences,
-            CancellationToken cancellationToken = default)
-        {
-            var writeNumber = Interlocked.Increment(ref _writeCount);
-            if (BeforeWrite is not null)
-                await BeforeWrite(writeNumber, preferences, cancellationToken);
-            if (HonorCancellation)
-                cancellationToken.ThrowIfCancellationRequested();
-            if (Failure is not null)
-                throw Failure;
-            lock (_gate)
-            {
-                _current = preferences;
-                Writes.Add(preferences);
-            }
-        }
-    }
-
-    private sealed class RecordingNotifier(Action? callback = null) :
-        IApplicationPreferencesChangeNotifier
-    {
-        public int Count { get; private set; }
-        public Exception? Failure { get; init; }
-
-        public Task NotifyLanguagePersistedAsync(
-            CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            Count++;
-            callback?.Invoke();
-            return Failure is null ? Task.CompletedTask : Task.FromException(Failure);
-        }
-    }
-
-    private sealed class DraftEditorViewModel(UiPreferencesService preferences) :
-        ViewModelBase(preferences)
-    {
-        private string _draft = string.Empty;
-        private string _searchText = string.Empty;
-        private int _selection;
-
-        public string Label => GetTranslation("Test_Label");
-
-        public string Draft
-        {
-            get => _draft;
-            set => _draft = value;
-        }
-
-        public string SearchText
-        {
-            get => _searchText;
-            set => _searchText = value;
-        }
-
-        public int Selection
-        {
-            get => _selection;
-            set => _selection = value;
-        }
-
-        public void ShowLocalizedStatus() => ShowLocalizedInformationMessage("Test_Label");
-
-        protected override void OnLanguageChanged() =>
-            RaisePropertiesChanged([nameof(Label)]);
-    }
 }

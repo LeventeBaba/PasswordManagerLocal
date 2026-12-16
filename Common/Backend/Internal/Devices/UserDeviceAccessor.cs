@@ -2,6 +2,8 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
+using PasswordManagerLocal.Common.Core.Exceptions;
 
 namespace PasswordManagerLocal.Common.Backend.Internal.Devices;
 
@@ -17,6 +19,9 @@ public sealed class UserDeviceAccessor
         _identity = identity;
         _userDevices = userDevices;
     }
+
+
+
 
     public async Task<UserDevice> GetActiveRemoteAsync(Guid userId, Guid deviceId, CancellationToken ct)
     {

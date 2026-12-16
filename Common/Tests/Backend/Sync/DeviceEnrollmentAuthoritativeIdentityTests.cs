@@ -5,12 +5,14 @@ using PasswordManagerLocal.Common.Backend.Security;
 using PasswordManagerLocal.Common.Backend.Services;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Utils;
-using PasswordManagerLocal.Common.Tests.Fakes;
+using PasswordManagerLocal.Common.Tests.Fakes.Accounts;
+using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 using System.Text;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
+using PasswordManagerLocal.Common.Backend.Services.Enrollment;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Sync;
 
@@ -40,6 +42,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
         MSTestAssert.IsFalse(first.SequenceEqual(second));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -62,6 +65,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
         MSTestAssert.IsFalse(first.SequenceEqual(second));
         StringAssert.Contains(Encoding.UTF8.GetString(first), firstTargetOrigin.ToString("N"));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -88,6 +92,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
             importer.ImportAsync(services, snapshot, CancellationToken.None));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -107,6 +112,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
             importer.ImportAsync(services, snapshot, CancellationToken.None));
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity() => new()
     {
         LocalDeviceId = Guid.NewGuid(),
@@ -116,6 +122,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
         FingerprintHex = new string('C', 64),
         DeviceType = DeviceType.WindowsPc
     };
+
 
     private static DeviceEnrollmentSnapshot CreateTargetedSnapshot(FakeDeviceIdentityService identity, Guid userId) => new()
     {

@@ -2,8 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Exceptions;
-using PasswordManagerLocal.Common.Contracts.Requests;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
+using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Core.Exceptions;
+using PasswordManagerLocal.Common.Core.Exceptions.Colors;
+using PasswordManagerLocal.Common.Core.Requests.Colors;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -59,7 +63,6 @@ public sealed class UserCustomColorServiceTests
         var response = await passwordService.GetSavedPasswordsAsync(token);
         Assert.IsEmpty(response.CustomColors);
     }
-
 
 
     [TestMethod]
