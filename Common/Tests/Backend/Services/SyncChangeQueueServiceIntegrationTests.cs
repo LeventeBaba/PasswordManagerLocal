@@ -75,6 +75,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -109,6 +110,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.IsNull(pending.ProcessedAt);
         MSTestAssert.IsTrue(pending.EnqueuedAt > inFlight.EnqueuedAt);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -220,6 +222,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.AreEqual(existingDevice.Id, syncTasks.Starts[0].Device.Id);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -248,6 +251,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         var persisted = (await database.Users.GetDetachedByIdAsync(seeded.User.UId))!;
         MSTestAssert.AreEqual(originalModifiedAt, persisted.LastModifiedAt);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -278,6 +282,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         CollectionAssert.AreEquivalent(new[] { removed.Id, other.Id }, queueItems.Select(item => item.DeviceId).ToArray());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -307,6 +312,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.AreEqual(target.Id, queueItem.DeviceId);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -334,6 +340,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.AreEqual(SyncChangeType.Deleted, syncItem.ChangeType);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -354,6 +361,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.AreEqual(1, (await database.SyncItems.ListAllAsync()).Count);
         MSTestAssert.AreEqual(0, (await database.ReadQueueRowsAsync()).Count);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -394,6 +402,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.AreEqual(1, (await database.ReadQueueRowsAsync()).Count);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -424,6 +433,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         MSTestAssert.AreEqual(SyncChangeType.Updated, syncItems[0].ChangeType);
         MSTestAssert.AreEqual(1, (await database.ReadQueueRowsAsync()).Count);
     }
+
 
     private static (ISyncChangeQueueService Queue, IPendingSyncActivationService Activation) CreateService(
         SqliteRepositoryTestDatabase database,
@@ -470,6 +480,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         var changes = new SyncChangeQueueService(writer);
         return (changes, activation);
     }
+
 
     private static async Task<SeededUserRoutes> SeedUserRoutesAsync(
         SqliteRepositoryTestDatabase database,
@@ -547,6 +558,7 @@ public sealed class SyncChangeQueueServiceIntegrationTests
         };
         return new SeededUserRoutes(user, enabledRemotes, disabledRemotes, identity);
     }
+
 
     private static Device CreateRemoteDevice(string fingerprint)
     {

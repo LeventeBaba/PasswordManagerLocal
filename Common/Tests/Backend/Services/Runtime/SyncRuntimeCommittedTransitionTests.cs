@@ -25,7 +25,7 @@ public sealed class SyncRuntimeCommittedTransitionTests
     public async Task CommittedRemoteSettingsSecurityAndMembershipChanges_WakeRuntimeWithoutFrontendRefresh()
     {
         var activity = new RevocationDeliveryActivity();
-        await using var db = await SyncRuntimeEligibilityTests.Fixture.CreateAsync(activity);
+        await using var db = await SyncRuntimeEligibilityFixture.CreateAsync(activity);
         var (user, peer) = await db.AddProfileAsync();
         var services = new ServiceCollection();
         services.AddScoped<SqliteSession>(_ => new(db.Db.Connections));
@@ -70,6 +70,7 @@ public sealed class SyncRuntimeCommittedTransitionTests
         finally { await supervisor.StopAsync(); await runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     public void EveryAuthorityMutationQueuesReconciliation_ButHeartbeatAndDerivedRuntimeFlagsDoNot()
     {
@@ -92,18 +93,10 @@ public sealed class SyncRuntimeCommittedTransitionTests
         Assert.AreEqual(0, idle.Refreshes);
     }
 
+
     private static async Task UntilAsync(Func<bool> predicate)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         while (!predicate()) await Task.Delay(5, timeout.Token);
-    }
-
-    private sealed class RecordingActivity : IRevocationDeliveryActivity
-    {
-        public int Refreshes { get; private set; }
-        public bool HasActiveWork => false;
-        public IDisposable Enter() => throw new NotSupportedException();
-        public void RequestRefresh() => Refreshes++;
-        public IAsyncEnumerable<bool> ReadRefreshesAsync(CancellationToken ct) => throw new NotSupportedException();
     }
 }

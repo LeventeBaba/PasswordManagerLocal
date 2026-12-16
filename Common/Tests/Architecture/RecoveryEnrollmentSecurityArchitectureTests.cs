@@ -36,6 +36,7 @@ public sealed class RecoveryEnrollmentSecurityArchitectureTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("EnrollmentSecurity")]
     public void DatabaseResetAndRecoveryGuidanceCannotGrantMembershipOrDeleteAccountsGlobally()

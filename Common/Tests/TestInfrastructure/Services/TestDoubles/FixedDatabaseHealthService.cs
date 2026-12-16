@@ -25,6 +25,9 @@ internal sealed class FixedDatabaseHealthService : IDatabaseHealthService
     public FixedDatabaseHealthService(bool healthy, string code) =>
         _result = new DatabaseHealthCheckResult(healthy, code);
 
+
+
+
     public Task<DatabaseHealthCheckResult> CheckAsync(CancellationToken ct = default) =>
         Task.FromResult(_result);
 }

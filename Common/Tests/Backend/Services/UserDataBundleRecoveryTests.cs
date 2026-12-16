@@ -122,6 +122,7 @@ public sealed class UserDataBundleRecoveryTests
         }
     }
 
+
     [TestMethod]
     [DataRow(UserDataBlobKind.General)]
     [DataRow(UserDataBlobKind.Passwords)]
@@ -224,6 +225,7 @@ public sealed class UserDataBundleRecoveryTests
         }
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -255,6 +257,7 @@ public sealed class UserDataBundleRecoveryTests
         MSTestAssert.AreEqual(concurrentLocalPassword ? 2 : 1,
             verified.VerifiedBundle!.UserPasswordsData.Passwords.Count);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -293,6 +296,7 @@ public sealed class UserDataBundleRecoveryTests
         MSTestAssert.AreEqual(concurrentRename ? "Renamed on B" : "Device A", merged.Name);
     }
 
+
     private static UserDataBundleSyncService CreateService(
         InMemoryUserRepository users,
         FakeDeviceIdentityService? identity = null)
@@ -307,6 +311,7 @@ public sealed class UserDataBundleRecoveryTests
             verification: new UserDataBundleVerificationService(integrity),
             identity: identity);
     }
+
 
     private static async Task<string> ReadFingerprintAsync(User user, EncryptionKey key)
     {

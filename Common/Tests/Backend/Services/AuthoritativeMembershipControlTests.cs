@@ -53,6 +53,7 @@ public sealed class AuthoritativeMembershipControlTests
         MSTestAssert.HasCount(32, deletionHash);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -79,6 +80,7 @@ public sealed class AuthoritativeMembershipControlTests
         await database.UnitOfWork.FlushWritesAsync();
         MSTestAssert.HasCount(2, await database.UserControlOperations.ListForUserAsync(userId));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -198,21 +200,6 @@ public sealed class AuthoritativeMembershipControlTests
         MSTestAssert.AreEqual(1, runtime.RefreshSyncEnabledCalls);
     }
 
-    private sealed class InterruptibleDisconnectionCleanup(UserAccountDeletionCleanupService inner)
-        : PasswordManagerLocal.Common.Backend.Abstractions.Services.Accounts.IUserAccountDeletionCleanupService
-    {
-        public bool FailAfterStaging { get; set; }
-
-        public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
-            inner.DeleteCanonicalAndPendingStateAsync(userId, ct);
-
-        public async Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default)
-        {
-            await inner.DeleteDisconnectedProfileAsync(user, ct);
-            if (FailAfterStaging)
-                throw new IOException("Injected failure before committing disconnection cleanup.");
-        }
-    }
 
     private static UserControlOperation CreateStoredRow(Guid userId, UserControlOperationType type, long previousMembershipEpoch) => new()
     {
@@ -225,6 +212,7 @@ public sealed class AuthoritativeMembershipControlTests
         OriginSignPublicKey = Enumerable.Repeat((byte)2, 32).ToArray(), OriginSignature = Enumerable.Repeat((byte)3, 64).ToArray(),
         EnvelopePayload = [4], Status = UserControlOperationStatus.StoredPending
     };
+
 
     private static UserControlOperationEnvelope CreateRemovalEnvelope(Guid userId, FakeDeviceIdentityService author, DeviceRemovalPayload payload, long originSequence)
     {
@@ -241,6 +229,7 @@ public sealed class AuthoritativeMembershipControlTests
         return envelope;
     }
 
+
     private static UserMembershipAuthorization CreateAuthorization(Guid userId, FakeDeviceIdentityService identity, long startedMembershipEpoch, bool isGenesis) => new()
     {
         AuthorizationId = Guid.NewGuid(),
@@ -251,6 +240,7 @@ public sealed class AuthoritativeMembershipControlTests
         IsActive = true, IsGenesis = isGenesis
     };
 
+
     private static FakeDeviceIdentityService CreateIdentity(Key key, Guid deviceId, Guid originId, char fingerprintMarker) => new()
     {
         LocalDeviceId = deviceId, OriginInstanceId = originId,
@@ -258,6 +248,7 @@ public sealed class AuthoritativeMembershipControlTests
         FingerprintHex = new string(fingerprintMarker, 64), DeviceType = DeviceType.WindowsPc,
         SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(key, bytes)
     };
+
 
     private static Device CreateDevice(FakeDeviceIdentityService identity)
     {
@@ -269,6 +260,7 @@ public sealed class AuthoritativeMembershipControlTests
         device.GenerateIntegrityHash();
         return device;
     }
+
 
     private static User CreateUser(long membershipEpoch, byte[]? savedKey)
     {

@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Core.Constants;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Windows.Agent.Preferences;
 

@@ -40,6 +40,7 @@ public sealed class InteractiveSensitiveStateResetterTests
         Assert.IsFalse(cache.TryGetUserDataBundle(token, out _));
     }
 
+
     [TestMethod]
     public async Task StaleInflightCompletionCannotRemoveReplacementInflightLoad()
     {
@@ -102,6 +103,7 @@ public sealed class InteractiveSensitiveStateResetterTests
         Assert.AreSame(replacement, await joinedLoad);
         Assert.AreEqual(1, Volatile.Read(ref replacementLoads));
     }
+
 
     private static UserData CreateUserData()
     {

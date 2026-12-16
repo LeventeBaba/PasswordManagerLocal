@@ -105,6 +105,7 @@ public sealed class ProfileHistoryRecoveryIntegrationTests
         }
     }
 
+
     private static Task InvokeAsync(ProfileViewModel model, string method, params object[] args) =>
         (Task)typeof(ProfileViewModel).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(model, args)!;
 }

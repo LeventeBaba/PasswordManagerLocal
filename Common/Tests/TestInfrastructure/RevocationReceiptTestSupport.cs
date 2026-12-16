@@ -7,6 +7,7 @@ internal static class RevocationReceiptTestSupport
     internal static async Task<RevocationDeliverySnapshot> SnapshotAsync(RevocationDeliveryNode node, Guid id) =>
         (await node.Delivery.GetSnapshotsAsync()).Single(s => s.OperationId == id);
 
+
     internal static async Task TransferAsync(RevocationDeliveryNode from, RevocationDeliveryNode to, Guid operation)
     {
         var payloads = (await from.Db.RevocationReceipts.ListAsync(operation)).OrderBy(r => r.Kind == RevocationReceiptKind.AppliedReceiptStored)

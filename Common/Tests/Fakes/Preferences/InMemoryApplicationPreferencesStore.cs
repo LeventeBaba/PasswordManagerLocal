@@ -21,6 +21,7 @@ public sealed class InMemoryApplicationPreferencesStore : IApplicationPreference
         return Task.FromResult(_preferences);
     }
 
+
     public Task WriteAsync(
         ApplicationPreferences preferences,
         CancellationToken cancellationToken = default)

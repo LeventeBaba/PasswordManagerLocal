@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Transport;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
 using PasswordManagerLocal.Windows.IPC.Server;
 using System.Diagnostics;
 using PasswordManagerLocal.Common.Core.Exceptions;

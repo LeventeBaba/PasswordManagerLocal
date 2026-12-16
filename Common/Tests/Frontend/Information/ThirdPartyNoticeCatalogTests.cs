@@ -47,6 +47,7 @@ public sealed class ThirdPartyNoticeCatalogTests
         }
     }
 
+
     [TestMethod]
     public void ManifestCoversProductionPackageReferencesAndLockedRuntimePackages()
     {
@@ -90,6 +91,7 @@ public sealed class ThirdPartyNoticeCatalogTests
         }
     }
 
+
     [TestMethod]
     public void ConfiguredDirectProductionVersionsMatchManifest()
     {
@@ -128,6 +130,7 @@ public sealed class ThirdPartyNoticeCatalogTests
         }
     }
 
+
     private static HashSet<string> ReadDevelopmentOnlyPackages(string root)
     {
         var path = Path.Combine(
@@ -144,16 +147,19 @@ public sealed class ThirdPartyNoticeCatalogTests
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
+
     private static IEnumerable<string> EnumerateSourceFiles(string root, string searchPattern) =>
         Directory.EnumerateFiles(root, searchPattern, SearchOption.AllDirectories)
             .Where(path => !Path.GetRelativePath(root, path)
                 .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                 .Any(segment => segment is "artifacts" or "bin" or "obj"));
 
+
     private static bool IsProductionProject(string path) =>
         !IsTestPath(path) &&
         !path.Contains($"{Path.DirectorySeparatorChar}Packaging{Path.DirectorySeparatorChar}",
             StringComparison.OrdinalIgnoreCase);
+
 
     private static bool IsTestPath(string path) =>
         path.Contains($"{Path.DirectorySeparatorChar}Tests{Path.DirectorySeparatorChar}",

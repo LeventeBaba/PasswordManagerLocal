@@ -29,6 +29,7 @@ internal sealed class FakeBackgroundSyncSettingsClient : IBackgroundSyncSettings
         return State;
     }
 
+
     public async Task<BackgroundSyncChangeResult> SetEnabledAsync(
         bool isEnabled,
         CancellationToken cancellationToken = default)
@@ -48,6 +49,7 @@ internal sealed class FakeBackgroundSyncSettingsClient : IBackgroundSyncSettings
         State = result.State;
         return result;
     }
+
 
     public static BackgroundSyncClientState Available(bool enabled) => new(
         enabled,

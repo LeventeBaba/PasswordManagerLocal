@@ -45,7 +45,11 @@ internal sealed class SyncNetworkRefreshFixture : IAsyncDisposable
             identity, enrollmentState, registry, syncTasks, networkAddresses, _tcp, _discovery, profiles);
     }
 
+
+
+
     public Task StartDiscoveryAsync() => _discovery.StartAsync(CancellationToken.None);
+
 
     public async ValueTask DisposeAsync()
     {

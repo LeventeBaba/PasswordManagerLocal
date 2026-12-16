@@ -29,6 +29,7 @@ public sealed class FakeLocalDiscoveryNetworkLease : ILocalDiscoveryNetworkLease
         return ValueTask.CompletedTask;
     }
 
+
     public ValueTask ReleaseAsync()
     {
         ReleaseCalls++;

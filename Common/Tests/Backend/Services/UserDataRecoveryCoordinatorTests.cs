@@ -67,6 +67,7 @@ public sealed class UserDataRecoveryCoordinatorTests
         CollectionAssert.AreEqual(recovered.UsernameHash, identity.UsernameHash);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -100,6 +101,7 @@ public sealed class UserDataRecoveryCoordinatorTests
             fault.BlocksPublishing));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -125,6 +127,7 @@ public sealed class UserDataRecoveryCoordinatorTests
         MSTestAssert.HasCount(0, harness.Queue.EnqueuedItems);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -146,6 +149,7 @@ public sealed class UserDataRecoveryCoordinatorTests
         MSTestAssert.AreEqual(UserDataRecoveryState.DatabaseUnhealthy, result.State);
         MSTestAssert.HasCount(0, harness.Queue.EnqueuedItems);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -181,6 +185,7 @@ public sealed class UserDataRecoveryCoordinatorTests
         MSTestAssert.HasCount(0, harness.Queue.EnqueuedItems);
         MSTestAssert.IsNull(await database.Users.GetLoginIdentityStateAsync(harness.UserId));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -223,6 +228,7 @@ public sealed class UserDataRecoveryCoordinatorTests
         MSTestAssert.AreEqual(UserDataRecoveryState.Recovered, recovered.State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -257,6 +263,7 @@ public sealed class UserDataRecoveryCoordinatorTests
         MSTestAssert.AreEqual("recovery-candidate-envelope-invalid", isolated.QuarantineReason);
         MSTestAssert.HasCount(0, harness.Queue.EnqueuedItems);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -321,6 +328,7 @@ public sealed class UserDataRecoveryCoordinatorTests
         MSTestAssert.AreEqual(UserDataRecoveryState.Recovered, recovered.State);
         MSTestAssert.HasCount(1, harness.Queue.EnqueuedItems);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

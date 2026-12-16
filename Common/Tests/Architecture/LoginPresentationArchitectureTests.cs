@@ -22,6 +22,7 @@ public sealed class LoginPresentationArchitectureTests
             AssertDeferredSection(login, property, 1);
     }
 
+
     [TestMethod]
     public void EveryFeatureControlViewLoadsItsThemesBeforeInitializingControls()
     {
@@ -53,6 +54,7 @@ public sealed class LoginPresentationArchitectureTests
         StringAssert.Contains(helper, "Dispatcher.UIThread.VerifyAccess();");
         StringAssert.Contains(helper, "app.EnsureFeatureControlThemes();");
     }
+
 
     private static void AssertDeferredSection(XDocument document, string property, int count)
     {

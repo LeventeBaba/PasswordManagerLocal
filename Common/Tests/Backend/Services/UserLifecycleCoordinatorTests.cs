@@ -33,6 +33,7 @@ public sealed class UserLifecycleCoordinatorTests
         CollectionAssert.AreEqual(new[] { 1, 2, 3 }, order);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]

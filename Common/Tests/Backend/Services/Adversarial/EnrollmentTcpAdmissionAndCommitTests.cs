@@ -72,6 +72,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
             (await GetUserIdsAsync(target)).ToArray());
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("SecurityRegression")]
@@ -120,6 +121,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         Assert.AreEqual(DeviceEnrollmentState.Completed, (await target.Endpoints.GetDeviceEnrollmentStatusAsync()).State);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("SecurityRegression")]
@@ -146,6 +148,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         Assert.AreEqual(DeviceEnrollmentCommitStatus.Transferred, success.Status);
         CollectionAssert.AreEqual(new[] { userId }, (await GetUserIdsAsync(target)).ToArray());
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -182,6 +185,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         Assert.AreEqual(DeviceEnrollmentCommitStatus.Transferred, (await GetOnlyEnrollmentCommitAsync(source)).Status);
     }
 
+
     private static async Task AssertOnlyReplacementAttemptsCountAsync(
         ProductionEnrollmentTestHost target, string replacementCode, CancellationToken ct)
     {
@@ -202,12 +206,14 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     private static async Task<Guid> CreateEnrollmentProfileAsync(ProductionEnrollmentTestHost host, string username)
     {
         var token = await host.Endpoints.RegisterAsync(host.CreateRegistrationRequest(username));
         await host.Endpoints.SetLocalUserSyncOnAsync(token, true);
         return token;
     }
+
 
     private static async Task<bool> TryEnrollAsync(ProductionEnrollmentTestHost source, Guid token, string code, CancellationToken ct)
     {
@@ -224,31 +230,6 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
-    private sealed class ImportGate(IDeviceEnrollmentSnapshotImporterService inner, bool failFirst)
-        : IDeviceEnrollmentSnapshotImporterService
-    {
-        private int _entries;
-        public TaskCompletionSource FirstEntry { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource SecondEntry { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource ReleaseFirst { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public async Task ImportAsync(IServiceProvider services, DeviceEnrollmentSnapshot snapshot, CancellationToken ct = default)
-        {
-            if (Interlocked.Increment(ref _entries) == 1)
-            {
-                FirstEntry.TrySetResult();
-                await ReleaseFirst.Task.WaitAsync(ct);
-                if (failFirst)
-                    throw new InvalidDataException("Controlled test import failure.");
-            }
-            else
-            {
-                SecondEntry.TrySetResult();
-            }
-
-            await inner.ImportAsync(services, snapshot, ct);
-        }
-    }
 
     [TestMethod]
     [DataRow("truncated")]
@@ -352,6 +333,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         Assert.AreNotEqual(Guid.Empty, await target.Endpoints.LoginAsync(target.CreateLoginRequest(username), ct));
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [DataRow(false)]
@@ -410,6 +392,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Integration")]
@@ -458,6 +441,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -502,6 +486,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Integration")]
@@ -538,6 +523,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Integration")]
@@ -553,6 +539,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         Assert.AreEqual(0, (await GetEnrollmentCommitsAsync(host)).Count);
         Assert.AreEqual(1, (await GetUserIdsAsync(host)).Count);
     }
+
 
     [TestMethod]
     [DataRow(false)]
@@ -603,6 +590,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -652,12 +640,14 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     private static async IAsyncEnumerable<CompleteDeviceEnrollmentChunk> BuildUnprovenEnrollmentAsync(
         ProductionEnrollmentTestHost source, ProductionEnrollmentTestHost target, string sessionId)
     {
         yield return BuildUnprovenEnrollmentChunk(source, target, sessionId, ByteString.CopyFrom(new byte[1]));
         await Task.CompletedTask;
     }
+
 
     private static CompleteDeviceEnrollmentChunk BuildUnprovenEnrollmentChunk(
         ProductionEnrollmentTestHost source, ProductionEnrollmentTestHost target, string sessionId, ByteString data) => new()
@@ -674,6 +664,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         SnapshotChunk = data
     };
 
+
     private static async Task AssertPinRejectedAsync(Func<Task> attempt)
     {
         try
@@ -686,15 +677,18 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         }
     }
 
+
     private static async IAsyncEnumerable<CompleteDeviceEnrollmentChunk> NoEnrollmentChunksAsync()
     {
         await Task.CompletedTask;
         yield break;
     }
 
+
     private static TcpSyncClientService CreateEnrollmentTcpClient(ProductionEnrollmentTestHost host) =>
         new(host.Identity, host.Services.GetRequiredService<ISyncDeviceIdentityService>(),
             host.Services.GetRequiredService<IDevicePresenceRegistry>(), host.Services.GetRequiredService<IServiceScopeFactory>());
+
 
     private static GetDeviceEnrollmentInfoRequest BuildEnrollmentInfoRequest(DeviceEnrollmentParsedCode parsed) => new()
     {
@@ -702,6 +696,7 @@ public sealed class EnrollmentTcpAdmissionAndCommitTests
         CodeProof = ByteString.CopyFrom(DeviceEnrollmentCode.BuildEnrollmentInfoProof(parsed.SessionId, parsed.Secret)),
         SourceDatabaseVersion = DatabaseConstants.CurrentDbVersion
     };
+
 
     private static async Task ReplyWithEnrollmentFingerprintAsync(TcpListener listener, ProductionEnrollmentTestHost source,
         ProductionEnrollmentTestHost target, string fingerprint, CancellationToken ct)

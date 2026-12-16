@@ -20,17 +20,21 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+
     public void Delete(User entity)
     {
         _store.TryRemove(entity.UId, out _);
         _loginIdentities.TryRemove(entity.UId, out _);
     }
 
+
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default)
         => Task.FromResult(_store.ContainsKey(id));
 
+
     public Task<IReadOnlyList<Guid>> ListUserIdsAsync(CancellationToken ct = default) =>
         Task.FromResult((IReadOnlyList<Guid>)_store.Keys.ToList());
+
 
     public Task<IReadOnlyList<UserLoginLookupData>> ListLoginLookupDataAsync(CancellationToken ct = default)
     {
@@ -51,14 +55,17 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult((IReadOnlyList<UserLoginLookupData>)list);
     }
 
+
     public Task<IReadOnlyList<UserLoginIdentityState>> ListLoginIdentityStatesAsync(CancellationToken ct = default)
     {
         Interlocked.Increment(ref _loginLookupCallCount);
         return Task.FromResult((IReadOnlyList<UserLoginIdentityState>)_loginIdentities.Values.Select(Clone).ToList());
     }
 
+
     public Task<UserLoginIdentityState?> GetLoginIdentityStateAsync(Guid userId, CancellationToken ct = default)
         => Task.FromResult(_loginIdentities.TryGetValue(userId, out var state) ? Clone(state) : null);
+
 
     public Task AddLoginIdentityStateAsync(UserLoginIdentityState state, CancellationToken ct = default)
     {
@@ -66,8 +73,10 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+
     public void UpdateLoginIdentityState(UserLoginIdentityState state)
         => _loginIdentities[state.UserId] = Clone(state);
+
 
     public void DeleteLoginIdentityState(UserLoginIdentityState state)
         => _loginIdentities.TryRemove(state.UserId, out _);
@@ -83,11 +92,13 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult((IReadOnlyList<User>)list);
     }
 
+
     public Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
     {
         var users = ids.Where(_store.ContainsKey).Select(id => Clone(_store[id])).ToList();
         return Task.FromResult((IReadOnlyList<User>)users);
     }
+
 
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
@@ -97,11 +108,14 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult<User?>(null);
     }
 
+
     public Task<User?> GetDetachedByIdAsync(Guid id, CancellationToken ct = default)
         => GetByIdAsync(id, ct);
 
+
     public Task<User?> GetByIdWithRelationsAsync(Guid id, CancellationToken ct = default)
         => GetByIdAsync(id, ct);
+
 
     public Task<User?> GetDetachedByIdWithRelationsAsync(Guid id, CancellationToken ct = default)
         => GetByIdAsync(id, ct);
@@ -118,12 +132,14 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+
     public Task<IReadOnlyList<User>> ListAllAsync(CancellationToken ct = default)
     {
         Interlocked.Increment(ref _listAllCallCount);
         var list = _store.Values.Select(Clone).ToList();
         return Task.FromResult((IReadOnlyList<User>)list);
     }
+
 
     public Task<(bool found, User? entity)> TryGetByIdAsync(Guid id, CancellationToken ct = default)
     {
@@ -133,10 +149,12 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult((false, (User?)null));
     }
 
+
     public void Update(User entity)
     {
         _store[entity.UId] = Clone(entity);
     }
+
 
     private static User Clone(User u)
     {
@@ -167,6 +185,8 @@ public sealed class InMemoryUserRepository : IUserRepository
             UserDevices = u.UserDevices.ToList()
         };
     }
+
+
     private static UserLoginIdentityState Clone(UserLoginIdentityState state)
     {
         return new UserLoginIdentityState

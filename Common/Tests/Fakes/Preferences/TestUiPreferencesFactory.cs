@@ -31,6 +31,7 @@ public static class TestUiPreferencesFactory
             themeManager: themeManager ?? TestAppThemeFactory.CreateManager());
     }
 
+
     public static ApplicationPreferences CreateDefaultPreferences() =>
         new()
         {
@@ -39,23 +40,4 @@ public static class TestUiPreferencesFactory
             Theme = AppThemeId.Dark,
             InterfaceAnimationsEnabled = true
         };
-
-    private sealed class MinimalLocalizationResourceLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(
-            AppLanguage language,
-            CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var text = language switch
-            {
-                AppLanguage.English => "English",
-                AppLanguage.Hungarian => "Magyar",
-                _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
-            };
-            return ValueTask.FromResult<Stream>(new MemoryStream(
-                Encoding.UTF8.GetBytes($"{{\"Test_Label\":\"{text}\"}}"),
-                writable: false));
-        }
-    }
 }

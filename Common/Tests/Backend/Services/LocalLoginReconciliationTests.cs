@@ -75,6 +75,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(bundle.GeneralUserData.Username, current.GeneralUserData.Username);
     }
 
+
     [TestMethod]
     public async Task ReflectedPendingSecurityOperation_IsReconciledBeforeLocalLogin()
     {
@@ -109,6 +110,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsTrue(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
 
+
     [TestMethod]
     public async Task AppliedReceiptWithoutDurableResolution_DoesNotAdmitLogin()
     {
@@ -132,6 +134,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(1, inbox.ApplyCalls.Count);
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(user).Count);
     }
+
 
     [TestMethod]
     public async Task RememberMe_ReconcilesAndReloadsBeforeUnprotectingTheSavedKey()
@@ -169,9 +172,11 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(userId).Count);
     }
 
+
     private static UserControlOperationReceiptResult ControlReceipt(UserControlOperation operation, UserControlOperationReceiptState state) =>
         new(operation.OperationId, operation.UserId, operation.OriginDeviceId, operation.OriginInstanceId,
             operation.OriginSequence, operation.OperationHash, state);
+
 
     [TestMethod]
     public async Task TransientMergeFailure_PreservesVerifiedSessionAndCanBeRetried()
@@ -197,6 +202,7 @@ public sealed class LocalLoginReconciliationTests
         cached!.Dispose();
         MSTestAssert.IsNull(scheduler.TryTakeReady());
     }
+
 
     [TestMethod]
     public async Task ConflictDiscoveredByDeferredMerge_InvalidatesTheLocalSession()
@@ -230,6 +236,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsFalse(services.GetRequiredService<IDataCachingService>().TryGetUserDataBundle(token, out _));
     }
 
+
     [TestMethod]
     public async Task WrongPassword_DoesNotIssueASessionOrAttributeLocalCorruption()
     {
@@ -248,6 +255,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(0, (await services.GetRequiredService<IUserSyncFaultRepository>().ListActiveForUserAsync(user)).Count);
         MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
+
 
     [TestMethod]
     public async Task HealthyLogin_IssuesCachedSessionBeforeMergeAndReconcilesAfterInitialList()
@@ -299,6 +307,7 @@ public sealed class LocalLoginReconciliationTests
         using (refreshed) MSTestAssert.AreEqual("Reconciled profile", refreshed!.GeneralUserData.FirstName);
     }
 
+
     [TestMethod]
     public async Task RememberMe_UsesTheSameVerifiedLocalFastPathAndCachesTheBundle()
     {
@@ -326,6 +335,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsNull(services.GetRequiredService<UserPostLoginWorkSchedulerService>().TryTakeReady());
     }
 
+
     [TestMethod]
     public async Task MissingCheckpoint_PreservesSynchronousRecoveryBeforeLogin()
     {
@@ -346,6 +356,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.IsFalse(services.GetRequiredService<UserPostLoginWorkSchedulerService>().IsInitialReadPending(user));
     }
 
+
     [TestMethod]
     public async Task PendingSecurityOperation_DoesNotAdmitLocalLogin()
     {
@@ -365,6 +376,7 @@ public sealed class LocalLoginReconciliationTests
         MSTestAssert.AreEqual(0, services.GetRequiredService<ITokenService>().ListTokensByUid(user).Count);
     }
 
+
     [TestMethod]
     public async Task RememberMe_RejectsRemovedMembershipWithoutErasingTheSavedKey()
     {
@@ -383,6 +395,7 @@ public sealed class LocalLoginReconciliationTests
             services.GetRequiredService<IRememberMeService>().InitializeRememberMeSessionAsync(userId));
         MSTestAssert.IsNotNull((await services.GetRequiredService<IUserRepository>().GetByIdAsync(userId))!.SavedKey);
     }
+
 
     [TestMethod]
     public async Task Worker_RejectsRetiredEpochBeforeResolvingKeysOrMerging()

@@ -26,6 +26,7 @@ public sealed class FileApplicationPreferencesStoreTests
         Assert.AreEqual(1, fileSystem.ReplaceCount);
     }
 
+
     [TestMethod]
     public async Task WriteAndRead_RoundTripsTheCurrentSchemaWithoutLeavingTemporaryFiles()
     {
@@ -48,6 +49,7 @@ public sealed class FileApplicationPreferencesStoreTests
         StringAssert.Contains(fileSystem.GetFile(PreferencesPath()), "\"language\": \"Hungarian\"");
         StringAssert.Contains(fileSystem.GetFile(PreferencesPath()), "\"theme\": \"Light\"");
     }
+
 
     [TestMethod]
     [DataRow("")]
@@ -78,6 +80,7 @@ public sealed class FileApplicationPreferencesStoreTests
         Assert.AreEqual(1, fileSystem.ReplaceCount, "The replacement must be readable without another reset.");
     }
 
+
     [TestMethod]
     public async Task FailedReplacementPreservesPreviouslyValidDestination()
     {
@@ -105,7 +108,6 @@ public sealed class FileApplicationPreferencesStoreTests
     }
 
 
-
     [TestMethod]
     public async Task UnavailablePreferenceFileIsReportedAndReturnsCentralDefaults()
     {
@@ -126,6 +128,7 @@ public sealed class FileApplicationPreferencesStoreTests
         Assert.AreEqual("read-unavailable", diagnostics.Failures[0].Operation);
         Assert.AreEqual(typeof(IOException), diagnostics.Failures[0].ExceptionType);
     }
+
 
     [TestMethod]
     public async Task FailedInvalidFileResetIsReportedAndStillReturnsDefaults()
@@ -148,6 +151,7 @@ public sealed class FileApplicationPreferencesStoreTests
         Assert.AreEqual("{", fileSystem.GetFile(PreferencesPath()));
         Assert.AreEqual(0, fileSystem.TemporaryFileCount);
     }
+
 
     [TestMethod]
     public async Task PhysicalConcurrentWritersAlwaysLeaveACompleteReadableSchema()
@@ -196,6 +200,7 @@ public sealed class FileApplicationPreferencesStoreTests
         }
     }
 
+
     [TestMethod]
     public async Task FailedReplacementAndCleanup_StabilizesAcrossRepeatedStoreRecreation()
     {
@@ -220,6 +225,7 @@ public sealed class FileApplicationPreferencesStoreTests
         Assert.AreEqual(0, fileSystem.TemporaryFileCount);
     }
 
+
     [TestMethod]
     public async Task LegacyOrphans_AreRemovedOnlyUnderThePreferenceLock()
     {
@@ -243,17 +249,21 @@ public sealed class FileApplicationPreferencesStoreTests
         Assert.AreEqual("keep", fileSystem.GetFile(unrelated));
     }
 
+
     private static FileApplicationPreferencesStore CreateStore(
         FakeApplicationPreferencesFileSystem fileSystem) =>
         new(ApplicationDataDirectory(), fileSystem);
+
 
     private static string PreferencesPath() => Path.Combine(
         ApplicationDataDirectory(),
         ApplicationFileNames.ApplicationPreferencesFileName);
 
+
     private static string ApplicationDataDirectory() => Path.Combine(
         Path.GetTempPath(),
         "PasswordManagerLocal-ApplicationPreferencesStoreTests");
+
 
     private static void AssertValidCurrentSchema(string json)
     {

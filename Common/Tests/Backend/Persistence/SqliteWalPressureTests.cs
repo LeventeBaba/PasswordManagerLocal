@@ -76,6 +76,7 @@ public sealed class SqliteWalPressureTests
         Assert.IsTrue(new FileInfo(fixture.DatabasePath + "-wal").Length < ReducedThreshold);
     }
 
+
     [TestMethod]
     public async Task AllTableInsertPaths_AndLedgerWrites_EncounterThePressureGuard()
     {
@@ -111,6 +112,7 @@ public sealed class SqliteWalPressureTests
         Assert.AreEqual(0L, await ScalarAsync(fixture.Anchor, "SELECT COUNT(*) FROM CriticalControlIngress;"));
     }
 
+
     [TestMethod]
     public async Task AlreadyOpenSession_RejectsWithoutNotification_AndRecoversOnOrdinaryRetry()
     {
@@ -140,6 +142,7 @@ public sealed class SqliteWalPressureTests
         Assert.AreEqual(1L, hub.CurrentPosition.Sequence);
         Assert.AreEqual(1L, await ScalarAsync(fixture.Anchor, "SELECT COUNT(*) FROM SyncItems;"));
     }
+
 
     [TestMethod]
     public async Task SpillingTransaction_StopsWithinTheTransaction_AndOuterRollbackPreservesTheLedger()
@@ -185,6 +188,7 @@ public sealed class SqliteWalPressureTests
         Assert.AreEqual(1L, await ScalarAsync(reopened, "SELECT COUNT(*) FROM SyncItems;"));
     }
 
+
     [TestMethod]
     public async Task MissingGuard_IsRejectedAtStartup_AndAnUnconfiguredHandleCannotBypassIt()
     {
@@ -202,6 +206,7 @@ public sealed class SqliteWalPressureTests
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => AppDatabaseInitializer.InitializeAsync(fixture.Anchor));
         Assert.AreEqual(1L, await ScalarAsync(fixture.Anchor, "SELECT InvalidSyncAttemptCount FROM Devices;"));
     }
+
 
     [TestMethod]
     public async Task EscapedFileUri_AndPooledReopen_ReinstallTheAdmissionFunction()
@@ -250,6 +255,7 @@ public sealed class SqliteWalPressureTests
         }
     }
 
+
     private static async Task PinAsync(SqliteConnection connection, SqliteTransaction snapshot)
     {
         using var command = connection.CreateCommand();
@@ -257,6 +263,7 @@ public sealed class SqliteWalPressureTests
         command.CommandText = "SELECT COUNT(*) FROM Devices;";
         await command.ExecuteScalarAsync();
     }
+
 
     private static async Task FillUntilPressureAsync(SqliteConnection connection)
     {
@@ -274,13 +281,5 @@ public sealed class SqliteWalPressureTests
             }
         }
         Assert.Fail("A pinned reader must exhaust the reduced WAL allowance before 1024 same-size commits.");
-    }
-
-    private sealed class CheckpointTimeProvider : TimeProvider
-    {
-        private long _timestamp;
-        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
-        public override long GetTimestamp() => Interlocked.Read(ref _timestamp);
-        public void Advance(TimeSpan elapsed) => Interlocked.Add(ref _timestamp, elapsed.Ticks);
     }
 }

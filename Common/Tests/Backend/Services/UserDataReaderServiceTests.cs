@@ -41,6 +41,7 @@ public sealed class UserDataReaderServiceTests
         MSTestAssert.AreEqual("Updated canonical name", current.GeneralUserData.FirstName);
     }
 
+
     [TestMethod]
     public async Task ValidCache_DoesNotBypassCanonicalRowIntegrity()
     {
@@ -61,6 +62,7 @@ public sealed class UserDataReaderServiceTests
             services.GetRequiredService<IUserDataReaderService>().GetLoadAndVerifyUserDataBundleAsync(token));
     }
 
+
     [TestMethod]
     public async Task GetLoadAndVerifyUserData_ReturnsIndependentCanonicalBundles()
     {
@@ -79,6 +81,7 @@ public sealed class UserDataReaderServiceTests
         MSTestAssert.AreNotEqual(first.GeneralUserData.FirstName, second.GeneralUserData.FirstName);
         MSTestAssert.IsTrue(cache.TryGetUserDataBundle(token, out _));
     }
+
 
     [TestMethod]
     public async Task GetLoadAndVerifyUserData_InvalidToken_Throws()

@@ -33,6 +33,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.Throws<DeviceIdentityNotInitilaizedException>(() => _ = service.Certificate);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -67,6 +68,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.AreEqual(1, unitOfWork.FlushCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -98,6 +100,7 @@ public sealed class DeviceIdentityServiceTests
             recipient.DecryptFromDevice(ciphertext, ephemeralPublicKey, nonce, tag, "different"u8.ToArray()));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -114,6 +117,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.AreEqual(0, repository.CreateCalls);
         Assert.AreEqual(0, unitOfWork.FlushCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -135,6 +139,7 @@ public sealed class DeviceIdentityServiceTests
         Assert.IsTrue(repository.Snapshot()?.IsSyncOn ?? false);
     }
 
+
     private static ServiceProvider CreateProvider(
         FakeDeviceIdentityRepository repository,
         FakeUnitOfWork unitOfWork)
@@ -149,6 +154,7 @@ public sealed class DeviceIdentityServiceTests
             ValidateScopes = true
         });
     }
+
 
     private static DeviceIdentityService CreateService(
         IServiceProvider provider,

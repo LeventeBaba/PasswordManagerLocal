@@ -43,6 +43,7 @@ public sealed class UserProfileServiceTests
         Assert.AreEqual(DeviceType.WindowsPc, info.RegistrationDeviceType);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -68,6 +69,7 @@ public sealed class UserProfileServiceTests
         Assert.AreEqual(string.Empty, info.LastName);
         Assert.AreEqual(string.Empty, info.Email);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -103,6 +105,7 @@ public sealed class UserProfileServiceTests
         Assert.AreEqual(registration.FirstName, withoutOptionalFields.FirstName);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -133,6 +136,7 @@ public sealed class UserProfileServiceTests
         Assert.AreEqual("bob.new@example.com", info.Email);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -159,6 +163,7 @@ public sealed class UserProfileServiceTests
         Assert.AreNotEqual(Guid.Empty, token2);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -183,6 +188,7 @@ public sealed class UserProfileServiceTests
         var loginToken = await auth.LoginAsync(host.CreateValidLoginRequest("alice_duplicate_test"));
         Assert.AreNotEqual(Guid.Empty, loginToken);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -219,6 +225,7 @@ public sealed class UserProfileServiceTests
             await profile.GetUserProfileInfoAsync(token);
         });
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

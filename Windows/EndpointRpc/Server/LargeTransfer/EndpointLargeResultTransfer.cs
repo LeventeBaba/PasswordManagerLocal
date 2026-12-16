@@ -65,6 +65,7 @@ internal sealed class EndpointLargeResultTransfer : IDisposable
             ExpiresAtUtc = ExpiresAtUtc
         };
 
+
     public GetEndpointLargeResultChunkResponse ReadChunk(int chunkIndex)
     {
         var payload = _payload
@@ -93,7 +94,9 @@ internal sealed class EndpointLargeResultTransfer : IDisposable
         };
     }
 
+
     public bool IsExpired(DateTimeOffset utcNow) => utcNow >= ExpiresAtUtc;
+
 
     public void Dispose()
     {

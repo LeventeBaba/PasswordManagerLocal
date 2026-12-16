@@ -25,6 +25,7 @@ public sealed class UserSessionServiceTests
         MSTestAssert.AreNotEqual(Guid.Empty, sessions.GetUidFromToken(token));
     }
 
+
     [TestMethod]
     public void GetUidFromToken_InvalidToken_Throws()
     {
@@ -33,6 +34,7 @@ public sealed class UserSessionServiceTests
 
         MSTestAssert.ThrowsExactly<InvalidTokenException>(() => sessions.GetUidFromToken(Guid.NewGuid()));
     }
+
 
     [TestMethod]
     public void GetEncryptionKeyFromToken_InvalidToken_Throws()

@@ -16,6 +16,7 @@ public sealed class FakeUserSnapshotMergeCoordinator : IUserSnapshotMergeCoordin
         return Handler?.Invoke(userId, key, ct) ?? Task.FromResult(Result);
     }
 
+
     public Task<bool> TryMergePendingUnderLifecycleAsync(Guid userId, EncryptionKey key, CancellationToken ct = default)
     {
         Calls++;

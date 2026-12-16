@@ -31,6 +31,7 @@ public sealed class UserDataBlobCodecTests
         Assert.AreEqual("Ada", child.FirstName);
     }
 
+
     [TestMethod]
     public async Task DecryptAndVerifyChildAsync_ClearsRejectedDataAndPropagatesVerificationFailure()
     {

@@ -126,8 +126,10 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
         }
     }
 
+
     public void ConnectEnrollmentTransportTo(ProductionEnrollmentTestHost remote) =>
         Transport.ConnectTo(remote.ProtocolHandler, remote.Identity);
+
 
     public RegistrationRequest CreateRegistrationRequest(string username) =>
         new()
@@ -140,6 +142,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             RememberMe = false
         };
 
+
     public LoginRequest CreateLoginRequest(string username) =>
         new()
         {
@@ -147,6 +150,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             Password = CreatePassword(),
             RememberMe = false
         };
+
 
     public async ValueTask DisposeAsync()
     {
@@ -190,6 +194,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             }
         }
     }
+
 
     private async Task<bool> TryRunCleanupAsync(
         string step,
@@ -260,6 +265,7 @@ public sealed class ProductionEnrollmentTestHost : IAsyncDisposable
             return false;
         }
     }
+
 
     private static byte[] CreatePassword() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

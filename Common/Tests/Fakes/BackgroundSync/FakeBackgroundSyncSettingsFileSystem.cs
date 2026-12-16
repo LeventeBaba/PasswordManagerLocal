@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes.BackgroundSync;
 
@@ -14,17 +15,21 @@ internal sealed class FakeBackgroundSyncSettingsFileSystem : IBackgroundSyncSett
 
     public bool FileExists(string path) => _files.ContainsKey(Normalize(path));
 
+
     public string ReadAllText(string path) => _files[Normalize(path)];
+
 
     public void CreateDirectory(string path)
     {
     }
+
 
     public void WriteAllText(string path, string contents)
     {
         WrittenTemporaryPaths.Add(Normalize(path));
         SetFile(path, contents);
     }
+
 
     public void ReplaceFile(string sourcePath, string destinationPath)
     {
@@ -36,6 +41,7 @@ internal sealed class FakeBackgroundSyncSettingsFileSystem : IBackgroundSyncSett
         _files.Remove(source);
     }
 
+
     public void DeleteFile(string path)
     {
         if (DeleteFailure is not null)
@@ -43,9 +49,11 @@ internal sealed class FakeBackgroundSyncSettingsFileSystem : IBackgroundSyncSett
         _files.Remove(Normalize(path));
     }
 
+
     public IEnumerable<string> EnumerateFiles(string directory, string searchPattern) =>
         _files.Keys.Where(path => Path.GetDirectoryName(path) == Path.GetFullPath(directory) &&
             System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(searchPattern, Path.GetFileName(path))).ToArray();
+
 
     public Task<IAsyncDisposable> AcquireExclusiveLockAsync(string path, CancellationToken cancellationToken)
     {
@@ -55,15 +63,11 @@ internal sealed class FakeBackgroundSyncSettingsFileSystem : IBackgroundSyncSett
             : Task.FromException<IAsyncDisposable>(LockFailure);
     }
 
+
     public void SetFile(string path, string contents) =>
         _files[Normalize(path)] = contents;
 
     public int TemporaryFileCount => _files.Keys.Count(path => path.EndsWith(".tmp", StringComparison.Ordinal));
 
     private static string Normalize(string path) => Path.GetFullPath(path);
-
-    private sealed class NoopAsyncDisposable : IAsyncDisposable
-    {
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-    }
 }

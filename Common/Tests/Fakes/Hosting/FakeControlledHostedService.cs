@@ -28,6 +28,7 @@ public sealed class FakeControlledHostedService : ISyncControlledHostedService
         return Task.CompletedTask;
     }
 
+
     public Task StopAsync(CancellationToken cancellationToken)
     {
         _calls.Add($"stop:{_name}");

@@ -48,6 +48,7 @@ public sealed class V1_0SignedControlHistoryTests
         CollectionAssert.AreEqual(envelope.OriginSignature, relayed.OriginSignature);
     }
 
+
     [TestMethod]
     public void LegacySignature_CannotBeRelabeledAsCurrent()
     {
@@ -56,6 +57,7 @@ public sealed class V1_0SignedControlHistoryTests
         Assert.ThrowsExactly<InvalidDataException>(() =>
             UserControlOperationEnvelopeUtil.VerifyWithSigningKey(envelope, envelope.OriginSignPublicKey));
     }
+
 
     [TestMethod]
     public void LegacySignature_CannotAuthorizeAnUnsignedRecipientDeclaration()
@@ -68,6 +70,7 @@ public sealed class V1_0SignedControlHistoryTests
         Assert.ThrowsExactly<InvalidDataException>(() =>
             UserControlOperationEnvelopeUtil.VerifyWithSigningKey(envelope, envelope.OriginSignPublicKey));
     }
+
 
     private static UserControlOperationEnvelope ReadLegacyDeletion() =>
         UserControlOperationEnvelopeUtil.Deserialize(Encoding.UTF8.GetBytes(LegacyDeletion));

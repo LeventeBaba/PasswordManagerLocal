@@ -52,6 +52,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(0, scheduler.Calls.Count);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -106,6 +107,7 @@ public sealed class UserSnapshotInboxServiceTests
             "Staging a pending encrypted snapshot without changing canonical data or effective login identity is not a frontend data change.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -150,6 +152,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(0L, knowledge.HighestMergedRevision);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -188,6 +191,7 @@ public sealed class UserSnapshotInboxServiceTests
         CollectionAssert.AreEqual(original.SnapshotHash, row.SnapshotHash);
         CollectionAssert.AreEqual(fork.SnapshotHash, row.ConflictingSnapshotHash);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -229,6 +233,7 @@ public sealed class UserSnapshotInboxServiceTests
         CollectionAssert.AreEqual(merged.SnapshotHash, quarantine.ConflictingSnapshotHash);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -269,6 +274,7 @@ public sealed class UserSnapshotInboxServiceTests
         CollectionAssert.AreEqual(envelope.SnapshotHash, knowledge.HighestStoredSnapshotHash);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -300,6 +306,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(UserSyncSnapshotStatus.MergedReceipt, row.Status);
         MSTestAssert.IsEmpty(await database.UserSyncSnapshots.ListPendingForKeyEpochAsync(user.UId, user.KeyEpoch));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -341,6 +348,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(8L, knowledge.HighestMergedRevision);
         CollectionAssert.AreEqual(newerKnownHash, knowledge.HighestStoredSnapshotHash);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -386,6 +394,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.HasCount(1, await database.UserSyncSnapshots.ListForUserAsync(user.UId));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -423,6 +432,7 @@ public sealed class UserSnapshotInboxServiceTests
         CollectionAssert.AreEqual(original.SnapshotHash, row.SnapshotHash);
         CollectionAssert.AreEqual(fork.SnapshotHash, row.ConflictingSnapshotHash);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -487,6 +497,7 @@ public sealed class UserSnapshotInboxServiceTests
         CollectionAssert.AreEqual(retained.SnapshotHash, row.SnapshotHash);
         CollectionAssert.AreEqual(nonDominating.SnapshotHash, row.ConflictingSnapshotHash);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -557,6 +568,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(20L, row.OriginRevision);
         CollectionAssert.AreEqual(dominating.SnapshotHash, row.SnapshotHash);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -724,6 +736,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, after.Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -758,6 +771,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(relayC, row.LastReceivedFromDeviceId);
         MSTestAssert.HasCount(1, await database.UserSyncSnapshots.ListForUserAsync(user.UId));
     }
+
 
     [TestMethod]
     [DataRow(false, UserSyncSnapshotStatus.LocalPublished)]
@@ -849,6 +863,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(0, (await database.UserSyncFaults.ListActiveForUserAsync(user.UId)).Count);
     }
 
+
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
@@ -898,6 +913,7 @@ public sealed class UserSnapshotInboxServiceTests
             "A later harmless replay must not clear the proven terminal conflict.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -923,6 +939,7 @@ public sealed class UserSnapshotInboxServiceTests
         await MSTestAssert.ThrowsAsync<SyncStateUnavailableException>(() => inbox.StoreAsync(echoed, Guid.NewGuid()));
         MSTestAssert.AreEqual(0, (await database.UserSyncFaults.ListActiveForUserAsync(user.UId)).Count);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -995,6 +1012,7 @@ public sealed class UserSnapshotInboxServiceTests
         CollectionAssert.AreEqual(revisionSix.SnapshotHash, healedCandidate.SnapshotHash);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("EnrollmentSecurity")]
@@ -1043,6 +1061,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.AreEqual(localOrigin, local.OriginInstanceId);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("Security")]
@@ -1087,6 +1106,7 @@ public sealed class UserSnapshotInboxServiceTests
             (await database.UserSyncSnapshots.ListForUserAsync(user.UId)).Single().Status);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("EnrollmentSecurity")]
@@ -1110,6 +1130,7 @@ public sealed class UserSnapshotInboxServiceTests
         MSTestAssert.HasCount(0, scheduler.Calls);
     }
 
+
     private static UserSnapshotInboxService CreateInboxWithMembershipTestDouble(
         SqliteRepositoryTestDatabase database,
         FakeDeviceIdentityService? localIdentity = null,
@@ -1118,6 +1139,7 @@ public sealed class UserSnapshotInboxServiceTests
             localIdentity ?? CreateUnsignedIdentity(Guid.NewGuid(), Guid.NewGuid()),
             database.UnitOfWork, new UserLifecycleCoordinatorService(), new FakeUserMembershipAuthorizationService(),
             recoveryScheduler: recoveryScheduler);
+
 
     private static async Task<User> AddCanonicalUserAsync(SqliteRepositoryTestDatabase database)
     {
@@ -1149,6 +1171,7 @@ public sealed class UserSnapshotInboxServiceTests
         await database.UnitOfWork.FlushWritesAsync();
         return user;
     }
+
 
     private static UserSnapshotEnvelope CreateSignedEnvelope(
         User user,
@@ -1208,6 +1231,7 @@ public sealed class UserSnapshotInboxServiceTests
         return envelope;
     }
 
+
     private static UserMembershipAuthorization Authorization(
         User user,
         Guid deviceId,
@@ -1222,6 +1246,7 @@ public sealed class UserSnapshotInboxServiceTests
             MinimumKeyEpoch = 1,
             IsActive = true
         };
+
 
     private static UserSnapshotInventoryExchangeRequest Inventory(
         User user,
@@ -1238,6 +1263,7 @@ public sealed class UserSnapshotInboxServiceTests
         result.Users.Add(item);
         return result;
     }
+
 
     private static UserSnapshotRevisionInventory Revision(
         Guid originDeviceId,
@@ -1260,6 +1286,7 @@ public sealed class UserSnapshotInboxServiceTests
             RetainedMembershipEpoch = stored > 0 ? 1 : 0
         };
 
+
     private static FakeDeviceIdentityService CreateSigningIdentity(Guid deviceId, Guid instanceId, Key key) =>
         new()
         {
@@ -1268,6 +1295,7 @@ public sealed class UserSnapshotInboxServiceTests
             SignPublicKey = key.PublicKey.Export(KeyBlobFormat.RawPublicKey),
             SignHandler = data => SignatureAlgorithm.Ed25519.Sign(key, data)
         };
+
 
     private static FakeDeviceIdentityService CreateUnsignedIdentity(Guid deviceId, Guid instanceId) =>
         new()

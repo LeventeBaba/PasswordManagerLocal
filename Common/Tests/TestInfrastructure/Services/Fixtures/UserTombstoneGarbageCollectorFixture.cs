@@ -63,6 +63,7 @@ internal sealed class UserTombstoneGarbageCollectorFixture
     public static UserTombstoneGarbageCollectorFixture Create(bool includeOrigin = true, bool includePeer = true) =>
         new(includeOrigin, includePeer);
 
+
     public TombstoneStabilityEvaluation Evaluate(
         IReadOnlyList<UserMembershipAuthorization>? authorizations = null,
         IReadOnlyDictionary<(Guid DeviceId, Guid OriginInstanceId), List<UserSnapshotEnvelope>>? receipts = null) =>
@@ -74,8 +75,10 @@ internal sealed class UserTombstoneGarbageCollectorFixture
             Knowledge,
             receipts ?? new Dictionary<(Guid, Guid), List<UserSnapshotEnvelope>>());
 
+
     public Dictionary<(Guid DeviceId, Guid OriginInstanceId), List<UserSnapshotEnvelope>> ReceiptsFor(params UserTombstoneGarbageCollectorMember[] members) =>
         ReceiptsForKeyEpoch(1, members);
+
 
     public Dictionary<(Guid DeviceId, Guid OriginInstanceId), List<UserSnapshotEnvelope>> ReceiptsForKeyEpoch(
         long keyEpoch,
@@ -83,6 +86,7 @@ internal sealed class UserTombstoneGarbageCollectorFixture
         members.ToDictionary(
             member => (member.DeviceId, member.InstanceId),
             member => new List<UserSnapshotEnvelope> { UserTombstoneGarbageCollectorTests.Receipt(member, keyEpoch, Reference) });
+
 
     public void AddRemovalEvidence(UserMembershipAuthorization authorization, long acceptedRevision, long? mergedRevision)
     {
@@ -120,12 +124,14 @@ internal sealed class UserTombstoneGarbageCollectorFixture
         }
     }
 
+
     private UserMembershipAuthorization CreateAuthorization(UserTombstoneGarbageCollectorMember member)
     {
         var authorization = UserTombstoneGarbageCollectorTests.Authorization(member.DeviceId, member.InstanceId, 1, null, true);
         authorization.UserId = UserId;
         return authorization;
     }
+
 
     private UserRevisionKnowledge CreateKnowledge(TombstoneCausalReference reference, long stored, long merged)
     {

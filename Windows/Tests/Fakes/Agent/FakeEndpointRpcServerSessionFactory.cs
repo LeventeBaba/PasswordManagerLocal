@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
 using PasswordManagerLocal.Windows.IPC.Server;
 
 namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;

@@ -40,6 +40,7 @@ public sealed class UserDataPersistenceValidatorTests
         validator.EnsureUserDataBundleCanBePersisted(bundle, user);
     }
 
+
     [TestMethod]
     public async Task EnsureUserDataBundleCanBePersisted_ConcurrentDuplicateTagAndColorFields_AreAllowed()
     {

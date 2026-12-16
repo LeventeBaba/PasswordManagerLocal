@@ -20,6 +20,7 @@ public sealed class WindowsFirewallSourceArchitectureTests
         StringAssert.Contains(source, "Environment.ExitCode");
     }
 
+
     [TestMethod]
     public void OldSavedStatusCannotBypassLiveFirewallChecks()
     {
@@ -27,6 +28,7 @@ public sealed class WindowsFirewallSourceArchitectureTests
         Assert.IsFalse(source.Contains("WindowsFirewallConfigurationStore.IsConfigured()", StringComparison.Ordinal));
         StringAssert.Contains(source, "await CheckFirewallAsync(ct)");
     }
+
 
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(
         new[] { TestRepository.Root }.Concat(parts).ToArray()));

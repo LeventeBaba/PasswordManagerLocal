@@ -13,6 +13,13 @@ using PasswordManagerLocal.Windows.IPC.Coordination;
 using PasswordManagerLocal.Windows.IPC.Lifecycle;
 using PasswordManagerLocal.Windows.IPC.Server;
 using System.Runtime.ExceptionServices;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Preferences;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Tray;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Ui;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 

@@ -30,6 +30,7 @@ public sealed class SignedProductReportRefresherTests
         finally { Directory.Delete(root, recursive: true); }
     }
 
+
     [TestMethod]
     public void SigningCannotSilentlyAddOrLoseProductFiles()
     {
@@ -45,6 +46,7 @@ public sealed class SignedProductReportRefresherTests
         finally { Directory.Delete(root, recursive: true); }
     }
 
+
     [TestMethod]
     public void RefreshingReportsPreservesTheSeparateSignatureVerificationReport()
     {
@@ -59,6 +61,7 @@ public sealed class SignedProductReportRefresherTests
         }
         finally { Directory.Delete(root, recursive: true); }
     }
+
 
     private static PackageReport CreateReport() => new(
         "1.0", "win-x64", "net10.0-windows",

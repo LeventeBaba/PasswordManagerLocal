@@ -4,6 +4,7 @@ using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Windows.IPC.Lifecycle;
 using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 

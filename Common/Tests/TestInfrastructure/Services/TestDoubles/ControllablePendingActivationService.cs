@@ -28,6 +28,7 @@ internal sealed class ControllablePendingActivationService : IPendingSyncActivat
 
     public void ActivateDevices(IReadOnlyList<Device> devices) => _inner.ActivateDevices(devices);
 
+
     public Task ActivatePendingAsync(CancellationToken ct = default)
     {
         if (FailNextActivation)

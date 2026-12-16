@@ -27,6 +27,7 @@ public sealed class FakeUserDataBundleSyncService : IUserDataBundleSyncService
                 snapshot.OriginRevision,
                 Verified: true)).ToArray()));
 
+
     public async Task<PreparedCanonicalRecovery> PrepareCanonicalRecoveryAsync(
         User source, UserCanonicalCheckpoint? checkpoint, IReadOnlyList<UserSnapshotEnvelope> snapshots,
         EncryptionKey key, UserSyncKeyConfidence keyConfidence, long expectedKeyEpoch, long expectedMembershipEpoch,

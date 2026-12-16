@@ -35,6 +35,7 @@ public sealed class InformationViewModelTests
             viewModel.OnlinePrivacyPolicyUri.AbsoluteUri);
     }
 
+
     [TestMethod]
     public async Task AboutReleaseNotesFollowSelectionAndLanguage()
     {
@@ -65,6 +66,7 @@ public sealed class InformationViewModelTests
         Assert.IsEmpty(viewModel.ReleaseNoteSections);
     }
 
+
     [TestMethod]
     public async Task LicenseListFiltersPackageNamesWithoutNetworkOrUserData()
     {
@@ -86,6 +88,7 @@ public sealed class InformationViewModelTests
         Assert.IsTrue(viewModel.HasNoResults);
     }
 
+
     [TestMethod]
     public async Task LicenseDetailExposesCompleteOfflineNotice()
     {
@@ -106,6 +109,7 @@ public sealed class InformationViewModelTests
             viewModel.PackageLinks[0].PackagePageUri.AbsoluteUri);
         Assert.IsTrue(viewModel.PackageLinks.All(item => item.SourceUri.Scheme == Uri.UriSchemeHttps));
     }
+
 
     private static Task<PasswordManagerLocal.Common.Frontend.Services.Preferences.UiPreferencesService>
         CreateLocalizedPreferencesAsync() =>

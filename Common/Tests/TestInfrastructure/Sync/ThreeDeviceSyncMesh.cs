@@ -52,6 +52,7 @@ internal sealed class ThreeDeviceSyncMesh : IAsyncDisposable
         throw new ArgumentException("The host does not belong to this three-device setup.", nameof(host));
     }
 
+
     public async ValueTask DisposeAsync()
     {
         Original.Transport.Disconnect();

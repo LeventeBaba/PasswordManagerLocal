@@ -21,6 +21,9 @@ public sealed class FakeBackendHostedService : IBackendHostedService
         _throwOnStop = throwOnStop;
     }
 
+
+
+
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
         _calls.Add($"start:{_name}");
@@ -30,6 +33,7 @@ public sealed class FakeBackendHostedService : IBackendHostedService
 
         return Task.CompletedTask;
     }
+
 
     public Task StopAsync(CancellationToken cancellationToken = default)
     {

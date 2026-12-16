@@ -45,6 +45,7 @@ public sealed class UserDataWriterServiceTests
         MSTestAssert.IsFalse(originalPasswords.AsSpan().SequenceEqual(persisted.EncryptedUserPasswordsDataPayload));
     }
 
+
     [TestMethod]
     public async Task UpdateUserDataBundle_ChangedPasswordWithoutUpdatedChildHash_Throws()
     {

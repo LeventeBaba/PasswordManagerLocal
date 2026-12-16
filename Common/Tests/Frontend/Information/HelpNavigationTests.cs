@@ -57,6 +57,7 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
+
     [TestMethod]
     public async Task ReturnToAppSkipsDeepHelpHistoryAndPreservesTheOriginalForm()
     {
@@ -81,6 +82,7 @@ public sealed class HelpNavigationTests
         Assert.AreSame(caller, shell.CurrentPageViewModel, "A new visit must not inherit the previous Back stack.");
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
+
 
     [TestMethod]
     public async Task SearchResultsAndReadingPositionSurviveOpeningATopicAndGoingBack()
@@ -118,6 +120,7 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
+
     [TestMethod]
     public async Task CategoryShortcutAndQuickReturnRemainValidAfterLogout()
     {
@@ -140,6 +143,7 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
+
     [TestMethod]
     public async Task ChangingLanguageRecomputesSearchWithoutLosingTheQuery()
     {
@@ -160,6 +164,7 @@ public sealed class HelpNavigationTests
         CollectionAssert.AreEqual(expected.Select(result => result.Topic.Id).ToArray(),
             hub.Cards.Select(card => card.Id).ToArray());
     }
+
 
     [TestMethod]
     public async Task SearchResultStatusExplainsEmptyResultsAndRefreshesWithLanguage()
@@ -182,6 +187,7 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(4, page.Cards.Count);
         Assert.AreEqual(page.CardsLabel, page.SearchResultsStatusText);
     }
+
 
     [TestMethod]
     public async Task SettingsHelpRelatedTopicsAndAboutKeepTheirBackPaths()
@@ -227,6 +233,7 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
+
     [TestMethod]
     public async Task LogoutCleanupKeepsPublicDocumentationOpen()
     {
@@ -243,6 +250,7 @@ public sealed class HelpNavigationTests
         Assert.AreSame(shell.LoginViewModel, shell.CurrentPageViewModel);
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
+
 
     [TestMethod]
     public async Task LanguageChangeKeepsTheTopicAndReadingState()
@@ -268,6 +276,7 @@ public sealed class HelpNavigationTests
         Assert.IsTrue(page.Sections.Any(section => section.Label == "Windows"));
         Assert.IsFalse(page.Sections.Any(section => section.Label == "Android"));
     }
+
 
     [TestMethod]
     public async Task SecurityAndTroubleshootingAreReadableWithoutBackendAndReturnToUnfinishedLogin()
@@ -300,6 +309,7 @@ public sealed class HelpNavigationTests
 
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
+
 
     [TestMethod]
     public async Task RememberMeWarningsRefreshInAllThreeViewModelsWithoutChangingTheChoice()
@@ -334,6 +344,7 @@ public sealed class HelpNavigationTests
                 Assert.IsTrue(notifications.Contains((viewModel, property)), property);
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
+
 
     [TestMethod]
     public async Task RegistrationPrivacyWorksWithoutBackendAndPreservesAllFormValues()
@@ -374,6 +385,7 @@ public sealed class HelpNavigationTests
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
 
+
     [TestMethod]
     public async Task SettingsPrivacyBackAndQuickReturnKeepTheOriginalCaller()
     {
@@ -397,6 +409,7 @@ public sealed class HelpNavigationTests
         Assert.AreSame(caller, shell.CurrentPageViewModel, "A fresh visit must not inherit Settings history.");
         Assert.AreEqual(0, fixture.EndpointCalls);
     }
+
 
     [TestMethod]
     public async Task PrivacyLanguageChangeRefreshesTheDocumentAndKeepsReadingPosition()
@@ -430,6 +443,7 @@ public sealed class HelpNavigationTests
         Assert.IsTrue(changedProperties.Contains(nameof(page.OnlinePrivacyPolicyUri)));
         Assert.IsTrue(changedProperties.Contains(nameof(page.OnlinePrivacyPolicyLabel)));
     }
+
 
     private static void ExecuteCommand(ICommand command) => command.Execute(null);
 }

@@ -42,6 +42,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
         return Task.CompletedTask;
     }
 
+
     public Task DeactivateAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -49,6 +50,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
         IsActive = false;
         return Task.CompletedTask;
     }
+
 
     public IDisposable EnterOperation()
     {
@@ -61,6 +63,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
         return new CancellationTokenSource();
     }
 
+
     public T ExecuteRequired<T>(Func<T> operation)
     {
         ArgumentNullException.ThrowIfNull(operation);
@@ -72,6 +75,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
 
         return operation();
     }
+
 
     public bool TryGetUserEncryptionKey(Guid userId, out EncryptionKey? key)
     {
@@ -91,6 +95,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
         }
     }
 
+
     public Task LogoutUserAsync(
         Guid userId,
         AuthSessionInvalidationReason reason,
@@ -104,6 +109,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
         return Task.CompletedTask;
     }
 
+
     public Task RefreshSyncedUserSessionsAsync(
         User user,
         CancellationToken cancellationToken = default)
@@ -114,6 +120,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
             : Task.CompletedTask;
     }
 
+
     public Task RefreshOrInvalidateUserSessionsAsync(
         User user,
         CancellationToken cancellationToken = default)
@@ -123,6 +130,7 @@ public sealed class FakeInteractiveSessionStateService : IInteractiveSessionStat
             ? _recoverySessions.RefreshOrInvalidateAsync(user, cancellationToken)
             : Task.CompletedTask;
     }
+
 
     public Task InvalidateUserCacheAsync(
         Guid userId,

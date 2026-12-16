@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Windows.Agent.Background;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
 
 namespace PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 

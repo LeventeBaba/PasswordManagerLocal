@@ -32,6 +32,7 @@ public sealed class TestAppThemeResourceSet : IAppThemeResourceSet
     public bool TryGetResource(string name, out object? value) =>
         _resources.TryGetValue(name, out value);
 
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)

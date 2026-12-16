@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Windows.IPC.Coordination;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Ui;
 
 namespace PasswordManagerLocal.Windows.Agent.Ui;
 

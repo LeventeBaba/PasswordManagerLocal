@@ -32,6 +32,7 @@ public sealed class BoundedDebugLogWriterTests
         });
     }
 
+
     [TestMethod]
     public void OversizedUnicodeEntry_IsTruncatedAtAValidUtf8Boundary()
     {
@@ -44,6 +45,7 @@ public sealed class BoundedDebugLogWriterTests
             StringAssert.EndsWith(text, "[Log entry truncated]\n");
         });
     }
+
 
     [TestMethod]
     public void Retention_RecognizesOldLogNamesAndLeavesUnrelatedFilesUntouched()
@@ -70,6 +72,7 @@ public sealed class BoundedDebugLogWriterTests
         });
     }
 
+
     [TestMethod]
     public void LockContention_DropsDiagnosticsWithoutAllocatingAnotherFile()
     {
@@ -87,6 +90,7 @@ public sealed class BoundedDebugLogWriterTests
             Assert.AreEqual("after release", File.ReadAllText(Directory.GetFiles(directory, "*.log").Single()));
         });
     }
+
 
     [TestMethod]
     public async Task CompetingWriters_ShareTheSameRetentionAllowance()
@@ -112,7 +116,9 @@ public sealed class BoundedDebugLogWriterTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
+
     private static BoundedDebugLogWriter CreateWriter(string directory) => new(directory, 4, 1024, 256);
+
 
     private static void WithDirectory(Action<string> action)
     {

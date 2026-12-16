@@ -28,6 +28,7 @@ public sealed class ExceptionRestartRequirementClassifierTests
             new KeyProtectorUnavailableException(KeyProtectorUnavailableReason.DeviceLocked)));
     }
 
+
     [TestMethod]
     public void NestedAndAggregateRestartFailuresAreDetected()
     {
@@ -44,6 +45,7 @@ public sealed class ExceptionRestartRequirementClassifierTests
         Assert.IsTrue(ExceptionRestartRequirementClassifier.RequiresProcessRestart(aggregate));
     }
 
+
     [TestMethod]
     public void OrdinaryExceptionChainsDoNotRequireRestart()
     {
@@ -58,6 +60,7 @@ public sealed class ExceptionRestartRequirementClassifierTests
         Assert.IsFalse(ExceptionRestartRequirementClassifier.RequiresProcessRestart(nested));
         Assert.IsFalse(ExceptionRestartRequirementClassifier.RequiresProcessRestart(aggregate));
     }
+
 
     [TestMethod]
     public void PartialCommitConstructorCombinesExplicitAndNestedRestartRequirements()
@@ -94,6 +97,7 @@ public sealed class ExceptionRestartRequirementClassifierTests
         Assert.IsFalse(ordinary.RequiresProcessRestart);
         Assert.IsTrue(enrollmentNestedRestart.RequiresProcessRestart);
     }
+
 
     [TestMethod]
     public void EnrollmentUnsupportedDatabaseWrapperRequiresRestart()

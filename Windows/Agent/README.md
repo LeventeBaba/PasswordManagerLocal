@@ -6,6 +6,7 @@ Windows.Agent owns the shared backend runtime on Windows, including the vault, p
 
 | Location | Responsibility |
 | --- | --- |
+| [Abstractions](Abstractions/) | Agent interfaces grouped by feature, with individual contracts kept at the Abstractions root. |
 | [Backend](Backend/) | Windows runtime composition, DPAPI key protection, local discovery integration, and interactive and background backend ownership. |
 | [Background](Background/) | Background synchronization settings, leases, and Windows sign-in registration for desktop and Store builds. |
 | [DatabaseReset](DatabaseReset/) | Coordinates database reset, stops the runtime, and returns the outcome through IPC. |
@@ -22,7 +23,7 @@ Windows.Agent owns the shared backend runtime on Windows, including the vault, p
 ## Adding code
 
 - Put shared vault and sync behavior in [Common.Backend](../../Common/Backend/README.md). Keep Windows runtime wiring, process ownership, and OS adapters in the Agent.
-- Give each C# type, including native structs and delegates, a file with the same name. Keep at least two direct project entries in each folder, counting both files and subfolders.
+- Put interfaces under Abstractions and match their namespaces to their folders. Give each C# type, including native structs and delegates, a file with the same name. Keep at least two direct project entries in each folder, counting both files and subfolders.
 - Use two empty lines between adjacent methods and four between an adjacent constructor and method. The [source architecture tests](../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout, filenames, and spacing.
 - Keep localization resources in `Localization` and their embedded names aligned with [EmbeddedAgentLocalizationResourceLoader.cs](Localization/EmbeddedAgentLocalizationResourceLoader.cs).
 

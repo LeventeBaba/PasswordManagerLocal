@@ -116,6 +116,7 @@ public sealed class LockedRelaySyncTests
         }
     }
 
+
     private static async Task AssertLockedKnowledgeAsync(ProductionSyncTestHost host, UserSnapshotEnvelope original)
     {
         using var scope = host.Services.CreateScope();

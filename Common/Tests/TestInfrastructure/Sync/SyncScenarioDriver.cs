@@ -32,6 +32,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
             host.EndpointsCache.Clear();
     }
 
+
     internal async Task<ThreeDeviceSyncMesh> CreateThreeDeviceSetupAsync(bool automaticDiscovery = false)
     {
         ProductionSyncTestHost? original = null;
@@ -125,6 +126,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
         }
     }
 
+
     internal async Task<EnrolledSyncPair> CreateEnrolledPairAsync()
     {
         ProductionSyncTestHost? source = null;
@@ -191,6 +193,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
         }
     }
 
+
     internal async Task StartSyncAsync(
         ProductionSyncTestHost source,
         ProductionSyncTestHost target,
@@ -207,6 +210,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
         await source.WaitForSyncIdleAsync(target.Identity.LocalDeviceId, ct);
         testContext.WriteLine($"[{DateTimeOffset.UtcNow:O}] COMPLETE: {step}");
     }
+
 
     internal Task DrainMeshQueuesAsync(ThreeDeviceSyncMesh setup) =>
         RunStepAsync("drain the three-device synchronization queues", async ct =>
@@ -243,6 +247,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
                 }
             }
         });
+
 
     internal async Task SynchronizeOneWayUntilAsync(
         ProductionSyncTestHost source,
@@ -290,6 +295,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
         testContext.WriteLine(
             $"[{DateTimeOffset.UtcNow:O}] COMPLETE: {description}; completedSessionCount={sessionCount}");
     }
+
 
     internal async Task SynchronizeUntilAsync(
         EnrolledSyncPair pair,
@@ -350,6 +356,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
             $"completedBidirectionalSessionCount={bidirectionalSessionCount}");
     }
 
+
     internal async Task<T> RunStepAsync<T>(
         string step,
         Func<CancellationToken, Task<T>> operation)
@@ -398,6 +405,7 @@ internal sealed class SyncScenarioDriver(TestContext testContext)
             $"Regular synchronization end-to-end step '{step}' did not complete within " +
             $"{StepTimeout.TotalSeconds:0} seconds.");
     }
+
 
     internal async Task RunStepAsync(
         string step,

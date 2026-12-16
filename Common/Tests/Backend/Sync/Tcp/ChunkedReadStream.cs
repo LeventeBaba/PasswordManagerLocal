@@ -31,18 +31,27 @@ internal sealed class ChunkedReadStream : Stream
 
     public override void Flush() => _inner.Flush();
 
+
     public override int Read(byte[] buffer, int offset, int count) =>
         _inner.Read(buffer, offset, Math.Min(count, _maxReadSize));
+
 
     public override int Read(Span<byte> buffer) =>
         _inner.Read(buffer[..Math.Min(buffer.Length, _maxReadSize)]);
 
+
     public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
         _inner.ReadAsync(buffer[..Math.Min(buffer.Length, _maxReadSize)], cancellationToken);
 
+
     public override long Seek(long offset, SeekOrigin origin) => _inner.Seek(offset, origin);
+
+
     public override void SetLength(long value) => throw new NotSupportedException();
+
+
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
 
     protected override void Dispose(bool disposing)
     {
@@ -50,6 +59,7 @@ internal sealed class ChunkedReadStream : Stream
             _inner.Dispose();
         base.Dispose(disposing);
     }
+
 
     public override async ValueTask DisposeAsync()
     {

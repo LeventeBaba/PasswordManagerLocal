@@ -19,6 +19,7 @@ public sealed class KeyVaultServiceTests
         return tokens.Issue(Guid.NewGuid());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -41,6 +42,7 @@ public sealed class KeyVaultServiceTests
         MSTestAssert.IsFalse(vault.HasUserKey(token));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -57,6 +59,7 @@ public sealed class KeyVaultServiceTests
         MSTestAssert.IsFalse(vault.HasUserKey(token));
         MSTestAssert.IsFalse(vault.TryGetEncryptionKey(token, out _));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -78,6 +81,7 @@ public sealed class KeyVaultServiceTests
             CollectionAssert.AreEqual(secondRaw, loaded.AsSpan().ToArray());
         }
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

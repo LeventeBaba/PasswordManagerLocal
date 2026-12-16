@@ -2,6 +2,7 @@ using PasswordManagerLocal.Windows.Agent.Native;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Tray;
 
 namespace PasswordManagerLocal.Windows.Agent.Tray;
 

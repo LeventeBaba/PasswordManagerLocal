@@ -34,11 +34,13 @@ internal sealed class RejectingCanonicalHealthService : IUserCanonicalHealthServ
         });
     }
 
+
     public Task UpdateCheckpointAsync(User user, CancellationToken ct = default)
     {
         UpdateCheckpointCalls++;
         return Task.CompletedTask;
     }
+
 
     public Task DeleteCheckpointAsync(Guid userId, CancellationToken ct = default) => Task.CompletedTask;
 }

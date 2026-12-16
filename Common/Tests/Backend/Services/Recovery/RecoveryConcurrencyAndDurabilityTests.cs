@@ -53,6 +53,7 @@ public sealed class RecoveryConcurrencyAndDurabilityTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -104,6 +105,7 @@ public sealed class RecoveryConcurrencyAndDurabilityTests
             harness.Key, UserSyncKeyConfidence.AuthenticatedSession, UserDataRecoveryTrigger.ManualRetry)).State);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("EnrollmentSecurity")]
@@ -130,6 +132,7 @@ public sealed class RecoveryConcurrencyAndDurabilityTests
         Assert.HasCount(0, await database.UserControlOperations.ListForUserAsync(harness.UserId));
         Assert.HasCount(1, await database.UserSyncSnapshots.ListForUserAsync(harness.UserId));
     }
+
 
     [TestMethod]
     [TestCategory("Recovery")]
@@ -164,6 +167,7 @@ public sealed class RecoveryConcurrencyAndDurabilityTests
         CollectionAssert.AreEqual(before, (await database.Users.GetByIdAsync(harness.UserId))!.EncryptedPayload);
         Assert.HasCount(0, harness.Queue.EnqueuedItems);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

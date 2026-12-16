@@ -3,6 +3,7 @@ using PasswordManagerLocal.Windows.IPC.Lifecycle;
 using PasswordManagerLocal.Windows.IPC.Protocol;
 using PasswordManagerLocal.Windows.IPC.Server;
 using PasswordManagerLocal.Windows.Agent.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 

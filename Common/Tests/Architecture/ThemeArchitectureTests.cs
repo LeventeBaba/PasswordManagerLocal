@@ -16,6 +16,7 @@ public sealed class ThemeArchitectureTests
             Enum.GetValues<AppThemeId>());
     }
 
+
     [TestMethod]
     public void ThemeResourcesAreLoadedOnDemand()
     {
@@ -37,6 +38,7 @@ public sealed class ThemeArchitectureTests
         StringAssert.Contains(loader, "[AppThemeId.Dark] = static () => new DarkThemeResources()");
         StringAssert.Contains(loader, "[AppThemeId.Light] = static () => new LightThemeResources()");
     }
+
 
     [TestMethod]
     public void ThemeChangesDoNotRecreateFrontendGraphOrBlockLifecycleCallbacks()
@@ -61,6 +63,7 @@ public sealed class ThemeArchitectureTests
         StringAssert.Contains(session, "_uiPreferences?.Deactivate()");
         StringAssert.Contains(session, "await _uiPreferences.DisposeAsync()");
     }
+
 
     [TestMethod]
     public void WindowsAgentHasNoFrontendOrThemeResourceDependency()

@@ -15,6 +15,7 @@ internal sealed class RecordingDeviceSecurityService(
         recorder.Record(device.Id, reason);
     }
 
+
     public Task ResetInvalidIncomingSyncAsync(Device device, CancellationToken ct = default) =>
         inner.ResetInvalidIncomingSyncAsync(device, ct);
 }

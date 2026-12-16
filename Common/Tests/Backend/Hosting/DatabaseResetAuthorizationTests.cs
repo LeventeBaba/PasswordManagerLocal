@@ -31,7 +31,7 @@ public sealed class DatabaseResetAuthorizationTests
     [TestCategory("EnrollmentSecurity")]
     public async Task ConfirmedResetRemovesAllLocalProfilesAndCreatesIdentityWithoutMembership()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DatabaseResetTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         ServiceProvider? activeServices = null;
         BackendRuntimeLifetimeCoordinator? coordinator = null;
@@ -92,22 +92,10 @@ public sealed class DatabaseResetAuthorizationTests
         Assert.IsFalse(File.Exists(paths.DatabaseResetPendingPath));
     }
 
+
     private static RegistrationRequest Registration(string username) => new()
     {
         Username = username, Password = Encoding.UTF8.GetBytes("P@ssw0rd12345678"),
         FirstName = "Recovery", LastName = "Test", Email = $"{username}@example.com", RememberMe = true
     };
-
-    private sealed class TemporaryDirectory : IDisposable
-    {
-        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(),
-            $"PasswordManagerLocal.ResetAuthorization.{Guid.NewGuid():N}");
-        public TemporaryDirectory() => Directory.CreateDirectory(Path);
-        public void Dispose()
-        {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-            if (Directory.Exists(Path)) Directory.Delete(Path, recursive: true);
-        }
-    }
-
 }

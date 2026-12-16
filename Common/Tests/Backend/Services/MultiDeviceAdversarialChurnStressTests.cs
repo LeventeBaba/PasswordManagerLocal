@@ -291,8 +291,9 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
             "two quiescence epochs, stale tombstone, wiped outgoing queues, multiple restarts");
     }
 
+
     private static async Task ExerciseAvailableEdgesAsync(
-        FiveDeviceSetup setup, (int A, int B)[] edges, Random random)
+        FiveDeviceSyncStressSetup setup, (int A, int B)[] edges, Random random)
     {
         var shuffled = Shuffle(edges, random);
         if (shuffled.Length == 0)
@@ -322,8 +323,9 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
         }
     }
 
+
     private static async Task<bool> SubsetHasNamesAsync(
-        FiveDeviceSetup setup, IEnumerable<int> indices, IReadOnlySet<string> expected)
+        FiveDeviceSyncStressSetup setup, IEnumerable<int> indices, IReadOnlySet<string> expected)
     {
         foreach (var index in indices)
         {
@@ -335,8 +337,9 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
         return true;
     }
 
+
     private static async Task<bool> SubsetLacksPasswordAsync(
-        FiveDeviceSetup setup, IEnumerable<int> indices, Guid passwordId)
+        FiveDeviceSyncStressSetup setup, IEnumerable<int> indices, Guid passwordId)
     {
         foreach (var index in indices)
         {
@@ -346,8 +349,9 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
         return true;
     }
 
+
     private static async Task<bool> EquivalentSubsetAsync(
-        FiveDeviceSetup setup, IReadOnlyList<int> indices)
+        FiveDeviceSyncStressSetup setup, IReadOnlyList<int> indices)
     {
         var baseline = (await CaptureLogicalStateAsync(setup.Devices[indices[0]])).Lines;
         foreach (var index in indices.Skip(1))
@@ -359,8 +363,9 @@ public sealed class MultiDeviceAdversarialChurnStressTests : MultiDeviceSyncStre
         return true;
     }
 
+
     private static async Task AssertIndependentSecretsAsync(
-        FiveDeviceSetup setup, int seed, IReadOnlyDictionary<string, string> expected)
+        FiveDeviceSyncStressSetup setup, int seed, IReadOnlyDictionary<string, string> expected)
     {
         for (var index = 0; index < setup.Devices.Count; index++)
         {

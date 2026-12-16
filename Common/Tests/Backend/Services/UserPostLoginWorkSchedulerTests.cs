@@ -24,6 +24,7 @@ public sealed class UserPostLoginWorkSchedulerTests
         await MSTestAssert.ThrowsAsync<OperationCanceledException>(() => canceled);
     }
 
+
     [TestMethod]
     public void InitialReadGate_CoalescesSyncAndRequiresTheIssuingToken()
     {
@@ -46,6 +47,7 @@ public sealed class UserPostLoginWorkSchedulerTests
         MSTestAssert.IsNull(scheduler.TryTakeReady());
     }
 
+
     [TestMethod]
     public void MissingInitialRead_HasABoundedFallbackWithoutBlockingOtherUsers()
     {
@@ -64,6 +66,7 @@ public sealed class UserPostLoginWorkSchedulerTests
         MSTestAssert.AreEqual(waiting, second.UserId);
         scheduler.Complete(second, retry: false);
     }
+
 
     [TestMethod]
     public void Logout_CancelsRunningWorkAndOldCompletionCannotRetireANewSession()
@@ -86,6 +89,7 @@ public sealed class UserPostLoginWorkSchedulerTests
         scheduler.Complete(current, retry: false);
     }
 
+
     [TestMethod]
     public void TriggersDuringWork_RequestOneFollowUpAndFailuresBackOff()
     {
@@ -104,12 +108,5 @@ public sealed class UserPostLoginWorkSchedulerTests
         var last = scheduler.TryTakeReady()!;
         scheduler.Complete(last, retry: false);
         MSTestAssert.IsNull(scheduler.TryTakeReady());
-    }
-
-    private sealed class ManualTime : TimeProvider
-    {
-        private DateTimeOffset _now = new(2026, 11, 3, 0, 0, 0, TimeSpan.Zero);
-        public override DateTimeOffset GetUtcNow() => _now;
-        public void Advance(TimeSpan duration) => _now += duration;
     }
 }

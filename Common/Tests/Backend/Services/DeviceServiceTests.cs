@@ -66,6 +66,7 @@ public sealed class DeviceServiceTests
         Assert.AreNotEqual(identity.LocalDeviceId, activeDevice.Id);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -113,6 +114,7 @@ public sealed class DeviceServiceTests
         Assert.IsFalse(bundle.UserDevicesData.Devices.Any(device => device.Id == remote.Id));
         CollectionAssert.AreEqual(generation!, bundle.CanonicalGeneration!);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -170,6 +172,7 @@ public sealed class DeviceServiceTests
         Assert.AreEqual(0, transport.ProbeCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -197,6 +200,7 @@ public sealed class DeviceServiceTests
         Assert.AreEqual("Main PC", result.Single(item => item.DeviceId == identity.LocalDeviceId).Name);
         Assert.AreEqual("Phone", result.Single(item => item.DeviceId == remote.Id).Name);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -237,6 +241,7 @@ public sealed class DeviceServiceTests
         Assert.AreEqual("Reusable device name", result.Single(item => item.IsCurrentDevice).Name);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -272,6 +277,7 @@ public sealed class DeviceServiceTests
         Assert.IsTrue(enabled.IsSyncOn);
         Assert.IsTrue(queue.UserCatchUpRequests.Contains((userId, remote.Id)));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -310,6 +316,7 @@ public sealed class DeviceServiceTests
             item.ChangeType == SyncChangeType.Updated));
         remote.VerifyIntegrity();
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -376,6 +383,7 @@ public sealed class DeviceServiceTests
         Assert.IsFalse(remaining.Any(item => item.DeviceId == remote.Id));
     }
 
+
     private static Device CreateRemoteDevice()
     {
         var device = new Device
@@ -392,6 +400,7 @@ public sealed class DeviceServiceTests
         device.GenerateIntegrityHash();
         return device;
     }
+
 
     private static UserDevice CreateLink(Guid userId, Device device, bool isSyncOn, bool isDeleted)
     {

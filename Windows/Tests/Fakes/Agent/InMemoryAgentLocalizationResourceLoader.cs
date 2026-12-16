@@ -2,6 +2,7 @@ using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
 using System.Text;
 using System.Text.Json;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 

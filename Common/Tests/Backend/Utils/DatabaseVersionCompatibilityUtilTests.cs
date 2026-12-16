@@ -18,6 +18,7 @@ public sealed class DatabaseVersionCompatibilityUtilTests
         MSTestAssert.IsTrue(DatabaseVersionCompatibilityUtil.IsIncomingDatabaseVersionSupported(DatabaseConstants.CurrentDbVersion));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]

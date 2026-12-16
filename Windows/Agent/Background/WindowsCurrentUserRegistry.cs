@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
 
 namespace PasswordManagerLocal.Windows.Agent.Background;
 

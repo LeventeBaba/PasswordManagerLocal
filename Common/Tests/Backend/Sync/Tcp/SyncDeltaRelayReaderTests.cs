@@ -26,6 +26,7 @@ public sealed class SyncDeltaRelayReaderTests
         CollectionAssert.AreEqual(payload, deltas.Single().Payload);
     }
 
+
     [TestMethod]
     public async Task ReadAsync_RejectsEndFrameForAnotherRelay()
     {
@@ -37,6 +38,7 @@ public sealed class SyncDeltaRelayReaderTests
         await Assert.ThrowsExactlyAsync<InvalidDataException>(() =>
             SyncDeltaRelayReader.ReadAsync(stream, SyncTcpMessageType.UserSnapshotRelayEnd, 1, "user snapshot", ct));
     }
+
 
     [TestMethod]
     public async Task ReadAsync_RejectsDeltasAboveTheCountLimit()

@@ -31,6 +31,7 @@ public sealed class FakeInteractiveBackendSession : IInteractiveBackendSession
         return new ValueTask(_disposeTask);
     }
 
+
     private async Task DisposeCoreAsync()
     {
         if (_endpoints is null)

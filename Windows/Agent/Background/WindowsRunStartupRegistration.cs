@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+
 namespace PasswordManagerLocal.Windows.Agent.Background;
 
 public sealed class WindowsRunStartupRegistration : IWindowsStartupRegistration

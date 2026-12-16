@@ -22,6 +22,9 @@ using PasswordManagerLocal.Windows.IPC.Serialization;
 using PasswordManagerLocal.Windows.IPC.Server;
 using PasswordManagerLocal.Windows.IPC.Transport;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Windows.Agent;
 

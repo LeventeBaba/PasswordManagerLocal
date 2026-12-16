@@ -41,6 +41,7 @@ public sealed class SyncAuthorizationServiceTests
         MSTestAssert.IsFalse(await setup.Service.CanSendAsync(item, remoteId));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -57,6 +58,7 @@ public sealed class SyncAuthorizationServiceTests
         MSTestAssert.IsFalse(await setup.Service.CanSendAsync(item, Guid.NewGuid()));
         MSTestAssert.IsFalse(await setup.Service.CanSendAsync(item, setup.Identity.LocalDeviceId));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -88,6 +90,7 @@ public sealed class SyncAuthorizationServiceTests
         MSTestAssert.IsTrue(await setup.Service.CanReceiveAsync(payload, sourceId));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -107,6 +110,7 @@ public sealed class SyncAuthorizationServiceTests
         await AddRemoteLinkAsync(setup.UserDevices, enabledUser, remoteId, true, false);
         MSTestAssert.IsTrue(await setup.Service.HasEligibleUserForDeviceAsync(remoteId));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -135,6 +139,7 @@ public sealed class SyncAuthorizationServiceTests
         }, remoteId));
     }
 
+
     private static SyncAuthorizationSetup CreateSetup()
     {
         var devices = new FakeDeviceRepository();
@@ -146,6 +151,7 @@ public sealed class SyncAuthorizationServiceTests
         return new SyncAuthorizationSetup(service, userDevices, localUsers, identity);
     }
 
+
     private static Task AddLocalLinkAsync(FakeLocalUserDeviceRepository repository, Guid userId, bool isSyncOn, Guid localDeviceId) =>
         repository.AddAsync(new LocalUserDevice
         {
@@ -153,6 +159,7 @@ public sealed class SyncAuthorizationServiceTests
             LocalDeviceIdentityId = localDeviceId,
             IsSyncOn = isSyncOn
         });
+
 
     private static Task AddRemoteLinkAsync(FakeUserDeviceRepository repository, Guid userId, Guid deviceId, bool isSyncOn, bool isDeleted) =>
         repository.AddAsync(new UserDevice

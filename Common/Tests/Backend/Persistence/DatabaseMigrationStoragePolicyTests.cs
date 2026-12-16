@@ -31,6 +31,7 @@ public sealed class DatabaseMigrationStoragePolicyTests
         Assert.IsInstanceOfType<IOException>(failure.InnerException);
     }
 
+
     [TestMethod]
     public void InvalidLimitsAndSourceImages_CannotBypassTheProductionCeiling()
     {

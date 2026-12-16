@@ -23,6 +23,7 @@ public sealed class FakeSyncQueueWriterService : ISyncQueueWriterService
         return Task.CompletedTask;
     }
 
+
     public Task EnqueueForDeviceAsync(SyncItem item, Guid targetDeviceId, CancellationToken ct = default)
     {
         EnqueuedItems.Add(item);

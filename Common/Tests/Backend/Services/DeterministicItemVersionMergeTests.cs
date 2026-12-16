@@ -50,6 +50,7 @@ public sealed class DeterministicItemVersionMergeTests
             SyncVersionStampComparer.Instance.Equals(new SyncVersionStamp(), physical));
     }
 
+
     [TestMethod]
     public void GeneralUserDataMerge_IsCommutativeAndUsesVersionInsteadOfDisplayTime()
     {
@@ -88,6 +89,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.AreEqual(string.Empty, forwardData.Email);
     }
 
+
     [TestMethod]
     public void GeneralUserDataMerge_ExactVersionWithDifferentContentFailsClosed()
     {
@@ -101,6 +103,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.Throws<DeterministicSyncConflictException>(() =>
             GeneralUserDataMergeUtil.Merge(first, second, user, incoming));
     }
+
 
     [TestMethod]
     public void PasswordMerge_IsCommutativeIdempotentAndUsesVersionInsteadOfDisplayTime()
@@ -122,6 +125,7 @@ public sealed class DeterministicItemVersionMergeTests
         CollectionAssert.AreEqual(ab.CalculateIntegrityHash(), ba.CalculateIntegrityHash());
         MSTestAssert.IsFalse(service.Merge(ab, ba));
     }
+
 
     [TestMethod]
     public void PasswordMerge_IsAssociativeAcrossUpdateAndDeletion()
@@ -146,6 +150,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.AreEqual(left.Passwords.Single().Version, right.Passwords.Single().Version);
     }
 
+
     [TestMethod]
     public void PasswordMerge_NewerDeletionWinsAndNewerLiveMutationRestores()
     {
@@ -163,6 +168,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.IsEmpty(live.DeletedPasswords);
     }
 
+
     [TestMethod]
     public void PasswordMerge_ExactVersionWithDifferentContentFailsClosed()
     {
@@ -174,6 +180,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.Throws<DeterministicSyncConflictException>(() =>
             new UserPasswordsDataMergeService().Merge(first, second));
     }
+
 
     [TestMethod]
     public void TagAndColorMerge_UseTheSameVersionAndDeletionRules()
@@ -199,6 +206,7 @@ public sealed class DeterministicItemVersionMergeTests
         CollectionAssert.AreEqual(forward.CalculateIntegrityHash(), reverse.CalculateIntegrityHash());
     }
 
+
     [TestMethod]
     public void TagDeletionReferenceCleanup_IsDerivedAndDoesNotRewritePasswordVersion()
     {
@@ -217,6 +225,7 @@ public sealed class DeterministicItemVersionMergeTests
         var response = new PasswordService(new EphemeralSyncVersionClockService()).ConvertToPasswordInfoResponses(local).Single();
         MSTestAssert.IsEmpty(response.TagIds);
     }
+
 
     [TestMethod]
     public void PasswordMerge_AllThreeWayPermutationsProduceTheSameCanonicalResult()
@@ -252,6 +261,7 @@ public sealed class DeterministicItemVersionMergeTests
         foreach (var hash in hashes.Skip(1))
             CollectionAssert.AreEqual(hashes[0], hash);
     }
+
 
     [TestMethod]
     public void FullLogicalBundleMerge_AllPermutationsConvergeAndRepeatedDeliveryIsANoOp()
@@ -301,6 +311,7 @@ public sealed class DeterministicItemVersionMergeTests
             MSTestAssert.AreEqual(fingerprints[0], fingerprint);
     }
 
+
     [TestMethod]
     public void PasswordMerge_CanonicalizesUnorderedTagIdsWithoutChangingVersion()
     {
@@ -314,6 +325,7 @@ public sealed class DeterministicItemVersionMergeTests
         CollectionAssert.AreEqual(new[] { firstTag, secondTag }.Order().ToArray(), local.Passwords.Single().TagIds);
         MSTestAssert.AreEqual(version, local.Passwords.Single().Version);
     }
+
 
     [TestMethod]
     public void UserDeviceMerge_IsAtomicCommutativeAssociativeAndDeletionAware()
@@ -340,6 +352,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.IsFalse(service.Merge(left, right));
     }
 
+
     [TestMethod]
     public void UserDeviceDuplicateNames_AreResolvedAsADeterministicDerivedView()
     {
@@ -365,6 +378,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.IsTrue(forward.Devices.All(device => device.Name == "Shared"));
     }
 
+
     [TestMethod]
     public void UserDeviceMerge_ExactVersionWithDifferentContentFailsClosed()
     {
@@ -376,6 +390,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.Throws<DeterministicSyncConflictException>(() =>
             new UserDevicesDataMergeService().Merge(first, second));
     }
+
 
     [TestMethod]
     public void ReencryptionKeyReplacement_DoesNotChangeLogicalItemVersions()
@@ -398,6 +413,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.AreEqual(passwordVersion, bundle.UserPasswordsData.Passwords.Single().Version);
         MSTestAssert.AreEqual(deviceVersion, bundle.UserDevicesData.Devices.Single().Version);
     }
+
 
     [TestMethod]
     public void EnrollmentSnapshotSerialization_PreservesVersionedEncryptedPayloadBytes()
@@ -443,6 +459,7 @@ public sealed class DeterministicItemVersionMergeTests
         MSTestAssert.AreEqual(version, restoredPasswords.Passwords.Single().Version);
     }
 
+
     [TestMethod]
     public void IntegrityAndSerialization_AuthenticateAndPreserveVersionStamps()
     {
@@ -466,6 +483,7 @@ public sealed class DeterministicItemVersionMergeTests
             new UserDataBundleIntegrityService().VerifyUserPasswordsData(restored));
     }
 
+
     internal static GeneralUserData General(string username, DateTime displayTime, SyncVersionStamp version)
     {
         var data = new GeneralUserData
@@ -484,6 +502,7 @@ public sealed class DeterministicItemVersionMergeTests
         return data;
     }
 
+
     private static SyncVersionStamp Stamp(long physical, long logical, Guid device, Guid instance) => new()
     {
         PhysicalTimeUnixMilliseconds = physical,
@@ -491,6 +510,7 @@ public sealed class DeterministicItemVersionMergeTests
         OriginDeviceId = device,
         OriginInstanceId = instance
     };
+
 
     private static SecurePassword Password(Guid id, string name, DateTime displayTime, SyncVersionStamp version, params Guid[] tags)
     {
@@ -510,6 +530,7 @@ public sealed class DeterministicItemVersionMergeTests
         return item;
     }
 
+
     private static PasswordTag Tag(Guid id, string name, SyncVersionStamp version)
     {
         var item = new PasswordTag
@@ -523,6 +544,7 @@ public sealed class DeterministicItemVersionMergeTests
         item.GenerateIntegrityHash();
         return item;
     }
+
 
     private static CustomUserColor Color(Guid id, string name, SyncVersionStamp version)
     {
@@ -538,6 +560,7 @@ public sealed class DeterministicItemVersionMergeTests
         return item;
     }
 
+
     private static TombstoneCausalReference Reference(SyncVersionStamp version) => new()
     {
         OriginDeviceId = version.OriginDeviceId,
@@ -547,12 +570,14 @@ public sealed class DeterministicItemVersionMergeTests
         OriginRevision = Math.Max(1, version.LogicalCounter + 1)
     };
 
+
     private static DeletedPasswordData DeletedPassword(Guid id, SyncVersionStamp version)
     {
         var item = new DeletedPasswordData { Id = id, DeletedAt = DateTime.UtcNow, Version = version, CausalReference = Reference(version) };
         item.GenerateIntegrityHash();
         return item;
     }
+
 
     private static DeletedPasswordTagData DeletedTag(Guid id, SyncVersionStamp version)
     {
@@ -561,12 +586,14 @@ public sealed class DeterministicItemVersionMergeTests
         return item;
     }
 
+
     private static DeletedCustomUserColorData DeletedColor(Guid id, SyncVersionStamp version)
     {
         var item = new DeletedCustomUserColorData { Id = id, DeletedAt = DateTime.UtcNow, Version = version, CausalReference = Reference(version) };
         item.GenerateIntegrityHash();
         return item;
     }
+
 
     private static UserDeviceData UserDevice(Guid id, string name, SyncVersionStamp version, int loginDay)
     {
@@ -584,6 +611,7 @@ public sealed class DeterministicItemVersionMergeTests
         return item;
     }
 
+
     private static DeletedUserDeviceData DeletedDevice(Guid id, SyncVersionStamp version)
     {
         var item = new DeletedUserDeviceData
@@ -596,6 +624,7 @@ public sealed class DeterministicItemVersionMergeTests
         item.GenerateIntegrityHash();
         return item;
     }
+
 
     private static UserPasswordsData Passwords(
         SecurePassword? password = null,
@@ -616,6 +645,7 @@ public sealed class DeterministicItemVersionMergeTests
         return data;
     }
 
+
     private static UserDevicesData Devices(UserDeviceData? device = null, DeletedUserDeviceData? deleted = null)
     {
         var data = new UserDevicesData();
@@ -624,6 +654,7 @@ public sealed class DeterministicItemVersionMergeTests
         data.GenerateIntegrityHash();
         return data;
     }
+
 
     internal static GeneralUserData Clone(GeneralUserData source)
     {
@@ -644,6 +675,7 @@ public sealed class DeterministicItemVersionMergeTests
         data.GenerateIntegrityHash();
         return data;
     }
+
 
     internal static UserPasswordsData Clone(UserPasswordsData source)
     {
@@ -712,6 +744,7 @@ public sealed class DeterministicItemVersionMergeTests
         data.GenerateIntegrityHash();
         return data;
     }
+
 
     internal static UserDevicesData Clone(UserDevicesData source)
     {

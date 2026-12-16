@@ -34,6 +34,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
         await WaitForAsync(() => transport.MulticastPayloads.Count >= 2);
     }
 
+
     [TestMethod]
     public async Task SameProfileNotificationSuppression_DoesNotCreateBusyLoop()
     {
@@ -50,6 +51,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
 
         Assert.AreEqual(1, transport.MulticastPayloads.Count);
     }
+
 
     [TestMethod]
     public async Task BackgroundOnly_KeepsGeneralDiscoveryRunningAndRejectsEnrollmentActivation()
@@ -70,6 +72,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
         Assert.IsTrue(transport.IsStarted);
     }
 
+
     [TestMethod]
     public async Task Stop_CancelsCurrentWaitAndDoesNotStartReplacementLoop()
     {
@@ -85,6 +88,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
 
         Assert.AreEqual(1, transport.MulticastPayloads.Count);
     }
+
 
     private static LocalDiscoveryHostedService CreateService(
         FakeLocalDiscoveryTransport transport,
@@ -104,6 +108,7 @@ public sealed class LocalDiscoveryExecutionProfileTests
             new FakeLocalDiscoveryNetworkLease(),
             profiles);
 
+
     private static FakeBackendExecutionProfileProvider CreateProfiles(TimeSpan interval, bool isInteractive)
     {
         var provider = new FakeBackendExecutionProfileProvider();
@@ -111,8 +116,10 @@ public sealed class LocalDiscoveryExecutionProfileTests
         return provider;
     }
 
+
     private static BackendExecutionProfile CreateProfile(TimeSpan interval) =>
         new(interval, interval, TimeSpan.FromSeconds(35));
+
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

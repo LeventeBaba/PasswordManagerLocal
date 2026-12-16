@@ -60,6 +60,7 @@ public sealed class SyncTombstoneRepositoryTests
         Assert.IsNull(await new SyncTombstoneRepository(reader).GetAsync(rejectedModelId, SyncModelType.Device));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]

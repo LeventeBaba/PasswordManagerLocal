@@ -147,6 +147,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         CollectionAssert.AreEqual(new byte[] { 0xEE, 0x01 }, reloadedUser.EncryptedGeneralUserDataPayload);
     }
 
+
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
@@ -225,6 +226,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         MSTestAssert.AreEqual(1, activation.ActivatePendingSyncsCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -282,6 +284,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             snapshot.OriginDeviceId == validOrigin.DeviceId && snapshot.Status == UserSyncSnapshotStatus.MergedReceipt));
         MSTestAssert.IsFalse(rows.Any(snapshot => snapshot.Status == UserSyncSnapshotStatus.LocalPublished));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -342,6 +345,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         MSTestAssert.AreEqual(1, activation.ActivatePendingSyncsCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -392,6 +396,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         MSTestAssert.IsNotNull(reloadedUser);
         CollectionAssert.AreEqual(originalGeneral, reloadedUser.EncryptedGeneralUserDataPayload);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -468,6 +473,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         MSTestAssert.IsTrue(faults[0].BlocksPublishing);
         MSTestAssert.HasCount(0, queue.EnqueuedItems);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -555,6 +561,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         MSTestAssert.IsFalse(faults.Any(fault => fault.Scope == UserSyncFaultScope.LocalCanonical));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -627,6 +634,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         MSTestAssert.HasCount(0, faults);
     }
 
+
     private static async Task<User> AddUserAndMembershipAsync(
         SqliteRepositoryTestDatabase database,
         FakeDeviceIdentityService localIdentity,
@@ -689,6 +697,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             ?? throw new InvalidOperationException("The test user could not be reloaded.");
     }
 
+
     private static UserMembershipAuthorizationService CreateMembershipAuthorizationService(
         SqliteRepositoryTestDatabase database,
         FakeDeviceIdentityService localIdentity) =>
@@ -696,6 +705,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             database.UserMembershipAuthorizations,
             database.UserOriginRemovalCutoffs,
             localIdentity);
+
 
     private static Task AddAuthorizationAsync(
         SqliteRepositoryTestDatabase database,
@@ -725,6 +735,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         return database.UserMembershipAuthorizations.AddAsync(authorization);
     }
 
+
     private static Device CreateTrustedDevice(Guid id, byte[] signingPublicKey)
     {
         var device = new Device
@@ -740,6 +751,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         return device;
     }
 
+
     private static async Task AddLinkAsync(SqliteRepositoryTestDatabase database, Guid userId, Guid deviceId)
     {
         var link = new UserDevice
@@ -753,6 +765,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
         link.GenerateIntegrityHash();
         await database.UserDevices.AddAsync(link);
     }
+
 
     private static async Task AddPendingAsync(
         SqliteRepositoryTestDatabase database,
@@ -778,6 +791,7 @@ public sealed class UserSnapshotMergeCoordinatorTests
             Status = UserSyncSnapshotStatus.Pending
         });
     }
+
 
     private static UserSnapshotEnvelope CreateEnvelope(
         User user,
@@ -829,13 +843,16 @@ public sealed class UserSnapshotMergeCoordinatorTests
         return envelope;
     }
 
+
     // Each fake installation has distinct, consistently retained 32-byte agreement-key material
     // and a full-length certificate fingerprint. No key agreement is performed by these tests.
     private static byte[] CreateAgreementPublicKey(Guid deviceId) =>
         Hashing.SHA256Hash(deviceId.ToByteArray());
 
+
     private static string CreateFingerprint(Guid deviceId) =>
         Convert.ToHexString(Hashing.SHA256Hash(deviceId.ToByteArray()));
+
 
     private static FakeDeviceIdentityService CreateIdentity(Guid deviceId, Guid instanceId, Key signingKey) =>
         new()

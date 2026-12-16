@@ -48,6 +48,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         Assert.AreEqual(1, declarations);
     }
 
+
     [TestMethod]
     public void PreferenceModelAndStoreShareCoreAssembly()
     {
@@ -80,6 +81,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void DefaultsAreNotRedefinedByApplicationConsumers()
     {
@@ -104,6 +106,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         Assert.IsFalse(combined.Contains("DetectDefaultLanguage", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void FrontendApplicationHasPublicParameterlessConstructorForXamlLoader()
     {
@@ -111,6 +114,7 @@ public sealed class ApplicationPreferencesArchitectureTests
 
         Assert.IsNotNull(constructor);
     }
+
 
     [TestMethod]
     public void AgentReadsLanguageFromSharedPreferences()
@@ -122,6 +126,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         Assert.IsTrue(combined.Contains("WindowsAgentApplicationPreferencesReader", StringComparison.Ordinal));
         Assert.IsTrue(combined.Contains("preferences.Language", StringComparison.Ordinal));
     }
+
 
     [TestMethod]
     public void BackgroundSyncAndFirewallConfigurationRemainSeparate()
@@ -139,6 +144,7 @@ public sealed class ApplicationPreferencesArchitectureTests
         CollectionAssert.DoesNotContain(preferencePropertyNames, "IsBackgroundSyncEnabled");
         CollectionAssert.DoesNotContain(preferencePropertyNames, "WindowsFirewallConfigured");
     }
+
 
     private static string ReadPublishedFileName(string fieldName) =>
         (string)(typeof(ApplicationFileNames).GetField(fieldName)?.GetRawConstantValue()

@@ -84,6 +84,7 @@ public sealed class ImmediateUsernameLoginProjectionIntegrationTests
         MSTestAssert.AreEqual(scenario.SourceDeviceId, retained.OriginDeviceId);
     }
 
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -129,6 +130,7 @@ public sealed class ImmediateUsernameLoginProjectionIntegrationTests
         MSTestAssert.AreEqual(UserSyncSnapshotStatus.IsolatedCorrupt, retained!.Status);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -169,6 +171,7 @@ public sealed class ImmediateUsernameLoginProjectionIntegrationTests
                 new EnrollmentEndpoint(),
                 Guid.NewGuid()));
     }
+
 
     private static async Task<PendingRenameScenario> StorePendingRenameAsync(
         BackendTestHost host,
@@ -311,12 +314,14 @@ public sealed class ImmediateUsernameLoginProjectionIntegrationTests
             receipt);
     }
 
+
     private static GeneralUserData Clone(GeneralUserData source)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(source, BackendJsonSerializerContext.Default.GeneralUserData);
         return JsonSerializer.Deserialize(bytes, BackendJsonSerializerContext.Default.GeneralUserData)
             ?? throw new AssertFailedException("General user data clone failed.");
     }
+
 
     private static UserData Clone(UserData source)
     {

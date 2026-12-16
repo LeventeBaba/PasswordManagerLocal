@@ -3,6 +3,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Windows.Agent.Backend;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 

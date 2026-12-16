@@ -3,6 +3,8 @@ using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Windows.IPC.Protocol;
 using PasswordManagerLocal.Windows.IPC.Serialization;
 using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Tray;
 
 namespace PasswordManagerLocal.Windows.Agent.Background;
 

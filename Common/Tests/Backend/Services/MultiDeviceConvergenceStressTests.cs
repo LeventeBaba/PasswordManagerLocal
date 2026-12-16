@@ -194,7 +194,7 @@ public sealed class MultiDeviceConvergenceStressTests : MultiDeviceSyncStressFix
                         await EquivalentLogicalStatesAsync(setup),
             "full-mesh quiescence and byte-for-byte logical agreement");
 
-        var snapshots = new List<LogicalState>();
+        var snapshots = new List<SyncStressLogicalState>();
         foreach (var device in setup.Devices)
             snapshots.Add(await CaptureLogicalStateAsync(device));
         for (var index = 1; index < snapshots.Count; index++)

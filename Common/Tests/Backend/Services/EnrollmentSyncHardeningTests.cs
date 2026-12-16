@@ -70,6 +70,7 @@ public sealed class EnrollmentSyncHardeningTests
         Assert.AreEqual("Intentional PC name", (await restarted.Endpoints.GetUserDevicesAsync(login)).Single().Name);
     }
 
+
     [TestMethod]
     public async Task StalePartialWrite_IsRejectedBeforeCanonicalCiphertextsChange()
     {
@@ -101,6 +102,7 @@ public sealed class EnrollmentSyncHardeningTests
         Assert.AreEqual("Keep", disk.UserPasswordsData.Passwords.Single().Name);
     }
 
+
     [TestMethod]
     public async Task IndependentWorkersStartedUnderAccountLock_WaitUntilParentReleases()
     {
@@ -128,6 +130,7 @@ public sealed class EnrollmentSyncHardeningTests
         await worker!.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.IsTrue(entered);
     }
+
 
     [TestMethod]
     [DataRow(true)]
@@ -166,6 +169,7 @@ public sealed class EnrollmentSyncHardeningTests
         Assert.IsTrue(local.IsIntegrityValid());
         Assert.IsFalse(merge.Merge(local, incoming), "Reapplying the original input must be idempotent.");
     }
+
 
     [TestMethod]
     [Timeout(60000)]
@@ -262,6 +266,7 @@ public sealed class EnrollmentSyncHardeningTests
         }
     }
 
+
     [TestMethod]
     [Timeout(60000)]
     public async Task DamagedCanonicalProjection_UsesSignedEvidenceBeforePasswordLogin()
@@ -290,6 +295,7 @@ public sealed class EnrollmentSyncHardeningTests
         Assert.AreEqual("Recovery evidence", (await host.Endpoints.GetSavedPasswordsAsync(login)).Passwords.Single().Name);
     }
 
+
     [TestMethod]
     public async Task CacheOwnsCopy_AfterCallerDisposalAndConcurrentReaders()
     {
@@ -311,6 +317,7 @@ public sealed class EnrollmentSyncHardeningTests
             Assert.AreNotEqual(Guid.Empty, second.UserData.UId);
         }
     }
+
 
     private static async IAsyncEnumerable<DeltaChunk> EmptyChunks()
     {

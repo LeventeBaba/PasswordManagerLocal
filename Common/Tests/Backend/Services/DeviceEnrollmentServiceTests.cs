@@ -36,6 +36,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(0, setup.Runtime.EndEnrollmentOnlyCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -49,6 +50,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(1, setup.Runtime.EndEnrollmentOnlyCalls);
         MSTestAssert.AreEqual(DeviceEnrollmentState.None, status.State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -68,6 +70,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.IsTrue(status.IsFinished);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -82,6 +85,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(0, setup.Runtime.BeginEnrollmentOnlyCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -95,6 +99,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.AreEqual(DeviceEnrollmentErrorCode.InteractiveSessionRequired, exception.ErrorCode);
         MSTestAssert.AreEqual(0, setup.Runtime.BeginEnrollmentOnlyCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -113,6 +118,7 @@ public sealed class DeviceEnrollmentServiceTests
             async () => await setup.Service.StartEnrollmentAsync());
         MSTestAssert.AreEqual(DeviceEnrollmentErrorCode.InteractiveSessionRequired, exception.ErrorCode);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -134,6 +140,7 @@ public sealed class DeviceEnrollmentServiceTests
         MSTestAssert.IsTrue(setup.Runtime.EndEnrollmentOnlyCalls >= 1);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -149,6 +156,7 @@ public sealed class DeviceEnrollmentServiceTests
         operation.Dispose();
         await close;
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -167,6 +175,7 @@ public sealed class DeviceEnrollmentServiceTests
 
         MSTestAssert.AreEqual(1, setup.Runtime.EndEnrollmentOnlyCalls);
     }
+
 
     private static EnrollmentServiceSetup CreateService(bool interactive = true)
     {
@@ -228,6 +237,7 @@ public sealed class DeviceEnrollmentServiceTests
             localDiscovery,
             transport);
     }
+
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

@@ -1,5 +1,4 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
@@ -24,6 +23,7 @@ public sealed class RepositoryArchitectureGuardTests
         Assert.IsFalse(File.ReadAllText(projectPath).Contains("-windows", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void ProductionProjectReferenceGraphHasNoCycle()
     {
@@ -45,6 +45,7 @@ public sealed class RepositoryArchitectureGuardTests
             Visit(project, graph, visiting, visited, trail);
     }
 
+
     [TestMethod]
     public void AgentRemainsTheOnlyWindowsStartupRegistryWriter()
     {
@@ -60,6 +61,7 @@ public sealed class RepositoryArchitectureGuardTests
             new[] { Path.Combine("Windows", "Agent", "Program.cs") },
             callers);
     }
+
 
     [TestMethod]
     public void ProcessTestHostIsReferencedOnlyByTheWindowsTestProject()
@@ -78,44 +80,13 @@ public sealed class RepositoryArchitectureGuardTests
             referencingProjects);
     }
 
-    [TestMethod]
-    public void SourceFilesUseOneMatchingPrimaryType()
-    {
-        var root = TestRepository.Root;
-        var declarationPattern = new Regex(
-            @"^(?:public|internal)\s+(?:sealed\s+|abstract\s+|partial\s+|static\s+|readonly\s+)*(?:class|record(?:\s+class|\s+struct)?|struct|interface|enum)\s+(?<name>\w+)",
-            RegexOptions.Multiline | RegexOptions.CultureInvariant);
-
-        foreach (var path in TestRepository.EnumerateRepositoryFiles(root, "*.cs"))
-        {
-            var names = declarationPattern.Matches(File.ReadAllText(path))
-                .Select(match => match.Groups["name"].Value)
-                .ToArray();
-            Assert.IsTrue(
-                names.Length <= 1,
-                $"Multiple top-level types in {Path.GetRelativePath(root, path)}: {string.Join(", ", names)}");
-            if (names.Length == 0)
-                continue;
-
-            var expectedName = Path.GetFileNameWithoutExtension(path);
-            if (expectedName.EndsWith(".axaml", StringComparison.Ordinal))
-                expectedName = Path.GetFileNameWithoutExtension(expectedName);
-            Assert.AreEqual(
-                expectedName,
-                names[0],
-                Path.GetRelativePath(root, path));
-        }
-    }
 
     [TestMethod]
     public void MarkdownIsInDocsOrAReadmeAtASolutionOrProjectRoot()
     {
         var root = TestRepository.Root;
         var repositoryFiles = TestRepository.EnumerateRepositoryFiles(root, "*").ToArray();
-        var projectRoots = repositoryFiles
-            .Where(path => Path.GetExtension(path).EndsWith("proj", StringComparison.OrdinalIgnoreCase))
-            .Select(path => Path.GetDirectoryName(path)!)
-            .Append(Path.Combine(root, "Windows", "MicrosoftStore"))
+        var projectRoots = TestRepository.EnumerateProjectRoots()
             .Append(root)
             .ToHashSet(StringComparer.Ordinal);
 
@@ -132,6 +103,7 @@ public sealed class RepositoryArchitectureGuardTests
         Assert.IsEmpty(misplaced, string.Join(Environment.NewLine, misplaced));
     }
 
+
     [TestMethod]
     public void WindowsPublishEntryPointDelegatesToTheAuthoritativeProductPackager()
     {
@@ -144,6 +116,7 @@ public sealed class RepositoryArchitectureGuardTests
         StringAssert.Contains(packager, @"Windows\Agent\PasswordManagerLocal.Windows.Agent.csproj");
         StringAssert.Contains(packager, @"Tools\Windows\VerifyWindowsPublishedLayout.ps1");
     }
+
 
     [TestMethod]
     public void WindowsUiProjectDefinesRepositoryRootForThePublishOptimizer()
@@ -171,6 +144,7 @@ public sealed class RepositoryArchitectureGuardTests
             "TrimEndingDirectorySeparator");
     }
 
+
     [TestMethod]
     public void WindowsAgentPublishOptimizerAlsoNormalizesItsOutputPath()
     {
@@ -193,6 +167,7 @@ public sealed class RepositoryArchitectureGuardTests
             project.Descendants("WindowsPublishOptimizationPath").Single().Value,
             "TrimEndingDirectorySeparator");
     }
+
 
     [TestMethod]
     public void WindowsFrontendProjectProducesCanonicalExecutableNameDirectly()
@@ -229,6 +204,7 @@ public sealed class RepositoryArchitectureGuardTests
             "UiExecutableFileName = \"PasswordManagerLocal.exe\"");
     }
 
+
     [TestMethod]
     public void WindowsPublishToolingUsesCanonicalFrontendArtifactStem()
     {
@@ -263,6 +239,7 @@ public sealed class RepositoryArchitectureGuardTests
             StringComparison.Ordinal)));
     }
 
+
     [TestMethod]
     public void WindowsPublishVerifierRemainsCompatibleWithWindowsPowerShell()
     {
@@ -279,6 +256,7 @@ public sealed class RepositoryArchitectureGuardTests
         Assert.IsFalse(verifier.Contains("Join-Path $publish 'PasswordManagerLocal.runtimeconfig.json',", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void WindowsPublishToolingNormalizesAbsolutePathsWithoutCurrentDirectoryAssumptions()
     {
@@ -294,6 +272,7 @@ public sealed class RepositoryArchitectureGuardTests
         Assert.IsFalse(packager.Contains("Get-Location", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void WindowsProductionSourcesContainNoTestHostOrProductionTestModeReference()
     {
@@ -307,6 +286,7 @@ public sealed class RepositoryArchitectureGuardTests
         Assert.IsFalse(productionSources.Any(source =>
             source.Contains("_TEST_MODE", StringComparison.Ordinal)));
     }
+
 
     private static void Visit(
         string project,
@@ -335,6 +315,7 @@ public sealed class RepositoryArchitectureGuardTests
         visiting.Remove(project);
         visited.Add(project);
     }
+
 
     private static string? Property(XDocument project, string name) =>
         project.Descendants(name).Select(element => element.Value).FirstOrDefault();

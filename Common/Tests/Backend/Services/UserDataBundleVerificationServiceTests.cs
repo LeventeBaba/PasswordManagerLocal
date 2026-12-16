@@ -37,6 +37,7 @@ public sealed class UserDataBundleVerificationServiceTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -47,6 +48,7 @@ public sealed class UserDataBundleVerificationServiceTests
             UserDataVerificationState.RootDecryptFailure,
             UserDataBlobKind.All);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -59,6 +61,7 @@ public sealed class UserDataBundleVerificationServiceTests
             UserDataBlobKind.General);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -70,6 +73,7 @@ public sealed class UserDataBundleVerificationServiceTests
             UserDataBlobKind.Passwords);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -80,6 +84,7 @@ public sealed class UserDataBundleVerificationServiceTests
             UserDataVerificationState.DevicesBlobFailure,
             UserDataBlobKind.Devices);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -96,6 +101,7 @@ public sealed class UserDataBundleVerificationServiceTests
             UserDataVerificationState.GeneralBlobFailure,
             UserDataBlobKind.General);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -118,6 +124,7 @@ public sealed class UserDataBundleVerificationServiceTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -138,8 +145,10 @@ public sealed class UserDataBundleVerificationServiceTests
         }
     }
 
+
     private static UserDataBundleVerificationService CreateService() =>
         new(new UserDataBundleIntegrityService());
+
 
     private static async Task AssertCiphertextMutationAsync(
         Action<User> mutate,
@@ -159,6 +168,7 @@ public sealed class UserDataBundleVerificationServiceTests
             MSTestAssert.IsFalse(result.IsHealthy);
         }
     }
+
 
     private static async Task<VerificationFixture> CreateFixtureAsync(Action<UserDataBundle>? mutateBeforeEncryption = null)
     {

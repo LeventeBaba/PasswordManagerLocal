@@ -39,6 +39,7 @@ public sealed class DeviceSecurityServiceTests
         device.VerifyIntegrity();
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -70,6 +71,7 @@ public sealed class DeviceSecurityServiceTests
         device.VerifyIntegrity();
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -87,6 +89,7 @@ public sealed class DeviceSecurityServiceTests
 
         MSTestAssert.AreEqual("Invalid incoming sync data.", device.BlockedReason);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -114,6 +117,7 @@ public sealed class DeviceSecurityServiceTests
         device.VerifyIntegrity();
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -132,6 +136,7 @@ public sealed class DeviceSecurityServiceTests
         MSTestAssert.AreEqual(0, devices.UpdateCalls);
         MSTestAssert.AreEqual(0, unitOfWork.FlushCalls);
     }
+
 
     private static Device CreateDevice()
     {

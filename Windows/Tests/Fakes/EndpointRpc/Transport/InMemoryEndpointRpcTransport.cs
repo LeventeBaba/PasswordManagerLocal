@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Transport;
 using PasswordManagerLocal.Windows.IPC.Server;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
 using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;

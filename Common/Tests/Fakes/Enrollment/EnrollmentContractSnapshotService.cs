@@ -17,6 +17,9 @@ internal sealed class EnrollmentContractSnapshotService : IDeviceEnrollmentSnaps
         _inner = inner;
     }
 
+
+
+
     public Task<DeviceEnrollmentSnapshot> BuildAsync(
         IServiceProvider services,
         Guid userId,
@@ -33,6 +36,7 @@ internal sealed class EnrollmentContractSnapshotService : IDeviceEnrollmentSnaps
             AuthorizingAdditionOperationId = authorizingAdditionOperationId
         });
 
+
     public Task EnsureEncryptedDeviceDataAsync(
         IUserDataReaderService reader,
         IUserDataWriterService writer,
@@ -43,6 +47,7 @@ internal sealed class EnrollmentContractSnapshotService : IDeviceEnrollmentSnaps
         DateTimeOffset linkedAtUtc,
         CancellationToken ct = default) =>
         _inner.EnsureEncryptedDeviceDataAsync(reader, writer, user, token, deviceId, version, linkedAtUtc, ct);
+
 
     public (byte[] Ciphertext, byte[] Nonce, byte[] Tag) Encrypt(
         string sessionId,
@@ -64,6 +69,7 @@ internal sealed class EnrollmentContractSnapshotService : IDeviceEnrollmentSnaps
             sourceTlsFingerprint,
             targetDeviceId,
             targetOriginInstanceId);
+
 
     public DeviceEnrollmentSnapshot DecryptAndDeserialize(
         string sessionId,

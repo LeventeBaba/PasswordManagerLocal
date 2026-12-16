@@ -40,6 +40,7 @@ public sealed class SyncTcpFrameIoTests
         Assert.AreEqual(SyncConstants.SyncProtocolVersion, restored.ProtocolVersion);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -83,6 +84,7 @@ public sealed class SyncTcpFrameIoTests
         Assert.AreEqual(2L, restored.Users[0].Revisions[0].RetainedMembershipEpoch);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -100,6 +102,7 @@ public sealed class SyncTcpFrameIoTests
         Assert.AreEqual(123456789L, frame.Parse(Ack.Parser).LastSyncedTs);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -111,6 +114,7 @@ public sealed class SyncTcpFrameIoTests
 
         Assert.IsNull(frame);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -130,6 +134,7 @@ public sealed class SyncTcpFrameIoTests
             SyncTcpFrameIo.ReadAsync(partialPayload, CancellationToken.None));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -139,6 +144,7 @@ public sealed class SyncTcpFrameIoTests
         await ExpectInvalidLengthAsync(-1);
         await ExpectInvalidLengthAsync(SyncConstants.MaxSyncTcpFrameBytes + 1);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -155,6 +161,7 @@ public sealed class SyncTcpFrameIoTests
         Assert.AreEqual(SyncTcpMessageType.PushDeltaEnd, frame.Type);
         Assert.IsEmpty(frame.Payload);
     }
+
 
     private static async Task ExpectInvalidLengthAsync(int length)
     {

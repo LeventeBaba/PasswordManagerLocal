@@ -21,6 +21,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         Assert.IsFalse(settings.IsEnabled);
     }
 
+
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
@@ -35,6 +36,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         Assert.AreEqual(isEnabled, settings.IsEnabled);
     }
 
+
     [TestMethod]
     [DataRow("{")]
     [DataRow("{}")]
@@ -48,6 +50,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
 
         await Assert.ThrowsExactlyAsync<InvalidDataException>(() => store.ReadAsync());
     }
+
 
     [TestMethod]
     public async Task AtomicReplacementFailurePreservesOldAuthoritativeValue()
@@ -64,6 +67,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         Assert.IsTrue((await store.ReadAsync()).IsEnabled);
         Assert.AreEqual(0, fileSystem.TemporaryFileCount);
     }
+
 
     [TestMethod]
     [DataRow(true)]
@@ -82,6 +86,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         Assert.AreEqual(isEnabled, (await CreateStore(fileSystem).ReadAsync()).IsEnabled);
         Assert.AreEqual(0, fileSystem.TemporaryFileCount);
     }
+
 
     [TestMethod]
     public async Task RepeatedFailedReplacementAndCleanup_ReusesOneSlotAcrossStoreRecreation()
@@ -108,6 +113,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         Assert.AreEqual(0, fileSystem.TemporaryFileCount);
     }
 
+
     [TestMethod]
     public async Task OrphanCleanup_ReclaimsOnlyOwnedSlotsAndPreservesTheCommittedSetting()
     {
@@ -128,6 +134,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         Assert.IsFalse(fileSystem.FileExists($"{SettingsPath()}.tmp"));
         Assert.AreEqual("user file", fileSystem.ReadAllText(unrelated));
     }
+
 
     [TestMethod]
     public async Task CancelledContender_DoesNotTouchTheLockOwnersStagingSlot()
@@ -156,6 +163,7 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
+
     [TestMethod]
     public async Task PhysicalConcurrentStoreInstances_LeaveOnlyTheCurrentSettingAndEmptyLock()
     {
@@ -173,13 +181,16 @@ public sealed class FileBackgroundSyncSettingsStoreTests
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }
     }
 
+
     private static FileBackgroundSyncSettingsStore CreateStore(
         FakeBackgroundSyncSettingsFileSystem fileSystem) =>
         new(ApplicationDataDirectory(), fileSystem);
 
+
     private static string SettingsPath() => Path.Combine(
         ApplicationDataDirectory(),
         ApplicationFileNames.BackgroundSyncSettingsFileName);
+
 
     private static string ApplicationDataDirectory() => Path.Combine(
         Path.GetTempPath(),

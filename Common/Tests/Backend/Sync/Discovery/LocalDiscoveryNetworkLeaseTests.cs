@@ -29,6 +29,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
             calls);
     }
 
+
     [TestMethod]
     public async Task StartAndStop_AcquireAndReleaseExactlyOnce()
     {
@@ -48,6 +49,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
         Assert.IsFalse(lease.IsAcquired);
     }
 
+
     [TestMethod]
     public async Task TransportStartupFailure_ReleasesLease()
     {
@@ -65,6 +67,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
         Assert.IsFalse(lease.IsAcquired);
     }
 
+
     private static LocalDiscoveryHostedService CreateService(
         FakeLocalDiscoveryTransport transport,
         FakeLocalDiscoveryNetworkLease lease) =>
@@ -78,6 +81,7 @@ public sealed class LocalDiscoveryNetworkLeaseTests
             transport,
             lease,
             CreateBackgroundProfileProvider());
+
 
     private static FakeBackendExecutionProfileProvider CreateBackgroundProfileProvider()
     {

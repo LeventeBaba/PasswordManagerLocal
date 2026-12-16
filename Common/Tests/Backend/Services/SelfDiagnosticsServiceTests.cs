@@ -33,6 +33,7 @@ public sealed class SelfDiagnosticsServiceTests
         Assert.AreEqual(0, result.Findings.Count);
     }
 
+
     [TestMethod]
     [Timeout(90_000)]
     [TestCategory("Backend")]

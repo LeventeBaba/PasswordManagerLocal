@@ -29,6 +29,7 @@ public sealed class BackendServiceHostTests
             calls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]

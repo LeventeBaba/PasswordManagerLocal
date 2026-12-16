@@ -13,6 +13,7 @@ public sealed class FakeDeviceIdentityRepository : IDeviceIdentityRepository
     public Task<LocalDeviceIdentity?> Get(CancellationToken ct = default) =>
         Task.FromResult(_identity is null ? null : Clone(_identity));
 
+
     public Task Create(LocalDeviceIdentity identity, CancellationToken ct = default)
     {
         CreateCalls++;
@@ -20,14 +21,17 @@ public sealed class FakeDeviceIdentityRepository : IDeviceIdentityRepository
         return Task.CompletedTask;
     }
 
+
     public void Update(LocalDeviceIdentity identity)
     {
         UpdateCalls++;
         _identity = Clone(identity);
     }
 
+
     public LocalDeviceIdentity? Snapshot() =>
         _identity is null ? null : Clone(_identity);
+
 
     private static LocalDeviceIdentity Clone(LocalDeviceIdentity identity) =>
         new()

@@ -85,6 +85,7 @@ internal sealed class RecoveryTestMaterial : IDisposable
         return bundle;
     }
 
+
     public async Task<User> EncryptUserAsync(
         UserDataBundle bundle,
         EncryptionKey key,
@@ -148,6 +149,7 @@ internal sealed class RecoveryTestMaterial : IDisposable
         }
     }
 
+
     public async Task<UserSnapshotEnvelope> CreateEnvelopeAsync(
         UserDataBundle bundle,
         EncryptionKey key,
@@ -194,6 +196,7 @@ internal sealed class RecoveryTestMaterial : IDisposable
         return envelope;
     }
 
+
     public static UserSyncSnapshot CreateSnapshotRow(
         UserSnapshotEnvelope envelope,
         UserSyncSnapshotStatus status = UserSyncSnapshotStatus.RecoveryCandidate)
@@ -219,6 +222,7 @@ internal sealed class RecoveryTestMaterial : IDisposable
         };
     }
 
+
     public static SecurePassword CreatePassword(
         Guid id,
         string name,
@@ -238,6 +242,7 @@ internal sealed class RecoveryTestMaterial : IDisposable
         return value;
     }
 
+
     public static UserDeviceData CreateDevice(Guid id, string name, SyncVersionStamp version) => new()
     {
         Id = id,
@@ -249,6 +254,7 @@ internal sealed class RecoveryTestMaterial : IDisposable
         Version = version
     };
 
+
     public static SyncVersionStamp Version(long physical, Guid deviceId, Guid instanceId, long logical = 0) => new()
     {
         PhysicalTimeUnixMilliseconds = physical,
@@ -256,6 +262,7 @@ internal sealed class RecoveryTestMaterial : IDisposable
         OriginDeviceId = deviceId,
         OriginInstanceId = instanceId
     };
+
 
     public static FakeDeviceIdentityService CreateIdentity(
         Guid deviceId,
@@ -268,11 +275,13 @@ internal sealed class RecoveryTestMaterial : IDisposable
         SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(signingKey, bytes)
     };
 
+
     private static byte[] CreateRawKey()
     {
         using var key = EncryptionKey.Create();
         return key.ExportCopy();
     }
+
 
     public void Dispose()
     {

@@ -62,6 +62,7 @@ internal sealed class LogicalBundleState : IDisposable
             });
     }
 
+
     public LogicalBundleState Clone()
     {
         var general = DeterministicItemVersionMergeTests.General(
@@ -93,6 +94,7 @@ internal sealed class LogicalBundleState : IDisposable
             });
     }
 
+
     public bool MergeFrom(LogicalBundleState incoming)
     {
         var changed = GeneralUserDataMergeUtil.Merge(General, incoming.General, User, incoming.Payload);
@@ -101,6 +103,7 @@ internal sealed class LogicalBundleState : IDisposable
         return changed;
     }
 
+
     public string Fingerprint() => string.Join(
         "|",
         Convert.ToHexString(General.CalculateIntegrityHash()),
@@ -108,6 +111,7 @@ internal sealed class LogicalBundleState : IDisposable
         Convert.ToHexString(User.UsernameSalt),
         Convert.ToHexString(Passwords.CalculateIntegrityHash()),
         Convert.ToHexString(Devices.CalculateIntegrityHash()));
+
 
     public void Dispose()
     {

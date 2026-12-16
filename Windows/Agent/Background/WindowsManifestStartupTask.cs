@@ -1,5 +1,6 @@
 #if PML_WINDOWS_STORE
 using global::Windows.ApplicationModel;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
 
 namespace PasswordManagerLocal.Windows.Agent.Background;
 

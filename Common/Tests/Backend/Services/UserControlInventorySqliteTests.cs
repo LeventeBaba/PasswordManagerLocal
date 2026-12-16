@@ -83,6 +83,7 @@ public sealed class UserControlInventorySqliteTests
         Assert.AreEqual(eligibleHistory.Sum(row => (long)row.EnvelopePayload.Length), reads.EnvelopeBytesRead);
     }
 
+
     [TestMethod]
     public async Task BuildInventory_EnforcesUserLimitBeforeReadingControlHistory()
     {
@@ -103,6 +104,7 @@ public sealed class UserControlInventorySqliteTests
         Assert.AreEqual(3L, reads.SqlReadCommands);
         Assert.AreEqual(0L, reads.EnvelopeBytesRead);
     }
+
 
     [TestMethod]
     public async Task BuildInventory_UsesOneReadView_WhenRouteRevocationCommitsBeforeHistoryRead()
@@ -142,10 +144,12 @@ public sealed class UserControlInventorySqliteTests
         Assert.AreEqual(0L, reads.EnvelopeBytesRead);
     }
 
+
     private static UserControlOperationAntiEntropyService CreateService(SqliteRepositoryTestDatabase database,
         FakeDeviceIdentityService local, ISyncRouteRepository? routes = null) =>
         new(database.UnitOfWork, database.UserControlOperations, database.Devices, routes ?? database.SyncRoutes,
             new FakeOutgoingDeltaBuilderService(), local, database.UserMembershipAuthorizations);
+
 
     private static async Task<Device> AddPeerAsync(SqliteRepositoryTestDatabase database)
     {
@@ -161,6 +165,7 @@ public sealed class UserControlInventorySqliteTests
         return peer;
     }
 
+
     private static async Task AddActiveRouteAsync(SqliteRepositoryTestDatabase database, Guid userId, Guid localId, Guid peerId)
     {
         var user = new User { UId = userId, UsernameHash = Hashing.SHA256Hash(userId.ToByteArray()), KeyEpoch = 1, MembershipEpoch = 1 };
@@ -169,6 +174,7 @@ public sealed class UserControlInventorySqliteTests
         await database.LocalUserDevices.AddAsync(new LocalUserDevice { UserId = userId, LocalDeviceIdentityId = localId, IsSyncOn = true });
         await database.UserDevices.AddAsync(new UserDevice { UserId = userId, DeviceId = peerId, IsSyncOn = true });
     }
+
 
     private static UserMembershipAuthorization HistoricalMembership(Guid userId, Device peer) => new()
     {
@@ -188,6 +194,7 @@ public sealed class UserControlInventorySqliteTests
         MaximumKeyEpoch = 1
     };
 
+
     private static UserControlOperation CreateAddition(Guid userId, FakeDeviceIdentityService author, long sequence,
         long membershipEpoch, long keyEpoch = 1)
     {
@@ -196,6 +203,7 @@ public sealed class UserControlInventorySqliteTests
         return CreateOperation(userId, author, UserControlOperationType.DeviceAddition, sequence, membershipEpoch, keyEpoch,
             UserControlOperationEnvelopeUtil.SerializeDeviceAdditionPayload(addition));
     }
+
 
     private static UserControlOperation CreateRemoval(UserMembershipAuthorization member, FakeDeviceIdentityService author)
     {
@@ -222,6 +230,7 @@ public sealed class UserControlInventorySqliteTests
             removal.PreviousMembershipEpoch, removal.KeyEpoch, UserControlOperationEnvelopeUtil.SerializeDeviceRemovalPayload(removal));
     }
 
+
     private static UserControlOperation CreateOperation(Guid userId, FakeDeviceIdentityService author, UserControlOperationType type,
         long sequence, long membershipEpoch, long keyEpoch, byte[] payload)
     {
@@ -245,6 +254,7 @@ public sealed class UserControlInventorySqliteTests
             UserControlOperationStatus.Applied, envelope.CreatedAtUtc, envelope.CreatedAtUtc);
     }
 
+
     private static UserControlOperationInventoryEntry EntryFor(UserControlOperation row) => new()
     {
         OperationId = row.OperationId.ToString("N"),
@@ -261,26 +271,6 @@ public sealed class UserControlInventorySqliteTests
         ConflictingOperationHash = ByteString.CopyFrom(row.ConflictingOperationHash ?? [])
     };
 
+
     private static Guid Id(int value) => new(value, 0, 0, new byte[8]);
-
-    private sealed class ControlRouteReadHook(ISyncRouteRepository inner, Func<Task> afterRead) : ISyncRouteRepository
-    {
-        public async Task<IReadOnlyList<Guid>> ListAllControlEligibleUserIdsAsync(Guid remoteDeviceId, CancellationToken ct = default)
-        {
-            var result = await inner.ListAllControlEligibleUserIdsAsync(remoteDeviceId, ct);
-            await afterRead();
-            return result;
-        }
-
-        public Task<bool> IsEligibleAsync(Guid userId, Guid remoteDeviceId, CancellationToken ct = default) =>
-            inner.IsEligibleAsync(userId, remoteDeviceId, ct);
-        public Task<bool> HasAnyEligibleAsync(IReadOnlyCollection<Guid> userIds, Guid remoteDeviceId, CancellationToken ct = default) =>
-            inner.HasAnyEligibleAsync(userIds, remoteDeviceId, ct);
-        public Task<IReadOnlyList<Guid>> ListEligibleUserIdsAsync(IReadOnlyCollection<Guid> userIds, Guid remoteDeviceId, CancellationToken ct = default) =>
-            inner.ListEligibleUserIdsAsync(userIds, remoteDeviceId, ct);
-        public Task<IReadOnlyList<Guid>> ListAllEligibleUserIdsAsync(Guid remoteDeviceId, CancellationToken ct = default) =>
-            inner.ListAllEligibleUserIdsAsync(remoteDeviceId, ct);
-        public Task<bool> HasEligibleUserForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
-            inner.HasEligibleUserForDeviceAsync(deviceId, ct);
-    }
 }

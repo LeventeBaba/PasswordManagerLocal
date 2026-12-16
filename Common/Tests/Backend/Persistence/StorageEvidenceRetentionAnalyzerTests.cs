@@ -36,6 +36,7 @@ public sealed class StorageEvidenceRetentionAnalyzerTests
         Assert.IsFalse(session.HasPendingChanges);
     }
 
+
     [TestMethod]
     public async Task CompositeReceiptCursorPreservesExactKindAndHashNamespaces_AndRejectsCrossScopeReuse()
     {

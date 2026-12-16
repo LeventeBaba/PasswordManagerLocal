@@ -23,13 +23,16 @@ internal sealed class LoopbackSyncListener(TcpSyncServerHostedService server, IP
             ?? throw new AssertFailedException("The production listener did not bind to loopback."));
     }
 
+
     public Task StopAsync(CancellationToken ct) => server.StopAsync(ct);
+
 
     public async Task RestartAsync(CancellationToken ct)
     {
         await server.StartAsync(new IPEndPoint(IPAddress.Loopback, 0), ct);
         Endpoint = server.BoundEndpoint ?? throw new AssertFailedException("The production listener did not restart.");
     }
+
 
     public async ValueTask DisposeAsync() => await StopAsync(CancellationToken.None);
 }

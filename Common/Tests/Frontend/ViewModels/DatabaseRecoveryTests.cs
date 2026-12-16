@@ -33,7 +33,7 @@ public sealed class DatabaseRecoveryTests
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync(
             new ApplicationPreferences { Language = language, Theme = AppThemeId.Dark },
-            resourceLoader: new ShippedLocalizationLoader());
+            resourceLoader: new ShippedViewModelLocalizationLoader());
         var (failure, kind) = CreateFailure(failureCase);
         await using var runtime = new FailedRuntime(failure, kind);
         var endpoints = DispatchProxy.Create<IEndpoints, RejectAllEndpoints>();
@@ -64,6 +64,7 @@ public sealed class DatabaseRecoveryTests
         Assert.AreEqual(0, ((RejectAllEndpoints)(object)endpoints).Calls);
     }
 
+
     [TestMethod]
     public async Task TemporarilyLockedKeyDoesNotOfferDestructiveRecovery()
     {
@@ -79,6 +80,7 @@ public sealed class DatabaseRecoveryTests
         Assert.IsFalse(shell.IsDatabaseRecoveryDialogOpen);
         Assert.AreEqual(0, runtime.ResetCalls);
     }
+
 
     [TestMethod]
     public async Task GlobalConfirmationAndMissingAcknowledgementCannotEraseStorage()
@@ -105,13 +107,14 @@ public sealed class DatabaseRecoveryTests
         Assert.IsFalse(shell.IsDatabaseResetAcknowledgementVisible);
     }
 
+
     [TestMethod]
     [DataRow(AppLanguage.English)]
     [DataRow(AppLanguage.Hungarian)]
     public async Task WarningExplainsInstallationWideEffectsAndManualEnrollment(AppLanguage language)
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync(
-            new ApplicationPreferences { Language = language, Theme = AppThemeId.Dark }, resourceLoader: new ShippedLocalizationLoader());
+            new ApplicationPreferences { Language = language, Theme = AppThemeId.Dark }, resourceLoader: new ShippedViewModelLocalizationLoader());
         var (failure, kind) = CreateFailure(1);
         await using var runtime = new FailedRuntime(failure, kind);
         using var shell = new MainViewModel(DispatchProxy.Create<IEndpoints, RejectAllEndpoints>(),
@@ -126,6 +129,7 @@ public sealed class DatabaseRecoveryTests
         Assert.IsFalse(shell.CanRetryDatabaseStartup);
         Assert.AreEqual(0, runtime.ResetCalls);
     }
+
 
     [TestMethod]
     public async Task RetryPreservesTheNoticeAndNeverCallsResetOrAccountEndpoints()
@@ -146,6 +150,7 @@ public sealed class DatabaseRecoveryTests
         Assert.IsFalse(shell.IsDatabaseRecoveryBusy);
         Assert.IsFalse(shell.IsDatabaseResetAcknowledged);
     }
+
 
     [TestMethod]
     public async Task ResetBusyStateRejectsOverlappingActionsAndFailureDoesNotDisplaySuccess()
@@ -182,6 +187,7 @@ public sealed class DatabaseRecoveryTests
         Assert.IsFalse(shell.DatabaseRecoveryMessage.Contains("Sensitive internal path", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     [DataRow(BackendRuntimeFailureKind.StorageUnavailable)]
     [DataRow(BackendRuntimeFailureKind.StartupFailure)]
@@ -202,11 +208,12 @@ public sealed class DatabaseRecoveryTests
             ? "DatabaseRecovery_StorageUnavailable" : "Shell_BackendStartupFailed"), shell.StatusMessage);
     }
 
+
     [TestMethod]
     public async Task SuccessfulNonDestructiveRetryReturnsToLoginWithoutResetOrEnrollment()
     {
         await using var preferences = await TestUiPreferencesFactory.CreateAsync();
-        var endpoints = DispatchProxy.Create<IEndpoints, MainViewModelStartupTests.StartupEndpoints>();
+        var endpoints = DispatchProxy.Create<IEndpoints, StartupEndpoints>();
         var (failure, kind) = CreateFailure(3);
         await using var runtime = new FailedRuntime(failure, kind);
         using var shell = new MainViewModel(endpoints, runtime, new FakeBackgroundSyncSettingsClient(), preferences);
@@ -217,8 +224,9 @@ public sealed class DatabaseRecoveryTests
         Assert.IsTrue(shell.LoginViewModel.IsBackendInitialized);
         Assert.IsFalse(shell.IsDatabaseRecoveryBusy);
         Assert.AreEqual(0, runtime.ResetCalls);
-        Assert.AreEqual(1, ((MainViewModelStartupTests.StartupEndpoints)(object)endpoints).RestoreCalls);
+        Assert.AreEqual(1, ((StartupEndpoints)(object)endpoints).RestoreCalls);
     }
+
 
     [TestMethod]
     public async Task RetryReclassifiesTemporaryKeyFailureWithoutContinuingToOfferReset()
@@ -238,6 +246,7 @@ public sealed class DatabaseRecoveryTests
         Assert.AreEqual(0, runtime.ResetCalls);
     }
 
+
     [TestMethod]
     public async Task RepeatedUnchangedFailureDoesNotDiscardAnExplicitReview()
     {
@@ -256,6 +265,7 @@ public sealed class DatabaseRecoveryTests
         Assert.AreEqual(0, runtime.ResetCalls);
     }
 
+
     private static async Task ExecuteAndWaitAsync(ReactiveCommand<RxVoid, RxVoid> command)
     {
         // Await this invocation's completion instead of polling asynchronously
@@ -265,12 +275,6 @@ public sealed class DatabaseRecoveryTests
         await completed.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
-    private sealed class CommandCompletionObserver(TaskCompletionSource completed) : IObserver<RxVoid>
-    {
-        public void OnNext(RxVoid value) { }
-        public void OnError(Exception error) => completed.TrySetException(error);
-        public void OnCompleted() => completed.TrySetResult();
-    }
 
     private static (DatabaseRecoveryRequiredException Failure, BackendRuntimeFailureKind Kind) CreateFailure(int value) => value switch
     {
@@ -279,65 +283,4 @@ public sealed class DatabaseRecoveryTests
         2 => (new DatabaseKeyUnavailableException(), BackendRuntimeFailureKind.DatabaseKeyUnavailable),
         _ => (new DatabaseUnreadableException(), BackendRuntimeFailureKind.DatabaseUnreadable)
     };
-
-    private sealed class FailedRuntime : IBackendRuntimeClient
-    {
-        private Exception _failure;
-        public FailedRuntime(Exception failure, BackendRuntimeFailureKind kind)
-        {
-            _failure = failure;
-            Snapshot = new BackendRuntimeSnapshot(
-                kind == BackendRuntimeFailureKind.PlatformKeyUnavailable
-                    ? BackendRuntimeState.WaitingForDeviceUnlock : BackendRuntimeState.Failed,
-                kind, failure, DateTimeOffset.UtcNow);
-        }
-
-        public BackendRuntimeSnapshot Snapshot { get; private set; }
-        public int ResetCalls { get; private set; }
-        public int ConnectCalls { get; private set; }
-        public bool RecoverOnConnect { get; set; }
-        public Task? ResetRelease { get; init; }
-        public Exception? ResetFailure { get; init; }
-        public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged { add { } remove { } }
-        public Task ConnectAsync(CancellationToken cancellationToken = default)
-        {
-            ConnectCalls++;
-            if (!RecoverOnConnect) return Task.FromException(_failure);
-            Snapshot = new BackendRuntimeSnapshot(BackendRuntimeState.Ready, BackendRuntimeFailureKind.None, null, DateTimeOffset.UtcNow);
-            return Task.CompletedTask;
-        }
-        public Task WaitUntilReadyAsync(CancellationToken cancellationToken = default) =>
-            Snapshot.IsReady ? Task.CompletedTask : Task.FromException(_failure);
-        public void SetFailure(Exception failure, BackendRuntimeFailureKind kind)
-        {
-            _failure = failure;
-            Snapshot = new BackendRuntimeSnapshot(BackendRuntimeState.WaitingForDeviceUnlock, kind, failure, DateTimeOffset.UtcNow);
-        }
-        public async Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default)
-        {
-            ResetCalls++;
-            if (ResetRelease is not null) await ResetRelease;
-            if (ResetFailure is not null) throw ResetFailure;
-            Snapshot = new BackendRuntimeSnapshot(BackendRuntimeState.NotStarted,
-                BackendRuntimeFailureKind.None, null, DateTimeOffset.UtcNow);
-        }
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-    }
-
-    public class RejectAllEndpoints : DispatchProxy
-    {
-        public int Calls { get; private set; }
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
-        {
-            Calls++;
-            throw new InvalidOperationException("Recovery UI must not call vault endpoints.");
-        }
-    }
-
-    private sealed class ShippedLocalizationLoader : IFrontendLocalizationResourceLoader
-    {
-        public ValueTask<Stream> OpenAsync(AppLanguage language, CancellationToken cancellationToken = default) =>
-            ValueTask.FromResult<Stream>(File.OpenRead(Path.Combine(AppContext.BaseDirectory,
-                "Localization", language == AppLanguage.Hungarian ? "hu.json" : "en_us.json")));
-    }
 }

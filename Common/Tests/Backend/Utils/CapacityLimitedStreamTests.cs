@@ -25,6 +25,7 @@ public sealed class CapacityLimitedStreamTests
             rejected.ReadExactlyAsync(buffer.AsMemory()).AsTask());
     }
 
+
     [TestMethod]
     public async Task RepeatedPartialReads_AndSyncReads_ShareTheSameFiniteAllowance()
     {
@@ -35,6 +36,7 @@ public sealed class CapacityLimitedStreamTests
         Assert.AreEqual(8, await reader.ReadAsync(buffer.AsMemory()));
         Assert.ThrowsExactly<StorageCapacityExceededException>(() => reader.ReadByte());
     }
+
 
     [TestMethod]
     public async Task WriteOverflow_IsRejectedBeforeReachingTheCompressedOutput()

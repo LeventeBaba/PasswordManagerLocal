@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Agent.Localization;
 

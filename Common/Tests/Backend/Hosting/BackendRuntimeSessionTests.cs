@@ -16,7 +16,7 @@ public sealed class BackendRuntimeSessionTests
     [TestMethod]
     public async Task InteractiveSession_OpensOnlyAfterReadinessAndIsExclusive()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var releaseInitialization = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var runtime = CreateRuntime(
             directory.Path,
@@ -42,10 +42,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task OpeningStateRejectsConcurrentInteractiveAttachment()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var releaseStart = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var interactiveHostedService = new FakeInteractiveBackendHostedService
@@ -80,10 +81,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task CancellationDuringOpeningCleansPartialStateAndAllowsRetry()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var neverComplete = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var hostedService = new FakeInteractiveBackendHostedService
@@ -128,10 +130,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task RuntimeStopDuringOpeningCannotPublishAnActiveSession()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var releaseStart = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var hostedService = new FakeInteractiveBackendHostedService
@@ -172,10 +175,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task BackgroundStartupDoesNotResolveEndpointsOrActivateInteractiveState()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var endpointResolutions = 0;
         var sessionState = new FakeInteractiveSessionStateService(isActive: false);
         var resetter = new FakeInteractiveSensitiveStateResetter();
@@ -213,10 +217,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task InteractiveEndpointFacadeIsResolvedForEachSession()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var endpointResolutions = 0;
         var options = new BackendRuntimeOptions(
             new BackendStoragePaths(directory.Path),
@@ -239,10 +244,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task InteractiveClosingRejectsNewCallsAndWaitsForAdmittedOperation()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(
             directory.Path,
             _ => Task.CompletedTask,
@@ -282,10 +288,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task MultipleInteractiveCleanupFailuresAggregateAndDuplicateDisposalIsSafe()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var hostedStopFailure = new InvalidOperationException("interactive hosted stop failed");
         var resetFailure = new InvalidOperationException("interactive reset failed");
         var interactiveHostedService = new FakeInteractiveBackendHostedService
@@ -335,10 +342,11 @@ public sealed class BackendRuntimeSessionTests
             async () => await runtime.DisposeAsync());
     }
 
+
     [TestMethod]
     public async Task FailedOpeningWithCleanupFailureDoesNotLeaveActiveSession()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var startFailure = new InvalidOperationException("interactive start failed");
         var resetFailure = new InvalidOperationException("interactive reset failed");
         var interactiveHostedService = new FakeInteractiveBackendHostedService
@@ -374,10 +382,11 @@ public sealed class BackendRuntimeSessionTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task RuntimeShutdownRejectsNewWorkAndDrainsAdmittedInteractiveOperation()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(
             directory.Path,
             _ => Task.CompletedTask,

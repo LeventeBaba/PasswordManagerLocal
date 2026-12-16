@@ -18,7 +18,7 @@ public sealed class BackendRuntimeDatabaseResetTests
     [TestMethod]
     public async Task BackgroundOnlyShutdownResetsInteractiveSensitiveStateWithoutResolvingEndpoints()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var endpointResolutions = 0;
         var resetter = new FakeInteractiveSensitiveStateResetter();
         var sessionState = new FakeInteractiveSessionStateService(isActive: false);
@@ -44,10 +44,11 @@ public sealed class BackendRuntimeDatabaseResetTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task FailedInteractiveSessionCreationResetsPartialInteractiveState()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var startFailure = new InvalidOperationException("interactive startup failed");
         var interactiveHostedService = new FakeInteractiveBackendHostedService
         {
@@ -83,6 +84,7 @@ public sealed class BackendRuntimeDatabaseResetTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     [TestCategory("StorageAuxiliary")]
     [DataRow(BackendRuntimeFailureKind.DatabaseCompatibility)]
@@ -92,7 +94,7 @@ public sealed class BackendRuntimeDatabaseResetTests
     public async Task ResetAfterDatabaseRecoveryFailure_DeletesStorageOnlyAfterRequestAndRestarts(
         BackendRuntimeFailureKind kind)
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var attempts = 0;
         DatabaseRecoveryRequiredException failure = kind switch
         {
@@ -155,10 +157,11 @@ public sealed class BackendRuntimeDatabaseResetTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task RuntimeShutdownContinuesAfterInteractiveResetFailure()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var resetFailure = new InvalidOperationException("interactive reset failed");
         var resetter = new FakeInteractiveSensitiveStateResetter
         {
@@ -194,10 +197,11 @@ public sealed class BackendRuntimeDatabaseResetTests
         await runtime.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task ResetWhileHealthy_IsRejected()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var runtime = CreateRuntime(
             directory.Path,
             _ => Task.CompletedTask,
@@ -210,6 +214,7 @@ public sealed class BackendRuntimeDatabaseResetTests
 
         await runtime.DisposeAsync();
     }
+
 
     [TestMethod]
     [DataRow(0, BackendRuntimeFailureKind.DatabaseCompatibility)]
@@ -225,7 +230,7 @@ public sealed class BackendRuntimeDatabaseResetTests
     public async Task StartupClassificationPreservesStorageAndSeparatesRetryFromReset(
         int failureCase, BackendRuntimeFailureKind expected)
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         Exception failure = failureCase switch
         {
             0 => new DatabaseVersionNotSupportedException(99, 13, 13),
@@ -252,12 +257,13 @@ public sealed class BackendRuntimeDatabaseResetTests
             await Assert.ThrowsAsync<InvalidOperationException>(() => runtime.ResetDatabaseAndRestartAsync());
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [Timeout(20_000)]
     public async Task StorageLockFailureDoesNotDeleteOrMarkStorageForReset()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         await File.WriteAllTextAsync(paths.DatabasePath, "original");
         await File.WriteAllTextAsync(paths.DatabaseConfigPath, "key");
@@ -269,11 +275,12 @@ public sealed class BackendRuntimeDatabaseResetTests
         Assert.IsFalse(File.Exists(paths.DatabaseResetPendingPath));
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     public async Task CancelledResetWhileWaitingForStorageLockPreservesEveryFile()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         await File.WriteAllTextAsync(paths.DatabasePath, "original");
         await File.WriteAllTextAsync(paths.DatabaseConfigPath, "key");
@@ -292,11 +299,12 @@ public sealed class BackendRuntimeDatabaseResetTests
         Assert.IsFalse(runtime.Snapshot.IsReady);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     public async Task CancellationAfterDeletionWaitsForFreshStartupAndRejectsOverlappingReset()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var attempts = 0;
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -322,11 +330,12 @@ public sealed class BackendRuntimeDatabaseResetTests
         Assert.AreEqual(2, attempts);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     public async Task PartialDeletionBlocksRestartAndRequiresFreshExplicitReset()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var attempts = 0;
         await using var runtime = CreateRuntime(directory.Path, _ => ++attempts == 1
@@ -352,11 +361,12 @@ public sealed class BackendRuntimeDatabaseResetTests
         Assert.IsFalse(File.Exists(paths.DatabaseConfigPath));
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     public async Task FailedFreshStartupKeepsNewStorageAndRetryDoesNotDeleteItAgain()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var attempts = 0;
         await using var runtime = CreateRuntime(directory.Path, async _ =>
@@ -380,11 +390,12 @@ public sealed class BackendRuntimeDatabaseResetTests
         Assert.AreEqual("new protected key", await File.ReadAllTextAsync(paths.DatabaseConfigPath));
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     public async Task StartupCleanupFailureBlocksBothRetryAndResetOnTheSameRuntime()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new BackendRuntimeTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         await File.WriteAllTextAsync(paths.DatabasePath, "original");
         var options = new BackendRuntimeOptions(paths, static () => new TestKeyProtector(),
@@ -402,15 +413,5 @@ public sealed class BackendRuntimeDatabaseResetTests
         Assert.AreEqual("original", await File.ReadAllTextAsync(paths.DatabasePath));
         Assert.IsFalse(File.Exists(paths.DatabaseResetPendingPath));
         await Assert.ThrowsAsync<InvalidOperationException>(() => runtime.DisposeAsync().AsTask());
-    }
-
-    private sealed class FailingDisposalProvider(IServiceProvider inner) : IServiceProvider, IAsyncDisposable
-    {
-        public object? GetService(Type serviceType) => inner.GetService(serviceType);
-        public async ValueTask DisposeAsync()
-        {
-            if (inner is IAsyncDisposable disposable) await disposable.DisposeAsync();
-            throw new IOException("Injected incomplete provider shutdown");
-        }
     }
 }

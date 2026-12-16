@@ -22,6 +22,7 @@ public sealed class FirewallPermissionMonitorTests
         Assert.AreEqual(0, checks.Count);
     }
 
+
     [TestMethod]
     public async Task CheckCompletingAfterDismissalDoesNotUpdateTheDialog()
     {

@@ -2,6 +2,7 @@ using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Windows.IPC.Protocol;
 using PasswordManagerLocal.Windows.IPC.Serialization;
 using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Agent.DatabaseReset;
 

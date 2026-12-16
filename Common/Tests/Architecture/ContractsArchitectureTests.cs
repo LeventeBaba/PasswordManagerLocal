@@ -34,26 +34,27 @@ public sealed class ContractsArchitectureTests
                 $"Core references forbidden assembly prefix '{forbiddenPrefix}'.");
     }
 
+
     [TestMethod]
     public void ContractFilesMatchTheirTopLevelFolders()
     {
         var root = Path.Combine(TestRepository.Root, "Common", "Core");
         var foldersByType = typeof(IEndpoints).Assembly.GetTypes()
-            .Where(type => !type.IsNested &&
-                (type.IsInterface || type.IsEnum || typeof(Exception).IsAssignableFrom(type)))
+            .Where(type => !type.IsNested && (type.IsEnum || typeof(Exception).IsAssignableFrom(type)))
             .ToDictionary(
                 type => type.Name.Split('`')[0],
-                type => type switch
-                {
-                    { IsInterface: true } => "Abstractions",
-                    { IsEnum: true } => "Models",
-                    _ => "Exceptions"
-                },
+                type => type.IsEnum ? "Models" : "Exceptions",
                 StringComparer.Ordinal);
         var violations = new List<string>();
 
         foreach (var path in TestRepository.EnumerateProductionFiles(root, "*.cs"))
         {
+            var relativePath = Path.GetRelativePath(root, path);
+            var folder = relativePath.Split(Path.DirectorySeparatorChar)[0];
+            // The shared source rule checks interface placement.
+            if (folder == "Abstractions")
+                continue;
+
             var name = Path.GetFileNameWithoutExtension(path);
             var expectedFolder = foldersByType.GetValueOrDefault(name) ?? (name switch
             {
@@ -61,9 +62,7 @@ public sealed class ContractsArchitectureTests
                 _ when name.EndsWith("Response", StringComparison.Ordinal) => "Responses",
                 _ => null
             });
-            var relativePath = Path.GetRelativePath(root, path);
-            var folder = relativePath.Split(Path.DirectorySeparatorChar)[0];
-            var categoryFolder = folder is "Abstractions" or "Requests" or "Responses" or "Exceptions";
+            var categoryFolder = folder is "Requests" or "Responses" or "Exceptions";
 
             if (expectedFolder is not null && expectedFolder != folder)
                 violations.Add($"{relativePath}: expected the {expectedFolder} folder.");
@@ -74,11 +73,13 @@ public sealed class ContractsArchitectureTests
         Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
     }
 
+
     [TestMethod]
     public void EndpointSignaturesOnlyExposeContractsOrFrameworkTypes()
     {
         AssertInterfaceClosure(typeof(IEndpoints));
     }
+
 
     [TestMethod]
     public void RuntimeNotificationAndSettingsSignaturesOnlyExposeContractsOrFrameworkTypes()
@@ -98,6 +99,7 @@ public sealed class ContractsArchitectureTests
             AssertInterfaceClosure(contract);
     }
 
+
     [TestMethod]
     public void FrontendReferencesCoreWithoutBackendImplementation()
     {
@@ -111,6 +113,7 @@ public sealed class ContractsArchitectureTests
         Assert.IsFalse(references.Any(reference => reference.Contains(
             "Runtime.Abstractions", StringComparison.OrdinalIgnoreCase)));
     }
+
 
     [TestMethod]
     public void LoginRequest_RoundTripsThroughSourceGeneratedSerialization()
@@ -131,6 +134,7 @@ public sealed class ContractsArchitectureTests
         Assert.AreEqual(source.RememberMe, roundTrip.RememberMe);
     }
 
+
     [TestMethod]
     public void ProfileUpdateKeepsExistingJsonKeysAndOmissionRules()
     {
@@ -150,6 +154,7 @@ public sealed class ContractsArchitectureTests
         Assert.IsFalse(payload.TryGetProperty("newLastName", out _));
     }
 
+
     [TestMethod]
     public void NotificationContractContainsMetadataOnly()
     {
@@ -163,6 +168,7 @@ public sealed class ContractsArchitectureTests
             properties);
     }
 
+
     [TestMethod]
     public void NotificationCompositeFlagsMatchPublishedScopes()
     {
@@ -171,6 +177,7 @@ public sealed class ContractsArchitectureTests
         Assert.AreEqual((FrontendChangeScope)255,
             Enum.Parse<FrontendChangeScope>(nameof(FrontendChangeScope.Everything)));
     }
+
 
     private static void AssertInterfaceClosure(Type contract)
     {
@@ -183,6 +190,7 @@ public sealed class ContractsArchitectureTests
                 AssertContractClosure(parameter.ParameterType, contractsAssembly, member);
         }
     }
+
 
     private static void AssertContractClosure(Type type, Assembly contractsAssembly, string methodName)
     {
@@ -202,6 +210,7 @@ public sealed class ContractsArchitectureTests
 
         AssertAllowedAssembly(type, contractsAssembly, methodName);
     }
+
 
     private static void AssertAllowedAssembly(Type type, Assembly contractsAssembly, string methodName)
     {

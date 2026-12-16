@@ -35,6 +35,7 @@ internal sealed class ControllableRecoveryPreparationService(IUserSnapshotBatchV
         }
     }
 
+
     public async Task<PreparedCanonicalRecovery> PrepareCanonicalRecoveryAsync(User source,
         UserCanonicalCheckpoint? checkpoint, IReadOnlyList<UserSnapshotEnvelope> snapshots, EncryptionKey key,
         UserSyncKeyConfidence confidence, long keyEpoch, long membershipEpoch, CancellationToken ct = default)
@@ -50,9 +51,11 @@ internal sealed class ControllableRecoveryPreparationService(IUserSnapshotBatchV
         catch { prepared.Dispose(); throw; }
     }
 
+
     public Task<UserSnapshotMergeBatchResult> TryVerifyAndMergeManyAsync(User existing,
         IReadOnlyList<UserSnapshotEnvelope> snapshots, EncryptionKey key, CancellationToken ct = default) =>
         Inner.TryVerifyAndMergeManyAsync(existing, snapshots, key, ct);
+
 
     public void ObserveCommittedRecovery(PreparedCanonicalRecovery prepared) => Inner.ObserveCommittedRecovery(prepared);
 }

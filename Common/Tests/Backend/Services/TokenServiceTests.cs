@@ -34,6 +34,7 @@ public sealed class TokenServiceTests
         MSTestAssert.AreEqual(uid, svc.GetUidOrThrow(token));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -49,6 +50,7 @@ public sealed class TokenServiceTests
         MSTestAssert.IsFalse(svc.Validate(token));
         MSTestAssert.IsFalse(svc.TryGetUid(token, out _));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -66,12 +68,13 @@ public sealed class TokenServiceTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public async Task ExpiredSession_PublishesOneUserScopedInvalidation()
     {
         using var hub = new BackendChangeEventHub(TimeProvider.System);
-        var clock = new ManualTimeProvider(DateTimeOffset.Parse("2026-10-17T12:00:00Z"));
+        var clock = new TokenTestTimeProvider(DateTimeOffset.Parse("2026-10-17T12:00:00Z"));
         ITokenService svc = new TokenService(hub, clock);
         var userId = Guid.NewGuid();
         var token = svc.Issue(userId);
@@ -95,14 +98,5 @@ public sealed class TokenServiceTests
         MSTestAssert.AreEqual(FrontendChangeScope.AuthenticationSessions, published.Notification!.Scope);
         MSTestAssert.AreEqual(userId, published.Notification.UserId);
         MSTestAssert.AreEqual(1L, published.Sequence);
-    }
-
-    private sealed class ManualTimeProvider(DateTimeOffset utcNow) : TimeProvider
-    {
-        private DateTimeOffset _utcNow = utcNow;
-
-        public override DateTimeOffset GetUtcNow() => _utcNow;
-
-        public void Advance(TimeSpan elapsed) => _utcNow += elapsed;
     }
 }

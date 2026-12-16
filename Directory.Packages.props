@@ -54,4 +54,9 @@
     <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
+
+  <!-- Scope the shared publish dependency to the Windows entry projects. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'PasswordManagerLocal.Windows.Frontend' or '$(MSBuildProjectName)' == 'PasswordManagerLocal.Windows.Agent'">
+    <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="11.0.1" />
+  </ItemGroup>
 </Project>

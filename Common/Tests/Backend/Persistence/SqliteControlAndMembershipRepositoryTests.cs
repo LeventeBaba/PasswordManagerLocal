@@ -59,6 +59,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         CollectionAssert.AreEqual(competing.OperationHash, exact.ConflictingOperationHash!);
     }
 
+
     [TestMethod]
     public async Task Membership_RetainsExactSignedEpochAndExcludesReusedDeviceIdentity()
     {
@@ -122,6 +123,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.AreEqual(2, (await baseline.UserMembershipAuthorizations.ListForUserAsync(userId)).Count);
     }
 
+
     [TestMethod]
     public async Task EnrollmentAndCutoffs_KeepInstallationAndKeyEpochBoundaries()
     {
@@ -157,6 +159,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.AreEqual(4L, retained.HighestAcceptedSnapshotRevision);
         Assert.IsNull(await cutoffs.GetAsync(cutoff.UserId, cutoff.DeviceId, cutoff.OriginInstanceId, 2));
     }
+
 
     [TestMethod]
     public async Task DeletionBarrier_SurvivesAccountDeletionAndRejectsPendingAndLaterWrites()
@@ -201,6 +204,7 @@ public sealed class SqliteControlAndMembershipRepositoryTests
         Assert.AreEqual(deletion.OperationId, (await baseline.DeletedUserBarriers.GetAsync(user.UId))!.DeletionOperationId);
         Assert.IsNull(await users.GetByIdAsync(user.UId));
     }
+
 
     private static UserControlOperation KeyTransition(Guid userId, UserControlOperationStatus status) => new()
     {

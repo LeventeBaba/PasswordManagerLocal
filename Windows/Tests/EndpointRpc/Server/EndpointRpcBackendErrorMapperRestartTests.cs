@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Dispatch;
 using PasswordManagerLocal.Common.Core.Exceptions.Database;
 using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 using PasswordManagerLocal.Common.Core.Models;

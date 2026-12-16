@@ -1,5 +1,6 @@
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Dispatch;
 
 namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 

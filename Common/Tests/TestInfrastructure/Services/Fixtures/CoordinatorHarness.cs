@@ -269,6 +269,7 @@ internal sealed class CoordinatorHarness : IDisposable
             versionClock);
     }
 
+
     public async Task<PasswordManagerLocal.Common.Backend.Sync.Recovery.PreparedCanonicalRecovery> CreateNewerCanonicalAsync()
     {
         using var bundle = _material.CreateBundle("newer-local-user",
@@ -277,6 +278,7 @@ internal sealed class CoordinatorHarness : IDisposable
                 "newer-local-password", RecoveryTestMaterial.Version(8_100, LocalIdentity.LocalDeviceId, LocalIdentity.OriginInstanceId), 0x71)]);
         return new(await _material.EncryptUserAsync(bundle, Key), new(true, []));
     }
+
 
     public void Dispose()
     {

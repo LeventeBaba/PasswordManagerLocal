@@ -19,6 +19,7 @@ public sealed class SwitchableKeyProtector : IKeyProtector
         return _inner.Protect(plaintext);
     }
 
+
     public byte[] Unprotect(ReadOnlySpan<byte> protectedBlob)
     {
         ThrowIfUnavailable();
@@ -26,6 +27,7 @@ public sealed class SwitchableKeyProtector : IKeyProtector
             throw new System.Security.Cryptography.CryptographicException("The original platform key is unavailable.");
         return _inner.Unprotect(protectedBlob);
     }
+
 
     private void ThrowIfUnavailable()
     {

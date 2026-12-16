@@ -12,6 +12,10 @@ using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Windows.IPC.Lifecycle;
 using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
 

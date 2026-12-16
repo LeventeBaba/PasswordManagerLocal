@@ -27,9 +27,6 @@ public sealed class CommonBackendLayoutTests
             var type = typesByName[name].Single();
             var folder = parts[0];
 
-            if (type.IsInterface != (folder == "Abstractions"))
-                violations.Add($"{relativePath}: only interfaces belong in Abstractions.");
-
             if (folder == "Utils" && !(type.IsClass && type.IsAbstract && type.IsSealed))
                 violations.Add($"{relativePath}: Utils requires a static class.");
 
@@ -60,8 +57,10 @@ public sealed class CommonBackendLayoutTests
         Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
     }
 
+
     private static string[] SourceFiles() =>
         TestRepository.EnumerateProductionFiles(BackendRoot, "*.cs").ToArray();
+
 
     private static string TypeName(Type type) => type.Name.Split('`')[0];
 }

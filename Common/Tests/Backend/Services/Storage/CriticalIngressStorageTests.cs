@@ -62,6 +62,7 @@ public sealed class CriticalIngressStorageTests
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
 
+
     [TestMethod]
     [TestCategory("SecurityIngress")]
     [TestCategory("StorageBudget")]
@@ -81,6 +82,7 @@ public sealed class CriticalIngressStorageTests
         Assert.IsNull(await scenario.Db.UserControlOperations.GetByIdAsync(scenario.Operation.OperationId));
         Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
+
 
     [TestMethod]
     [TestCategory("SecurityIngress")]
@@ -111,6 +113,7 @@ public sealed class CriticalIngressStorageTests
         Assert.AreEqual(completedVersion, activity.EvidenceVersion);
     }
 
+
     [TestMethod]
     [TestCategory("SecurityIngress")]
     [TestCategory("StorageBudget")]
@@ -127,6 +130,7 @@ public sealed class CriticalIngressStorageTests
         Assert.AreEqual(0, (await ingress.ListKeysAsync()).Count);
         Assert.IsNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
+
 
     [TestMethod]
     [TestCategory("SecurityIngress")]
@@ -154,6 +158,7 @@ public sealed class CriticalIngressStorageTests
         Assert.IsFalse(ingress.IsSuspended(scenario.User.UId));
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
+
 
     [TestMethod]
     [TestCategory("SecurityIngress")]

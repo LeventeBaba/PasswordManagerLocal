@@ -48,8 +48,10 @@ public sealed class FakeUserControlOperationWriterService : IUserControlOperatio
         return Task.FromResult(Create(user, UserControlOperationType.KeyEpochReplacement, previousKeyEpoch, user.KeyEpoch, user.MembershipEpoch, user.MembershipEpoch));
     }
 
+
     public Task<UserControlOperationEnvelope> CreateAppliedDeviceAdditionAsync(User user, EnrollmentEndpoint target, CancellationToken ct = default) =>
         CreateAppliedDeviceAdditionUnderLifecycleAsync(user, target, ct);
+
 
     public async Task<UserControlOperationEnvelope> CreateAppliedDeviceAdditionUnderLifecycleAsync(User user, EnrollmentEndpoint target, CancellationToken ct = default)
     {
@@ -66,8 +68,10 @@ public sealed class FakeUserControlOperationWriterService : IUserControlOperatio
         return envelope;
     }
 
+
     public Task<UserControlOperationEnvelope> CreateAppliedDeviceRemovalAsync(User user, DeviceRemovalPayload payload, CancellationToken ct = default) =>
         CreateAppliedDeviceRemovalUnderLifecycleAsync(user, payload, ct);
+
 
     public async Task<UserControlOperationEnvelope> CreateAppliedDeviceRemovalUnderLifecycleAsync(User user, DeviceRemovalPayload payload, CancellationToken ct = default)
     {
@@ -92,6 +96,7 @@ public sealed class FakeUserControlOperationWriterService : IUserControlOperatio
         _users.Update(user);
         return envelope;
     }
+
 
     public async Task<UserControlOperationEnvelope> CreateAppliedAccountDeletionUnderLifecycleAsync(User user, CancellationToken ct = default)
     {
@@ -143,6 +148,7 @@ public sealed class FakeUserControlOperationWriterService : IUserControlOperatio
             ct);
         return envelope;
     }
+
 
     private static UserControlOperationEnvelope Create(User user, UserControlOperationType type, long previousKey, long resultingKey, long previousMembership, long resultingMembership) => new()
     {

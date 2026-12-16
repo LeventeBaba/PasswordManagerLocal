@@ -37,6 +37,7 @@ internal static class BackendRuntimeTestSupport
         return new BackendRuntime(options);
     }
 
+
     internal static BackendServiceHost CreateHost(
         IBackendInitializationService initialization,
         ISyncRuntimeService syncRuntime,
@@ -73,6 +74,7 @@ internal static class BackendRuntimeTestSupport
         return new BackendServiceHost(services.BuildServiceProvider());
     }
 
+
     internal static async Task WaitForAsync(Func<bool> condition)
     {
         var timeout = DateTimeOffset.UtcNow.AddSeconds(5);
@@ -82,43 +84,6 @@ internal static class BackendRuntimeTestSupport
                 Assert.Fail("The expected state was not reached.");
 
             await Task.Delay(10);
-        }
-    }
-
-    internal sealed class DelegateInitializationService : IBackendInitializationService
-    {
-        private readonly Func<CancellationToken, Task> _initialize;
-
-        public DelegateInitializationService(Func<CancellationToken, Task> initialize)
-        {
-            _initialize = initialize;
-        }
-
-        public Task InitializeAsync(CancellationToken cancellationToken = default) =>
-            _initialize(cancellationToken);
-    }
-
-    internal sealed class TemporaryDirectory : IDisposable
-    {
-        public TemporaryDirectory()
-        {
-            Path = System.IO.Path.Combine(
-                System.IO.Path.GetTempPath(),
-                $"PasswordManagerLocal.Common.Testss.{Guid.NewGuid():N}");
-            Directory.CreateDirectory(Path);
-        }
-
-        public string Path { get; }
-
-        public void Dispose()
-        {
-            try
-            {
-                Directory.Delete(Path, recursive: true);
-            }
-            catch
-            {
-            }
         }
     }
 }

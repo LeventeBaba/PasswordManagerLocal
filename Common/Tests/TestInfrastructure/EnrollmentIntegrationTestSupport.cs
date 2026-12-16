@@ -24,12 +24,14 @@ internal static class EnrollmentIntegrationTestSupport
         Assert.AreEqual(0, (await services.GetRequiredService<IUserMembershipAuthorizationRepository>().ListForUserAsync(userId)).Count);
     }
 
+
     internal static void Connect(
         ProductionEnrollmentTestHost source,
         ProductionEnrollmentTestHost target)
     {
         source.ConnectEnrollmentTransportTo(target);
     }
+
 
     internal static async Task<DeviceEnrollmentCommit> GetOnlyEnrollmentCommitAsync(
         ProductionEnrollmentTestHost host)
@@ -38,6 +40,7 @@ internal static class EnrollmentIntegrationTestSupport
         Assert.AreEqual(1, commits.Count);
         return commits[0];
     }
+
 
     internal static async Task<IReadOnlyList<DeviceEnrollmentCommit>> GetEnrollmentCommitsAsync(
         ProductionEnrollmentTestHost host)
@@ -51,6 +54,7 @@ internal static class EnrollmentIntegrationTestSupport
             .ListForUserAsync(userIds[0]);
     }
 
+
     internal static async Task<User> GetOnlyUserAsync(
         ProductionEnrollmentTestHost host)
     {
@@ -61,6 +65,7 @@ internal static class EnrollmentIntegrationTestSupport
         return await users.GetByIdAsync(userIds[0])
             ?? throw new AssertFailedException("The expected canonical user could not be loaded.");
     }
+
 
     internal static async Task<IReadOnlyList<Guid>> GetUserIdsAsync(
         ProductionEnrollmentTestHost host)

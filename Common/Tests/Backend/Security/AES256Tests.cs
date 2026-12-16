@@ -18,6 +18,7 @@ public sealed class AES256Tests
         await Assert.ThrowsExactlyAsync<CryptographicException>(() => AES256.DecryptAsync(encrypted, key));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -34,6 +35,7 @@ public sealed class AES256Tests
 
         CollectionAssert.AreEqual(plaintext, decrypted);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

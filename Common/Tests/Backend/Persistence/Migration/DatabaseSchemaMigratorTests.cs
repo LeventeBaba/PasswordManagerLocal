@@ -21,7 +21,7 @@ public sealed class DatabaseSchemaMigratorTests
     [DataRow(true)]
     public async Task ExistingFormat12_UpgradesWithSameKeyAndRetainsSnapshotEvidence(bool reorderColumns)
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new SchemaMigrationTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new TestKeyProtector();
         var (password, sourceConfig) = await CreateLegacyVaultAsync(paths, protector, reorderColumns);
@@ -53,13 +53,14 @@ public sealed class DatabaseSchemaMigratorTests
         Assert.AreEqual(1L, await ScalarAsync(connection, "SELECT RowCount FROM StorageUsage WHERE TableName = 'UserSyncSnapshots';"));
     }
 
+
     [TestMethod]
     [DataRow("ALTER TABLE UserSyncSnapshots ADD COLUMN UnexpectedColumn TEXT;")]
     [DataRow("ALTER TABLE UserSyncSnapshots DROP COLUMN ConflictingSnapshotHash;")]
     [DataRow("ALTER TABLE UserSyncSnapshots RENAME COLUMN ConflictingSnapshotHash TO UnexpectedColumn;")]
     public async Task UnexpectedFormat12Columns_AreRejectedBeforeStaging(string schemaChange)
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new SchemaMigrationTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new TestKeyProtector();
         var (password, sourceConfig) = await CreateLegacyVaultAsync(paths, protector);
@@ -78,10 +79,11 @@ public sealed class DatabaseSchemaMigratorTests
         Assert.IsFalse(File.Exists(paths.SchemaMigrationIntentPath));
     }
 
+
     [TestMethod]
     public async Task InsufficientWorkspace_LeavesFormat12AuthoritativeAndAllowsRetry()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new SchemaMigrationTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new TestKeyProtector();
         var (password, sourceConfig) = await CreateLegacyVaultAsync(paths, protector);
@@ -103,10 +105,11 @@ public sealed class DatabaseSchemaMigratorTests
         Assert.AreEqual(13, version);
     }
 
+
     [TestMethod]
     public async Task RestartAfterConfigurationFence_CompletesTheRecordedPromotion()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new SchemaMigrationTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new TestKeyProtector();
         var (password, _) = await CreateLegacyVaultAsync(paths, protector);
@@ -131,7 +134,9 @@ public sealed class DatabaseSchemaMigratorTests
         Assert.AreEqual("CCDD", await ScalarAsync(connection, "SELECT hex(EnvelopePayload) FROM UserSyncSnapshots;"));
     }
 
+
     private static string Digest(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+
 
     private static async Task<(string Password, byte[] Configuration)> CreateLegacyVaultAsync(
         BackendStoragePaths paths, TestKeyProtector protector, bool reorderColumns = false)
@@ -175,6 +180,7 @@ public sealed class DatabaseSchemaMigratorTests
         return (password, configuration);
     }
 
+
     private static string UseLegacyColumnOrder(string schema)
     {
         var lines = schema.Split('\n');
@@ -208,20 +214,11 @@ public sealed class DatabaseSchemaMigratorTests
         }
     }
 
+
     private static async Task<object?> ScalarAsync(SqliteConnection connection, string sql)
     {
         await using var command = connection.CreateCommand();
         command.CommandText = sql;
         return await command.ExecuteScalarAsync();
-    }
-
-    private sealed class TemporaryDirectory : IDisposable
-    {
-        private readonly DirectoryInfo _directory =
-            Directory.CreateTempSubdirectory("PasswordManagerLocal.SchemaMigrationTests-");
-
-        public string Path => _directory.FullName;
-
-        public void Dispose() => _directory.Delete(recursive: true);
     }
 }

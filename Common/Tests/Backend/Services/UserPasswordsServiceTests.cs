@@ -74,6 +74,7 @@ public sealed class UserPasswordsServiceTests
         Assert.HasCount(1, response.Passwords);
     }
 
+
     [TestMethod]
     public async Task RemovePasswords_MultipleItems_RemovesAllRequestedPersistently()
     {
@@ -108,6 +109,7 @@ public sealed class UserPasswordsServiceTests
         Assert.HasCount(1, after.Passwords);
         Assert.AreEqual("Bank", after.Passwords[0].Name);
     }
+
 
     [TestMethod]
     public async Task UpdatePassword_PersistsChanges()
@@ -347,6 +349,7 @@ public sealed class UserPasswordsServiceTests
         CollectionAssert.AreEqual(secret, await service.GetUnsecurePasswordAsync(targetToken, targetId));
     }
 
+
     [TestMethod]
     public async Task ExportMove_UsesTheCopiedSelectionForSourceCleanup()
     {
@@ -383,6 +386,7 @@ public sealed class UserPasswordsServiceTests
         Assert.AreEqual("Backup", (await service.GetSavedPasswordsAsync(sourceToken)).Passwords.Single().Name);
         Assert.AreEqual("Email", (await service.GetSavedPasswordsAsync(targetToken)).Passwords.Single().Name);
     }
+
 
     [TestMethod]
     public async Task ExportPasswordsToUser_InvalidRequest_Throws()

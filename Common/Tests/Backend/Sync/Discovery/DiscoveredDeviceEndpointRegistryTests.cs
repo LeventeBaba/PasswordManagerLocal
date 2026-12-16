@@ -34,6 +34,7 @@ public sealed class DiscoveredDeviceEndpointRegistryTests
         MSTestAssert.AreNotSame(first, second);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -63,6 +64,7 @@ public sealed class DiscoveredDeviceEndpointRegistryTests
         MSTestAssert.IsFalse(registry.TryGetByFingerprint("AABB", out _));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -89,6 +91,7 @@ public sealed class DiscoveredDeviceEndpointRegistryTests
         MSTestAssert.AreEqual(30000, endpoint.Port);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -105,6 +108,7 @@ public sealed class DiscoveredDeviceEndpointRegistryTests
         registry.Clear();
         MSTestAssert.IsFalse(registry.TryGetByFingerprint("BB", out _));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

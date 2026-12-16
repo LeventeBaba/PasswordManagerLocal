@@ -11,6 +11,9 @@ public sealed class FakeUserAccountDeletionCleanupService : IUserAccountDeletion
 
     public FakeUserAccountDeletionCleanupService(IUserRepository users) => _users = users;
 
+
+
+
     public async Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default)
     {
         var user = await _users.GetByIdAsync(userId, ct);
@@ -18,6 +21,7 @@ public sealed class FakeUserAccountDeletionCleanupService : IUserAccountDeletion
             return;
         await DeleteDisconnectedProfileAsync(user, ct);
     }
+
 
     public Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default)
     {

@@ -45,6 +45,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(firstOrder, reverseOrder);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -72,6 +73,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.InvalidProjection,
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Beta"))).State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -117,6 +119,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Old"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -155,6 +158,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.NotFound,
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Old"))).State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -202,6 +206,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("ImpossibleReceipt"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -247,6 +252,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Unrelated"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -263,6 +269,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.Ambiguous, result.State);
         MSTestAssert.IsNull(result.UserId);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -382,6 +389,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("PostCutoff"))).State);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -402,6 +410,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         MSTestAssert.AreEqual(UserLoginIdentityMatchState.NotFound,
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("Obsolete"))).State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -460,6 +469,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             (await service.FindByUsernameAsync(Encoding.UTF8.GetBytes("PendingDeleted"))).State);
     }
 
+
     private static async Task<string> ResolveConcurrentWinnerAsync(bool receiveBetaFirst)
     {
         await using var database = await SqliteRepositoryTestDatabase.CreateAsync();
@@ -507,6 +517,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             : "Unexpected";
     }
 
+
     private static UserLoginIdentityProjectionService CreateService(SqliteRepositoryTestDatabase database) =>
         new(
             database.Users,
@@ -515,6 +526,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
             new UserLifecycleCoordinatorService(),
             database.UnitOfWork,
             database.DeletedUserBarriers);
+
 
     private static async Task<User> AddCanonicalAsync(
         SqliteRepositoryTestDatabase database,
@@ -553,6 +565,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         CryptographicOperations.ZeroMemory(bytes);
         return user;
     }
+
 
     private static UserSnapshotEnvelope CreateEnvelope(
         User user,
@@ -611,6 +624,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         return envelope;
     }
 
+
     private static async Task AddSnapshotAsync(
         SqliteRepositoryTestDatabase database,
         UserSnapshotEnvelope envelope,
@@ -636,6 +650,7 @@ public sealed class UserLoginIdentityProjectionServiceTests
         });
         await database.UnitOfWork.FlushWritesAsync();
     }
+
 
     private static SyncVersionStamp Stamp(long physical, long logical, Guid device, Guid instance) => new()
     {

@@ -240,7 +240,6 @@ public sealed class CustomUserColorServiceTests
     }
 
 
-
     [TestMethod]
     public void UpdateCustomUserColor_InvalidRequest_ThrowsAndDoesNotModifyData()
     {

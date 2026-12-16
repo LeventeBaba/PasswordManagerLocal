@@ -32,6 +32,7 @@ public sealed class EnrollmentInteractiveAvailabilityProtocolTests
         Assert.AreEqual(DeviceEnrollmentErrorCode.InteractiveSessionRequired.ToString(), reply.ErrorCode);
     }
 
+
     [TestMethod]
     public async Task BackgroundOnly_EnrollmentStreamIsRejectedBeforeEnumeration()
     {
@@ -56,6 +57,7 @@ public sealed class EnrollmentInteractiveAvailabilityProtocolTests
             await Task.CompletedTask;
         }
     }
+
 
     private static ServiceProvider CreateBackgroundOnlyProvider()
     {

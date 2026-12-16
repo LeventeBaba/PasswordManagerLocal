@@ -19,6 +19,7 @@ public sealed class FakeSyncDeviceIdentityService : ISyncDeviceIdentityService
         return true;
     }
 
+
     public int TryAdd(IReadOnlyList<Device> devices)
     {
         foreach (var device in devices)
@@ -26,15 +27,22 @@ public sealed class FakeSyncDeviceIdentityService : ISyncDeviceIdentityService
         return devices.Count;
     }
 
+
     public bool TryRemove(Device device)
     {
         RemoveCalls++;
         return _items.Remove(device.Id);
     }
 
+
     public int Count() => _items.Count;
+
+
     public bool Exists(Device device) => _items.ContainsKey(device.Id);
+
+
     public bool ContainsFingerprint(string fingerprint) => _items.Values.Any(device => string.Equals(device.TlsCertFingerprint, fingerprint, StringComparison.OrdinalIgnoreCase));
+
 
     public bool TryGetByFingerprint(string fingerprint, out Device? device)
     {
@@ -42,9 +50,15 @@ public sealed class FakeSyncDeviceIdentityService : ISyncDeviceIdentityService
         return device is not null;
     }
 
+
     public bool ContainsId(Guid deviceId) => _items.ContainsKey(deviceId);
+
+
     public bool TryGetById(Guid deviceId, out Device? device) => _items.TryGetValue(deviceId, out device);
+
+
     public bool IsEmpty() => _items.Count == 0;
+
 
     public void Clear()
     {

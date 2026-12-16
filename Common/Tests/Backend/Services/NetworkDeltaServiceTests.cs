@@ -39,6 +39,7 @@ public sealed class NetworkDeltaServiceTests
         await Assert.ThrowsAsync<SyncRouteDisabledException>(() => service.ApplyAsync(new NetworkDelta()));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -51,6 +52,7 @@ public sealed class NetworkDeltaServiceTests
         await Assert.ThrowsAsync<InvalidDataException>(() => service.ApplyAsync(setup.Delta));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -61,6 +63,7 @@ public sealed class NetworkDeltaServiceTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.ApplyAsync(setup.Delta));
     }
+
 
     private static NetworkDeltaService CreateService(IDeviceIdentityService identity, FakeDeviceRepository devices)
     {
@@ -130,6 +133,7 @@ public sealed class NetworkDeltaServiceTests
             new FakeUserControlOperationInboxService());
     }
 
+
     private static async Task<ValidDeltaSetup> CreateValidDeltaAsync()
     {
         var senderProvider = CreateIdentityProvider();
@@ -170,6 +174,7 @@ public sealed class NetworkDeltaServiceTests
         return new ValidDeltaSetup(delta, recipient, senderProvider, recipientProvider);
     }
 
+
     private static ServiceProvider CreateIdentityProvider()
     {
         var services = new ServiceCollection();
@@ -178,6 +183,7 @@ public sealed class NetworkDeltaServiceTests
         services.AddSingleton<IKeyProtector, TestKeyProtector>();
         return services.BuildServiceProvider();
     }
+
 
     private static DeviceIdentityService CreateIdentity(IServiceProvider provider) =>
         new(

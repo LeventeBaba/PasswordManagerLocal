@@ -103,6 +103,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         CollectionAssert.AreEqual(Hash(0x32), entries[quarantinedOriginId].ConflictingSnapshotHash.ToByteArray());
     }
 
+
     [TestMethod]
     [DataRow("deleted")]
     [DataRow("new revision")]
@@ -159,6 +160,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         MSTestAssert.AreEqual(0L, reads.EnvelopeBytesRead);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void FindMissingSnapshots_RequestsOnlyHigherStoredRevisionAndKeepsOriginInstancesSeparate()
@@ -182,6 +184,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
             Guid.Parse(request.OriginInstanceId) == instanceY && request.OriginRevision == 2));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void FindMissingSnapshots_DoesNotRequestSameOrLowerRetainedRevision()
@@ -201,6 +204,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         MSTestAssert.HasCount(0, service.FindMissingSnapshots(local, same.Users));
         MSTestAssert.HasCount(0, service.FindMissingSnapshots(local, lower.Users));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -235,6 +239,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
             CollectionAssert.AreEqual(Hash(advertisedHashMarker), requests[0].ExpectedSnapshotHash.ToByteArray());
         }
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -277,6 +282,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         CollectionAssert.AreEqual(Hash(0x32), requests[0].ExpectedSnapshotHash.ToByteArray());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void FindMissingSnapshots_DoesNotRequestAnyNewerRevisionFromQuarantinedForkNamespace()
@@ -296,6 +302,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
 
         MSTestAssert.HasCount(0, requests);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -337,6 +344,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         }
     }
 
+
     [TestMethod]
     [DataRow("matching", 0)]
     [DataRow("different-hash", 1)]
@@ -368,6 +376,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         var authenticatedPeer = scenario == "different-transport-peer" ? Guid.NewGuid() : peerId;
         MSTestAssert.HasCount(requestCount, service.FindMissingSnapshots(local, remote.Users, authenticatedPeer));
     }
+
 
     private static async Task<User> SeedEligibleUserAsync(SqliteRepositoryTestDatabase database, Guid localDeviceId, Guid peerDeviceId)
     {
@@ -433,15 +442,6 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         return user;
     }
 
-    private sealed class MutatingKeyResolver(Func<int> mutate) : IUserSyncKeyResolverService
-    {
-        public bool TryResolve(User user, out EncryptionKey? key)
-        {
-            MSTestAssert.AreEqual(1, mutate());
-            key = EncryptionKey.Create();
-            return true;
-        }
-    }
 
     private static UserRevisionKnowledge Knowledge(
         Guid userId,
@@ -460,6 +460,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
             HighestStoredSnapshotHash = stored == 0 ? [] : Hash(marker),
             HighestMergedRevision = merged
         };
+
 
     private static UserSyncSnapshot Snapshot(
         User user,
@@ -488,8 +489,10 @@ public sealed class UserSnapshotAntiEntropyServiceTests
             ConflictingSnapshotHash = conflictingMarker.HasValue ? Hash(conflictingMarker.Value) : null
         };
 
+
     private static UserSnapshotAntiEntropyService CreateService() =>
         new(null!, null!, null!, null!, null!, null!, null!, null!, null!);
+
 
     private static UserSnapshotInventoryExchangeRequest Inventory(
         Guid userId,
@@ -508,6 +511,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
         inventory.Users.Add(user);
         return inventory;
     }
+
 
     private static UserSnapshotRevisionInventory Revision(
         Guid originDeviceId,
@@ -528,6 +532,7 @@ public sealed class UserSnapshotAntiEntropyServiceTests
             KnownSnapshotHash = stored == 0 ? ByteString.Empty : ByteString.CopyFrom(Hash(marker)),
             RetainedMembershipEpoch = stored == 0 ? 0 : retainedMembershipEpoch
         };
+
 
     private static byte[] Hash(byte marker) =>
         Enumerable.Repeat(marker, SyncConstants.SyncDeltaPayloadHashBytes).ToArray();

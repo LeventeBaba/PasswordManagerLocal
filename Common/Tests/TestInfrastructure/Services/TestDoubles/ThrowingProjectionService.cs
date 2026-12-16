@@ -23,14 +23,20 @@ internal sealed class ThrowingProjectionService : IUserLoginIdentityProjectionSe
 
     public ThrowingProjectionService(IUserLoginIdentityProjectionService inner) => _inner = inner;
 
+
+
+
     public Task<UserLoginIdentityState> SetCanonicalAsync(User user, SyncVersionStamp generalUserDataVersion, CancellationToken ct = default) =>
         _inner.SetCanonicalAsync(user, generalUserDataVersion, ct);
+
 
     public Task<UserLoginIdentityState?> RecalculateAsync(Guid userId, CancellationToken ct = default) =>
         throw new InvalidOperationException("Injected projection persistence failure.");
 
+
     public Task<UserLoginIdentityState?> RecalculateUnderLifecycleAsync(Guid userId, CancellationToken ct = default) =>
         throw new InvalidOperationException("Injected projection persistence failure.");
+
 
     public Task<UserLoginIdentityMatchResult> FindByUsernameAsync(byte[] normalizedUsername, CancellationToken ct = default) =>
         _inner.FindByUsernameAsync(normalizedUsername, ct);

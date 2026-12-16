@@ -18,8 +18,12 @@ internal sealed class MemoryCheckpointRepository : IUserCanonicalCheckpointRepos
 
     public MemoryCheckpointRepository(UserCanonicalCheckpoint checkpoint) => _checkpoint = checkpoint;
 
+
+
+
     public Task<UserCanonicalCheckpoint?> GetAsync(Guid userId, CancellationToken ct = default) =>
         Task.FromResult(_checkpoint?.UserId == userId ? _checkpoint : null);
+
 
     public Task AddAsync(UserCanonicalCheckpoint checkpoint, CancellationToken ct = default)
     {
@@ -27,7 +31,9 @@ internal sealed class MemoryCheckpointRepository : IUserCanonicalCheckpointRepos
         return Task.CompletedTask;
     }
 
+
     public void Update(UserCanonicalCheckpoint checkpoint) => _checkpoint = checkpoint;
+
 
     public void Delete(UserCanonicalCheckpoint checkpoint) => _checkpoint = null;
 }

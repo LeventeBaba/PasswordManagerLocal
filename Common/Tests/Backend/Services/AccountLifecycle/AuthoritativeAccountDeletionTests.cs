@@ -231,6 +231,7 @@ public sealed class AuthoritativeAccountDeletionTests
         MSTestAssert.AreEqual(1, enrollment.CancelEnrollmentCalls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -333,6 +334,7 @@ public sealed class AuthoritativeAccountDeletionTests
         MSTestAssert.IsTrue(UserControlOperationEnvelopeUtil.Serialize(envelope).SequenceEqual(deltaBuilder.LastControlOperation!.EnvelopePayload));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -397,6 +399,7 @@ public sealed class AuthoritativeAccountDeletionTests
         MSTestAssert.IsFalse((await new UserControlOperationRepository(persisted).ListForUserAsync(user.UId))
             .Any(row => row.OperationType == UserControlOperationType.AccountDeletion));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -467,6 +470,7 @@ public sealed class AuthoritativeAccountDeletionTests
         MSTestAssert.IsNull(await failClosedLookup.GetUserByUidAsync(user.UId));
         MSTestAssert.HasCount(1, auth.LogoutUserCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -550,6 +554,7 @@ public sealed class AuthoritativeAccountDeletionTests
         MSTestAssert.IsNull(await database.Users.GetByIdAsync(detachedUser.UId));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -585,9 +590,11 @@ public sealed class AuthoritativeAccountDeletionTests
         MSTestAssert.IsNotNull(await new DeletedUserBarrierRepository(persisted).GetAsync(userId));
     }
 
+
     private static UserAccountDeletionCleanupService CreateCleanup(SqliteRepositoryTestDatabase database) =>
         new(new UserAccountDeletionStore(
             database.UnitOfWork, database.Users, database.DeviceEnrollmentCommits), database.Users);
+
 
     private static UserControlOperationEnvelope CreateDeletionEnvelope(
         User user,
@@ -613,6 +620,7 @@ public sealed class AuthoritativeAccountDeletionTests
         UserControlOperationEnvelopeUtil.FillOriginAuthentication(envelope, author);
         return envelope;
     }
+
 
     private static UserSnapshotEnvelope CreateSnapshotEnvelope(
         User user,
@@ -663,6 +671,7 @@ public sealed class AuthoritativeAccountDeletionTests
         return envelope;
     }
 
+
     private static UserMembershipAuthorization CreateAuthorization(
         Guid userId,
         FakeDeviceIdentityService identity,
@@ -689,6 +698,7 @@ public sealed class AuthoritativeAccountDeletionTests
         };
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity(
         Key key,
         Guid deviceId,
@@ -705,6 +715,7 @@ public sealed class AuthoritativeAccountDeletionTests
             IsSyncOn = true,
             SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(key, bytes)
         };
+
 
     private static Device CreateDevice(FakeDeviceIdentityService identity)
     {

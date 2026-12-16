@@ -13,6 +13,6 @@ Android.Backend adapts the shared backend to Android storage, key protection, an
 
 ## Adding code
 
-Keep Android platform adapters here and put shared backend behavior in Common.Backend. Wire adapters through the runtime factory so the Android service remains the backend composition owner. Give each handwritten type its own matching file. Put interfaces under `Abstractions` and group related files when a folder has at least two members. Use English comments, two empty lines between adjacent methods, and four between an adjacent constructor and method.
+Keep Android platform adapters here and put shared backend behavior in Common.Backend. Wire adapters through the runtime factory so the Android service remains the backend composition owner. Give each handwritten type its own matching file. Put interfaces under `Abstractions` and group related files when a folder has at least two members. Prefer English for new comments. Use two empty lines between adjacent methods and four between an adjacent constructor and method.
 
 See the [Android frontend guide](../Frontend/README.md), [Android runtime guide](../Runtime/README.md), and [application architecture](../../Docs/Architecture/APPLICATION.md#android-runtime).

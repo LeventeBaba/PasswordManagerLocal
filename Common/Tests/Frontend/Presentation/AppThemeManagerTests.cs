@@ -43,6 +43,7 @@ public sealed class AppThemeManagerTests
         }
     }
 
+
     [TestMethod]
     public async Task SuccessfulReplacementRunsOnDispatcherAndDisposesPriorResources()
     {
@@ -70,6 +71,7 @@ public sealed class AppThemeManagerTests
         Assert.AreEqual(1, created[0].DisposeCount);
         Assert.AreEqual(0, created[1].DisposeCount);
     }
+
 
     [TestMethod]
     public async Task InvalidCandidateIsDisposedAndPreservesCommittedTheme()
@@ -101,6 +103,7 @@ public sealed class AppThemeManagerTests
         Assert.AreEqual(1, host.ReplacementCount);
         Assert.AreEqual(1, invalid!.DisposeCount);
     }
+
 
     [TestMethod]
     public async Task NewestRequestCancelsOlderLoadAndKeepsLatestSelection()
@@ -135,6 +138,7 @@ public sealed class AppThemeManagerTests
         Assert.AreEqual(1, host.ReplacementCount);
     }
 
+
     [TestMethod]
     public async Task CallerCancellationPreservesCommittedTheme()
     {
@@ -168,6 +172,7 @@ public sealed class AppThemeManagerTests
         Assert.AreEqual(1, host.ReplacementCount);
     }
 
+
     [TestMethod]
     public async Task AndroidStyleOverlappingCloseAndReopenKeepsOnlyNewestSessionTheme()
     {
@@ -197,6 +202,7 @@ public sealed class AppThemeManagerTests
         Assert.IsNull(host.ActiveResources);
     }
 
+
     [TestMethod]
     public void ThemeRuntimeHasNoProcessStaticResourceCache()
     {
@@ -215,6 +221,7 @@ public sealed class AppThemeManagerTests
                 type.FullName);
         }
     }
+
 
     private static string ThemePath(string theme) =>
         Path.Combine(TestRepository.Root, "Common", "Frontend", "Assets", "Themes", theme + "Theme.axaml");

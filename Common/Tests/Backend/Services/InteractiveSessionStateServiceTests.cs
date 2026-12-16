@@ -30,6 +30,7 @@ public sealed class InteractiveSessionStateServiceTests
         await state.DeactivateAsync();
     }
 
+
     [TestMethod]
     public void InteractiveUserDataAccessorRejectsInactiveStateBeforeResolvingSensitiveServices()
     {
@@ -50,6 +51,7 @@ public sealed class InteractiveSessionStateServiceTests
         Assert.Throws<InvalidOperationException>(() => accessor.GetUserIdFromToken(Guid.NewGuid()));
         Assert.AreEqual(0, userSessionResolutions);
     }
+
 
     [TestMethod]
     public async Task DeactivationWaitsForRequiredInteractiveOperationsToDrain()
@@ -81,6 +83,7 @@ public sealed class InteractiveSessionStateServiceTests
         Assert.IsFalse(state.IsActive);
         Assert.Throws<InvalidOperationException>(() => state.ExecuteRequired(() => true));
     }
+
 
     [TestMethod]
     public async Task AdmittedOperationRetainsAccessAfterDeactivationStarts()
@@ -126,6 +129,7 @@ public sealed class InteractiveSessionStateServiceTests
         releaseCapturedWork.TrySetResult();
         await capturedWork;
     }
+
 
     [TestMethod]
     public async Task OnlyActiveStateCanResolveServicesAndReadAnExistingSessionKey()

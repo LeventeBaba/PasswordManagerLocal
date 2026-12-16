@@ -28,6 +28,7 @@ public sealed class WindowsPublicationArchitectureTests
         Assert.IsTrue(File.Exists(Path.Combine(root, "Tools", "ResetWindowsFirewall.ps1")));
     }
 
+
     [TestMethod]
     public void ReleaseWindowsProjectsDeclareCompatibleTrimSettings()
     {
@@ -52,6 +53,7 @@ public sealed class WindowsPublicationArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void AgentHasNoBroadTrimmerRootOrGlobalWarningSuppression()
     {
@@ -65,6 +67,7 @@ public sealed class WindowsPublicationArchitectureTests
             element.Value.Contains("ILLink", StringComparison.OrdinalIgnoreCase)));
         AssertProperty(project, "SuppressTrimAnalysisWarnings", "false");
     }
+
 
     [TestMethod]
     public void WindowsPublishToolingStagesSeparateProjectsAndValidatesSharedProductLayout()
@@ -97,6 +100,7 @@ public sealed class WindowsPublicationArchitectureTests
         Assert.IsFalse(packager.Contains("PasswordManagerLocal.Windows.Backend.dll", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void WindowsArchiveUsesZipSafeDeterministicTimestampsAndSelfValidation()
     {
@@ -115,6 +119,7 @@ public sealed class WindowsPublicationArchitectureTests
         StringAssert.Contains(script, "New-DeterministicProductArchive -SourceDirectory $productRoot -DestinationPath $zipPath");
         Assert.IsFalse(script.Contains("Compress-Archive", StringComparison.Ordinal));
     }
+
 
     [TestMethod]
     public void AgentOptimizerRemovesCopyPromotedXmlSerializerFacadeAndManifestAsset()
@@ -135,6 +140,7 @@ public sealed class WindowsPublicationArchitectureTests
         StringAssert.Contains(optimizer, "resources");
         StringAssert.Contains(validator, "System.Xml.XmlSerializer.dll");
     }
+
 
     [TestMethod]
     public void PublicationPrunesAndRejectsDllsNotOwnedByDependencyManifests()
@@ -164,6 +170,38 @@ public sealed class WindowsPublicationArchitectureTests
         StringAssert.Contains(validator, "final product");
         StringAssert.Contains(validator, "not owned by its dependency manifest(s)");
     }
+
+
+    [TestMethod]
+    public void ManagedStagesUseTheSameDiagnosticSourcePackage()
+    {
+        const string packageName = "System.Diagnostics.DiagnosticSource";
+        var root = TestRepository.Root;
+        var sharedTargets = XDocument.Load(Path.Combine(
+            root, "Windows", "Packaging", "SharedRuntimeTrimming.targets"));
+        var packageReference = sharedTargets.Descendants("PackageReference")
+            .Single(reference => (string?)reference.Attribute("Include") == packageName);
+        Assert.IsNull(packageReference.Attribute("Version"));
+        Assert.AreEqual(
+            "'$(PmlWindowsProductStaging)' == 'true' and '$(PmlWindowsUnifiedNativeAot)' != 'true'",
+            (string?)packageReference.Parent?.Attribute("Condition"));
+
+        var centralPackages = XDocument.Load(Path.Combine(root, "Directory.Packages.props"));
+        var version = centralPackages.Descendants("PackageVersion")
+            .Single(package => (string?)package.Attribute("Include") == packageName);
+        Assert.IsFalse(string.IsNullOrWhiteSpace((string?)version.Attribute("Version")));
+        var versionScope = (string?)version.Parent?.Attribute("Condition") ?? string.Empty;
+
+        foreach (var role in new[] { "Frontend", "Agent" })
+        {
+            var projectName = "PasswordManagerLocal.Windows." + role;
+            StringAssert.Contains(versionScope, $"'$(MSBuildProjectName)' == '{projectName}'");
+            var project = XDocument.Load(Path.Combine(root, "Windows", role, projectName + ".csproj"));
+            Assert.IsTrue(project.Descendants("Import").Any(import =>
+                ((string?)import.Attribute("Project"))?.EndsWith("SharedRuntimeTrimming.targets", StringComparison.Ordinal) == true));
+        }
+    }
+
 
     [TestMethod]
     public void SharedRuntimeUsesCollisionDrivenDirectLinkerActions()
@@ -227,6 +265,7 @@ public sealed class WindowsPublicationArchitectureTests
             Assert.IsFalse(projectText.Contains("<IntermediateLinkDir", StringComparison.Ordinal));
         }
     }
+
 
     private static void AssertProperty(XContainer project, string name, string expected)
     {

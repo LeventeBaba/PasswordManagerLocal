@@ -15,6 +15,6 @@ Android.Frontend is the Android app entry point. It hosts the shared Avalonia UI
 
 ## Adding code
 
-Put shared UI behavior in [Common.Frontend](../../Common/Frontend/) and Android activity, service, or OS integrations here. Route backend operations through the service attachment so each UI session uses the current backend authority. Give each handwritten type its own matching file. Put interfaces under `Abstractions`. Keep at least two files in a source folder. The manifest in `Properties` and the Android `Resources` hierarchy follow Android's layout conventions and can contain single-file folders. Use English comments, two empty lines between adjacent methods, and four between an adjacent constructor and method.
+Put shared UI behavior in [Common.Frontend](../../Common/Frontend/) and Android activity, service, or OS integrations here. Route backend operations through the service attachment so each UI session uses the current backend authority. Give each handwritten type its own matching file. Put interfaces under `Abstractions`. Keep at least two files in a source folder. The manifest in `Properties` and the Android `Resources` hierarchy follow Android's layout conventions and can contain single-file folders. Prefer English for new comments. Use two empty lines between adjacent methods and four between an adjacent constructor and method.
 
 See the [application architecture](../../Docs/Architecture/APPLICATION.md#android-runtime) and [Android release signing](../../Docs/RELEASE_SIGNING.md).

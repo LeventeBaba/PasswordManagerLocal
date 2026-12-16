@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Dispatch;
 using System.Text.Json;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;

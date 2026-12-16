@@ -44,6 +44,7 @@ public sealed class PendingSyncQueueCleanupTests
             queue.Items.Select(item => item.Id).ToArray());
     }
 
+
     private static SyncQueueItem CreateQueueItem(Guid targetDeviceId, SyncModelType modelType, Guid modelId)
     {
         var item = new SyncItem { ModelType = modelType, ModelId = modelId, ChangeType = SyncChangeType.Updated };

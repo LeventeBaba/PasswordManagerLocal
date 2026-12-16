@@ -37,7 +37,13 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         Writer = new(Db.UserControlOperations, Db.UserControlStates, Db.Users, Db.Devices, Db.UserDevices,
             Db.UserMembershipAuthorizations, membership, identity, _lifecycle, Db.UnitOfWork, revocationReceipts: Receipts);
     }
+
+
+
+
     public static RevocationDeliveryNode Wrap(RevocationReceiptScenario scenario) => new(scenario.Db, scenario.Peers[1], false);
+
+
     public static async Task<RevocationDeliveryNode> CreateAsync(RevocationReceiptScenario scenario, int index)
     {
         var db = await SqliteRepositoryTestDatabase.CreateAsync();
@@ -57,7 +63,11 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         await db.UnitOfWork.FlushWritesAsync();
         return new(db, scenario.Peers[index], true);
     }
+
+
     public Task<UserControlOperationReceiptResult> ApplyAsync(UserControlOperationEnvelope operation) => Inbox.StoreAndApplyAsync(operation, Guid.NewGuid());
+
+
     public async Task<UserControlOperationEnvelope> CreateDeletionAsync(User user)
     {
         await using var transaction = await Db.UnitOfWork.BeginTransactionAsync();
@@ -69,5 +79,7 @@ internal sealed class RevocationDeliveryNode : IAsyncDisposable
         await Receipts.StageAppliedAsync(operation); await Db.UnitOfWork.FlushWritesAsync(); await transaction.CommitAsync();
         return operation;
     }
+
+
     public async ValueTask DisposeAsync() { if (_owns) await Db.DisposeAsync(); }
 }

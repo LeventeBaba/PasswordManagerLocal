@@ -14,14 +14,17 @@ public sealed class FakeInteractiveUserDataStateAccessor : IInteractiveUserDataS
 
     public Guid GetUserIdFromToken(Guid token) => UserId;
 
+
     public EncryptionKey GetEncryptionKeyFromToken(Guid token) =>
         EncryptionKeyValue ?? throw new InvalidOperationException("No encryption key is configured.");
+
 
     public bool TryGetUserDataBundle(Guid token, out UserDataBundle? value)
     {
         value = UserDataBundle;
         return value is not null;
     }
+
 
     public void InvalidateToken(Guid token)
     {

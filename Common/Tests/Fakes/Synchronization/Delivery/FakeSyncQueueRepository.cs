@@ -28,6 +28,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
             return Task.FromResult(_items.Any(item => item.SyncItemId == syncItemId && item.DeviceId == deviceId));
     }
 
+
     public async Task<bool> HasPendingForDeviceAsync(Guid deviceId, CancellationToken ct = default)
     {
         var checkNumber = Interlocked.Increment(ref _hasPendingCheckCount);
@@ -38,11 +39,13 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
             return _items.Any(item => item.DeviceId == deviceId && item.ProcessedAt is null);
     }
 
+
     public Task<bool> HasPendingForSyncItemAsync(Guid syncItemId, CancellationToken ct = default)
     {
         lock (_gate)
             return Task.FromResult(_items.Any(item => item.SyncItemId == syncItemId && item.ProcessedAt is null));
     }
+
 
     public Task<bool> HasPendingForModelAsync(Guid modelId, SyncModelType modelType, CancellationToken ct = default)
     {
@@ -54,6 +57,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
                 item.SyncItem.ModelType == modelType));
     }
 
+
     public Task<SyncQueueItem?> GetNextPendingForDeviceAsync(Guid deviceId, CancellationToken ct = default)
     {
         lock (_gate)
@@ -64,6 +68,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
                 .FirstOrDefault());
         }
     }
+
 
     public Task<IReadOnlyList<SyncQueueItem>> GetNextPendingBatchForDeviceAsync(Guid deviceId, int limit, CancellationToken ct = default)
     {
@@ -77,6 +82,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
         }
     }
 
+
     public Task<IReadOnlyList<SyncQueueItem>> ListPendingForDeviceWithItemsAsync(Guid deviceId, CancellationToken ct = default)
     {
         lock (_gate)
@@ -88,12 +94,14 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
         }
     }
 
+
     public Task EnqueueAsync(Guid syncItemId, Guid deviceId, CancellationToken ct = default)
     {
         lock (_gate)
             EnqueueUnsafe(new SyncQueueItem { SyncItemId = syncItemId, DeviceId = deviceId });
         return Task.CompletedTask;
     }
+
 
     public Task EnqueueAsync(IEnumerable<SyncQueueItem> items, CancellationToken ct = default)
     {
@@ -104,6 +112,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
         }
         return Task.CompletedTask;
     }
+
 
     public Task<bool> TryAcknowledgeAsync(
         Guid queueItemId,
@@ -125,6 +134,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
         }
     }
 
+
     public void Update(SyncQueueItem item)
     {
         lock (_gate)
@@ -135,11 +145,13 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
         }
     }
 
+
     public void Delete(SyncQueueItem item)
     {
         lock (_gate)
             _items.RemoveAll(existing => existing.Id == item.Id);
     }
+
 
     public void Seed(params SyncQueueItem[] items)
     {
@@ -150,6 +162,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
         }
     }
 
+
     private void AddUnsafe(SyncQueueItem item)
     {
         if (_items.Any(existing => existing.SyncItemId == item.SyncItemId && existing.DeviceId == item.DeviceId))
@@ -159,6 +172,7 @@ public sealed class FakeSyncQueueRepository : ISyncQueueRepository
             item.QueueId = _items.Count == 0 ? 1 : _items.Max(existing => existing.QueueId) + 1;
         _items.Add(item);
     }
+
 
     private void EnqueueUnsafe(SyncQueueItem item)
     {

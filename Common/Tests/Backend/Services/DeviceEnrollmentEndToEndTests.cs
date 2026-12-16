@@ -142,6 +142,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         Assert.AreEqual(1, source.Transport.EnrollmentCompletionCalls);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -183,6 +184,7 @@ public sealed class DeviceEnrollmentEndToEndTests
             .Where(row => row.Status != UserSyncSnapshotStatus.IsolatedFork)
             .All(row => row.QuarantineReason is null && row.ConflictingSnapshotHash is null));
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -237,6 +239,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         Assert.AreEqual(2, source.Transport.EnrollmentCompletionCalls);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -271,6 +274,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         Assert.AreEqual(DeviceEnrollmentState.Waiting, targetStatus.State);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -300,6 +304,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         Assert.AreEqual(DeviceEnrollmentCommitStatus.TransferFailed,
             (await GetOnlyEnrollmentCommitAsync(source)).Status);
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -355,6 +360,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         Assert.AreEqual(0, diagnostics.RepairedCount);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -389,6 +395,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         Assert.IsNotNull(await sourceScope.ServiceProvider.GetRequiredService<IUserControlOperationRepository>().GetByIdAsync(rejectedId));
         Assert.IsNull(await targetScope.ServiceProvider.GetRequiredService<IUserControlOperationRepository>().GetByIdAsync(rejectedId));
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -451,6 +458,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         Assert.AreEqual(wrongInstallation.EnrollmentCommitId, commit.CommitId);
         Assert.AreEqual(DeviceEnrollmentCommitStatus.Transferred, commit.Status);
     }
+
 
     private async Task<T> RunStepAsync<T>(
         string step,
@@ -519,6 +527,7 @@ public sealed class DeviceEnrollmentEndToEndTests
             $"the operation was given {CancellationDrainTimeout.TotalSeconds:0} seconds to unwind.");
     }
 
+
     private async Task RunStepAsync(
         string step,
         Func<CancellationToken, Task> operation)
@@ -531,6 +540,7 @@ public sealed class DeviceEnrollmentEndToEndTests
                 return null;
             });
     }
+
 
     private static async Task SetEmptyDiagnosticsOnHealthySnapshotAsync(
         ProductionEnrollmentTestHost host)
@@ -556,6 +566,7 @@ public sealed class DeviceEnrollmentEndToEndTests
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
 
+
     private static async Task<UserCanonicalCheckpoint?> GetOnlyCanonicalCheckpointAsync(
         ProductionEnrollmentTestHost host)
     {
@@ -568,6 +579,7 @@ public sealed class DeviceEnrollmentEndToEndTests
             .GetRequiredService<IUserCanonicalCheckpointRepository>()
             .GetAsync(userIds[0]);
     }
+
 
     private static async Task<UserLoginIdentityState> GetOnlyLoginIdentityAsync(
         ProductionEnrollmentTestHost host)

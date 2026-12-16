@@ -27,6 +27,7 @@ public sealed class FakeBackgroundSyncSettingsStore : IBackgroundSyncSettingsSto
         return Task.FromResult(Current);
     }
 
+
     public Task WriteAsync(
         BackgroundSyncSettings settings,
         CancellationToken cancellationToken = default)

@@ -2,6 +2,7 @@ using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Windows.IPC.Coordination;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
 
 namespace PasswordManagerLocal.Windows.Agent.Native;
 

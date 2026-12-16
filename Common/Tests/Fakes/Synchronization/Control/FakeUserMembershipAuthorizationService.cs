@@ -18,9 +18,11 @@ public sealed class FakeUserMembershipAuthorizationService : IUserMembershipAuth
         return Task.FromResult(Create(userId, Guid.NewGuid(), Guid.NewGuid(), keyEpoch, membershipEpoch, []));
     }
 
+
     public Task<UserMembershipAuthorization> VerifyCapturedLocalInstallationAsync(Guid userId, long keyEpoch,
         long membershipEpoch, UserRecoveryAuthority authority, CancellationToken ct = default) =>
         VerifyLocalInstallationAsync(userId, keyEpoch, membershipEpoch, ct);
+
 
     public Task<UserMembershipAuthorization> VerifyCapturedSnapshotAuthorAsync(UserSnapshotEnvelope envelope,
         UserRecoveryAuthority authority, CancellationToken ct = default) => VerifySnapshotAuthorAsync(envelope, ct);
@@ -28,6 +30,7 @@ public sealed class FakeUserMembershipAuthorizationService : IUserMembershipAuth
     public int ControlAuthorVerificationCalls { get; private set; }
     public Task<UserMembershipAuthorization> CreateGenesisAsync(User user, CancellationToken ct = default) =>
         Task.FromResult(Create(user.UId, Guid.NewGuid(), Guid.NewGuid(), user.KeyEpoch, user.MembershipEpoch, []));
+
 
     public Task<UserMembershipAuthorization> AuthorizeAdditionAsync(DeviceAdditionPayload payload, Guid operationId, byte[] operationHash, DateTimeOffset createdAtUtc, CancellationToken ct = default)
     {
@@ -39,6 +42,7 @@ public sealed class FakeUserMembershipAuthorizationService : IUserMembershipAuth
         return Task.FromResult(authorization);
     }
 
+
     public Task EndAuthorizationAsync(UserMembershipAuthorization authorization, DeviceRemovalPayload payload, Guid operationId, byte[] operationHash, DateTimeOffset createdAtUtc, CancellationToken ct = default)
     {
         authorization.IsActive = false;
@@ -47,11 +51,13 @@ public sealed class FakeUserMembershipAuthorizationService : IUserMembershipAuth
         return Task.CompletedTask;
     }
 
+
     public Task<UserMembershipAuthorization> VerifySnapshotAuthorAsync(UserSnapshotEnvelope envelope, CancellationToken ct = default)
     {
         UserSnapshotEnvelopeUtil.VerifyWithSigningKey(envelope, envelope.OriginSignPublicKey);
         return Task.FromResult(Create(envelope.UserId, envelope.OriginDeviceId, envelope.OriginInstanceId, envelope.UserKeyEpoch, envelope.MembershipEpoch, envelope.OriginSignPublicKey));
     }
+
 
     public Task<UserMembershipAuthorization> VerifyControlAuthorAsync(UserControlOperationEnvelope envelope, CancellationToken ct = default)
     {
@@ -59,6 +65,7 @@ public sealed class FakeUserMembershipAuthorizationService : IUserMembershipAuth
         UserControlOperationEnvelopeUtil.VerifyWithSigningKey(envelope, envelope.OriginSignPublicKey);
         return Task.FromResult(Create(envelope.UserId, envelope.OriginDeviceId, envelope.OriginInstanceId, envelope.PreviousKeyEpoch, envelope.PreviousMembershipEpoch, envelope.OriginSignPublicKey));
     }
+
 
     private static UserMembershipAuthorization Create(Guid userId, Guid deviceId, Guid originId, long keyEpoch, long membershipEpoch, byte[] signKey) => new()
     {

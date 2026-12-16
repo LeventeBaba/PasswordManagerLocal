@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Windows.Agent.Abstractions.Tray;
+
 namespace PasswordManagerLocal.Windows.Agent.Tray;
 
 public sealed class WindowsTrayIconController : ITrayIconController

@@ -90,6 +90,7 @@ public sealed class UserSnapshotPublisherServiceTests
         MSTestAssert.AreEqual(2L, knowledge.HighestMergedRevision);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -212,6 +213,7 @@ public sealed class UserSnapshotPublisherServiceTests
             scheduler.Calls.Single());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -266,6 +268,7 @@ public sealed class UserSnapshotPublisherServiceTests
         MSTestAssert.IsNull(republished.QuarantineReason);
     }
 
+
     private static User CreateUser()
     {
         var now = DateTimeOffset.UtcNow;
@@ -294,6 +297,7 @@ public sealed class UserSnapshotPublisherServiceTests
         user.GenerateIntegrityHash();
         return user;
     }
+
 
     private static FakeDeviceIdentityService CreateIdentity(Key key) =>
         new()

@@ -10,6 +10,7 @@ using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
 using PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Preferences;
 
 namespace PasswordManagerLocal.Windows.Tests.Agent;
 

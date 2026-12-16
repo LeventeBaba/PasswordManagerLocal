@@ -13,6 +13,7 @@ public sealed class FakeUnitOfWork : IUnitOfWork
         return Task.FromResult<IUnitOfWorkTransaction>(new FakeUnitOfWorkTransaction());
     }
 
+
     public Task<int> FlushWritesAsync(CancellationToken ct = default)
     {
         FlushCalls++;

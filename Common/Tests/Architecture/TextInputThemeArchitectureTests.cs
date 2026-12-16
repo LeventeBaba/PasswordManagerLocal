@@ -51,6 +51,7 @@ public sealed class TextInputThemeArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void TextBoxUsesAnApplicationOwnedEditingTemplateAndPreservesInputContracts()
     {

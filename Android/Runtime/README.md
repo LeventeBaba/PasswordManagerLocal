@@ -17,6 +17,6 @@ Android.Runtime coordinates the shared backend lifecycle for the Android app. It
 
 Keep cross-cutting lifecycle transitions in the host, attachment-specific behavior under `Attachments`, and restoration and foreground concerns with their owning folders. Android framework integration belongs in the Android frontend or backend adapter project. When changing endpoint or notification delivery, preserve the current attachment generation checks. Keep release and cleanup paths aligned with their lease owner.
 
-Give each handwritten type its own matching file and use namespaces that follow the folders. Put interfaces under `Abstractions`, keep at least two files per source folder, and write comments in English. Use two empty lines between adjacent methods and four between an adjacent constructor and method.
+Give each handwritten type its own matching file and use namespaces that follow the folders. Put interfaces under `Abstractions`, and keep at least two files per source folder. Prefer English for new comments. Use two empty lines between adjacent methods and four between an adjacent constructor and method.
 
-See the [Android backend guide](../Backend/README.md), [application architecture](../../Docs/Architecture/APPLICATION.md#android-runtime), and [Android runtime tests](../../Common/Tests/Android/Runtime/).
+See the [Android backend guide](../Backend/README.md), [application architecture](../../Docs/Architecture/APPLICATION.md#android-runtime), and [Android runtime tests](../../Common/Tests/AndroidRuntime/).

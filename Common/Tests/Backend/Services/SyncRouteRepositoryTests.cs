@@ -65,6 +65,7 @@ public sealed class SyncRouteRepositoryTests
         MSTestAssert.IsTrue(await database.SyncRoutes.HasEligibleUserForDeviceAsync(targetDevice.Id));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -109,6 +110,7 @@ public sealed class SyncRouteRepositoryTests
         EncryptedUserDevicesDataPayload = [7]
     };
 
+
     private static Device CreateDevice(string fingerprintSuffix) => new()
     {
         PublicKey = [1],
@@ -117,6 +119,7 @@ public sealed class SyncRouteRepositoryTests
         DeviceType = DeviceType.WindowsPc,
         IsTrusted = true
     };
+
 
     private static LocalDeviceIdentity CreateLocalIdentity() => new()
     {
@@ -127,12 +130,14 @@ public sealed class SyncRouteRepositoryTests
         IsSyncOn = true
     };
 
+
     private static LocalUserDevice CreateLocalLink(Guid userId, Guid localDeviceId, bool isSyncOn) => new()
     {
         UserId = userId,
         LocalDeviceIdentityId = localDeviceId,
         IsSyncOn = isSyncOn
     };
+
 
     private static UserDevice CreateRemoteLink(Guid userId, Guid deviceId, bool isSyncOn, bool isDeleted) => new()
     {

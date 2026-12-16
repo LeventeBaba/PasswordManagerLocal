@@ -20,7 +20,7 @@ public sealed class DbConfigManagerTests
     [DataRow(true)]
     public void InterruptedResetNeverGeneratesOrReplacesAKey(bool hasConfiguration)
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new SwitchableKeyProtector();
         if (hasConfiguration) _ = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
@@ -33,10 +33,11 @@ public sealed class DbConfigManagerTests
         Assert.IsTrue(File.Exists(paths.DatabaseResetPendingPath));
     }
 
+
     [TestMethod]
     public void LostPlatformKey_IsSeparateFromVersionFailureAndPreservesTheConfiguration()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new SwitchableKeyProtector();
         _ = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
@@ -49,10 +50,11 @@ public sealed class DbConfigManagerTests
         CollectionAssert.AreEqual(original, File.ReadAllBytes(paths.DatabaseConfigPath));
     }
 
+
     [TestMethod]
     public void MissingConfigurationForExistingDatabase_DoesNotCreateAReplacementKey()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         File.WriteAllText(paths.DatabasePath, "existing encrypted data");
         File.WriteAllText($"{paths.DatabaseConfigPath}.tmp", "possible interrupted key");
@@ -68,10 +70,11 @@ public sealed class DbConfigManagerTests
         Assert.AreEqual("possible legacy key", File.ReadAllText(legacy));
     }
 
+
     [TestMethod]
     public void DamagedHeader_IsSeparateFromAnUnsupportedVersion()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new SwitchableKeyProtector();
         _ = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
@@ -84,10 +87,11 @@ public sealed class DbConfigManagerTests
         CollectionAssert.AreEqual(bytes, File.ReadAllBytes(paths.DatabaseConfigPath));
     }
 
+
     [TestMethod]
     public void UnsupportedVersion_PreservesItsVersionMetadata()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new SwitchableKeyProtector();
         _ = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
@@ -104,10 +108,11 @@ public sealed class DbConfigManagerTests
         Assert.AreEqual(version, failure.DetectedVersion);
     }
 
+
     [TestMethod]
     public void InvalidUnwrappedKeyLength_IsReportedAsAnUnavailableKey()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new SwitchableKeyProtector();
         _ = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
@@ -118,10 +123,11 @@ public sealed class DbConfigManagerTests
             () => DbConfigManager.GetOrCreateDatabasePassword(paths, protector));
     }
 
+
     [TestMethod]
     public void TemporaryKeyUnavailability_IsNotTranslatedToDatabaseCompatibilityFailure()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new SwitchableKeyProtector();
 
@@ -132,10 +138,11 @@ public sealed class DbConfigManagerTests
             () => DbConfigManager.GetOrCreateDatabasePassword(paths, protector));
     }
 
+
     [TestMethod]
     public async Task ConcurrentInitialization_ProducesOneAuthoritativeKeyAndOneEmptyLock()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var passwords = await Task.WhenAll(Enumerable.Range(0, 16).Select(_ => Task.Run(() =>
             DbConfigManager.GetOrCreateDatabasePassword(paths, new SwitchableKeyProtector()))));
@@ -145,10 +152,11 @@ public sealed class DbConfigManagerTests
         Assert.IsTrue(new FileInfo(paths.DatabaseConfigPath).Length <= StorageCapacityConstants.MaxDatabaseConfigurationBytes);
     }
 
+
     [TestMethod]
     public void MissingKeyWithOnlyDatabaseRecoveryArtifacts_DoesNotGenerateAReplacement()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         foreach (var recoveryPath in paths.EnumerateDatabaseImageFiles().Where(path => path != paths.DatabasePath))
         {
@@ -165,10 +173,11 @@ public sealed class DbConfigManagerTests
         }
     }
 
+
     [TestMethod]
     public async Task RestartCleanup_ReclaimsOwnedSlotsOnlyAfterTheCommittedKeyIsVerified()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var protector = new SwitchableKeyProtector();
         var password = DbConfigManager.GetOrCreateDatabasePassword(paths, protector);
@@ -205,10 +214,11 @@ public sealed class DbConfigManagerTests
         Assert.AreEqual("keep", File.ReadAllText(unrelated));
     }
 
+
     [TestMethod]
     public void OversizedConfiguration_IsRejectedWithoutDiscardingPossibleRecoveryFiles()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         var bytes = new byte[StorageCapacityConstants.MaxDatabaseConfigurationBytes + 1];
         File.WriteAllBytes(paths.DatabaseConfigPath, bytes);
@@ -219,10 +229,11 @@ public sealed class DbConfigManagerTests
         Assert.AreEqual("possible key", File.ReadAllText($"{paths.DatabaseConfigPath}.tmp"));
     }
 
+
     [TestMethod]
     public void OversizedProtectedKey_IsRejectedBeforeAnyStagingFileIsWritten()
     {
-        using var directory = new TemporaryDirectory();
+        using var directory = new DbConfigTestDirectory();
         var paths = new BackendStoragePaths(directory.Path);
         for (var attempt = 0; attempt < 16; attempt++)
         {
@@ -231,36 +242,6 @@ public sealed class DbConfigManagerTests
             Assert.IsFalse(File.Exists(paths.DatabaseConfigPath));
             Assert.IsFalse(File.Exists($"{paths.DatabaseConfigPath}.tmp"));
             Assert.AreEqual(1, Directory.GetFiles(directory.Path).Length);
-        }
-    }
-
-    private sealed class OversizedKeyProtector : IKeyProtector
-    {
-        public byte[] Protect(ReadOnlySpan<byte> plaintext) => new byte[StorageCapacityConstants.MaxDatabaseConfigurationBytes];
-        public byte[] Unprotect(ReadOnlySpan<byte> protectedBlob) => throw new NotSupportedException();
-    }
-
-    private sealed class TemporaryDirectory : IDisposable
-    {
-        public TemporaryDirectory()
-        {
-            Path = System.IO.Path.Combine(
-                System.IO.Path.GetTempPath(),
-                $"PasswordManagerLocal.DbConfig.Tests.{Guid.NewGuid():N}");
-            Directory.CreateDirectory(Path);
-        }
-
-        public string Path { get; }
-
-        public void Dispose()
-        {
-            try
-            {
-                Directory.Delete(Path, recursive: true);
-            }
-            catch
-            {
-            }
         }
     }
 }

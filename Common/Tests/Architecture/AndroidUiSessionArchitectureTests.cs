@@ -25,6 +25,7 @@ public sealed class AndroidUiSessionArchitectureTests
         Assert.IsFalse(commonApp.Contains("AuthSessionRegistry AuthSessionRegistry", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void ActivityBoundPlatformServicesAreSessionInstances()
     {

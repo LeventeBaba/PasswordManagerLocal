@@ -22,6 +22,8 @@ public sealed class FakeOutgoingDeltaBuilderService : IOutgoingDeltaBuilderServi
 
         return Task.FromResult(Result);
     }
+
+
     public Task<NetworkDelta> BuildUserSnapshotRelayAsync(UserSyncSnapshot snapshot, Device device, CancellationToken ct = default)
     {
         LastDevice = device;
@@ -30,6 +32,7 @@ public sealed class FakeOutgoingDeltaBuilderService : IOutgoingDeltaBuilderServi
 
         return Task.FromResult(Result);
     }
+
 
     public Task<NetworkDelta> BuildUserControlOperationRelayAsync(UserControlOperation operation, Device device, CancellationToken ct = default)
     {

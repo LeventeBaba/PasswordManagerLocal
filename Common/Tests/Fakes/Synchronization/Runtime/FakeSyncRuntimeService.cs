@@ -32,6 +32,7 @@ public sealed class FakeSyncRuntimeService : ISyncRuntimeService
         return Task.FromException(RefreshFailure);
     }
 
+
     public async Task BeginEnrollmentOnlyAsync(CancellationToken ct = default)
     {
         BeginEnrollmentOnlyCalls++;
@@ -40,12 +41,14 @@ public sealed class FakeSyncRuntimeService : ISyncRuntimeService
         Transition(SyncRuntimeState.Running);
     }
 
+
     public Task EndEnrollmentOnlyAsync(CancellationToken ct = default)
     {
         EndEnrollmentOnlyCalls++;
         Transition(SyncRuntimeState.Disabled);
         return Task.CompletedTask;
     }
+
 
     public Task StartAsync(CancellationToken ct = default)
     {
@@ -54,6 +57,7 @@ public sealed class FakeSyncRuntimeService : ISyncRuntimeService
         return Task.CompletedTask;
     }
 
+
     public Task StopAsync(CancellationToken ct = default)
     {
         StopCalls++;
@@ -61,10 +65,13 @@ public sealed class FakeSyncRuntimeService : ISyncRuntimeService
         return Task.CompletedTask;
     }
 
+
     public void SetDegraded(Exception failure) => Transition(SyncRuntimeState.Degraded, failure);
+
 
     public void ReplayStateNotification(SyncRuntimeSnapshot stale) =>
         StateChanged?.Invoke(this, new SyncRuntimeStateChangedEventArgs(_snapshot, stale));
+
 
     private void Transition(SyncRuntimeState state, Exception? failure = null)
     {

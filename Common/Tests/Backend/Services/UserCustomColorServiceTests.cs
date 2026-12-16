@@ -65,7 +65,6 @@ public sealed class UserCustomColorServiceTests
     }
 
 
-
     [TestMethod]
     public async Task AddUpdateDeleteCustomUserColor_PersistsThroughEncryptedUserPasswordsBlob()
     {

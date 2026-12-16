@@ -28,6 +28,7 @@ public sealed class EnrollmentAwareFakeSyncRuntimeService : ISyncRuntimeService
         return Task.CompletedTask;
     }
 
+
     public Task BeginEnrollmentOnlyAsync(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -35,6 +36,7 @@ public sealed class EnrollmentAwareFakeSyncRuntimeService : ISyncRuntimeService
         Transition(SyncRuntimeState.Running);
         return Task.CompletedTask;
     }
+
 
     public Task EndEnrollmentOnlyAsync(CancellationToken ct = default)
     {
@@ -44,12 +46,14 @@ public sealed class EnrollmentAwareFakeSyncRuntimeService : ISyncRuntimeService
         return Task.CompletedTask;
     }
 
+
     public Task StartAsync(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
         Transition(SyncRuntimeState.Running);
         return Task.CompletedTask;
     }
+
 
     public Task StopAsync(CancellationToken ct = default)
     {
@@ -58,6 +62,7 @@ public sealed class EnrollmentAwareFakeSyncRuntimeService : ISyncRuntimeService
         Transition(SyncRuntimeState.Disabled);
         return Task.CompletedTask;
     }
+
 
     private void Transition(SyncRuntimeState state)
     {

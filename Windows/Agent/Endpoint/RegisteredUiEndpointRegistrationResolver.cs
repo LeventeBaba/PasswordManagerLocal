@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
 using PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 namespace PasswordManagerLocal.Windows.Agent.Endpoint;

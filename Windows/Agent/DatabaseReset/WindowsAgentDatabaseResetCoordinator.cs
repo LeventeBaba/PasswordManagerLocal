@@ -7,6 +7,9 @@ using PasswordManagerLocal.Windows.Agent.Lifecycle;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Agent.DatabaseReset;
 

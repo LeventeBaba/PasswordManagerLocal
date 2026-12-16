@@ -35,6 +35,7 @@ public sealed class FakeAndroidForegroundServiceController : IAndroidForegroundS
         IsServiceStarted = true;
     }
 
+
     public AndroidForegroundEntryResult EnterForeground(AndroidForegroundNotificationState state)
     {
         EnterForegroundCalls++;
@@ -54,17 +55,20 @@ public sealed class FakeAndroidForegroundServiceController : IAndroidForegroundS
         return result;
     }
 
+
     public void ExitForeground()
     {
         ExitForegroundCalls++;
         IsForeground = false;
     }
 
+
     public void RequestStop()
     {
         RequestStopCalls++;
         IsServiceStarted = false;
     }
+
 
     public void RequestProcessTermination()
     {

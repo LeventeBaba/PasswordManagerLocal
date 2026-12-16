@@ -113,6 +113,7 @@ public sealed class RevocationRestartBeforeExportTests
         finally { await runtime.StopAsync(); }
     }
 
+
     private static SyncRuntimeService CreateControlValidationRuntime(ProductionSyncTestHost host)
     {
         var services = host.Services;

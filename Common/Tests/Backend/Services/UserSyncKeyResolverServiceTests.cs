@@ -55,6 +55,7 @@ public sealed class UserSyncKeyResolverServiceTests
         Assert.IsTrue(protector.LastUnprotectedBuffer!.All(value => value == 0));
     }
 
+
     [TestMethod]
     public async Task ClosingRejectsNewSessionKeyResolutionWithoutRemovingSavedKeyCapability()
     {

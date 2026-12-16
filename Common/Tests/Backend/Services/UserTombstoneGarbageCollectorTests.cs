@@ -28,6 +28,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(fixture.Peer.DeviceId, result.BlockingDeviceId);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Evaluate_StoredOnlyAnchorKnowledge_IsInsufficient()
@@ -40,6 +41,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.StoredOnlyKnowledge, result.Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Evaluate_AllRelevantDevicesCoverDeletion_IsStable()
@@ -50,6 +52,7 @@ public sealed class UserTombstoneGarbageCollectorTests
 
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, result.Reason);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -65,6 +68,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, result.Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Evaluate_DeviceRemovedAfterDeletion_WithMergedCutoff_DoesNotBlock()
@@ -79,6 +83,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, result.Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Evaluate_DeviceRemovedAfterDeletion_WithZeroAcceptedRevision_DoesNotRequireKnowledgeRow()
@@ -92,6 +97,7 @@ public sealed class UserTombstoneGarbageCollectorTests
 
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, result.Reason);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -108,6 +114,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(removed.DeviceId, result.BlockingDeviceId);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Evaluate_DeviceEnrolledAfterDeletion_DoesNotBecomeHistoricalBlocker()
@@ -122,6 +129,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, result.Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Evaluate_CurrentEpochReplacementReceipt_CanCoverPriorEpochDeletion()
@@ -134,6 +142,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, result.Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Evaluate_UnknownDeletionOriginMembership_Blocks()
@@ -144,6 +153,7 @@ public sealed class UserTombstoneGarbageCollectorTests
 
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.UnknownHistoricalMembership, result.Reason);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -162,6 +172,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(first, second);
         MSTestAssert.AreEqual(TombstoneGarbageCollectionReason.Stable, second.Reason);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -199,6 +210,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.AreEqual(low, bundle.UserDevicesData.DeletedDevices[0].Id);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void Covers_StoredSnapshotWithoutCoverage_DoesNotClaimDeletion()
@@ -208,6 +220,7 @@ public sealed class UserTombstoneGarbageCollectorTests
 
         MSTestAssert.IsFalse(TombstoneGarbageCollectionRules.Covers(envelope, fixture.Reference));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -226,6 +239,7 @@ public sealed class UserTombstoneGarbageCollectorTests
                 [],
                 []));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -260,6 +274,7 @@ public sealed class UserTombstoneGarbageCollectorTests
                 []));
     }
 
+
     [TestMethod]
     [DataRow("hash")]
     [DataRow("operation")]
@@ -289,6 +304,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         MSTestAssert.ThrowsExactly<InvalidDataException>(() =>
             TombstoneGarbageCollectionRules.ValidateEvidenceStructure(userId, 1, 2, [genesis, joined], [], []));
     }
+
 
     private static UserMembershipAuthorization StructuralAuthorization(
         Guid userId,
@@ -326,6 +342,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         };
     }
 
+
     internal static UserMembershipAuthorization Authorization(
         Guid deviceId,
         Guid instanceId,
@@ -344,6 +361,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         IsActive = active
     };
 
+
     internal static UserRevisionKnowledge Knowledge(TombstoneCausalReference reference, long stored, long merged) => new()
     {
         UserId = Guid.Empty,
@@ -353,6 +371,7 @@ public sealed class UserTombstoneGarbageCollectorTests
         HighestStoredRevision = stored,
         HighestMergedRevision = merged
     };
+
 
     internal static UserSnapshotEnvelope Receipt(
         UserTombstoneGarbageCollectorMember member,

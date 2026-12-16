@@ -65,6 +65,7 @@ public sealed class LocalDiscoveryHostedServiceSecurityTests
         MSTestAssert.IsFalse(transport.IsStarted);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]

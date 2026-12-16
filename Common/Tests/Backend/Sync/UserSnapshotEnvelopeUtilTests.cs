@@ -24,6 +24,7 @@ public sealed class UserSnapshotEnvelopeUtilTests
         UserSnapshotEnvelopeUtil.VerifyWithSigningKey(envelope, trustedDevice.SignPublicKey);
     }
 
+
     [TestMethod]
     public void Verify_RelayModifiesImmutablePayload_RejectsEnvelope()
     {
@@ -61,6 +62,7 @@ public sealed class UserSnapshotEnvelopeUtilTests
             UserSnapshotEnvelopeUtil.VerifyWithSigningKey(envelope, key.PublicKey.Export(KeyBlobFormat.RawPublicKey)));
     }
 
+
     [TestMethod]
     public void FillOriginAuthentication_MissingUsernameVersion_RejectsEnvelope()
     {
@@ -77,6 +79,7 @@ public sealed class UserSnapshotEnvelopeUtilTests
             UserSnapshotEnvelopeUtil.FillOriginAuthentication(envelope, CreateIdentity(deviceId, instanceId, key)));
     }
 
+
     [TestMethod]
     public void FillOriginAuthentication_ForeignOriginIdentity_RejectsSigningAttempt()
     {
@@ -90,12 +93,14 @@ public sealed class UserSnapshotEnvelopeUtilTests
             UserSnapshotEnvelopeUtil.FillOriginAuthentication(envelope, identity));
     }
 
+
     private static UserSnapshotEnvelope CreateEnvelope(Guid deviceId, Guid instanceId, Key key)
     {
         var envelope = CreateUnsignedEnvelope(deviceId, instanceId);
         UserSnapshotEnvelopeUtil.FillOriginAuthentication(envelope, CreateIdentity(deviceId, instanceId, key));
         return envelope;
     }
+
 
     private static UserSnapshotEnvelope CreateUnsignedEnvelope(Guid deviceId, Guid instanceId)
     {
@@ -138,6 +143,7 @@ public sealed class UserSnapshotEnvelopeUtilTests
         };
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity(Guid deviceId, Guid instanceId, Key key) =>
         new()
         {
@@ -146,6 +152,7 @@ public sealed class UserSnapshotEnvelopeUtilTests
             SignPublicKey = key.PublicKey.Export(KeyBlobFormat.RawPublicKey),
             SignHandler = data => SignatureAlgorithm.Ed25519.Sign(key, data)
         };
+
 
     private static Device CreateTrustedDevice(Guid deviceId, Key key)
     {

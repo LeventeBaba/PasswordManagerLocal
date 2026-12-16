@@ -25,6 +25,7 @@ public sealed class PasswordServiceTests
         return passwords;
     }
 
+
     [TestMethod]
     public async Task AddNewPassword_InvalidInput_Throws()
     {
@@ -63,6 +64,7 @@ public sealed class PasswordServiceTests
 
         Assert.HasCount(1, passwords.Passwords);
     }
+
 
     [TestMethod]
     public async Task AddNewPassword_WhenLimitReached_Throws()
@@ -197,6 +199,7 @@ public sealed class PasswordServiceTests
         Assert.AreEqual("Bank", passwords.Passwords.Single(password => password.Id == bankId).Name);
     }
 
+
     [TestMethod]
     public void RemovePasswords_MultipleItems_RemovesAllAndCreatesTombstones()
     {
@@ -243,6 +246,7 @@ public sealed class PasswordServiceTests
         passwords.VerifyIntegrity();
     }
 
+
     [TestMethod]
     public void RemovePasswords_NonExisting_ThrowsWithoutRemovingExistingPasswords()
     {
@@ -272,6 +276,7 @@ public sealed class PasswordServiceTests
         passwords.VerifyIntegrity();
     }
 
+
     [TestMethod]
     public async Task UpdatePassword_AllowsClearingDescription()
     {
@@ -296,6 +301,7 @@ public sealed class PasswordServiceTests
         Assert.AreEqual(string.Empty, passwords.Passwords[0].Description);
         passwords.VerifyIntegrity();
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

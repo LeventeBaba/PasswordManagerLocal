@@ -73,6 +73,7 @@ public sealed class RevocationEvidenceCompactionTests
         for (var index = 0; index < receipts.Length; index++) CollectionAssert.AreEqual(receipts[index], remaining[index].Payload);
     }
 
+
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
     public async Task EvidenceCompaction_PendingDeliveryAndRelayProofsRemainAvailable()
@@ -94,6 +95,7 @@ public sealed class RevocationEvidenceCompactionTests
         CollectionAssert.AreEqual(scenario.Operation.RevocationHistoryProofs.Select(p => Convert.ToHexString(p.OriginSignature)).ToArray(),
             proofs.Select(p => Convert.ToHexString(p.OriginSignature)).ToArray());
     }
+
 
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
@@ -127,6 +129,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
     [DataRow(false)]
@@ -154,6 +157,7 @@ public sealed class RevocationEvidenceCompactionTests
             (await new RevocationReceiptRepository(session).GetEvidenceAsync(original.OperationId))!.EnvelopePayload);
     }
 
+
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
     [TestCategory("StorageBudget")]
@@ -175,6 +179,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.AreEqual(before.ChargedBytes["Revocation"], after.ChargedBytes["Revocation"]);
         Assert.IsFalse(session.HasPendingChanges);
     }
+
 
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
@@ -198,6 +203,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.AreEqual(1, results.Count(value => value == 0));
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
+
 
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
@@ -251,6 +257,7 @@ public sealed class RevocationEvidenceCompactionTests
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     [TestCategory("EvidenceCompaction")]
     [TestCategory("BoundedGrowth")]
@@ -285,6 +292,7 @@ public sealed class RevocationEvidenceCompactionTests
         }
     }
 
+
     private static async Task<RevocationReceiptEvidence> RestoreDuplicateProofsAsync(
         SqliteRepositoryTestDatabase database, UserControlOperationEnvelope operation)
     {
@@ -294,23 +302,12 @@ public sealed class RevocationEvidenceCompactionTests
         return evidence;
     }
 
+
     private static async Task PersistEvidenceAsync(SqliteRepositoryTestDatabase database, RevocationReceiptEvidence evidence)
     {
         await using var transaction = await database.UnitOfWork.BeginTransactionAsync();
         database.RevocationReceipts.UpdateEvidence(evidence);
         await database.UnitOfWork.FlushWritesAsync();
         await transaction.CommitAsync();
-    }
-
-    private sealed class CompactionEntryCoordinator(Func<Task> beforeEntry) : IUserLifecycleCoordinator
-    {
-        private readonly UserLifecycleCoordinatorService _inner = new();
-        public async Task<T> ExecuteAsync<T>(Guid userId, Func<CancellationToken, Task<T>> action, CancellationToken ct = default)
-        {
-            await beforeEntry();
-            return await _inner.ExecuteAsync(userId, action, ct);
-        }
-        public Task ExecuteAsync(Guid userId, Func<CancellationToken, Task> action, CancellationToken ct = default) =>
-            ExecuteAsync<object?>(userId, async token => { await action(token); return null; }, ct);
     }
 }

@@ -30,6 +30,7 @@ public sealed class NativeAgentShellArchitectureTests
         Assert.IsFalse(nativeShellSource.Contains("SpinWait", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void NativeCallbackSourceDeclaresExceptionFallbackAndResourceCleanup()
     {
@@ -50,6 +51,7 @@ public sealed class NativeAgentShellArchitectureTests
         StringAssert.Contains(tray, "SetForegroundWindow");
     }
 
+
     [TestMethod]
     public void NativeTraySourceContainsNoPollingOrFileWatchers()
     {
@@ -59,6 +61,7 @@ public sealed class NativeAgentShellArchitectureTests
         Assert.IsFalse(traySource.Contains("FileSystemWatcher", StringComparison.Ordinal));
         Assert.IsFalse(traySource.Contains("Timer", StringComparison.Ordinal));
     }
+
 
     private static string ReadSources(string directory) =>
         string.Join(

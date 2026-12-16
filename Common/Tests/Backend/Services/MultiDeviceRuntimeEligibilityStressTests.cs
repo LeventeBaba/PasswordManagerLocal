@@ -89,7 +89,8 @@ public sealed class MultiDeviceRuntimeEligibilityStressTests : MultiDeviceSyncSt
         await restartedRuntime.StopAsync();
     }
 
-    private static SyncRuntimeService CreateRuntime(TestDevice source, SimulatedNetworkService network)
+
+    private static SyncRuntimeService CreateRuntime(SyncStressDevice source, SimulatedNetworkService network)
     {
         var services = source.Host.Services;
         // The existing production stress host replaces ISyncRuntimeService with an enrollment-only
@@ -98,17 +99,11 @@ public sealed class MultiDeviceRuntimeEligibilityStressTests : MultiDeviceSyncSt
             services.GetRequiredService<IEnrollmentRuntimeState>(), services.GetRequiredService<ISyncDeviceIdentityService>(),
             services.GetRequiredService<IDiscoveredDeviceEndpointRegistry>(), source.Host.SyncTasks, [network]);
     }
+
+
     private static async Task UntilAsync(Func<bool> condition)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         while (!condition()) await Task.Delay(10, timeout.Token);
-    }
-    private sealed class SimulatedNetworkService : ISyncControlledHostedService, ISyncRuntimeHealth
-    {
-        public int StartOrder => 20;
-        public int Starts { get; private set; }
-        public bool IsHealthy { get; set; }
-        public Task StartAsync(CancellationToken ct) { Starts++; IsHealthy = true; return Task.CompletedTask; }
-        public Task StopAsync(CancellationToken ct) { IsHealthy = false; return Task.CompletedTask; }
     }
 }

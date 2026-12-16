@@ -57,6 +57,7 @@ public sealed class SyncTargetResolverServiceTests
         MSTestAssert.AreEqual(enabled.Id, targets[0].Id);
     }
 
+
     private static UserDevice CreateLink(Guid userId, Device device, bool isSyncOn)
     {
         var link = new UserDevice
@@ -71,6 +72,7 @@ public sealed class SyncTargetResolverServiceTests
         link.GenerateIntegrityHash();
         return link;
     }
+
 
     private static Device CreateDevice(Guid id, string fingerprint, byte[] signPublicKey)
     {

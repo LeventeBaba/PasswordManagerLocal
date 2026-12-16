@@ -34,6 +34,7 @@ public sealed class InteractiveBackendSessionTests
         Assert.IsFalse(state.IsActive);
     }
 
+
     [TestMethod]
     public async Task ClosingRejectsNewOperationsAndWaitsForAdmittedOperation()
     {
@@ -79,6 +80,7 @@ public sealed class InteractiveBackendSessionTests
         await disposal;
     }
 
+
     [TestMethod]
     public async Task ClosingWaitsForAllAdmittedOperations()
     {
@@ -119,6 +121,7 @@ public sealed class InteractiveBackendSessionTests
         await disposal;
     }
 
+
     [TestMethod]
     public async Task OperationExceptionStillAllowsSessionToDrain()
     {
@@ -143,6 +146,7 @@ public sealed class InteractiveBackendSessionTests
         await session.DisposeAsync();
         Assert.IsFalse(state.IsActive);
     }
+
 
     [TestMethod]
     public async Task AdmittedOperationKeepsSessionKeyCopyWhileNewAcquisitionIsRejected()
@@ -199,6 +203,7 @@ public sealed class InteractiveBackendSessionTests
         Assert.IsFalse(keys.HasUserKey(token));
         Assert.IsFalse(tokens.Validate(token));
     }
+
 
     [TestMethod]
     public async Task CacheAndTokenStateRemainForAdmittedWorkThenClearAfterDrain()
@@ -258,6 +263,7 @@ public sealed class InteractiveBackendSessionTests
         Assert.IsFalse(tokens.Validate(token));
         Assert.IsFalse(cache.TryGetUserDataBundle(token, out _));
     }
+
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {

@@ -106,6 +106,7 @@ public sealed class SyncPairIntegrationTests
             await target.Endpoints.LoginAsync(target.CreateLoginRequest(username)));
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -192,6 +193,7 @@ public sealed class SyncPairIntegrationTests
         Assert.IsTrue(pair.Source.Transport.SnapshotInventoryExchangeCalls > 0);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -254,6 +256,7 @@ public sealed class SyncPairIntegrationTests
                 !await pair.Target.HasPendingForAsync(pair.Source.Identity.LocalDeviceId));
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -293,6 +296,7 @@ public sealed class SyncPairIntegrationTests
 
         Assert.IsTrue(pair.Source.Transport.DeltaSendCalls >= initialSendCalls + 2);
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -341,6 +345,7 @@ public sealed class SyncPairIntegrationTests
             .Passwords.Any(password => password.Id == targetPassword.Id));
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -374,6 +379,7 @@ public sealed class SyncPairIntegrationTests
         Assert.IsTrue(pair.Source.Transport.SnapshotInventoryExchangeCalls > inventoryCallsBefore);
         Assert.IsTrue(pair.Source.Transport.DeltaSendCalls > 0);
     }
+
 
     [TestMethod]
     [DataRow("ordinary")]
@@ -444,6 +450,7 @@ public sealed class SyncPairIntegrationTests
             "Concurrent changes and deletion receipts still need the receiver snapshot.");
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -507,6 +514,7 @@ public sealed class SyncPairIntegrationTests
         Assert.IsTrue(knowledge.HighestMergedRevision >= delta.SnapshotOriginRevision);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -552,6 +560,7 @@ public sealed class SyncPairIntegrationTests
         Assert.IsTrue(await HasPasswordAsync(pair.Target, pair.TargetToken, "Independent publication 2"));
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -583,6 +592,7 @@ public sealed class SyncPairIntegrationTests
         Assert.IsTrue(await HasPasswordAsync(pair.Target, pair.TargetToken, "Local edit between receives"),
             "Merging through a reused transport service must start from the current committed local generation.");
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -623,6 +633,7 @@ public sealed class SyncPairIntegrationTests
         await AcceptHelloAsync(pair.Source, pair.Target);
         Assert.IsTrue(pair.Target.IsOnline(pair.Source));
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -685,6 +696,7 @@ public sealed class SyncPairIntegrationTests
         await AssertPasswordSecretAsync(pair.Target, pair.TargetToken, name, secret);
     }
 
+
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
     [TestCategory("Backend")]
@@ -730,6 +742,7 @@ public sealed class SyncPairIntegrationTests
         Assert.AreEqual(newerDelta.SnapshotOriginRevision, retained.OriginRevision);
         CollectionAssert.AreEqual(newerDelta.SnapshotHash, retained.SnapshotHash);
     }
+
 
     [TestMethod]
     [Timeout(TestTimeoutMilliseconds)]
@@ -777,6 +790,7 @@ public sealed class SyncPairIntegrationTests
         Assert.AreEqual(pair.Target.Identity.LocalDeviceId.ToString("N"), returned.RecipientDeviceId);
         Assert.IsTrue(returned.Payload.Length > 0);
     }
+
 
     private static NetworkDelta BuildSnapshotWithInvalidOriginSignature(EnrolledSyncPair pair, NetworkDelta genuine)
     {

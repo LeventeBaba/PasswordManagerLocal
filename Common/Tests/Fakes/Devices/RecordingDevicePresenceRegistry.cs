@@ -14,13 +14,16 @@ public sealed class RecordingDevicePresenceRegistry : IDevicePresenceRegistry
     {
     }
 
+
     public void RecordFailure(string tlsCertificateFingerprint, DiscoveredDeviceEndpoint? endpoint, DevicePresenceFailureKind failureKind)
     {
     }
 
+
     public void HandleEndpointChanged(string tlsCertificateFingerprint, DiscoveredDeviceEndpoint endpoint)
     {
     }
+
 
     public bool IsOnline(string tlsCertificateFingerprint, TimeSpan maximumAge)
     {
@@ -29,11 +32,14 @@ public sealed class RecordingDevicePresenceRegistry : IDevicePresenceRegistry
         return IsOnlineResult;
     }
 
+
     public int ExpireStale(TimeSpan maximumAge) => 0;
+
 
     public void InvalidateAll(string reason)
     {
     }
+
 
     public bool TryGetSnapshot(string tlsCertificateFingerprint, out DevicePresenceSnapshot? snapshot)
     {

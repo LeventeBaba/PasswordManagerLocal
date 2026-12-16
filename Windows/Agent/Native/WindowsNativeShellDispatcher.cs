@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Agent.Native;
 

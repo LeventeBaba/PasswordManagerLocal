@@ -24,6 +24,7 @@ public sealed class TestAppThemeResourceHost : IAppThemeResourceHost
             throw new InvalidOperationException("Duplicate test theme owner.");
     }
 
+
     public void Replace(
         Guid ownerId,
         AppThemeDescriptor descriptor,
@@ -40,6 +41,7 @@ public sealed class TestAppThemeResourceHost : IAppThemeResourceHost
         ReplacementCount++;
         previous?.Dispose();
     }
+
 
     public void Release(Guid ownerId)
     {

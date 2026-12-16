@@ -41,6 +41,7 @@ public sealed class UserDeviceLoginUtilTests
         MSTestAssert.IsTrue(device.IsIntegrityValid());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public void UpdateCurrentDeviceLastLoginDate_FirstRecordedLoginLeavesPreviousLoginEmpty()
@@ -56,6 +57,7 @@ public sealed class UserDeviceLoginUtilTests
         MSTestAssert.AreEqual(loginTime.UtcDateTime, device.LastLoginDate);
         MSTestAssert.IsTrue(device.IsIntegrityValid());
     }
+
 
     private static SyncVersionStamp Version(long physicalTime) => new()
     {

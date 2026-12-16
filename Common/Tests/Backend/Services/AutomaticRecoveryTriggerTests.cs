@@ -33,6 +33,7 @@ public sealed class AutomaticRecoveryTriggerTests
         MSTestAssert.AreEqual(UserSyncKeyConfidence.UnconfirmedPassword, call.KeyConfidence);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Recovery")]

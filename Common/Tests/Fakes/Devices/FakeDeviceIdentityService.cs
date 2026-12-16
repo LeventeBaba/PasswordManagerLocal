@@ -27,6 +27,7 @@ public sealed class FakeDeviceIdentityService : IDeviceIdentityService
         return Task.CompletedTask;
     }
 
+
     public Task SetSyncOnAsync(bool isSyncOn, CancellationToken ct = default)
     {
         SetSyncOnCalls++;
@@ -34,7 +35,9 @@ public sealed class FakeDeviceIdentityService : IDeviceIdentityService
         return Task.CompletedTask;
     }
 
+
     public byte[] Sign(ReadOnlySpan<byte> data) => SignHandler?.Invoke(data.ToArray()) ?? [];
+
 
     public byte[] EncryptForDevice(byte[] plaintext, byte[] recipientAgreementPublicKey, byte[] associatedData, out byte[] ephemeralPublicKey, out byte[] nonce, out byte[] tag)
     {
@@ -44,8 +47,10 @@ public sealed class FakeDeviceIdentityService : IDeviceIdentityService
         return plaintext.ToArray();
     }
 
+
     public byte[] DecryptFromDevice(byte[] ciphertext, byte[] senderEphemeralPublicKey, byte[] nonce, byte[] tag, byte[] associatedData) =>
         ciphertext.ToArray();
+
 
     public string GetFingerprintHex(X509Certificate2 cert) => FingerprintHex;
 }

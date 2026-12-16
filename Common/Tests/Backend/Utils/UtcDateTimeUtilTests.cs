@@ -111,6 +111,7 @@ public sealed class UtcDateTimeUtilTests
             JsonSerializer.SerializeToUtf8Bytes(snapshot, typeInfo));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]

@@ -94,6 +94,7 @@ public sealed class RememberMeServiceTests
         CollectionAssert.AreEqual(savedKeyBefore, savedKeyAfter);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -132,6 +133,7 @@ public sealed class RememberMeServiceTests
         MSTestAssert.AreEqual(restoredLocalDevice.LastLoginDate, currentDeviceResponse.LastLoginDate.Value);
         MSTestAssert.AreEqual(oldLoginDate, currentDeviceResponse.PreviousLoginDate);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

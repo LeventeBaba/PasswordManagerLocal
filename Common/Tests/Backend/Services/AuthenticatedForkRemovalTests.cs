@@ -31,6 +31,7 @@ public sealed class AuthenticatedForkRemovalTests
     public async Task ExplicitRemoval_RetainsBothForksAndReceipts_ThenHealthyDevicesContinueAfterRestart() =>
         await ExerciseRemovalAsync(3);
 
+
     [TestMethod]
     [TestCategory("SyncStressExtended")]
     [TestCategory("DeviceRemoval")]
@@ -41,6 +42,7 @@ public sealed class AuthenticatedForkRemovalTests
             Assert.Inconclusive("Set PASSWORDMANAGERLOCAL_SYNC_STRESS=1 to run the five-device case.");
         await ExerciseRemovalAsync(5);
     }
+
 
     private static async Task ExerciseRemovalAsync(int deviceCount)
     {
@@ -190,6 +192,7 @@ public sealed class AuthenticatedForkRemovalTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("DeviceRemoval")]
@@ -287,6 +290,7 @@ public sealed class AuthenticatedForkRemovalTests
         Assert.IsTrue(await verify.ServiceProvider.GetRequiredService<IUserSyncSnapshotRepository>().HasIsolatedForkAsync(userId));
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("DeviceRemoval")]
@@ -322,6 +326,7 @@ public sealed class AuthenticatedForkRemovalTests
         }
         Assert.IsTrue((await source.Endpoints.DisconnectUserDeviceAsync(token, faulty.Identity.LocalDeviceId, Password())).Removed);
     }
+
 
     [TestMethod]
     [TestCategory("Recovery")]
@@ -370,19 +375,6 @@ public sealed class AuthenticatedForkRemovalTests
         await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => recipient.Endpoints.LoginAsync(recipient.CreateLoginRequest("fork_removal")));
     }
 
-    private sealed class FailCommitUnitOfWork(IUnitOfWork inner) : IUnitOfWork
-    {
-        public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct = default) =>
-            new FailCommitTransaction(await inner.BeginTransactionAsync(ct));
-        public Task<int> FlushWritesAsync(CancellationToken ct = default) => inner.FlushWritesAsync(ct);
-        public void DiscardPendingWrites() => inner.DiscardPendingWrites();
-    }
-    private sealed class FailCommitTransaction(IUnitOfWorkTransaction inner) : IUnitOfWorkTransaction
-    {
-        public Task CommitAsync(CancellationToken ct = default) => throw new IOException("Injected failure before commit.");
-        public Task RollbackAsync(CancellationToken ct = default) => inner.RollbackAsync(ct);
-        public ValueTask DisposeAsync() => inner.DisposeAsync();
-    }
 
     private static async Task<(Guid Token, Guid UserId, UserSnapshotEnvelope First, UserSnapshotEnvelope Second)> PrepareAsync(
         IReadOnlyList<ProductionSyncTestHost> hosts)
@@ -436,6 +428,7 @@ public sealed class AuthenticatedForkRemovalTests
         return (token, userId, first, second);
     }
 
+
     private static void AssertSignedProofCannotBeRebound(UserControlOperationEnvelope operation)
     {
         var modified = UserControlOperationEnvelopeUtil.Deserialize(UserControlOperationEnvelopeUtil.Serialize(operation));
@@ -451,7 +444,10 @@ public sealed class AuthenticatedForkRemovalTests
             "The same originals cannot be assigned to a different authorization.");
     }
 
+
     private static UserSnapshotEnvelope Clone(UserSyncSnapshot snapshot) =>
         JsonSerializer.Deserialize(snapshot.EnvelopePayload, BackendJsonSerializerContext.Default.UserSnapshotEnvelope)!;
+
+
     private static byte[] Password() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

@@ -27,6 +27,7 @@ public sealed class BackendExecutionProfileProviderTests
         AssertInteractive(coordinator.ExecutionProfileProvider);
     }
 
+
     [TestMethod]
     public async Task FinalLeaseRelease_ClearsProfileAndStopsRuntime()
     {
@@ -43,6 +44,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.AreEqual(1, runtime.StopCalls);
     }
 
+
     [TestMethod]
     public async Task DuplicateReasonLease_DoesNotPublishDuplicateProfileChange()
     {
@@ -57,6 +59,7 @@ public sealed class BackendExecutionProfileProviderTests
 
         Assert.AreEqual(1, notifications);
     }
+
 
     [TestMethod]
     public async Task BackgroundLeaseReleasedWhileInteractiveRemains_KeepsInteractiveProfileWithoutNotification()
@@ -75,6 +78,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.AreEqual(0, notifications);
     }
 
+
     [TestMethod]
     public async Task InteractiveLeaseReleasedWhileBackgroundRemains_SelectsBackgroundAndDisablesEnrollment()
     {
@@ -91,6 +95,7 @@ public sealed class BackendExecutionProfileProviderTests
         AssertBackground(coordinator.ExecutionProfileProvider);
         Assert.IsFalse(coordinator.ExecutionProfileProvider.IsEnrollmentAllowed);
     }
+
 
     [TestMethod]
     public async Task DatabaseResetInitializesInteractiveProfileBeforeRuntimeRestart()
@@ -110,6 +115,7 @@ public sealed class BackendExecutionProfileProviderTests
         AssertInteractive(coordinator.ExecutionProfileProvider);
     }
 
+
     [TestMethod]
     public async Task InteractiveSessionAdmission_ControlsEnrollmentAvailability()
     {
@@ -127,6 +133,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.IsFalse(coordinator.ExecutionProfileProvider.IsEnrollmentAllowed);
     }
 
+
     private static void AssertInteractive(PasswordManagerLocal.Common.Backend.Abstractions.Services.IBackendExecutionProfileProvider provider)
     {
         Assert.IsNotNull(provider.Current);
@@ -135,6 +142,7 @@ public sealed class BackendExecutionProfileProviderTests
         Assert.AreEqual(TimeSpan.FromSeconds(35), provider.Current.DeviceOnlineTimeout);
         Assert.IsTrue(provider.IsInteractive);
     }
+
 
     private static void AssertBackground(PasswordManagerLocal.Common.Backend.Abstractions.Services.IBackendExecutionProfileProvider provider)
     {

@@ -53,6 +53,7 @@ public sealed class PendingSyncActivationServiceTests
         MSTestAssert.AreEqual(device.Id, tasks.Starts[0].Device.Id);
     }
 
+
     [TestMethod]
     public void ActivateDevices_LocalSyncDisabled_RemovesDiscoveryState()
     {
@@ -89,6 +90,7 @@ public sealed class PendingSyncActivationServiceTests
         MSTestAssert.IsFalse(identities.ContainsId(device.Id));
         MSTestAssert.IsFalse(endpoints.TryGetByFingerprint(device.TlsCertFingerprint, out _));
     }
+
 
     private static Device CreateRemoteDevice()
     {

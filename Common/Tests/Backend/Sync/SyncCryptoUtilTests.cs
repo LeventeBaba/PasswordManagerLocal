@@ -32,6 +32,7 @@ public sealed class SyncCryptoUtilTests
         Assert.IsNull(validationException);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -42,6 +43,7 @@ public sealed class SyncCryptoUtilTests
         Assert.Throws<UnauthorizedAccessException>(() =>
             SyncCryptoUtil.ValidateEncryptedEnvelope(delta, Guid.NewGuid()));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -59,6 +61,7 @@ public sealed class SyncCryptoUtilTests
         unsupported.EncryptionVersion = SyncConstants.SyncDeltaEncryptionVersion + 1;
         Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(unsupported, localDeviceId));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -84,6 +87,7 @@ public sealed class SyncCryptoUtilTests
         Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidateEncryptedEnvelope(invalidHash, localDeviceId));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -106,6 +110,7 @@ public sealed class SyncCryptoUtilTests
         Assert.IsFalse(originalAad.SequenceEqual(SyncCryptoUtil.BuildAssociatedData(changedHash)));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -119,6 +124,7 @@ public sealed class SyncCryptoUtilTests
         plaintext[0] ^= 0x01;
         Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePlaintextHash(plaintext, expectedHash));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -141,6 +147,7 @@ public sealed class SyncCryptoUtilTests
         SyncCryptoUtil.ValidatePayloadShape(userUpdate);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -162,6 +169,7 @@ public sealed class SyncCryptoUtilTests
         Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(deletion));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -176,6 +184,7 @@ public sealed class SyncCryptoUtilTests
 
         Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadShape(payload));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -196,6 +205,7 @@ public sealed class SyncCryptoUtilTests
             SyncCryptoUtil.CalculateUserHash(first, timestamp),
             SyncCryptoUtil.CalculateUserHash(second, timestamp));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -233,6 +243,7 @@ public sealed class SyncCryptoUtilTests
         Assert.Throws<InvalidDataException>(() => SyncCryptoUtil.ValidatePayloadIntegrity(payload, timestamp));
     }
 
+
     private static NetworkDelta CreateValidEnvelope(Guid localDeviceId) =>
         new()
         {
@@ -250,6 +261,7 @@ public sealed class SyncCryptoUtilTests
             PayloadHash = new byte[SyncConstants.SyncDeltaPayloadHashBytes]
         };
 
+
     private static NetworkDelta Clone(NetworkDelta source) =>
         new()
         {
@@ -266,6 +278,7 @@ public sealed class SyncCryptoUtilTests
             Tag = source.Tag.ToArray(),
             PayloadHash = source.PayloadHash.ToArray()
         };
+
 
     private static UserSyncPayload CreateUserPayload() =>
         new()

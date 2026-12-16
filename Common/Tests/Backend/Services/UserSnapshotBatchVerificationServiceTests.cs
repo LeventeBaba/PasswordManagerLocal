@@ -39,6 +39,7 @@ public sealed class UserSnapshotBatchVerificationServiceTests : IUserDataBundleV
         _maxActiveVerifications = 0;
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Sync")]
@@ -92,12 +93,14 @@ public sealed class UserSnapshotBatchVerificationServiceTests : IUserDataBundleV
         }
     }
 
+
     public Task<UserDataBundleVerificationResult> VerifyCanonicalAsync(
         User user,
         EncryptionKey key,
         UserSyncKeyConfidence keyConfidence,
         CancellationToken ct = default) =>
         throw new NotSupportedException();
+
 
     public async Task<UserDataBundleVerificationResult> VerifySnapshotAsync(
         UserSnapshotEnvelope snapshot,
@@ -132,6 +135,7 @@ public sealed class UserSnapshotBatchVerificationServiceTests : IUserDataBundleV
             Interlocked.Decrement(ref _activeVerifications);
         }
     }
+
 
     private void UpdateMaxActive(int candidate)
     {

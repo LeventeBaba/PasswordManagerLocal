@@ -50,6 +50,7 @@ public sealed class TombstoneCollectionPersistenceTests
             .CollectAsync(scenario.UserId, scenario.Key)).Changed);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("CausalGC")]
@@ -71,6 +72,7 @@ public sealed class TombstoneCollectionPersistenceTests
         Assert.AreEqual(UserSyncSnapshotStatus.Pending, pending.Status);
         CollectionAssert.AreEqual(scenario.PendingRow.SnapshotHash, pending.SnapshotHash);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -115,6 +117,7 @@ public sealed class TombstoneCollectionPersistenceTests
         foreach (var category in before.ChargedBytes.Keys) Assert.AreEqual(before.ChargedBytes[category], after.ChargedBytes[category], category);
         foreach (var table in before.BlobBytes.Keys) Assert.AreEqual(before.BlobBytes[table], after.BlobBytes[table], table);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -189,6 +192,7 @@ public sealed class TombstoneCollectionPersistenceTests
         }
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("CausalGC")]
@@ -224,6 +228,7 @@ public sealed class TombstoneCollectionPersistenceTests
             scenario.UserId, source.OriginDeviceId, source.OriginInstanceId, source.UserKeyEpoch, source.OriginRevision));
     }
 
+
     private static async Task SeedRecoveredPeerFaultAsync(PendingCausalScenario scenario)
     {
         var services = scenario.Services;
@@ -240,6 +245,7 @@ public sealed class TombstoneCollectionPersistenceTests
             scenario.PendingRow.OriginInstanceId, 2, 2);
         await services.GetRequiredService<IUnitOfWork>().FlushWritesAsync();
     }
+
 
     private static async Task ApplyConcurrentControlAsync(PendingCausalScenario scenario, IServiceProvider services, string operation)
     {
@@ -300,16 +306,5 @@ public sealed class TombstoneCollectionPersistenceTests
             Assert.AreEqual(UserControlOperationReceiptState.Applied, result.State);
             return true;
         });
-    }
-
-    private sealed class PublicationBoundaryPublisher(IUserSnapshotPublisherService inner, Func<Task> afterFlush) : IUserSnapshotPublisherService
-    {
-        public async Task<UserSyncSnapshot> GetOrCreateAsync(User user, CancellationToken ct = default)
-        {
-            var snapshot = await inner.GetOrCreateAsync(user, ct); await afterFlush(); return snapshot;
-        }
-        public Task<UserSyncSnapshot?> GetLatestAsync(Guid userId, long userKeyEpoch, CancellationToken ct = default) => inner.GetLatestAsync(userId, userKeyEpoch, ct);
-        public Task<UserSyncSnapshot> GetOrCreateAfterRecoveryAsync(User user, EncryptionKey key, UserSyncKeyConfidence confidence, CancellationToken ct = default) =>
-            inner.GetOrCreateAfterRecoveryAsync(user, key, confidence, ct);
     }
 }

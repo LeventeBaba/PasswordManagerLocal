@@ -22,6 +22,7 @@ public sealed class AgentLocalizationSourceArchitectureTests
         Assert.IsFalse(source.Contains("System.Windows.Forms", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void LocalizationAddsNoPollingWatcherOrRecurringTimer()
     {
@@ -37,6 +38,7 @@ public sealed class AgentLocalizationSourceArchitectureTests
         Assert.IsFalse(source.Contains("Task.Delay", StringComparison.Ordinal));
         Assert.IsFalse(source.Contains("Thread.Sleep", StringComparison.Ordinal));
     }
+
 
     [TestMethod]
     public void NativeTrayUsesCurrentLocalizedTextAndDestroysEveryOnDemandMenu()
@@ -54,6 +56,7 @@ public sealed class AgentLocalizationSourceArchitectureTests
         StringAssert.Contains(tray, "DestroyMenu(menu)");
         Assert.IsFalse(tray.Contains("static readonly WindowsAgentTrayText", StringComparison.Ordinal));
     }
+
 
     [TestMethod]
     public void AgentSourceDoesNotContainLocalizedUserVisibleResourceValues()
@@ -79,6 +82,7 @@ public sealed class AgentLocalizationSourceArchitectureTests
         }
     }
 
+
     [TestMethod]
     public void AgentUiSurfacesDoNotReceiveHardCodedStringLiterals()
     {
@@ -100,6 +104,7 @@ public sealed class AgentLocalizationSourceArchitectureTests
                 $"An Agent UI/safe-message surface still receives a hard-coded string literal: {pattern}");
         }
     }
+
 
     private static string ReadSources(string directory) =>
         string.Join(

@@ -43,6 +43,7 @@ public sealed class FakeSyncTransportClientService : ISyncTransportClientService
         return ProbeResult;
     }
 
+
     public async Task<bool> SendDeltasAsync(string host, int port, string serverFingerprintHex, IEnumerable<NetworkDelta> deltas, CancellationToken ct = default)
     {
         Interlocked.Increment(ref _sendCalls);
@@ -77,6 +78,7 @@ public sealed class FakeSyncTransportClientService : ISyncTransportClientService
         return Task.FromResult(InventoryReply);
     }
 
+
     public Task<IReadOnlyList<NetworkDelta>> RequestUserSnapshotsAsync(
         string host,
         int port,
@@ -103,6 +105,7 @@ public sealed class FakeSyncTransportClientService : ISyncTransportClientService
         ControlOperationInventoryCalls++;
         return Task.FromResult(ControlOperationInventoryReply);
     }
+
 
     public Task<IReadOnlyList<NetworkDelta>> RequestUserControlOperationsAsync(
         string host,
@@ -136,6 +139,7 @@ public sealed class FakeSyncTransportClientService : ISyncTransportClientService
             ? Task.FromException<GetDeviceEnrollmentInfoReply>(new NotSupportedException())
             : Task.FromResult(EnrollmentInfoReply);
     }
+
 
     public Task<CompleteDeviceEnrollmentReply> CompleteDeviceEnrollmentStreamAsync(
         string host,

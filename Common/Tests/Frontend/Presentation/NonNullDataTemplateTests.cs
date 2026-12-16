@@ -31,17 +31,4 @@ public sealed class NonNullDataTemplateTests
         Assert.AreEqual(2, inner.BuildCount);
         Assert.AreSame(nextSession, inner.LastData);
     }
-
-    private sealed class RecordingTemplate : IDataTemplate
-    {
-        public int BuildCount { get; private set; }
-        public object? LastData { get; private set; }
-        public bool Match(object? data) => true;
-        public Control? Build(object? data)
-        {
-            BuildCount++;
-            LastData = data;
-            return null;
-        }
-    }
 }

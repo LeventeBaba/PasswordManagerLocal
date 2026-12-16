@@ -24,6 +24,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.AreEqual("Hello", service.GetString("Greeting"));
     }
 
+
     [TestMethod]
     public async Task EnglishAndHungarianResourcesHaveMatchingKeysAndPlaceholders()
     {
@@ -37,6 +38,7 @@ public sealed class FrontendLocalizationServiceTests
             violations.Count,
             string.Join(Environment.NewLine, violations.Select(item => $"{item.Kind}: {item.Key}")));
     }
+
 
     [TestMethod]
     public void ContractValidationDetectsMissingUnexpectedAndPlaceholderDifferences()
@@ -71,6 +73,7 @@ public sealed class FrontendLocalizationServiceTests
             item.Key == "Named"));
     }
 
+
     [TestMethod]
     public void ResourceValidationRejectsEmptyValuesAndInvalidFormatting()
     {
@@ -92,6 +95,7 @@ public sealed class FrontendLocalizationServiceTests
                 new Dictionary<string, string>()).Single().Kind);
     }
 
+
     [TestMethod]
     public async Task SuccessfulReplacementReleasesPriorLanguageFromAuthority()
     {
@@ -105,6 +109,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.AreEqual("Szia", service.GetString("Greeting"));
         Assert.AreEqual(1, service.ActiveTranslationCount);
     }
+
 
     [TestMethod]
     public async Task InvalidJsonAndInvalidDataPreservePreviousSnapshot()
@@ -129,6 +134,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.AreEqual("Hello", service.GetString("Greeting"));
     }
 
+
     [TestMethod]
     public async Task MissingRuntimeKeyReturnsMarkerAndSafeDiagnostic()
     {
@@ -142,6 +148,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.AreEqual(1, diagnostics.MissingKeyCount);
         Assert.AreEqual(AppLanguage.English, diagnostics.LastMissingLanguage);
     }
+
 
     [TestMethod]
     public async Task NewestLanguageRequestWinsWhenOlderLoadIsSlow()
@@ -173,6 +180,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.AreEqual("Hello", service.GetString("Greeting"));
     }
 
+
     [TestMethod]
     public async Task DisposalCancelsLoadAndPreventsLateActivation()
     {
@@ -198,6 +206,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.IsFalse(service.HasActiveSnapshot);
         Assert.AreEqual(0, service.ActiveTranslationCount);
     }
+
 
     [TestMethod]
     public async Task CallerCancellationDuringLoadPreservesPreviousSnapshot()
@@ -231,6 +240,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.AreEqual("Hello", service.GetString("Greeting"));
     }
 
+
     [TestMethod]
     public async Task IndependentInstancesDoNotShareProcessStaticTranslations()
     {
@@ -252,6 +262,7 @@ public sealed class FrontendLocalizationServiceTests
         Assert.AreEqual(AppLanguage.Hungarian, second.ActiveLanguage);
     }
 
+
     private static FrontendLocalizationService CreateService(
         IReadOnlyDictionary<AppLanguage, string> resources,
         IFrontendLocalizationDiagnostics? diagnostics = null) =>
@@ -260,6 +271,7 @@ public sealed class FrontendLocalizationServiceTests
             cancellationToken.ThrowIfCancellationRequested();
             return ValueTask.FromResult<Stream>(JsonStream(resources[language]));
         }), diagnostics);
+
 
     private static IReadOnlyDictionary<AppLanguage, string> LanguageJson(
         string english,
@@ -276,8 +288,10 @@ public sealed class FrontendLocalizationServiceTests
             })
         };
 
+
     private static MemoryStream JsonStream(string json) =>
         new(Encoding.UTF8.GetBytes(json), writable: false);
+
 
     private static async Task<IReadOnlyDictionary<string, string>> ReadShippedResourceAsync(
         string fileName)
@@ -287,36 +301,5 @@ public sealed class FrontendLocalizationServiceTests
         return await FrontendTranslationResourceParser.ParseAsync(
             stream,
             CancellationToken.None);
-    }
-
-    private sealed class DelegateResourceLoader(
-        Func<AppLanguage, CancellationToken, ValueTask<Stream>> open) :
-        IFrontendLocalizationResourceLoader
-    {
-        public Func<AppLanguage, CancellationToken, ValueTask<Stream>> Open { get; set; } = open;
-
-        public ValueTask<Stream> OpenAsync(
-            AppLanguage language,
-            CancellationToken cancellationToken = default) =>
-            Open(language, cancellationToken);
-    }
-
-    private sealed class RecordingDiagnostics : IFrontendLocalizationDiagnostics
-    {
-        public int MissingKeyCount { get; private set; }
-        public AppLanguage? LastMissingLanguage { get; private set; }
-
-        public void ReportLoadFailure(
-            AppLanguage language,
-            FrontendLocalizationFailureKind failureKind,
-            Type exceptionType)
-        {
-        }
-
-        public void ReportMissingKey(AppLanguage? language)
-        {
-            MissingKeyCount++;
-            LastMissingLanguage = language;
-        }
     }
 }

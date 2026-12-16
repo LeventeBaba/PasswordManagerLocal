@@ -1,7 +1,9 @@
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.Agent.Backend;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Dispatch;
 using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Agent.Endpoint;
 

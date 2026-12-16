@@ -28,6 +28,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.AreEqual(1, client.GetCount);
     }
 
+
     [TestMethod]
     public async Task ToggleIsDisabledWhileMutationIsActiveAndReenabledAfterCompletion()
     {
@@ -54,6 +55,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.IsFalse(viewModel.IsBackgroundSyncProgressVisible);
     }
 
+
     [TestMethod]
     [DataRow(false, false)]
     [DataRow(true, false)]
@@ -78,6 +80,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.IsFalse(viewModel.IsBackgroundSyncProgressVisible);
     }
 
+
     [TestMethod]
     public async Task AgentUnavailableDisplaysUnavailableStateAndDisablesToggle()
     {
@@ -101,6 +104,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
         Assert.IsFalse(viewModel.IsBackgroundSyncProgressVisible);
     }
 
+
     private static async Task<SettingsViewModel> CreateViewModelAsync(
         FakeBackgroundSyncSettingsClient client) =>
         new(
@@ -108,6 +112,7 @@ public sealed class SettingsViewModelBackgroundSyncTests
             new DeviceAppPreferencesService(client),
             () => { },
             () => { });
+
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {

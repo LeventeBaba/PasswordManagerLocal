@@ -27,22 +27,24 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
     private SyncPeerProtocolHandler? _localHandler;
     private IDeviceIdentityService? _localIdentity;
     private IDevicePresenceRegistry? _localPresenceRegistry;
-    private readonly ConcurrentDictionary<string, RemotePeer> _remotePeers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, InProcessEnrollmentPeer> _remotePeers = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, string> _lastDeltaSendFailures = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, SnapshotInventoryTrace> _snapshotInventoryTraces = new(StringComparer.OrdinalIgnoreCase);
     private int _snapshotInventoryExchangeCalls;
 
-    private sealed record SnapshotInventoryTrace(int Completed, string LastHints, string? LastFailure);
 
     internal int GetCompletedSnapshotInventoryExchanges(string fingerprint) =>
         _snapshotInventoryTraces.GetValueOrDefault(FingerprintUtil.NormalizeOrEmpty(fingerprint))?.Completed ?? 0;
+
 
     public string DescribeSnapshotInventoryExchanges(string fingerprint) =>
         _snapshotInventoryTraces.TryGetValue(FingerprintUtil.NormalizeOrEmpty(fingerprint), out var trace)
             ? $"Completed={trace.Completed}/LastHints=[{trace.LastHints}]/LastFailure={trace.LastFailure ?? "none"}"
             : "NoCalls";
 
+
     public string? GetLastDeltaSendFailure(string fingerprint) => _lastDeltaSendFailures.GetValueOrDefault(fingerprint);
+
 
     private bool RecordDeltaSendFailure(string fingerprint, string reason)
     {
@@ -80,6 +82,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         _localPresenceRegistry = presenceRegistry;
     }
 
+
     public void ConnectTo(SyncPeerProtocolHandler remoteHandler, IDeviceIdentityService remoteIdentity)
     {
         ArgumentNullException.ThrowIfNull(remoteHandler);
@@ -89,8 +92,9 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         if (fingerprint.Length == 0)
             throw new ArgumentException("The remote backend must have a valid TLS certificate fingerprint.", nameof(remoteIdentity));
 
-        _remotePeers[fingerprint] = new RemotePeer(remoteHandler, remoteIdentity);
+        _remotePeers[fingerprint] = new InProcessEnrollmentPeer(remoteHandler, remoteIdentity);
     }
+
 
     public void Disconnect()
     {
@@ -104,6 +108,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         ClientCertificateFingerprintOverride = null;
         PresentedServerCertificateFingerprintOverride = null;
     }
+
 
     public async Task<DevicePresenceProbeResult> ProbeAsync(
         string host,
@@ -163,6 +168,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         }
     }
 
+
     public Task<GetDeviceEnrollmentInfoReply> GetDeviceEnrollmentInfoAsync(
         string host,
         int port,
@@ -174,6 +180,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         return ResolveHandler(serverFingerprintHex, allowEnrollmentFingerprintPrefix: true)
             .GetDeviceEnrollmentInfoAsync(request, ct);
     }
+
 
     public async Task<CompleteDeviceEnrollmentReply> CompleteDeviceEnrollmentStreamAsync(
         string host,
@@ -219,6 +226,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
 
         return reply;
     }
+
 
     public async Task<bool> SendDeltasAsync(
         string host,
@@ -304,6 +312,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         }
     }
 
+
     public async Task<UserSnapshotInventoryExchangeReply> ExchangeUserSnapshotInventoryAsync(
         string host,
         int port,
@@ -336,6 +345,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         }
     }
 
+
     public async Task<IReadOnlyList<NetworkDelta>> RequestUserSnapshotsAsync(
         string host,
         int port,
@@ -349,6 +359,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         var context = await CreateAuthenticatedSyncContextAsync(destinationHandler, ct);
         return await destinationHandler.RequestUserSnapshotsAsync(request, context, ct);
     }
+
 
     public async Task<UserControlOperationInventoryExchangeReply> ExchangeUserControlOperationInventoryAsync(
         string host,
@@ -364,6 +375,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         return await destinationHandler.ExchangeUserControlOperationInventoryAsync(request, context, ct);
     }
 
+
     public async Task<IReadOnlyList<NetworkDelta>> RequestUserControlOperationsAsync(
         string host,
         int port,
@@ -377,6 +389,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         var context = await CreateAuthenticatedSyncContextAsync(destinationHandler, ct);
         return await destinationHandler.RequestUserControlOperationsAsync(request, context, ct);
     }
+
 
     private async Task<PeerConnectionContext> CreateAuthenticatedSyncContextAsync(
         SyncPeerProtocolHandler destinationHandler,
@@ -426,9 +439,11 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
         return context;
     }
 
+
     private IDeviceIdentityService GetLocalIdentity() =>
         _localIdentity
         ?? throw new InvalidOperationException("The in-process transport has no local backend identity.");
+
 
     private IDeviceIdentityService ResolveIdentity(SyncPeerProtocolHandler handler)
     {
@@ -443,6 +458,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
 
         throw new InvalidOperationException("The in-process transport cannot resolve the destination identity.");
     }
+
 
     private SyncPeerProtocolHandler ResolveHandler(
         string expectedFingerprint,
@@ -488,9 +504,6 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
             "The pinned TLS fingerprint does not match either in-process backend identity.");
     }
 
-    private sealed record RemotePeer(
-        SyncPeerProtocolHandler Handler,
-        IDeviceIdentityService Identity);
 
     private static bool FingerprintMatches(
         string expectedFingerprint,
@@ -508,6 +521,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
             actual.StartsWith(expected, StringComparison.OrdinalIgnoreCase);
     }
 
+
     private static bool IsDurableSnapshotReceipt(UserSnapshotReceiptStateProto state) =>
         state is
             UserSnapshotReceiptStateProto.UserSnapshotReceiptStoredPending or
@@ -518,12 +532,14 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
             UserSnapshotReceiptStateProto.UserSnapshotReceiptObsoleteRevision or
             UserSnapshotReceiptStateProto.UserSnapshotReceiptRejectedAccountDeleted;
 
+
     private static bool IsDurableControlOperationReceipt(UserControlOperationReceiptStateProto state) =>
         state is
             UserControlOperationReceiptStateProto.UserControlOperationReceiptStoredPending or
             UserControlOperationReceiptStateProto.UserControlOperationReceiptAlreadyStored or
             UserControlOperationReceiptStateProto.UserControlOperationReceiptApplied or
             UserControlOperationReceiptStateProto.UserControlOperationReceiptObsolete;
+
 
     private static async IAsyncEnumerable<DeltaChunk> ToChunksAsync(
         IEnumerable<NetworkDelta> deltas,
@@ -536,6 +552,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
             await Task.Yield();
         }
     }
+
 
     private static async IAsyncEnumerable<CompleteDeviceEnrollmentChunk> MutateEnrollmentStartAsync(
         IAsyncEnumerable<CompleteDeviceEnrollmentChunk> chunks,
@@ -558,6 +575,7 @@ public sealed class InProcessEnrollmentTransportClientService : ISyncTransportCl
             }
         }
     }
+
 
     private static async IAsyncEnumerable<CompleteDeviceEnrollmentChunk> TamperFirstSnapshotByteAsync(
         IAsyncEnumerable<CompleteDeviceEnrollmentChunk> chunks,

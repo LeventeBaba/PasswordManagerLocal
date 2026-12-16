@@ -14,6 +14,7 @@ public sealed class FakeUserRevisionKnowledgeRepository(IUserSyncSnapshotReposit
             item.OriginInstanceId == originInstanceId &&
             item.UserKeyEpoch == userKeyEpoch));
 
+
     public Task<IReadOnlyList<UserRevisionKnowledge>> ListAsync(Guid userId, long userKeyEpoch, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<UserRevisionKnowledge>>(_items
             .Where(item => item.UserId == userId && item.UserKeyEpoch == userKeyEpoch)
@@ -35,15 +36,18 @@ public sealed class FakeUserRevisionKnowledgeRepository(IUserSyncSnapshotReposit
         return entries;
     }
 
+
     public Task<IReadOnlyList<UserRevisionKnowledge>> ListForUserAsync(Guid userId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<UserRevisionKnowledge>>(_items
             .Where(item => item.UserId == userId)
             .ToList());
 
+
     public Task<IReadOnlyList<UserRevisionKnowledge>> ListForOriginAsync(Guid userId, Guid originDeviceId, Guid originInstanceId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<UserRevisionKnowledge>>(_items
             .Where(item => item.UserId == userId && item.OriginDeviceId == originDeviceId && item.OriginInstanceId == originInstanceId)
             .ToList());
+
 
     public Task AddAsync(UserRevisionKnowledge knowledge, CancellationToken ct = default)
     {
@@ -51,9 +55,11 @@ public sealed class FakeUserRevisionKnowledgeRepository(IUserSyncSnapshotReposit
         return Task.CompletedTask;
     }
 
+
     public void Update(UserRevisionKnowledge knowledge)
     {
     }
+
 
     public void DeleteRange(IEnumerable<UserRevisionKnowledge> knowledge)
     {

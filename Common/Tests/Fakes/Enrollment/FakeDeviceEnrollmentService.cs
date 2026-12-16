@@ -14,8 +14,10 @@ public sealed class FakeDeviceEnrollmentService : IDeviceEnrollmentService
     public Task<DeviceEnrollmentCodeResponse> StartEnrollmentAsync(CancellationToken ct = default) =>
         throw new NotSupportedException();
 
+
     public Task<DeviceEnrollmentStatusResponse> GetEnrollmentStatusAsync(CancellationToken ct = default) =>
         throw new NotSupportedException();
+
 
     public Task CancelEnrollmentAsync(CancellationToken ct = default)
     {
@@ -23,14 +25,17 @@ public sealed class FakeDeviceEnrollmentService : IDeviceEnrollmentService
         return Task.CompletedTask;
     }
 
+
     public Task AddDeviceByCodeAsync(Guid token, string code, CancellationToken ct = default) =>
         throw new NotSupportedException();
+
 
     public Task<DeviceEnrollmentInfoResponse> GetIncomingEnrollmentInfoAsync(
         string sessionId,
         byte[] codeProof,
         CancellationToken ct = default) =>
         throw new NotSupportedException();
+
 
     public Task<(bool Ok, DeviceEnrollmentErrorCode ErrorCode, string? Error)> CompleteIncomingEnrollmentAsync(
         string sessionId,

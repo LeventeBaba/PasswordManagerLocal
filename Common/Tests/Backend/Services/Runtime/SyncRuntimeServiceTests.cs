@@ -45,6 +45,7 @@ public sealed class SyncRuntimeServiceTests
         CollectionAssert.AreEqual(new[] { "start:early", "start:late" }, calls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -76,6 +77,7 @@ public sealed class SyncRuntimeServiceTests
         CollectionAssert.AreEqual(new[] { "stop:late", "stop:early" }, calls);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -95,6 +97,7 @@ public sealed class SyncRuntimeServiceTests
         Assert.IsFalse(identity.IsSyncOn);
         Assert.AreEqual(SyncRuntimeState.Disabled, service.Snapshot.State);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -153,6 +156,7 @@ public sealed class SyncRuntimeServiceTests
         Assert.AreEqual(1, tasks.StopAllCalls);
         Assert.AreEqual(SyncRuntimeState.Degraded, service.Snapshot.State);
     }
+
 
     private static SyncRuntimeService CreateService(
         FakeLocalUserDeviceRepository localUsers,

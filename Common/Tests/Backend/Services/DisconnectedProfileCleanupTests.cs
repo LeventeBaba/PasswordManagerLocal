@@ -146,6 +146,7 @@ public sealed class DisconnectedProfileCleanupTests
         finally { await restart.DisposeAsync(); }
     }
 
+
     [TestMethod]
     [TestCategory("EnrollmentSecurity")]
     [TestCategory("DeviceRemoval")]
@@ -233,6 +234,7 @@ public sealed class DisconnectedProfileCleanupTests
         Assert.AreEqual("Preserved", (await healthy.Endpoints.GetSavedPasswordsAsync(healthyToken)).Passwords.Single().Name);
     }
 
+
     private static async Task<Guid> GetAdditionOperationIdAsync(
         ProductionSyncTestHost source, ProductionSyncTestHost enrolled, Guid userId)
     {
@@ -243,6 +245,7 @@ public sealed class DisconnectedProfileCleanupTests
         Assert.IsTrue(authorization.AdditionOperationId.HasValue, "Enrollment must create a signed device addition.");
         return authorization.AdditionOperationId.Value;
     }
+
 
     private static async Task DeliverControlAsync(
         ProductionSyncTestHost source, ProductionSyncTestHost target, Guid operationId)
@@ -258,6 +261,7 @@ public sealed class DisconnectedProfileCleanupTests
         Assert.AreEqual(UserControlOperationReceiptState.Applied, receipt.State,
             $"{operation.OperationType} {operationId} to {target.Identity.LocalDeviceId}: {receipt.Detail}");
     }
+
 
     private static byte[] Password() => Encoding.UTF8.GetBytes("P@ssw0rd12345678");
 }

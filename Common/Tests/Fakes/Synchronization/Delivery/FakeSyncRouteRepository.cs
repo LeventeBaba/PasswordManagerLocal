@@ -16,10 +16,14 @@ public sealed class FakeSyncRouteRepository : ISyncRouteRepository
         _localUsers = localUsers;
     }
 
+
+
+
     public Task<bool> IsEligibleAsync(Guid userId, Guid remoteDeviceId, CancellationToken ct = default) =>
         Task.FromResult(userId != Guid.Empty &&
                         remoteDeviceId != Guid.Empty &&
                         EligibleRoutes(remoteDeviceId).Any(link => link.UserId == userId));
+
 
     public Task<bool> HasAnyEligibleAsync(IReadOnlyCollection<Guid> userIds, Guid remoteDeviceId, CancellationToken ct = default)
     {
@@ -27,6 +31,7 @@ public sealed class FakeSyncRouteRepository : ISyncRouteRepository
         return Task.FromResult(remoteDeviceId != Guid.Empty &&
                                EligibleRoutes(remoteDeviceId).Any(link => ids.Contains(link.UserId)));
     }
+
 
     public Task<IReadOnlyList<Guid>> ListEligibleUserIdsAsync(
         IReadOnlyCollection<Guid> userIds,
@@ -44,8 +49,10 @@ public sealed class FakeSyncRouteRepository : ISyncRouteRepository
             .ToList());
     }
 
+
     public Task<bool> HasEligibleUserForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
         Task.FromResult(deviceId != Guid.Empty && EligibleRoutes(deviceId).Any());
+
 
     public Task<IReadOnlyList<Guid>> ListAllEligibleUserIdsAsync(Guid remoteDeviceId, CancellationToken ct = default)
     {
@@ -58,8 +65,10 @@ public sealed class FakeSyncRouteRepository : ISyncRouteRepository
             .ToList());
     }
 
+
     private static Guid[] NormalizeUserIds(IReadOnlyCollection<Guid> userIds) =>
         userIds.Where(id => id != Guid.Empty).Distinct().ToArray();
+
 
     private IEnumerable<PasswordManagerLocal.Common.Backend.Models.UserDevice> EligibleRoutes(Guid remoteDeviceId)
     {

@@ -62,6 +62,7 @@ public sealed class FrontendChangeNotificationForwarderTests
         await replacement.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task RotationKeepsOnlyReplacementSessionAndIgnoresQueuedOldActivityDelivery()
     {
@@ -106,6 +107,7 @@ public sealed class FrontendChangeNotificationForwarderTests
         await replacement.DisposeAsync();
     }
 
+
     [TestMethod]
     public async Task RuntimeSourceReplacementResubscribesAtNewRuntimeWatermark()
     {
@@ -135,6 +137,7 @@ public sealed class FrontendChangeNotificationForwarderTests
         Assert.IsTrue(marker.RequiresAuthoritativeRefresh);
         await forwarder.DisposeAsync();
     }
+
 
     [TestMethod]
     public async Task StaleActivityCallbackAfterSynchronousDeactivationIsIgnored()
@@ -169,6 +172,7 @@ public sealed class FrontendChangeNotificationForwarderTests
         Assert.AreEqual(0, source.ActiveSubscriptionCount);
     }
 
+
     [TestMethod]
     public async Task RepeatedResumeAndDoubleDetachDoNotCreateConcurrentSubscriptions()
     {
@@ -196,6 +200,7 @@ public sealed class FrontendChangeNotificationForwarderTests
         await forwarder.DisposeAsync();
         Assert.AreEqual(0, source.ActiveSubscriptionCount);
     }
+
 
     [TestMethod]
     public async Task StreamOnlyClientForwardsRealWatermarksChangesAndRuntimeReplacement()
@@ -236,6 +241,7 @@ public sealed class FrontendChangeNotificationForwarderTests
         Assert.IsFalse(hints.Reader.TryRead(out _));
     }
 
+
     [TestMethod]
     public async Task StreamOnlyProfileSwitchCancelsOldFilterAndDeactivationRevokesDelivery()
     {
@@ -271,6 +277,7 @@ public sealed class FrontendChangeNotificationForwarderTests
         Assert.IsFalse(runtime.Registrations.Reader.TryRead(out _));
     }
 
+
     [TestMethod]
     public async Task StreamReplacementWaitsForOldServerSubscriptionCleanup()
     {
@@ -297,45 +304,6 @@ public sealed class FrontendChangeNotificationForwarderTests
         Assert.AreEqual(userId, replacement.UserId);
     }
 
-    private sealed record StreamRegistration(Guid? UserId)
-    {
-        public Channel<FrontendChangeStreamEvent> Events { get; } = Channel.CreateBounded<FrontendChangeStreamEvent>(64);
-        public TaskCompletionSource Cancelled { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource CleanupEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource? CleanupRelease { get; set; }
-    }
-
-    private sealed class StreamOnlyRuntime : IBackendRuntimeClient, IFrontendChangeStreamClient
-    {
-        private readonly FakeFrontendRuntimeClient _inner = new();
-        public Channel<StreamRegistration> Registrations { get; } = Channel.CreateUnbounded<StreamRegistration>();
-        public BackendRuntimeSnapshot Snapshot => _inner.Snapshot;
-        public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged
-        { add => _inner.StateChanged += value; remove => _inner.StateChanged -= value; }
-        public void SetReady(bool ready) => _inner.SetReady(ready);
-        public Task ConnectAsync(CancellationToken token = default) => _inner.ConnectAsync(token);
-        public Task WaitUntilReadyAsync(CancellationToken token = default) => _inner.WaitUntilReadyAsync(token);
-        public Task ResetDatabaseAndRestartAsync(CancellationToken token = default) => _inner.ResetDatabaseAndRestartAsync(token);
-        public ValueTask DisposeAsync() => _inner.DisposeAsync();
-        public async IAsyncEnumerable<FrontendChangeStreamEvent> ReadChangeStreamAsync(Guid? userId = null,
-            [EnumeratorCancellation] CancellationToken cancellationToken = default)
-        {
-            var registration = new StreamRegistration(userId);
-            Registrations.Writer.TryWrite(registration);
-            try
-            {
-                await foreach (var item in registration.Events.Reader.ReadAllAsync(cancellationToken))
-                    yield return item;
-            }
-            finally
-            {
-                registration.CleanupEntered.TrySetResult();
-                if (registration.CleanupRelease is { } release)
-                    await release.Task;
-                registration.Cancelled.TrySetResult();
-            }
-        }
-    }
 
     private static TaskCompletionSource<FrontendChangeStreamDelivery> CaptureStart(
         FrontendChangeNotificationForwarder forwarder)
@@ -348,136 +316,5 @@ public sealed class FrontendChangeNotificationForwarderTests
                 completion.TrySetResult(delivery);
         };
         return completion;
-    }
-
-    private sealed class FakeFrontendRuntimeClient : IBackendRuntimeClient
-    {
-        private BackendRuntimeSnapshot _snapshot = CreateSnapshot(BackendRuntimeState.NotStarted);
-
-        public BackendRuntimeSnapshot Snapshot => _snapshot;
-        public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged;
-
-        public Task ConnectAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            SetReady(true);
-            return Task.CompletedTask;
-        }
-
-        public Task WaitUntilReadyAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            SetReady(true);
-            return Task.CompletedTask;
-        }
-
-        public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) =>
-            ConnectAsync(cancellationToken);
-
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-
-        public void SetReady(bool ready)
-        {
-            var previous = _snapshot;
-            _snapshot = CreateSnapshot(ready ? BackendRuntimeState.Ready : BackendRuntimeState.Stopped);
-            StateChanged?.Invoke(this, new BackendRuntimeStateChangedEventArgs(previous, _snapshot));
-        }
-
-        private static BackendRuntimeSnapshot CreateSnapshot(BackendRuntimeState state) => new(
-            state,
-            BackendRuntimeFailureKind.None,
-            null,
-            DateTimeOffset.UnixEpoch);
-    }
-
-    private sealed class FakeFrontendChangeNotificationClient : IFrontendChangeNotificationClient
-    {
-        private FakeBackendChangeSource _source;
-
-        public FakeFrontendChangeNotificationClient(FakeBackendChangeSource source) =>
-            _source = source;
-
-        public event EventHandler? ChangeSourceChanged;
-        public bool GateNextDelivery { get; init; }
-        public GatedFrontendSubscription? LastSubscription { get; private set; }
-
-        public IFrontendChangeNotificationSubscription SubscribeChangeNotifications(
-            Guid? userId = null,
-            int capacity = 64)
-        {
-            var inner = _source.Subscribe(userId, capacity);
-            var subscription = new GatedFrontendSubscription(inner, GateNextDelivery);
-            LastSubscription = subscription;
-            return subscription;
-        }
-
-        public void ReplaceSource(FakeBackendChangeSource source)
-        {
-            _source = source;
-            ChangeSourceChanged?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    private sealed class GatedFrontendSubscription : IFrontendChangeNotificationSubscription
-    {
-        private readonly IBackendChangeSubscription _inner;
-        private readonly bool _gateDelivery;
-        private readonly object _disposeGate = new();
-        private Task? _disposeTask;
-        private int _unsubscribed;
-
-        public GatedFrontendSubscription(IBackendChangeSubscription inner, bool gateDelivery)
-        {
-            _inner = inner;
-            _gateDelivery = gateDelivery;
-            Start = new FrontendChangeStreamStart(
-                inner.Start.RuntimeInstanceId,
-                inner.Start.Sequence,
-                inner.Start.RequiresAuthoritativeRefresh);
-        }
-
-        public FrontendChangeStreamStart Start { get; }
-        public TaskCompletionSource DeliveryEntered { get; } = new(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource ReleaseDelivery { get; } = new(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public async IAsyncEnumerable<FrontendChangeStreamDelivery> ReadAllAsync(
-            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
-        {
-            var readToken = _gateDelivery ? CancellationToken.None : cancellationToken;
-            await foreach (var delivery in _inner.ReadAllAsync(readToken).ConfigureAwait(false))
-            {
-                if (_gateDelivery)
-                {
-                    DeliveryEntered.TrySetResult();
-                    await ReleaseDelivery.Task.ConfigureAwait(false);
-                }
-
-                yield return new FrontendChangeStreamDelivery(
-                    delivery.RuntimeInstanceId,
-                    delivery.Sequence,
-                    delivery.Notification,
-                    delivery.RequiresAuthoritativeRefresh);
-            }
-        }
-
-        public void Unsubscribe()
-        {
-            if (Interlocked.Exchange(ref _unsubscribed, 1) != 0)
-                return;
-            lock (_disposeGate)
-                _disposeTask = _inner.DisposeAsync().AsTask();
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            Unsubscribe();
-            Task? dispose;
-            lock (_disposeGate)
-                dispose = _disposeTask;
-            if (dispose is not null)
-                await dispose.ConfigureAwait(false);
-        }
     }
 }

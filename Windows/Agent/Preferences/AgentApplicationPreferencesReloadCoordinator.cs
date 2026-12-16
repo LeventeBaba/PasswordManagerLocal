@@ -1,6 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Windows.Agent.Tray;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Preferences;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Tray;
 
 namespace PasswordManagerLocal.Windows.Agent.Preferences;
 

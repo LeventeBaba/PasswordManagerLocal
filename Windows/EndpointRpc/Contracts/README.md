@@ -30,7 +30,7 @@ Windows.EndpointRpc.Contracts is shared by the Windows endpoint client and serve
 
 - Put request and response types under `Requests` and `Responses`, using the corresponding `Request` or `Response` suffix. Keep feature-specific payloads together and shared payloads and envelopes at the corresponding root. Match each namespace to its folder path, such as `PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Devices`.
 - Give each C# type a file with the same name. Put interfaces under `Abstractions` and keep at least two project files in each source folder.
-- Use two empty lines between adjacent methods and four between an adjacent constructor and method. Write comments in English. The [source architecture tests](../../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout, filenames, spacing, and common non-English comment markers.
+- Use two empty lines between adjacent methods and four between an adjacent constructor and method. Prefer English for new comments. The [source architecture tests](../../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout, filenames, namespaces, and spacing.
 - When changing a payload or adding an operation, review the operation manifest, [JSON context](Serialization/EndpointRpcJsonContext.cs), validators, and the client and server mappings together.
 
 The [Windows test suite](../../Tests/README.md) covers operation parity, serialization, validation, and large-result transfers. See the [Windows runtime architecture](../../../Docs/Architecture/APPLICATION.md#windows-runtime) for the process boundary.

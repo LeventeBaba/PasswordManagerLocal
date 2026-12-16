@@ -159,6 +159,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
             (await projection.FindByUsernameAsync(Encoding.UTF8.GetBytes("NewName"))).State);
     }
 
+
     private static async Task<User> AddCanonicalUserAsync(
         IUserRepository users,
         IUnitOfWork writes,
@@ -196,6 +197,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         CryptographicOperations.ZeroMemory(bytes);
         return user;
     }
+
 
     private static UserSnapshotEnvelope CreateEnvelope(
         User user,
@@ -247,6 +249,7 @@ public sealed class UserSnapshotInboxProjectionTransactionTests
         CryptographicOperations.ZeroMemory(bytes);
         return envelope;
     }
+
 
     private static SyncVersionStamp Stamp(long physical, Guid device, Guid instance) => new()
     {

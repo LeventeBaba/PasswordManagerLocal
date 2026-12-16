@@ -47,6 +47,7 @@ public sealed class DataCodecTests
         CollectionAssert.AreEqual(payload.Data, decoded.Data);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]

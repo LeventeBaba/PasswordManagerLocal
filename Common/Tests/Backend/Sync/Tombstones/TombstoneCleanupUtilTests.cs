@@ -25,6 +25,7 @@ public sealed class TombstoneCleanupUtilTests
         MSTestAssert.IsTrue(passwords.DeletedPasswords.Any(item => item.Id == secondId));
     }
 
+
     [TestMethod]
     public void AddOrUpdateDeletedPassword_NewLogicalDeletionClearsPreviousCausalAnchor()
     {
@@ -40,6 +41,7 @@ public sealed class TombstoneCleanupUtilTests
         MSTestAssert.AreEqual(2, passwords.DeletedPasswords[0].Version.LogicalCounter);
     }
 
+
     private static TombstoneCausalReference Reference(long revision) => new()
     {
         OriginDeviceId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
@@ -48,6 +50,7 @@ public sealed class TombstoneCleanupUtilTests
         MembershipEpoch = 1,
         OriginRevision = revision
     };
+
 
     private static SyncVersionStamp Stamp(DateTime value, long logical = 0) => new()
     {

@@ -11,7 +11,13 @@ internal sealed class OfflineHelpRuntime : IBackendRuntimeClient
     public event EventHandler<BackendRuntimeStateChangedEventArgs>? StateChanged { add { } remove { } }
 
     public Task ConnectAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+
     public Task WaitUntilReadyAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+
     public Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

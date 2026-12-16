@@ -39,6 +39,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
         FakeDeviceIdentityService identity) => new(new RevocationReceiptRepository(session),
             new UserMembershipAuthorizationRepository(session), new UserControlOperationRepository(session), identity, Lifecycle, session);
 
+
     public UserControlOperationInboxService CreateInbox(IUserAccountDeletionCleanupService? cleanup = null,
         PasswordManagerLocal.Common.Backend.Abstractions.Persistence.ICriticalControlIngressStore? ingress = null,
         IUserLifecycleCoordinator? lifecycle = null, IUserMembershipAuthorizationService? membership = null) => new(
@@ -47,6 +48,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
         Db.UserMembershipAuthorizations, Peers[1], new FakeSyncRuntimeService(), Db.DeletedUserBarriers,
         cleanup ?? new UserAccountDeletionCleanupService(new UserAccountDeletionStore(Db.UnitOfWork, Db.Users, Db.DeviceEnrollmentCommits), Db.Users),
         revocationReceipts: Receipts, criticalIngress: ingress);
+
 
     public static async Task<RevocationReceiptScenario> CreateAsync(int peerCount = 3, bool authenticatedHistory = false,
         bool fileBacked = false)
@@ -134,6 +136,7 @@ internal sealed class RevocationReceiptScenario : IAsyncDisposable
         UserControlOperationEnvelopeUtil.FillOriginAuthentication(operation, peers[0]);
         return new RevocationReceiptScenario { Db = database, Keys = keys, Peers = peers, Members = members, User = user, Operation = operation, DeletionPayload = payload };
     }
+
 
     public async ValueTask DisposeAsync()
     {

@@ -24,6 +24,7 @@ internal static class SyncScenarioAssertions
         SignPub = ByteString.CopyFrom(identity.SignPublicKey)
     };
 
+
     internal static async Task<PeerConnectionContext> AcceptHelloAsync(
         ProductionSyncTestHost sender, ProductionSyncTestHost receiver, CancellationToken ct = default)
     {
@@ -41,17 +42,20 @@ internal static class SyncScenarioAssertions
         return context;
     }
 
+
     internal static async Task<Ack> DeliverDeltaAsync(EnrolledSyncPair pair, NetworkDelta delta, CancellationToken ct = default)
     {
         var context = await AcceptHelloAsync(pair.Source, pair.Target, ct);
         return await pair.Target.ProtocolHandler.PushDeltaAsync(SingleDeltaAsync(delta), context, ct);
     }
 
+
     internal static async IAsyncEnumerable<DeltaChunk> SingleDeltaAsync(NetworkDelta delta)
     {
         yield return DeltaMapping.ToProto(delta);
         await Task.Yield();
     }
+
 
     internal static UserSnapshotRequest CreateSnapshotRequest(UserSyncSnapshot snapshot) => new()
     {
@@ -63,6 +67,7 @@ internal static class SyncScenarioAssertions
         OriginRevision = snapshot.OriginRevision,
         ExpectedSnapshotHash = ByteString.CopyFrom(snapshot.SnapshotHash)
     };
+
 
     internal static async Task PauseAutomaticDeliveryAsync(EnrolledSyncPair pair, CancellationToken ct = default)
     {
@@ -77,6 +82,7 @@ internal static class SyncScenarioAssertions
         await pair.Target.Endpoints.GetSavedPasswordsAsync(pair.TargetToken, ct);
     }
 
+
     internal static async Task<NetworkDelta> BuildLatestUserDeltaAsync(
         ProductionSyncTestHost source, ProductionSyncTestHost target, Guid? forUser = null, CancellationToken ct = default)
     {
@@ -89,8 +95,10 @@ internal static class SyncScenarioAssertions
             new SyncItem { ModelId = userId, ModelType = SyncModelType.User, ChangeType = SyncChangeType.Updated }, peer, ct);
     }
 
+
     internal static Guid GetLifecycleUserId(ThreeDeviceSyncMesh setup) =>
         setup.Original.Services.GetRequiredService<ITokenService>().GetUidOrThrow(setup.OriginalToken);
+
 
     internal static async Task AssertSessionInvalidatedAsync(
         ProductionSyncTestHost host, Guid token, AuthSessionInvalidationReason reason)
@@ -101,6 +109,7 @@ internal static class SyncScenarioAssertions
         await Assert.ThrowsExactlyAsync<InvalidTokenException>(() => host.Endpoints.GetSavedPasswordsAsync(token));
     }
 
+
     internal static async Task<bool> HasAppliedLifecycleOperationAsync(
         ProductionSyncTestHost host, Guid operationId, UserControlOperationType type)
     {
@@ -109,6 +118,7 @@ internal static class SyncScenarioAssertions
             .GetByIdAsync(operationId);
         return operation is { Status: UserControlOperationStatus.Applied } && operation.OperationType == type;
     }
+
 
     internal static async Task<bool> HasRevocationReceiptFromAsync(ProductionSyncTestHost holder, Guid operationId,
         ProductionSyncTestHost recipient)
@@ -120,6 +130,7 @@ internal static class SyncScenarioAssertions
             RevocationDeliveryReceiptUtil.Deserialize(row.Payload).OperationId == operationId);
     }
 
+
     internal static async Task<bool> HasActiveMembershipForDeviceAsync(
         ProductionSyncTestHost host,
         Guid deviceId)
@@ -130,12 +141,14 @@ internal static class SyncScenarioAssertions
         return userIds.Count == 1;
     }
 
+
     internal static async Task<bool> HasPasswordAsync(
         ProductionSyncTestHost host,
         Guid token,
         string name) =>
         (await host.Endpoints.GetSavedPasswordsAsync(token))
         .Passwords.Any(password => password.Name == name);
+
 
     internal static async Task AddPasswordAsync(
         ProductionSyncTestHost host,
@@ -154,6 +167,7 @@ internal static class SyncScenarioAssertions
         }, ct);
     }
 
+
     internal static async Task AssertPasswordSecretAsync(
         ProductionSyncTestHost host,
         Guid token,
@@ -167,12 +181,14 @@ internal static class SyncScenarioAssertions
             await host.Endpoints.GetUnsecurePasswordAsync(token, password.Id));
     }
 
+
     internal static void AssertDeviceIds(
         IEnumerable<Guid> actualDeviceIds,
         params Guid[] expectedDeviceIds)
     {
         CollectionAssert.AreEquivalent(expectedDeviceIds, actualDeviceIds.ToArray());
     }
+
 
     internal static async Task AssertOnlineDevicesAsync(
         ProductionSyncTestHost observer,

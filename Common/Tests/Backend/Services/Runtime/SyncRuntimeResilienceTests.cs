@@ -3,7 +3,6 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
-using static PasswordManagerLocal.Common.Tests.TestInfrastructure.SyncRuntimeFailureTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services.Runtime;
 
@@ -15,7 +14,7 @@ public sealed class SyncRuntimeResilienceTests
     [TestMethod]
     public async Task IdleHasNoNetworkWork_EnrollmentStillWorks_AndUnchangedEligibleStateDoesNotRestart()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         await fixture.Runtime.RefreshSyncEnabledAsync();
         Assert.AreEqual(SyncRuntimeState.Disabled, fixture.Runtime.Snapshot.State);
         Assert.IsTrue(fixture.Runtime.IsHealthy);
@@ -34,10 +33,11 @@ public sealed class SyncRuntimeResilienceTests
         await fixture.Runtime.StopAsync();
     }
 
+
     [TestMethod]
     public async Task LastEligibleRelationshipWaitsForInFlightWork_AndDeliveryIsIndependentOfNormalSettings()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         await fixture.Runtime.RefreshSyncEnabledAsync();
         using (fixture.Activity.Enter())
@@ -59,6 +59,7 @@ public sealed class SyncRuntimeResilienceTests
         Assert.AreEqual(SyncRuntimeState.Disabled, fixture.Runtime.Snapshot.State);
     }
 
+
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
@@ -66,7 +67,7 @@ public sealed class SyncRuntimeResilienceTests
     [DataRow(3)]
     public async Task FirstOrPartialStartupFailure_CleansUpBeforeRetrying(int failingService)
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         fixture.Services[failingService].FailuresRemaining = 1;
         await Assert.ThrowsExactlyAsync<IOException>(() => fixture.Runtime.RefreshSyncEnabledAsync());
@@ -80,10 +81,11 @@ public sealed class SyncRuntimeResilienceTests
         await fixture.Runtime.StopAsync();
     }
 
+
     [TestMethod]
     public async Task AutomaticRetryNeedsNoFrontend_AndFallbackDetectsARequiredTaskTerminating()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         fixture.Services[2].FailuresRemaining = 1;
         var supervisor = new RevocationDeliveryRuntimeHostedService(fixture.Activity, fixture.Runtime, new AcceleratedClock());
@@ -99,10 +101,11 @@ public sealed class SyncRuntimeResilienceTests
         finally { await supervisor.StopAsync(); await fixture.Runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     public async Task UnsafeShutdownLatchesRestartRequired_AndNeverAutomaticallyReopensResources()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.Eligible);
         await fixture.Runtime.RefreshSyncEnabledAsync();
         fixture.Services[1].FailStop = true;
@@ -127,10 +130,11 @@ public sealed class SyncRuntimeResilienceTests
         Assert.IsTrue(fixture.Runtime.Snapshot.RequiresProcessRestart, "Cleanup cannot clear the process-restart latch.");
     }
 
+
     [TestMethod]
     public async Task CoalescedCommittedChangesReactivateIdleRuntime_AndShutdownCancelsAllRetries()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         var supervisor = new RevocationDeliveryRuntimeHostedService(fixture.Activity, fixture.Runtime, new AcceleratedClock());
         await supervisor.StartAsync();
         try
@@ -155,10 +159,11 @@ public sealed class SyncRuntimeResilienceTests
         await fixture.Runtime.StopAsync();
     }
 
+
     [TestMethod]
     public async Task CommittedMutationSurvivesFailedRead_AndRelevantEventCanBringRetryForward()
     {
-        using var fixture = new Fixture();
+        using var fixture = new SyncRuntimeFailureFixture();
         var first = true;
         fixture.Eligibility.Handler = _ => first
             ? Task.FromException<SyncRuntimeEligibilityResult>(new IOException("temporary read failure"))
@@ -175,11 +180,12 @@ public sealed class SyncRuntimeResilienceTests
         finally { await supervisor.StopAsync(); await fixture.Runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     public async Task PassiveHistoricalIngressHasIndependentOwnership_AndNoNormalWorkers()
     {
-        var passive = new PassiveRuntime();
-        using var fixture = new Fixture(passive);
+        var passive = new FaultingPassiveRuntime();
+        using var fixture = new SyncRuntimeFailureFixture(passive);
         fixture.Eligibility.Result = new(SyncRuntimeEligibilityReason.NoLocalProfiles, HasHistoricalControlEvidence: true);
         await fixture.Runtime.RefreshSyncEnabledAsync();
         Assert.AreEqual(SyncRuntimeState.Disabled, fixture.Runtime.Snapshot.State);
@@ -199,6 +205,7 @@ public sealed class SyncRuntimeResilienceTests
         Assert.AreEqual(2, passive.Stops);
     }
 
+
     [TestMethod]
     public void RetryDelayIsExponentialAndBounded()
     {
@@ -206,17 +213,10 @@ public sealed class SyncRuntimeResilienceTests
             Enumerable.Range(1, 8).Select(attempt => RevocationDeliveryRetryPolicy.RetryDelay(attempt).TotalSeconds).ToArray());
     }
 
+
     private static async Task UntilAsync(Func<bool> predicate)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         while (!predicate()) await Task.Delay(5, timeout.Token);
-    }
-
-    private sealed class AcceleratedClock : TimeProvider
-    {
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
-            TimeProvider.System.CreateTimer(callback, state, Scale(dueTime), Scale(period));
-        private static TimeSpan Scale(TimeSpan value) => value == Timeout.InfiniteTimeSpan ? value
-            : TimeSpan.FromMilliseconds(Math.Max(1, value.TotalMilliseconds / 100));
     }
 }

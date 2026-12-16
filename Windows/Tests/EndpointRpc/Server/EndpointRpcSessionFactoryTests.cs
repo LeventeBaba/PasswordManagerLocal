@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Transport;
 using PasswordManagerLocal.Windows.IPC.Server;
 using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
 using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;

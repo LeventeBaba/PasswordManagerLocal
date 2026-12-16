@@ -25,6 +25,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
             callers);
     }
 
+
     [TestMethod]
     public void WindowsUiStartupAcquiresOwnershipBeforeStartingBackendConnectionInBackground()
     {
@@ -66,6 +67,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
             RegexOptions.CultureInvariant), "Agent/backend readiness must not synchronously gate Avalonia startup.");
     }
 
+
     [TestMethod]
     public void DesktopShowsPreparedPresentationBeforeContinuingBackendInitialization()
     {
@@ -81,6 +83,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         Assert.IsFalse(Regex.IsMatch(app[..showIndex], @"await\s+session\.InitializeAsync\(",
             RegexOptions.CultureInvariant), "The first window must not wait for Remember Me or backend initialization.");
     }
+
 
     [TestMethod]
     public void WindowsUiReusesOneIdentityForControlAndEndpointConnectors()
@@ -104,6 +107,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         Assert.IsFalse(program.Contains("identity.InstanceId", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void UiEntryPointWiresShutdownAndEndpointClientCancelsLifetimeBeforeDisposingConnections()
     {
@@ -121,6 +125,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         var controlDispose = client.IndexOf("await _agentConnection.DisposeAsync()", endpointDispose, StringComparison.Ordinal);
         Assert.IsTrue(controlDispose > endpointDispose);
     }
+
 
     [TestMethod]
     public void WindowsBackgroundSettingUsesAgentIpcWithoutDirectFileOrRegistryOwnership()
@@ -157,6 +162,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         Assert.IsFalse(source.Contains("BackgroundSyncSettingsFileName", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void DatabaseResetClearsSqlitePoolsAfterRuntimeDisposalAndBeforeDeletion()
     {
@@ -190,6 +196,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
             cleaner.IndexOf("File.Delete(_paths.DatabaseResetPendingPath)", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void AgentEntryPointReturnsShellFailureWhenFinalHostDisposalFails()
     {
@@ -215,6 +222,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         StringAssert.Contains(source, "ShowShutdownFailure();");
     }
 
+
     [TestMethod]
     public void AgentIsTheOnlyWindowsProductionBackgroundSettingWriter()
     {
@@ -232,6 +240,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
             new[] { Path.Combine("Windows", "Agent", "Program.cs") },
             windowsWriters);
     }
+
 
     [TestMethod]
     public void ProductionStartupRegistrationUsesOnlyCurrentUserRunAndAgentExecutable()
@@ -264,6 +273,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         Assert.IsFalse(source.Contains("PasswordManagerLocal.exe", StringComparison.Ordinal));
     }
 
+
     [TestMethod]
     public void AgentStartupRegistrationFallsBackToTheCurrentApphostDirectory()
     {
@@ -278,6 +288,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         StringAssert.Contains(source, "AppContext.BaseDirectory");
         StringAssert.Contains(source, "WindowsStartupRegistrationConstants.AgentExecutableFileName");
     }
+
 
     [TestMethod]
     public void DesktopWindowCloseWiresExplicitShutdownAndIndependentProcessExit()
@@ -308,6 +319,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         StringAssert.Contains(shutdown, "Task.Factory.StartNew(");
     }
 
+
     private static int CountOccurrences(string value, string pattern)
     {
         var count = 0;
@@ -319,6 +331,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
         }
         return count;
     }
+
 
     private static string ReadSources(string directory) => string.Join(
         Environment.NewLine,

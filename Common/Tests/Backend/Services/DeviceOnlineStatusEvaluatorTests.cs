@@ -43,6 +43,7 @@ public sealed class DeviceOnlineStatusEvaluatorTests
         Assert.IsFalse(evaluator.IsOnline("AA:BB"));
     }
 
+
     [TestMethod]
     public void NoActiveProfile_IsOfflineWithoutRegistryQuery()
     {
@@ -55,6 +56,7 @@ public sealed class DeviceOnlineStatusEvaluatorTests
         Assert.IsFalse(online);
         Assert.IsNull(registry.LastMaximumAge);
     }
+
 
     private static FakeBackendExecutionProfileProvider CreateProvider(TimeSpan timeout, bool isInteractive)
     {

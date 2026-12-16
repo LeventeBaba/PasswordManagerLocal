@@ -4,7 +4,7 @@ namespace PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 
 public sealed class ManualFrontendDeadlineScheduler : IFrontendDeadlineScheduler
 {
-    private readonly List<Entry> _entries = [];
+    private readonly List<ScheduledFrontendDeadline> _entries = [];
 
     public DateTimeOffset NowUtc { get; private set; } = DateTimeOffset.UnixEpoch;
     public int ActiveCount => _entries.Count(entry => !entry.IsDisposed && !entry.HasRun);
@@ -12,10 +12,11 @@ public sealed class ManualFrontendDeadlineScheduler : IFrontendDeadlineScheduler
     public IDisposable Schedule(DateTimeOffset deadlineUtc, Action callback)
     {
         ArgumentNullException.ThrowIfNull(callback);
-        var entry = new Entry(deadlineUtc.ToUniversalTime(), callback);
+        var entry = new ScheduledFrontendDeadline(deadlineUtc.ToUniversalTime(), callback);
         _entries.Add(entry);
         return entry;
     }
+
 
     public void AdvanceTo(DateTimeOffset nowUtc)
     {
@@ -27,24 +28,5 @@ public sealed class ManualFrontendDeadlineScheduler : IFrontendDeadlineScheduler
         {
             entry.Run();
         }
-    }
-
-    private sealed class Entry(DateTimeOffset deadlineUtc, Action callback) : IDisposable
-    {
-        private readonly Action _callback = callback;
-
-        public DateTimeOffset DeadlineUtc { get; } = deadlineUtc;
-        public bool IsDisposed { get; private set; }
-        public bool HasRun { get; private set; }
-
-        public void Run()
-        {
-            if (IsDisposed || HasRun)
-                return;
-            HasRun = true;
-            _callback();
-        }
-
-        public void Dispose() => IsDisposed = true;
     }
 }

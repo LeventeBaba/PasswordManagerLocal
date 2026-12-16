@@ -7,6 +7,9 @@ using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
 using PasswordManagerLocal.Windows.Agent.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 

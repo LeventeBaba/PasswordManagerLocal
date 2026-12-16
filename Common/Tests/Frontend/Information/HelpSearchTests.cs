@@ -24,6 +24,7 @@ public sealed class HelpSearchTests
         Assert.AreEqual(0, index.Search("---").Count);
     }
 
+
     [TestMethod]
     public void SearchIgnoresCaseAccentsAndWordSeparators()
     {
@@ -39,6 +40,7 @@ public sealed class HelpSearchTests
         CollectionAssert.AreEqual(accented.Select(item => item.Topic.Id).ToArray(),
             unaccented.Select(item => item.Topic.Id).ToArray());
     }
+
 
     [TestMethod]
     public void SearchAndExcerptsOnlyUseSectionsVisibleOnTheCurrentPlatform()
@@ -59,6 +61,7 @@ public sealed class HelpSearchTests
         Assert.AreEqual(1, android.Search("sharednetwork").Count);
     }
 
+
     [TestMethod]
     public void BodyMatchesShowAnExcerptAroundTheMatchInsteadOfTheStartOfTheArticle()
     {
@@ -72,6 +75,7 @@ public sealed class HelpSearchTests
         Assert.IsTrue(result.Excerpt.Length <= 222);
         Assert.AreEqual("Guides", result.CategoryTitle);
     }
+
 
     [TestMethod]
     public void LongUnbrokenWordsStillProduceANonemptyExcerptContainingTheMatch()
@@ -88,6 +92,7 @@ public sealed class HelpSearchTests
             Assert.IsTrue(result.Excerpt.Length <= 222);
         }
     }
+
 
     [TestMethod]
     public void FullCatalogSearchFindsRealTermsInBothLanguagesAndOnBothPlatforms()
@@ -127,10 +132,13 @@ public sealed class HelpSearchTests
         }
     }
 
+
     private static HelpSearchIndex Index(params HelpTopic[] topics) => new(Content(topics), HelpPlatform.Windows);
+
 
     private static HelpCatalogContent Content(params HelpTopic[] topics) =>
         new([new HelpCategory("guides", "Guides", "Practical help")], topics.ToDictionary(topic => topic.Id));
+
 
     private static HelpTopic Topic(string id, string title, string summary, string[] keywords, string body) =>
         new(id, "guides", title, summary, keywords,

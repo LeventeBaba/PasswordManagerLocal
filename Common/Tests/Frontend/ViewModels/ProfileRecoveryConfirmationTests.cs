@@ -48,6 +48,7 @@ public sealed class ProfileRecoveryConfirmationTests
         Assert.IsFalse(model.HasHistoryRecoveryOffer);
     }
 
+
     [TestMethod]
     public async Task SessionChangeClearsAnAcknowledgedRecoveryPlan()
     {
@@ -66,6 +67,7 @@ public sealed class ProfileRecoveryConfirmationTests
         Assert.IsFalse(model.IsHistoryRecoveryAcknowledged);
         Assert.AreEqual(string.Empty, model.HistoryRecoveryPassword);
     }
+
 
     [TestMethod]
     public async Task UpdatedBackendPlanRequiresANewAcknowledgement()
@@ -99,6 +101,7 @@ public sealed class ProfileRecoveryConfirmationTests
         Assert.AreEqual(1, recording.ConfirmCalls);
     }
 
+
     [TestMethod]
     public async Task InvalidPasswordIsExplainedInTheOpenDialog_AndRetryCanComplete()
     {
@@ -131,6 +134,7 @@ public sealed class ProfileRecoveryConfirmationTests
         Assert.IsFalse(model.HasHistoryRecoveryFeedback);
     }
 
+
     [TestMethod]
     public async Task EndpointFailureKeepsRecoveryOpenAndExposesTheSafeError()
     {
@@ -149,6 +153,7 @@ public sealed class ProfileRecoveryConfirmationTests
         Assert.IsFalse(model.IsRunningSelfDiagnostics);
         Assert.IsTrue(recording.BorrowedPassword!.All(value => value == 0));
     }
+
 
     [TestMethod]
     public async Task CommittedHistoryRepairClearsItsPlanAndCannotBeRepeatedFromTheOldDialog()
@@ -172,6 +177,7 @@ public sealed class ProfileRecoveryConfirmationTests
         Assert.IsTrue(recording.BorrowedPassword!.All(value => value == 0));
     }
 
+
     private static async Task OpenAssessmentAsync(ProfileViewModel model, Guid token)
     {
         model.SetSessionToken(token);
@@ -179,48 +185,12 @@ public sealed class ProfileRecoveryConfirmationTests
         await InvokeAsync(model, "BeginViewDeviceAsync", model.Devices.Single());
         await InvokeAsync(model, "RunSelfDiagnosticsAsync");
     }
+
+
     private static void Invoke(ProfileViewModel model, string method) => typeof(ProfileViewModel)
         .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(model, null);
+
+
     private static Task InvokeAsync(ProfileViewModel model, string method, params object[] args) => (Task)typeof(ProfileViewModel)
         .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(model, args)!;
-
-    public class RecoveryEndpoints : DispatchProxy
-    {
-        public int ConfirmCalls { get; private set; }
-        public Guid LastToken { get; private set; }
-        public string? LastPlanId { get; private set; }
-        public byte[]? SentPassword { get; private set; }
-        public byte[]? BorrowedPassword { get; private set; }
-        public Exception? ConfirmationException { get; set; }
-        public SelfDiagnosticsResultResponse ConfirmationResult { get; set; } = new()
-        {
-            Healthy = true, RepairedCount = 1, Findings = ["ConfirmedHistoryRecovery"], RecoveryJournalId = Guid.NewGuid()
-        };
-        private readonly Guid _deviceId = Guid.NewGuid();
-        protected override object? Invoke(MethodInfo? method, object?[]? args)
-        {
-            switch (method?.Name)
-            {
-                case nameof(IEndpoints.GetUserDevicesAsync):
-                    return Task.FromResult<IReadOnlyList<UserDeviceInfoResponse>>([new()
-                    {
-                        DeviceId = _deviceId, Name = "This device", IsCurrentDevice = true, IsSyncOn = true
-                    }]);
-                case nameof(IEndpoints.RunSelfDiagnosticsAndRepairAsync):
-                    return Task.FromResult(new SelfDiagnosticsResultResponse
-                    {
-                        Healthy = false, RecoveryPlanId = new string('A', 64),
-                        RecoveryRisks = ["RecoveryRiskOtherDevices"], RecoveryAffectedDevices = 1
-                    });
-                case nameof(IEndpoints.ConfirmSelfDiagnosticsRepairAsync):
-                    ConfirmCalls++; LastToken = (Guid)args![0]!; LastPlanId = (string)args[1]!;
-                    BorrowedPassword = (byte[])args[2]!;
-                    SentPassword = BorrowedPassword.ToArray();
-                    return ConfirmationException is { } error
-                        ? Task.FromException<SelfDiagnosticsResultResponse>(error)
-                        : Task.FromResult(ConfirmationResult);
-                default: throw new NotSupportedException(method?.Name);
-            }
-        }
-    }
 }

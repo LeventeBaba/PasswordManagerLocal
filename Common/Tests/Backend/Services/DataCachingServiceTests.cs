@@ -34,6 +34,7 @@ public sealed class DataCachingServiceTests
         MSTestAssert.IsFalse(cache.TryGetUserDataBundle(token, out _));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]

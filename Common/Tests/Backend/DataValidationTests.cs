@@ -26,6 +26,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsFalse(DataValidation.IsValidEmail("user@.com"));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -39,6 +40,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsFalse(DataValidation.IsValidUsername("user!"));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -49,6 +51,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsFalse(DataValidation.IsValidFirstName("John2"));
         MSTestAssert.IsFalse(DataValidation.IsValidLastName("Smith-Jones"));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -71,6 +74,7 @@ public sealed class DataValidationTests
         CollectionAssert.AreEquivalent(new[] { "FirstName", "Email", "LastName" }, invalidErrors);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -91,6 +95,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsFalse(request.Validate(out var invalidErrors));
         CollectionAssert.AreEquivalent(new[] { "FirstName", "Email", "LastName" }, invalidErrors);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -129,6 +134,7 @@ public sealed class DataValidationTests
         CollectionAssert.AreEquivalent(new[] { "ColorName", "ColorCode" }, invalidErrors);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -141,6 +147,7 @@ public sealed class DataValidationTests
             (string)(typeof(PasswordConstants).GetField(nameof(PasswordConstants.DefaultPasswordColor))?.GetRawConstantValue()
                 ?? throw new InvalidOperationException("The default password color constant is missing.")));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -159,6 +166,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsEmpty(errors);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -172,6 +180,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsTrue(request.Validate(out var clearTagErrors));
         MSTestAssert.IsEmpty(clearTagErrors);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -191,6 +200,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsTrue(request.Validate(out var validErrors));
         MSTestAssert.IsEmpty(validErrors);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -225,6 +235,7 @@ public sealed class DataValidationTests
         MSTestAssert.IsFalse(DataValidation.IsValidPassword(null));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -246,6 +257,7 @@ public sealed class DataValidationTests
             new[] { "Email", "Username", "FirstName", "LastName", "Password" },
             errors);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]

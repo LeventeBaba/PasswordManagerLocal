@@ -10,11 +10,14 @@ public sealed class FakeDeletedUserBarrierRepository : IDeletedUserBarrierReposi
     public Task<DeletedUserBarrier?> GetAsync(Guid userId, CancellationToken ct = default) =>
         Task.FromResult(_rows.GetValueOrDefault(userId));
 
+
     public Task<bool> ExistsAsync(Guid userId, CancellationToken ct = default) =>
         Task.FromResult(_rows.ContainsKey(userId));
 
+
     public Task<IReadOnlyList<DeletedUserBarrier>> ListAllAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<DeletedUserBarrier>>(_rows.Values.OrderBy(row => row.UserId).ToList());
+
 
     public Task AddAsync(DeletedUserBarrier barrier, CancellationToken ct = default)
     {
@@ -22,6 +25,7 @@ public sealed class FakeDeletedUserBarrierRepository : IDeletedUserBarrierReposi
             throw new InvalidOperationException("A deletion barrier already exists for this user.");
         return Task.CompletedTask;
     }
+
 
     public void Update(DeletedUserBarrier barrier) => _rows[barrier.UserId] = barrier;
 }

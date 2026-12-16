@@ -49,6 +49,7 @@ public sealed class SemanticStyleArchitectureTests
             "The shared card style should consume the typed corner-radius metric.");
     }
 
+
     [TestMethod]
     public void ApplicationAndPageXamlKeepColorLiteralsInApprovedResourcesOnly()
     {
@@ -97,6 +98,7 @@ public sealed class SemanticStyleArchitectureTests
         Assert.AreEqual(0, violations.Count, string.Join(Environment.NewLine, violations));
     }
 
+
     [TestMethod]
     public void ViewModelsExposeUserColorValuesButNoPresentationBrushProperties()
     {
@@ -121,6 +123,7 @@ public sealed class SemanticStyleArchitectureTests
             "The ColorPicker's user-entered color value is the sole Avalonia Color property exception.");
     }
 
+
     private static bool IsColorLiteral(string value)
     {
         var trimmed = value.Trim();
@@ -139,6 +142,7 @@ public sealed class SemanticStyleArchitectureTests
             return false;
         }
     }
+
 
     // Transparent-only control surfaces preserve existing interaction templates and carry no palette color.
     private static bool IsApprovedTransparentLiteral(string value) =>

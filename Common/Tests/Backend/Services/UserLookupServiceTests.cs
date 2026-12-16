@@ -32,6 +32,7 @@ public sealed class UserLookupServiceTests
         MSTestAssert.AreEqual(uid, fetched.UId);
     }
 
+
     [TestMethod]
     public async Task GetAndVerifyUserByUid_NonExisting_Throws()
     {
@@ -41,6 +42,7 @@ public sealed class UserLookupServiceTests
         await MSTestAssert.ThrowsExactlyAsync<UserNotFoundException>(
             () => lookup.GetAndVerifyUserByUidAsync(Guid.NewGuid()));
     }
+
 
     [TestMethod]
     public async Task GetUserByUsername_UsesLightweightLookupInsteadOfListingFullUsers()
@@ -61,6 +63,7 @@ public sealed class UserLookupServiceTests
         MSTestAssert.AreEqual(listAllCallsBefore, repository.ListAllCallCount);
     }
 
+
     [TestMethod]
     public async Task GetUserByUsername_NonExisting_ReturnsNull()
     {
@@ -71,6 +74,7 @@ public sealed class UserLookupServiceTests
 
         MSTestAssert.IsNull(user);
     }
+
 
     [TestMethod]
     public async Task GetAndVerifyRememberMeEnabledUsers_ReturnsOnlyEnabled()

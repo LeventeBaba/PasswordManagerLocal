@@ -19,7 +19,7 @@ public sealed class SyncRuntimeEligibilityTests
     [TestMethod]
     public async Task EmptyVault_AndLocalOnlyProfiles_AreIntentionallyIdle()
     {
-        await using var fixture = await Fixture.CreateAsync();
+        await using var fixture = await SyncRuntimeEligibilityFixture.CreateAsync();
         Assert.AreEqual(SyncRuntimeEligibilityReason.NoLocalProfiles, (await fixture.EvaluateAsync()).Reason);
         await fixture.AddProfileAsync(withRemote: false);
         Assert.AreEqual(SyncRuntimeEligibilityReason.NoRemoteDevices, (await fixture.EvaluateAsync()).Reason);
@@ -27,6 +27,7 @@ public sealed class SyncRuntimeEligibilityTests
         await fixture.AddProfileAsync(withRemote: false);
         Assert.AreEqual(SyncRuntimeEligibilityReason.NoRemoteDevices, (await fixture.EvaluateAsync()).Reason);
     }
+
 
     [TestMethod]
     [DataRow("eligible", true)]
@@ -46,7 +47,7 @@ public sealed class SyncRuntimeEligibilityTests
     [DataRow("deleted-account", false)]
     public async Task EligibilityMatrix_UsesPersistedFlagsAndExactCurrentAuthority(string scenario, bool expected)
     {
-        await using var fixture = await Fixture.CreateAsync();
+        await using var fixture = await SyncRuntimeEligibilityFixture.CreateAsync();
         var (user, device) = await fixture.AddProfileAsync();
         switch (scenario)
         {
@@ -101,10 +102,11 @@ public sealed class SyncRuntimeEligibilityTests
         Assert.AreEqual(0, fixture.Identity.SetSyncOnCalls);
     }
 
+
     [TestMethod]
     public async Task OneEligibleRemoteInOneProfile_IsSufficient_AndTheLocalDeviceNeverCounts()
     {
-        await using var fixture = await Fixture.CreateAsync();
+        await using var fixture = await SyncRuntimeEligibilityFixture.CreateAsync();
         var (firstUser, firstDevice) = await fixture.AddProfileAsync();
         firstDevice!.IsBlocked = true; fixture.Db.Devices.Update(firstDevice);
         var (secondUser, secondDevice) = await fixture.AddProfileAsync();
@@ -126,10 +128,11 @@ public sealed class SyncRuntimeEligibilityTests
         Assert.IsFalse((await fixture.EvaluateAsync()).IsEligible);
     }
 
+
     [TestMethod]
     public async Task RemoteTransitionsAndRestart_ReReadCommittedStateWithoutPresenceOrVaultDecryption()
     {
-        await using var fixture = await Fixture.CreateAsync();
+        await using var fixture = await SyncRuntimeEligibilityFixture.CreateAsync();
         var (user, device) = await fixture.AddProfileAsync();
         Assert.IsTrue((await fixture.EvaluateAsync()).IsEligible);
         var link = (await fixture.Db.UserDevices.GetAsync(user.UId, device!.Id))!;
@@ -149,10 +152,11 @@ public sealed class SyncRuntimeEligibilityTests
         Assert.IsTrue((await fixture.EvaluateAsync()).IsEligible);
     }
 
+
     [TestMethod]
     public async Task CorruptQualifyingRelationship_FailsClosed_AndInvalidIdentityCannotEnableNetworking()
     {
-        await using var fixture = await Fixture.CreateAsync();
+        await using var fixture = await SyncRuntimeEligibilityFixture.CreateAsync();
         var (user, _) = await fixture.AddProfileAsync();
         using (var command = await fixture.Db.UnitOfWork.CreateCommandAsync("""
             UPDATE "UserDevices" SET "IntegrityHash" = X'00' WHERE "UserId" = $user
@@ -164,54 +168,5 @@ public sealed class SyncRuntimeEligibilityTests
         await Assert.ThrowsExactlyAsync<InvalidDataIntegrityException>(() => fixture.EvaluateAsync());
         fixture.Identity.IsInitialized = false;
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => fixture.EvaluateAsync());
-    }
-
-    internal sealed class Fixture : IAsyncDisposable
-    {
-        public SqliteRepositoryTestDatabase Db { get; }
-        public FakeDeviceIdentityService Identity { get; }
-        private Fixture(SqliteRepositoryTestDatabase db, FakeDeviceIdentityService identity) { Db = db; Identity = identity; }
-        public static async Task<Fixture> CreateAsync(IRevocationDeliveryActivity? activity = null)
-        {
-            var db = await SqliteRepositoryTestDatabase.CreateAsync(activity: activity);
-            var local = new LocalDeviceIdentity();
-            await db.DeviceIdentity.Create(local); await db.UnitOfWork.FlushWritesAsync();
-            return new(db, new FakeDeviceIdentityService { LocalDeviceId = local.Id, OriginInstanceId = local.OriginInstanceId,
-                IsSyncOn = false, SignPublicKey = [2], AgreementPublicKey = [1], FingerprintHex = new string('A', 64) });
-        }
-        public Task<SyncRuntimeEligibilityResult> EvaluateAsync() => new SyncRuntimeEligibilityRepository(Db.UnitOfWork, Identity).EvaluateAsync();
-        public async Task<(User User, Device? Device)> AddProfileAsync(bool withRemote = true)
-        {
-            var user = new User { UsernameHash = Guid.NewGuid().ToByteArray(), UsernameSalt = [2], PasswordSalt = [3],
-                EncryptedPayload = [4], EncryptedGeneralUserDataPayload = [5], EncryptedUserPasswordsDataPayload = [6],
-                EncryptedUserDevicesDataPayload = [7], KeyEpoch = 1, MembershipEpoch = 2 };
-            await Db.Users.AddAsync(user);
-            await Db.LocalUserDevices.AddAsync(new LocalUserDevice { UserId = user.UId, LocalDeviceIdentityId = Identity.LocalDeviceId, IsSyncOn = true });
-            await Db.UserMembershipAuthorizations.AddAsync(Member(user.UId, Identity.LocalDeviceId, Identity.OriginInstanceId,
-                Identity.SignPublicKey, Identity.AgreementPublicKey, Identity.FingerprintHex));
-            Device? remote = null;
-            if (withRemote)
-            {
-                remote = new Device
-                {
-                    IsTrusted = true,
-                    PublicKey = Guid.NewGuid().ToByteArray(),
-                    SignPublicKey = Guid.NewGuid().ToByteArray(),
-                    TlsCertFingerprint = Convert.ToHexString(Hashing.SHA256Hash(Guid.NewGuid().ToByteArray()))
-                };
-                await Db.Devices.AddAsync(remote);
-                await Db.UserDevices.AddAsync(new UserDevice { UserId = user.UId, DeviceId = remote.Id, IsSyncOn = true });
-                await Db.UserMembershipAuthorizations.AddAsync(Member(user.UId, remote.Id, Guid.NewGuid(), remote.SignPublicKey, remote.PublicKey, remote.TlsCertFingerprint));
-            }
-            await Db.UnitOfWork.FlushWritesAsync();
-            return (user, remote);
-        }
-        private static UserMembershipAuthorization Member(Guid userId, Guid deviceId, Guid origin, byte[] signKey, byte[] agreementKey, string fingerprint) => new()
-        {
-            AuthorizationId = Guid.NewGuid(), UserId = userId, DeviceId = deviceId, OriginInstanceId = origin,
-            SignPublicKey = signKey, SignPublicKeyHash = Hashing.SHA256Hash(signKey), AgreementPublicKeyHash = Hashing.SHA256Hash(agreementKey),
-            TlsCertFingerprint = fingerprint, IsActive = true, StartedMembershipEpoch = 1, MinimumKeyEpoch = 1
-        };
-        public ValueTask DisposeAsync() => Db.DisposeAsync();
     }
 }

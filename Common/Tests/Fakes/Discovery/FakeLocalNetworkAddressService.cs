@@ -13,10 +13,15 @@ public sealed class FakeLocalNetworkAddressService : ILocalNetworkAddressService
     public Func<IPAddress, IPAddress?>? RoutedLocalAddressHandler { get; set; }
 
     public IReadOnlyList<string> GetPreferredLocalHosts() => PreferredLocalHosts;
+
+
     public IReadOnlyList<IPAddress> GetMulticastInterfaceAddresses() => MulticastInterfaceAddresses;
+
 
     public IPAddress? GetRoutedLocalAddress(IPAddress remoteAddress) =>
         RoutedLocalAddressHandler?.Invoke(remoteAddress) ?? IPAddress.Parse("192.168.1.10");
+
+
     public int GetRemoteEndpointPriority(string host) =>
         RemoteEndpointPriorityHandler?.Invoke(host) ?? RemoteEndpointPriority;
 }

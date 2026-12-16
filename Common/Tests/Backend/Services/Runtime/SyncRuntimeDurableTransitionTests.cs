@@ -25,7 +25,7 @@ public sealed class SyncRuntimeDurableTransitionTests
     public async Task RapidCommittedTogglesAndDuplicateWakeups_ReadFinalDatabaseState_WithoutRepeatedStarts()
     {
         var activity = new RevocationDeliveryActivity();
-        await using var db = await SyncRuntimeEligibilityTests.Fixture.CreateAsync(activity);
+        await using var db = await SyncRuntimeEligibilityFixture.CreateAsync(activity);
         var (user, peer) = await db.AddProfileAsync();
         using var provider = CreateCommittedStateProvider(db, activity);
         var calls = new List<string>();
@@ -70,11 +70,12 @@ public sealed class SyncRuntimeDurableTransitionTests
         finally { await supervisor.StopAsync(); await runtime.StopAsync(); }
     }
 
+
     [TestMethod]
     public async Task StartupAfterPostCommitNotificationFailure_ReconstructsEligibilityFromDurableRows()
     {
         var activity = new FailingRefreshActivity();
-        await using var db = await SyncRuntimeEligibilityTests.Fixture.CreateAsync(activity);
+        await using var db = await SyncRuntimeEligibilityFixture.CreateAsync(activity);
         using var provider = CreateCommittedStateProvider(db, activity);
         var calls = new List<string>();
         var previous = CreateCommittedStateRuntime(db, provider, calls);
@@ -98,7 +99,8 @@ public sealed class SyncRuntimeDurableTransitionTests
         finally { await restarted.StopAsync(); }
     }
 
-    private static ServiceProvider CreateCommittedStateProvider(SyncRuntimeEligibilityTests.Fixture db, IRevocationDeliveryActivity activity)
+
+    private static ServiceProvider CreateCommittedStateProvider(SyncRuntimeEligibilityFixture db, IRevocationDeliveryActivity activity)
     {
         var services = new ServiceCollection();
         services.AddScoped<SqliteSession>(_ => new(db.Db.Connections));
@@ -107,17 +109,9 @@ public sealed class SyncRuntimeDurableTransitionTests
         return services.BuildServiceProvider();
     }
 
-    private static SyncRuntimeService CreateCommittedStateRuntime(SyncRuntimeEligibilityTests.Fixture db, ServiceProvider provider, List<string> calls) =>
+
+    private static SyncRuntimeService CreateCommittedStateRuntime(SyncRuntimeEligibilityFixture db, ServiceProvider provider, List<string> calls) =>
         new(provider.GetRequiredService<IServiceScopeFactory>(), db.Identity, new EnrollmentRuntimeState(),
             new FakeSyncDeviceIdentityService(), new DiscoveredDeviceEndpointRegistry(), new FakeDeviceSyncTaskService(),
             [new FakeControlledHostedService("network", 1, calls)]);
-
-    private sealed class FailingRefreshActivity : IRevocationDeliveryActivity
-    {
-        public bool Fail { get; set; }
-        public bool HasActiveWork => false;
-        public IDisposable Enter() => throw new NotSupportedException();
-        public void RequestRefresh() { if (Fail) throw new IOException("Injected post-commit notification failure."); }
-        public IAsyncEnumerable<bool> ReadRefreshesAsync(CancellationToken ct) => throw new NotSupportedException();
-    }
 }

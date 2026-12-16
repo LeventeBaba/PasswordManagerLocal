@@ -36,6 +36,7 @@ internal sealed class FakeLocalDiscoveryTransport : ILocalDiscoveryTransport
         return Task.CompletedTask;
     }
 
+
     public Task StopAsync(CancellationToken ct = default)
     {
         StopCalls++;
@@ -44,17 +45,20 @@ internal sealed class FakeLocalDiscoveryTransport : ILocalDiscoveryTransport
         return Task.CompletedTask;
     }
 
+
     public Task SendMulticastAsync(byte[] payload, CancellationToken ct = default)
     {
         MulticastPayloads.Add(payload.ToArray());
         return Task.CompletedTask;
     }
 
+
     public Task SendUnicastAsync(byte[] payload, IPEndPoint remoteEndpoint, CancellationToken ct = default)
     {
         UnicastPayloads.Add((payload.ToArray(), remoteEndpoint));
         return Task.CompletedTask;
     }
+
 
     public Task InjectAsync(byte[] payload, string sourceAddress = "192.168.1.50", int sourcePort = 26689, CancellationToken ct = default)
     {

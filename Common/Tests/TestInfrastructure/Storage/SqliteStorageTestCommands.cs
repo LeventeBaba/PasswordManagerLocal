@@ -34,6 +34,7 @@ internal static class SqliteStorageTestCommands
         await command.ExecuteNonQueryAsync();
     }
 
+
     public static async Task<long> ScalarAsync(SqliteConnection connection, string sql)
     {
         using var command = connection.CreateCommand();
@@ -41,12 +42,14 @@ internal static class SqliteStorageTestCommands
         return Convert.ToInt64(await command.ExecuteScalarAsync());
     }
 
+
     public static async Task ExecuteAsync(SqliteConnection connection, string sql)
     {
         using var command = connection.CreateCommand();
         command.CommandText = sql;
         await command.ExecuteNonQueryAsync();
     }
+
 
     public static async Task SetBudgetAsync(SqliteConnection connection, string category, long bytes)
     {
@@ -56,6 +59,7 @@ internal static class SqliteStorageTestCommands
         command.Parameters.AddWithValue("$category", category);
         await command.ExecuteNonQueryAsync();
     }
+
 
     public static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }

@@ -26,20 +26,4 @@ public sealed class ProfileDeviceRefreshTests
         Assert.IsTrue(await viewModel.RefreshLoadedDevicesAsync());
         Assert.AreEqual(2, recording.CachedReadCalls);
     }
-
-    public class RecordingDeviceEndpoints : DispatchProxy
-    {
-        public int CachedReadCalls { get; private set; }
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
-        {
-            switch (targetMethod?.Name)
-            {
-                case nameof(IEndpoints.GetUserDevicesAsync):
-                    CachedReadCalls++;
-                    return Task.FromResult<IReadOnlyList<UserDeviceInfoResponse>>([]);
-                default:
-                    throw new NotSupportedException($"Unexpected endpoint call: {targetMethod?.Name}.");
-            }
-        }
-    }
 }

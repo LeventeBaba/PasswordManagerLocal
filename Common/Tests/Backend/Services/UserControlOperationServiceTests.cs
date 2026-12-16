@@ -105,6 +105,7 @@ public sealed class UserControlOperationServiceTests
         MSTestAssert.AreEqual(AuthSessionInvalidationReason.ProfilePasswordChanged, auth.LogoutUserCalls[0].Reason);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -223,6 +224,7 @@ public sealed class UserControlOperationServiceTests
             rows.Select(operation => operation.OperationId).ToArray());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -291,6 +293,7 @@ public sealed class UserControlOperationServiceTests
         CollectionAssert.AreEqual(epochThree.EncryptedPayload, reloaded.EncryptedPayload);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -343,6 +346,7 @@ public sealed class UserControlOperationServiceTests
         CollectionAssert.AreEqual(canonical.EncryptedPayload, reloaded.EncryptedPayload);
         MSTestAssert.IsEmpty(auth.LogoutUserCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -439,6 +443,7 @@ public sealed class UserControlOperationServiceTests
             activation.ActivatedDevices.Select(device => device.Id).Distinct().ToArray());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -476,6 +481,7 @@ public sealed class UserControlOperationServiceTests
         CollectionAssert.AreEqual(envelope.OperationHash, retained.OperationHash);
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity(Key signingKey)
     {
         var deviceId = Guid.NewGuid();
@@ -489,6 +495,7 @@ public sealed class UserControlOperationServiceTests
             SignHandler = bytes => SignatureAlgorithm.Ed25519.Sign(signingKey, bytes)
         };
     }
+
 
     private static UserMembershipAuthorization CreateActiveAuthorization(Guid userId, FakeDeviceIdentityService identity, long minimumKeyEpoch) =>
         new()
@@ -507,6 +514,7 @@ public sealed class UserControlOperationServiceTests
             IsGenesis = true
         };
 
+
     private static Device CreateTrustedDevice(Guid id, byte[] signPublicKey)
     {
         var device = new Device
@@ -522,6 +530,7 @@ public sealed class UserControlOperationServiceTests
         device.GenerateIntegrityHash();
         return device;
     }
+
 
     private static User CreateUser(long keyEpoch, byte marker, byte[]? savedKey = null)
     {
@@ -553,6 +562,7 @@ public sealed class UserControlOperationServiceTests
         return user;
     }
 
+
     private static User CreateReplacement(User canonical, byte marker)
     {
         var now = DateTimeOffset.UtcNow.AddSeconds(1);
@@ -581,6 +591,7 @@ public sealed class UserControlOperationServiceTests
         replacement.GenerateIntegrityHash();
         return replacement;
     }
+
 
     private static UserControlOperationEnvelope CreateSignedKeyReplacement(
         User replacement,

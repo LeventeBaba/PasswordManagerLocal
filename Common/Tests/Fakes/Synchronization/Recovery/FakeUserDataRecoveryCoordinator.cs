@@ -23,6 +23,7 @@ public sealed class FakeUserDataRecoveryCoordinator : IUserDataRecoveryCoordinat
         return Task.FromResult(Result);
     }
 
+
     public Task<byte[]?> TryResolvePasswordSaltAsync(Guid userId, CancellationToken ct = default) =>
         Task.FromResult(PasswordSalt?.ToArray());
 

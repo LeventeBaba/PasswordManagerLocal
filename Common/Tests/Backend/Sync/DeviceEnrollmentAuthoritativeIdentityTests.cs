@@ -42,6 +42,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
         MSTestAssert.IsFalse(first.SequenceEqual(second));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -64,6 +65,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
         MSTestAssert.IsFalse(first.SequenceEqual(second));
         StringAssert.Contains(Encoding.UTF8.GetString(first), firstTargetOrigin.ToString("N"));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -90,6 +92,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
             importer.ImportAsync(services, snapshot, CancellationToken.None));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Unit")]
@@ -109,6 +112,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
             importer.ImportAsync(services, snapshot, CancellationToken.None));
     }
 
+
     private static FakeDeviceIdentityService CreateIdentity() => new()
     {
         LocalDeviceId = Guid.NewGuid(),
@@ -118,6 +122,7 @@ public sealed class DeviceEnrollmentAuthoritativeIdentityTests
         FingerprintHex = new string('C', 64),
         DeviceType = DeviceType.WindowsPc
     };
+
 
     private static DeviceEnrollmentSnapshot CreateTargetedSnapshot(FakeDeviceIdentityService identity, Guid userId) => new()
     {

@@ -81,6 +81,7 @@ public sealed class SyncStorageGrowthTests
         }, cancellation.Token);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -134,6 +135,7 @@ public sealed class SyncStorageGrowthTests
         (await SqliteStorageMeasurement.CaptureAsync(pair.Source)).WriteTo(TestContext, "no-op-sync-checkpointed");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -176,6 +178,7 @@ public sealed class SyncStorageGrowthTests
             measurement.WriteTo(TestContext, ReferenceEquals(host, pair.Source) ? "merge-source-final" : "merge-target-final");
         }
     }
+
 
     private static async Task<string[]> BaselineSnapshotIdentitiesAsync(ProductionSyncTestHost host)
     {

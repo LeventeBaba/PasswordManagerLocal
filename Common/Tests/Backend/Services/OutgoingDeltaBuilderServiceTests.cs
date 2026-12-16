@@ -117,6 +117,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         Assert.IsTrue(payload.UserSnapshot.User.DeviceIds.Contains(target.Id));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -163,6 +164,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         Assert.IsNull(payload.Device);
         SyncCryptoUtil.ValidatePayloadIntegrity(payload, delta.Ts);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -303,6 +305,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         Assert.IsNotNull(payload?.Device);
         CollectionAssert.AreEquivalent(new[] { eligibleUserId }, payload.Device.UserIds);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -498,6 +501,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         UserControlOperationEnvelopeUtil.VerifyWithSigningKey(relayed, trustedOrigin.SignPublicKey);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -545,8 +549,6 @@ public sealed class OutgoingDeltaBuilderServiceTests
     }
 
 
-
-
     private static User CreateControlReplacementUser()
     {
         var now = DateTimeOffset.UtcNow;
@@ -575,6 +577,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         user.GenerateIntegrityHash();
         return user;
     }
+
 
     private static UserSnapshotEnvelope CreateSignedForeignEnvelope(Guid originDeviceId, Guid originInstanceId, Key signingKey)
     {
@@ -625,6 +628,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         return envelope;
     }
 
+
     private static void AddSourceLink(Device sourceDevice, Guid userId, bool isSyncOn)
     {
         var link = new UserDevice
@@ -637,6 +641,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         link.GenerateIntegrityHash();
         sourceDevice.UserDevices.Add(link);
     }
+
 
     private static UserDevice CreateTargetLink(Guid userId, Guid targetDeviceId, bool isSyncOn)
     {
@@ -651,6 +656,7 @@ public sealed class OutgoingDeltaBuilderServiceTests
         return link;
     }
 
+
     private static ServiceProvider CreateIdentityProvider()
     {
         var services = new ServiceCollection();
@@ -664,10 +670,12 @@ public sealed class OutgoingDeltaBuilderServiceTests
         });
     }
 
+
     private static DeviceIdentityService CreateIdentity(IServiceProvider provider) =>
         new(
             provider.GetRequiredService<IServiceScopeFactory>(),
             () => DeviceType.WindowsPc);
+
 
     private static Device CreateTargetDevice(DeviceIdentityService recipient) =>
         new()

@@ -53,6 +53,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.IsTrue(persisted.IsIntegrityValid());
     }
 
+
     [TestMethod]
     public async Task DeviceUpdate_UsesOriginalTokenAndSupportsRepeatedFlushes()
     {
@@ -95,6 +96,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.IsTrue(persisted.IsIntegrityValid());
     }
 
+
     [TestMethod]
     public async Task DeviceLookup_RequiresFullSigningKeyAndNormalizesFingerprint()
     {
@@ -119,6 +121,7 @@ public sealed class SqliteDeviceRepositoryTests
         CollectionAssert.AreEquivalent(new[] { match.Id },
             (await devices.ListLocalSelfDevicesAsync(Guid.NewGuid(), match.SignPublicKey, "")).Select(row => row.Id).ToArray());
     }
+
 
     [TestMethod]
     public async Task LinksAndRoutes_MatchExpectedScopeVerifyIntegrityAndCascade()
@@ -181,6 +184,7 @@ public sealed class SqliteDeviceRepositoryTests
         Assert.IsTrue(await localLinks.IsSyncOnAsync(user.UId));
     }
 
+
     private static LocalDeviceIdentity CreateIdentity()
     {
         var row = new LocalDeviceIdentity
@@ -194,6 +198,7 @@ public sealed class SqliteDeviceRepositoryTests
         row.GenerateIntegrityHash();
         return row;
     }
+
 
     private static Device CreateDevice(string fingerprint, byte[] signingKey) => new()
     {

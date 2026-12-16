@@ -42,5 +42,6 @@ internal sealed class ClockFixture : IAsyncDisposable
         }
     }
 
+
     public ValueTask DisposeAsync() => _keepAlive.DisposeAsync();
 }

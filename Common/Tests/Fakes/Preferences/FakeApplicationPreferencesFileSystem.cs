@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Common.Tests.Fakes.Preferences;
 
@@ -30,6 +31,7 @@ public sealed class FakeApplicationPreferencesFileSystem : IApplicationPreferenc
             return _files.ContainsKey(Normalize(path));
     }
 
+
     public Task<string> ReadAllTextAsync(
         string path,
         CancellationToken cancellationToken)
@@ -39,9 +41,11 @@ public sealed class FakeApplicationPreferencesFileSystem : IApplicationPreferenc
             return Task.FromResult(_files[Normalize(path)]);
     }
 
+
     public void CreateDirectory(string path)
     {
     }
+
 
     public Task WriteAllTextAsync(
         string path,
@@ -56,6 +60,7 @@ public sealed class FakeApplicationPreferencesFileSystem : IApplicationPreferenc
         }
         return Task.CompletedTask;
     }
+
 
     public void ReplaceFile(string sourcePath, string destinationPath)
     {
@@ -72,6 +77,7 @@ public sealed class FakeApplicationPreferencesFileSystem : IApplicationPreferenc
         }
     }
 
+
     public void DeleteFile(string path)
     {
         lock (_gate)
@@ -82,12 +88,14 @@ public sealed class FakeApplicationPreferencesFileSystem : IApplicationPreferenc
         }
     }
 
+
     public IEnumerable<string> EnumerateFiles(string directory, string searchPattern)
     {
         lock (_gate)
             return _files.Keys.Where(path => Path.GetDirectoryName(path) == Path.GetFullPath(directory) &&
                 System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(searchPattern, Path.GetFileName(path))).ToArray();
     }
+
 
     public Task<IAsyncDisposable> AcquireExclusiveLockAsync(
         string lockPath,
@@ -99,11 +107,13 @@ public sealed class FakeApplicationPreferencesFileSystem : IApplicationPreferenc
         return Task.FromResult<IAsyncDisposable>(new NoopAsyncDisposable());
     }
 
+
     public void SetFile(string path, string contents)
     {
         lock (_gate)
             _files[Normalize(path)] = contents;
     }
+
 
     public string GetFile(string path)
     {
@@ -111,10 +121,6 @@ public sealed class FakeApplicationPreferencesFileSystem : IApplicationPreferenc
             return _files[Normalize(path)];
     }
 
-    private static string Normalize(string path) => Path.GetFullPath(path);
 
-    private sealed class NoopAsyncDisposable : IAsyncDisposable
-    {
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-    }
+    private static string Normalize(string path) => Path.GetFullPath(path);
 }

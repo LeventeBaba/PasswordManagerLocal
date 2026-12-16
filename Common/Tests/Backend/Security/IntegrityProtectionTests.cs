@@ -27,6 +27,7 @@ public sealed class IntegrityProtectionTests
         Assert.Throws<InvalidDataIntegrityException>(password.VerifyIntegrity);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -58,6 +59,7 @@ public sealed class IntegrityProtectionTests
         Assert.Throws<InvalidDataIntegrityException>(device.VerifyIntegrity);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -83,6 +85,7 @@ public sealed class IntegrityProtectionTests
         Assert.Throws<InvalidDataIntegrityException>(link.VerifyIntegrity);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -101,6 +104,7 @@ public sealed class IntegrityProtectionTests
         Assert.IsFalse(device.IsIntegrityValid());
         Assert.Throws<InvalidDataIntegrityException>(device.VerifyIntegrity);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -122,6 +126,7 @@ public sealed class IntegrityProtectionTests
         Assert.IsFalse(deviceTypeTampered.IsIntegrityValid());
         Assert.Throws<InvalidDataIntegrityException>(deviceTypeTampered.VerifyIntegrity);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -145,6 +150,7 @@ public sealed class IntegrityProtectionTests
         Assert.IsFalse(identity.IsIntegrityValid());
         Assert.Throws<InvalidDataIntegrityException>(identity.VerifyIntegrity);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -196,6 +202,7 @@ public sealed class IntegrityProtectionTests
         Assert.Throws<InvalidDataIntegrityException>(tombstone.VerifyIntegrity);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -214,6 +221,7 @@ public sealed class IntegrityProtectionTests
         Assert.AreEqual(string.Empty, password.Name);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -229,6 +237,7 @@ public sealed class IntegrityProtectionTests
         Assert.HasCount(CryptographyConstants.Sha256HashSizeInBytes, data.IntegrityHash);
         Assert.IsTrue(data.IsIntegrityValid());
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -253,6 +262,7 @@ public sealed class IntegrityProtectionTests
         Assert.IsTrue(data.IsIntegrityValid());
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -267,6 +277,7 @@ public sealed class IntegrityProtectionTests
         Assert.Throws<InvalidDataIntegrityException>(data.VerifyIntegrity);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Security")]
@@ -280,6 +291,7 @@ public sealed class IntegrityProtectionTests
         Assert.IsFalse(data.IsIntegrityValid());
         Assert.Throws<InvalidDataIntegrityException>(data.VerifyIntegrity);
     }
+
 
     private static SecurePassword CreateSecurePassword() =>
         new()
@@ -350,6 +362,7 @@ public sealed class IntegrityProtectionTests
         };
     }
 
+
     private static GeneralUserData CreateGeneralUserData() => new()
     {
         Username = "integrity-user",
@@ -369,6 +382,7 @@ public sealed class IntegrityProtectionTests
         }
     };
 
+
     private static UserDeviceData CreateUserDeviceData() => new()
     {
         Id = Guid.Parse("820A69AA-3BC7-42EA-A580-CB4689A84804"),
@@ -385,6 +399,7 @@ public sealed class IntegrityProtectionTests
             OriginInstanceId = Guid.Parse("FA65C9AC-7043-4D5F-BBF0-1F37580B139F")
         }
     };
+
 
     private static UserData CreateUserData()
     {

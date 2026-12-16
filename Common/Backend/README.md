@@ -30,7 +30,7 @@ Start with [Endpoints.cs](Endpoints.cs) for application operations. It implement
 
 - Give each handwritten class, interface, record, struct, enum, or named delegate a file with the same name. Use a namespace that follows the file’s folder path. Put each interface in its owning group under `Abstractions`.
 - Use folders for clear ownership boundaries with at least two source or project asset files. Use the `Service` and `Repository` suffixes in their respective folders and put reusable static helpers with their owning subsystem. In `Utils`, use `Util` for general-purpose helpers and keep descriptive names for specific roles.
-- Use two empty lines between adjacent methods and four between an adjacent standalone constructor and method. Keep existing comments and write comments in English.
+- Use two empty lines between adjacent methods and four between an adjacent standalone constructor and method. Keep existing comments and prefer English for new ones.
 - Add application operations through `Endpoints.cs` and the shared contract. Follow the platform session adapter and contract parity checks for endpoint changes.
 - For a hosted worker, choose the runtime owner first and wire start, stop, and failure cleanup through that owner.
 

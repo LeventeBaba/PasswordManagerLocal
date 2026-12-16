@@ -74,11 +74,13 @@ public sealed class FakeBackendRuntime : IBackendRuntime
         return Task.CompletedTask;
     }
 
+
     public async Task WaitUntilReadyAsync(CancellationToken cancellationToken = default)
     {
         WaitUntilReadyCalls++;
         await EnsureStartedAsync(cancellationToken);
     }
+
 
     public async Task<IInteractiveBackendSession> OpenInteractiveSessionAsync(
         CancellationToken cancellationToken = default)
@@ -123,6 +125,7 @@ public sealed class FakeBackendRuntime : IBackendRuntime
             });
     }
 
+
     public async Task ResetDatabaseAndRestartAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -145,6 +148,7 @@ public sealed class FakeBackendRuntime : IBackendRuntime
         AfterReset?.Invoke();
     }
 
+
     public Task StopAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -160,11 +164,13 @@ public sealed class FakeBackendRuntime : IBackendRuntime
         return Task.CompletedTask;
     }
 
+
     public ValueTask DisposeAsync()
     {
         DisposeCalls++;
         return ValueTask.CompletedTask;
     }
+
 
     public void SetSnapshot(BackendRuntimeSnapshot snapshot)
     {
@@ -172,6 +178,7 @@ public sealed class FakeBackendRuntime : IBackendRuntime
         Snapshot = snapshot;
         StateChanged?.Invoke(this, new BackendRuntimeStateChangedEventArgs(previous, snapshot));
     }
+
 
     public void SetSyncSnapshot(SyncRuntimeSnapshot snapshot)
     {

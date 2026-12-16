@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Dispatch;
 using PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;

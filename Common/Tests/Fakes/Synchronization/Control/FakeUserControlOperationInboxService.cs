@@ -16,12 +16,14 @@ public sealed class FakeUserControlOperationInboxService : IUserControlOperation
         CancellationToken ct = default) =>
         Task.FromResult(Create(envelope));
 
+
     public Task<UserControlOperationReceiptResult> TryApplyStoredAsync(Guid operationId, CancellationToken ct = default)
     {
         ApplyCalls.Add(operationId);
         return ApplyHandler?.Invoke(operationId, ct) ?? Task.FromResult(new UserControlOperationReceiptResult(
             operationId, Guid.Empty, Guid.Empty, Guid.Empty, 0, [], UserControlOperationReceiptState.StoredPending));
     }
+
 
     private static UserControlOperationReceiptResult Create(UserControlOperationEnvelope envelope) =>
         new(

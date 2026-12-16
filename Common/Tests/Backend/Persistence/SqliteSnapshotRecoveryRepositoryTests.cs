@@ -65,6 +65,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         CollectionAssert.AreEqual(replacement.EnvelopePayload, durable.EnvelopePayload);
     }
 
+
     [TestMethod]
     public async Task RevisionKnowledge_ReusesPendingOriginEpochAndRetainsSeparateEpochs()
     {
@@ -95,6 +96,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         Assert.AreEqual(0L, epochs[0].HighestStoredRevision);
         Assert.AreEqual(1L, epochs[1].HighestStoredRevision);
     }
+
 
     [TestMethod]
     public async Task MergedSnapshotKnowledge_CoverageDoesNotClaimExactSnapshotStorage()
@@ -153,6 +155,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         CollectionAssert.AreEqual(covered.HighestStoredSnapshotHash, coveredResult.HighestStoredSnapshotHash);
     }
 
+
     [TestMethod]
     public async Task FaultQueries_MatchNullableScopeAndPendingRecoveryState()
     {
@@ -189,6 +192,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         Assert.AreEqual(UserSyncHealthStatus.Recovered, (await baseline.UserSyncFaults.ListForUserAsync(user.UId)).Single().Status);
     }
 
+
     [TestMethod]
     [TestCategory("Recovery")]
     [TestCategory("Security")]
@@ -218,6 +222,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         Assert.IsFalse(await database.UserSyncSnapshots.HasIsolatedForkAsync(user.UId));
     }
 
+
     private static async Task<User> AddUserAsync(SqliteRepositoryTestDatabase baseline)
     {
         var user = new User { KeyEpoch = 2, MembershipEpoch = 3 };
@@ -226,6 +231,7 @@ public sealed class SqliteSnapshotRecoveryRepositoryTests
         await baseline.UnitOfWork.FlushWritesAsync();
         return user;
     }
+
 
     private static UserSyncSnapshot Snapshot(User user, UserSyncSnapshotStatus status) => new()
     {

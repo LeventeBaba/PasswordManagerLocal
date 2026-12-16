@@ -32,6 +32,7 @@ public sealed class DeviceSyncUiArchitectureTests
             release.IndexOf("OnClick()", StringComparison.Ordinal), "Drag must restore the confirmed value before requesting a change.");
     }
 
+
     [TestMethod]
     public void ConfirmationWrapsTextScrollsItsBodyAndKeepsBothActionsOutsideTheScroller()
     {
@@ -57,6 +58,7 @@ public sealed class DeviceSyncUiArchitectureTests
             (string?)element.Attribute("IsVisible") == "{Binding IsChangingDeviceSync}"));
     }
 
+
     [TestMethod]
     public void RefreshDoesNotProjectTheDeviceWideFlagAndEnterRespectsTheFocusedButton()
     {
@@ -72,6 +74,7 @@ public sealed class DeviceSyncUiArchitectureTests
         var dialog = Read("Common", "Frontend", "Views", "Pages", "Profile", "LocalSyncDialogView.cs");
         StringAssert.Contains(dialog, "FindControl<Button>(\"LocalSyncCancelButton\")?.Focus()");
     }
+
 
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { TestRepository.Root }.Concat(parts).ToArray()));
 }

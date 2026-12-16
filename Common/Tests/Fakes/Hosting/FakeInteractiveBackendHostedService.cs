@@ -20,6 +20,7 @@ public sealed class FakeInteractiveBackendHostedService : IInteractiveBackendHos
             throw StartFailure;
     }
 
+
     public Task StopAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();

@@ -9,6 +9,7 @@ internal static class SqliteFixtureCommands
         params (string Name, object? Value)[] parameters) =>
         services.GetRequiredService<SqliteSession>().ExecuteFixtureSqlAsync(sql, parameters);
 
+
     public static async Task<int> ExecuteFixtureSqlAsync(this SqliteSession session, string sql,
         params (string Name, object? Value)[] parameters)
     {

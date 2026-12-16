@@ -38,6 +38,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.AreEqual(0, fake.Writes);
     }
 
+
     [TestMethod]
     [DataRow(true, true)]
     [DataRow(true, false)]
@@ -82,6 +83,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.IsTrue(model.CanToggleDeviceSync);
     }
 
+
     [TestMethod]
     [DataRow(true, false)]
     [DataRow(true, true)]
@@ -108,6 +110,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.IsTrue(fake.LocalReads > 0 || !local);
     }
 
+
     [TestMethod]
     public async Task FailedReadBackKeepsLastKnownStateAndLaterRefreshReconcilesIt()
     {
@@ -128,6 +131,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.IsFalse(model.Devices.Single(item => item.IsCurrentDevice).IsSyncOn);
     }
 
+
     [TestMethod]
     public async Task AFailedReloadAfterSuccessfulSaveRetainsTheConfirmedChange()
     {
@@ -144,6 +148,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.IsTrue(model.IsStatusMessageError);
         Assert.IsFalse(model.IsChangingDeviceSync);
     }
+
 
     [TestMethod]
     public async Task SessionChangeInvalidatesAnUnconfirmedRequestAndItsRows()
@@ -163,6 +168,7 @@ public sealed class ProfileDeviceSyncTests
         await ToggleAsync(model, previous);
         Assert.AreEqual(0, fake.Writes);
     }
+
 
     [TestMethod]
     [DataRow(true)]
@@ -193,6 +199,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.AreEqual(1, fake.Writes);
     }
 
+
     [TestMethod]
     public async Task ReturningToDevicesWhileSavingDoesNotStartAnOverlappingWrite()
     {
@@ -215,6 +222,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.IsFalse(model.IsChangingDeviceSync);
         Assert.IsFalse(model.Devices.Single(item => !item.IsCurrentDevice).IsSyncOn);
     }
+
 
     [TestMethod]
     public async Task AnOldCompletionCannotReenableSwitchesWhileTheNextProfileIsSaving()
@@ -245,6 +253,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.IsFalse(model.Devices.Single(item => !item.IsCurrentDevice).IsSyncOn);
     }
 
+
     [TestMethod]
     public async Task LocalRefreshReadsTheSignedInProfileInsteadOfGlobalDeviceState()
     {
@@ -262,6 +271,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.AreEqual(1, fake.LocalReads);
         Assert.AreEqual(0, fake.GlobalReads);
     }
+
 
     [TestMethod]
     [DataRow(true)]
@@ -288,6 +298,7 @@ public sealed class ProfileDeviceSyncTests
         Assert.IsFalse(model.Devices.Single(item => item.IsCurrentDevice == localRefresh).IsSyncOn);
     }
 
+
     [TestMethod]
     public async Task AReplacedRowCannotStartASecondRequestUsingAStaleSnapshot()
     {
@@ -303,9 +314,11 @@ public sealed class ProfileDeviceSyncTests
         Assert.AreEqual(0, fake.Writes);
     }
 
+
     private static ProfileViewModel CreateModel(
         PasswordManagerLocal.Common.Frontend.Services.Preferences.UiPreferencesService preferences, IEndpoints endpoints) =>
         new(preferences, endpoints, () => Task.FromResult(true), () => Task.CompletedTask);
+
 
     private static (IEndpoints Endpoints, SyncEndpoints Fake) CreateEndpoints()
     {
@@ -313,86 +326,13 @@ public sealed class ProfileDeviceSyncTests
         return (endpoints, (SyncEndpoints)(object)endpoints);
     }
 
+
     private static Task ToggleAsync(ProfileViewModel model, DeviceItemViewModel device) => InvokeAsync(model, "ToggleDeviceSyncAsync", device);
+
+
     private static Task ConfirmAsync(ProfileViewModel model) => InvokeAsync(model, "ConfirmLocalSyncToggleAsync");
+
+
     private static Task InvokeAsync(ProfileViewModel model, string name, params object[] args) =>
         (Task)typeof(ProfileViewModel).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(model, args)!;
-
-    public class SyncEndpoints : DispatchProxy
-    {
-        private readonly Guid _localId = Guid.NewGuid();
-        private readonly Guid _remoteId = Guid.NewGuid();
-        public Dictionary<Guid, bool> Local { get; } = [];
-        private Dictionary<Guid, bool> Remote { get; } = [];
-        public bool InitialState { get; set; } = true;
-        public bool FailWrite { get; set; }
-        public bool CommitBeforeFailure { get; set; }
-        public bool FailLocalRead { get; set; }
-        public bool FailListAfterWrite { get; set; }
-        public int Writes => LocalWrites + RemoteWrites;
-        public int LocalWrites { get; private set; }
-        public int RemoteWrites { get; private set; }
-        public int LocalReads { get; private set; }
-        public int GlobalReads { get; private set; }
-        public Guid LastWriteToken { get; private set; }
-        public TaskCompletionSource WriteEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource? WriteRelease { get; set; }
-        public Task? NextLocalReadRelease { get; set; }
-        public Task? NextListReadRelease { get; set; }
-
-        protected override object? Invoke(MethodInfo? method, object?[]? args)
-        {
-            var token = args?.FirstOrDefault() is Guid value ? value : Guid.Empty;
-            switch (method?.Name)
-            {
-                case nameof(IEndpoints.GetUserDevicesAsync):
-                    var snapshot = new UserDeviceInfoResponse[]
-                    {
-                        new() { DeviceId = _localId, IsCurrentDevice = true, IsSyncOn = State(Local, token), Name = "This device" },
-                        new() { DeviceId = _remoteId, IsSyncOn = State(Remote, token), Name = "Other device" }
-                    };
-                    var listRelease = NextListReadRelease;
-                    NextListReadRelease = null;
-                    return ReadListAsync(snapshot, listRelease);
-                case nameof(IEndpoints.GetLocalUserSyncOnAsync):
-                    LocalReads++;
-                    var localRelease = NextLocalReadRelease;
-                    NextLocalReadRelease = null;
-                    return ReadLocalAsync(State(Local, token), localRelease);
-                case nameof(IEndpoints.GetLocalDeviceInfoAsync):
-                    GlobalReads++;
-                    return Task.FromResult(new LocalDeviceInfoResponse { DeviceId = _localId, IsSyncOn = true });
-                case nameof(IEndpoints.SetLocalUserSyncOnAsync):
-                    LocalWrites++;
-                    return SaveAsync(Local, token, (bool)args![1]!);
-                case nameof(IEndpoints.SetUserDeviceSyncOnAsync):
-                    RemoteWrites++;
-                    Assert.AreEqual(_remoteId, (Guid)args![1]!);
-                    return SaveAsync(Remote, token, (bool)args[2]!);
-                default: throw new NotSupportedException(method?.Name);
-            }
-        }
-
-        private bool State(Dictionary<Guid, bool> settings, Guid token) => settings.GetValueOrDefault(token, InitialState);
-        private async Task SaveAsync(Dictionary<Guid, bool> settings, Guid token, bool enabled)
-        {
-            LastWriteToken = token;
-            WriteEntered.TrySetResult();
-            if (WriteRelease is not null) await WriteRelease.Task;
-            if (!FailWrite || CommitBeforeFailure) settings[token] = enabled;
-            if (FailWrite) throw new InvalidOperationException("Simulated synchronization save failure.");
-        }
-        private async Task<bool> ReadLocalAsync(bool value, Task? release)
-        {
-            if (release is not null) await release;
-            if (FailLocalRead) throw new InvalidOperationException("Simulated read-back failure.");
-            return value;
-        }
-        private async Task<IReadOnlyList<UserDeviceInfoResponse>> ReadListAsync(UserDeviceInfoResponse[] snapshot, Task? release)
-        {
-            if (release is not null) await release;
-            if (FailListAfterWrite && Writes > 0) throw new InvalidOperationException("Simulated list reload failure.");
-            return snapshot;
-        }
-    }
 }

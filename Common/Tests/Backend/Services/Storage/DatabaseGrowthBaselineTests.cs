@@ -59,6 +59,7 @@ public sealed class DatabaseGrowthBaselineTests
         }
     }
 
+
     [TestMethod]
     public async Task RejectedLogin_DoesNotAllocatePersistentSecurityEvidence()
     {
@@ -78,6 +79,7 @@ public sealed class DatabaseGrowthBaselineTests
         after.WriteTo(TestContext, "failed-auth-after-6");
         before.AssertSamePersistentFootprint(after);
     }
+
 
     [TestMethod]
     public async Task RecoveryWithoutEvidence_ReusesFaultIdentity_AndNeverPublishesDamagedCanonicalData()
@@ -123,6 +125,7 @@ public sealed class DatabaseGrowthBaselineTests
         Assert.AreEqual(originalFault.Id, retainedFault.Id);
     }
 
+
     [TestMethod]
     public async Task UnchangedPublicationEligibilityAndHealthyRecovery_DoNotAllocatePersistentRows()
     {
@@ -156,6 +159,7 @@ public sealed class DatabaseGrowthBaselineTests
         Assert.AreEqual(0L, checkpoint.Busy);
         (await SqliteStorageMeasurement.CaptureAsync(host)).WriteTo(TestContext, "unchanged-after-passive-checkpoint");
     }
+
 
     [TestMethod]
     public async Task RepeatedEditDeleteAndCollection_LeavesNoPasswordsOrTombstonesAndBoundsSnapshots()
@@ -196,6 +200,7 @@ public sealed class DatabaseGrowthBaselineTests
         TestContext.WriteLine($"Checkpoint: busy={checkpoint.Busy}, log={checkpoint.LogFrames}, checkpointed={checkpoint.CheckpointedFrames}");
         (await SqliteStorageMeasurement.CaptureAsync(host)).WriteTo(TestContext, "churn-after-passive-checkpoint");
     }
+
 
     [TestMethod]
     public async Task RepeatedBackendRestart_PreservesAuthorityWithoutDuplicatingHistory()

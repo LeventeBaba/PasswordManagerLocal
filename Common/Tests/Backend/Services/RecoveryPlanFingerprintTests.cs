@@ -23,6 +23,7 @@ public sealed class RecoveryPlanFingerprintTests
         CollectionAssert.AreEqual(before, after, "Approval filtering must not erase timestamps, retry counts or receipt evidence from the journal.");
     }
 
+
     [TestMethod]
     [DataRow("profile")]
     [DataRow("operation")]
@@ -60,6 +61,7 @@ public sealed class RecoveryPlanFingerprintTests
         Assert.AreNotEqual(before, SelfDiagnosticsRecoveryPlanFingerprint.Calculate(plan, token, device, origin));
     }
 
+
     [TestMethod]
     public void ApprovalRemainsBoundToTheSessionAndExactInstallation()
     {
@@ -72,6 +74,7 @@ public sealed class RecoveryPlanFingerprintTests
         Assert.AreNotEqual(before, SelfDiagnosticsRecoveryPlanFingerprint.Calculate(plan, token, Guid.NewGuid(), origin));
         Assert.AreNotEqual(before, SelfDiagnosticsRecoveryPlanFingerprint.Calculate(plan, token, device, Guid.NewGuid()));
     }
+
 
     private static SelfDiagnosticsRecoveryPlan CreatePlan() => new()
     {

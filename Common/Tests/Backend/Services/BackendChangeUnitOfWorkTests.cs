@@ -59,6 +59,7 @@ public sealed class BackendChangeUnitOfWorkTests
         CollectionAssert.AreEqual(standalonePayload, persisted.EncryptedGeneralUserDataPayload);
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -89,6 +90,7 @@ public sealed class BackendChangeUnitOfWorkTests
 
         Assert.AreEqual(committedSequence, hub.CurrentPosition.Sequence);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -127,6 +129,7 @@ public sealed class BackendChangeUnitOfWorkTests
         Assert.AreEqual(sequenceAfterProjection + 1, hub.CurrentPosition.Sequence);
     }
 
+
     private static async Task<User> AddUserAsync(
         UserRepository users,
         SqliteSession unitOfWork)
@@ -159,6 +162,7 @@ public sealed class BackendChangeUnitOfWorkTests
         await unitOfWork.FlushWritesAsync();
         return user;
     }
+
 
     private static async Task<IReadOnlyList<BackendChangeDelivery>> ReadExactlyAsync(
         IBackendChangeSubscription subscription,

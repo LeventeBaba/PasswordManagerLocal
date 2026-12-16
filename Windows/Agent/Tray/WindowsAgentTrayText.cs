@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Windows.Agent.Localization;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Localization;
 
 namespace PasswordManagerLocal.Windows.Agent.Tray;
 

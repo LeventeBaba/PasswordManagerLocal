@@ -22,5 +22,6 @@ internal sealed class RecordingVersionClock : ISyncVersionClockService
 
     public SyncVersionStamp Next() => throw new NotSupportedException();
 
+
     public void Observe(IEnumerable<SyncVersionStamp> stamps) => Observed.AddRange(stamps);
 }

@@ -13,6 +13,7 @@ public sealed class FakeSyncTombstoneRepository : ISyncTombstoneRepository
     public Task<SyncTombstone?> GetAsync(Guid modelId, SyncModelType modelType, CancellationToken ct = default) =>
         Task.FromResult(_items.GetValueOrDefault((modelId, modelType)));
 
+
     public Task UpsertAsync(Guid modelId, SyncModelType modelType, long deletedAtTs, CancellationToken ct = default)
     {
         var key = (modelId, modelType);
@@ -33,6 +34,7 @@ public sealed class FakeSyncTombstoneRepository : ISyncTombstoneRepository
         };
         return Task.CompletedTask;
     }
+
 
     public void Delete(SyncTombstone tombstone) =>
         _items.Remove((tombstone.ModelId, tombstone.ModelType));

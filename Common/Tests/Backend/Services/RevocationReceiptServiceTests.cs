@@ -39,6 +39,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     public async Task DeletionReceipt_CommitsWithCleanup_AndSurvivesLogoutDuplicateAndReopen()
     {
@@ -63,6 +64,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsNotNull(await scenario.Db.UserControlOperations.GetByIdAsync(scenario.Operation.OperationId));
     }
 
+
     [TestMethod]
     public async Task FailedDeletion_NeverSignsAppliedReceipt_ThenPendingRetryCreatesIt()
     {
@@ -83,6 +85,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
 
+
     [TestMethod]
     public async Task DeletionWhoseSignedSummaryOmitsLocalMember_AppliesWithoutFabricatingReceipt()
     {
@@ -98,6 +101,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
         Assert.IsNotNull(await scenario.Db.RevocationReceipts.GetEvidenceAsync(scenario.Operation.OperationId));
     }
+
 
     [TestMethod]
     public async Task ReceiptWriteFailure_RollsBackCleanupAndReceipt_ThenRetriesSafely()
@@ -120,6 +124,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.HasCount(1, await new RevocationReceiptRepository(readback).ListAsync(scenario.Operation.OperationId));
     }
 
+
     private static async Task AssertDeletionRemainsPendingAsync(RevocationReceiptScenario scenario)
     {
         using var readback = scenario.Db.OpenSession();
@@ -133,6 +138,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsEmpty(await receipts.ListAsync(scenario.Operation.OperationId));
         Assert.IsNull(await receipts.GetEvidenceAsync(scenario.Operation.OperationId));
     }
+
 
     [TestMethod]
     public async Task ThreeDeviceRelay_VerifiesOriginalRecipient_AndDoesNotInventOfflineReceipts()
@@ -165,6 +171,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsTrue(await scenario.Db.UserControlOperations.HasAppliedRevocationAsync());
     }
 
+
     [TestMethod]
     public async Task Import_RejectsForgedAndReplayedReceiptsWithoutChangingProgress()
     {
@@ -195,6 +202,7 @@ public sealed class RevocationReceiptServiceTests
             scenario.Operation, scenario.Members[0], RevocationReceiptKind.Applied, scenario.Peers[1]));
     }
 
+
     [TestMethod]
     public async Task StoredReceipt_RemainsDistinctFromApplied_AndUnknownOperationWaitsForApplication()
     {
@@ -214,6 +222,7 @@ public sealed class RevocationReceiptServiceTests
         await scenario.Receipts.StoreAsync([RevocationDeliveryReceiptUtil.Serialize(applied)], allowed);
         Assert.AreEqual(3, (await scenario.Receipts.GetInventoryAsync(scenario.Operation.OperationId)).Count);
     }
+
 
     [TestMethod]
     public async Task HistoryReplacement_PreservesEvidence_WithoutAdvertisingOldNamespaceOrReassigningReceipts()
@@ -245,6 +254,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.IsNotNull(await scenario.Db.DeletedUserBarriers.GetAsync(scenario.User.UId));
     }
 
+
     [TestMethod]
     public async Task InstallationRetiredBeforeRevocation_CannotProduceAnApplicationReceipt()
     {
@@ -267,6 +277,7 @@ public sealed class RevocationReceiptServiceTests
             scenario.Operation, retired, RevocationReceiptKind.Applied, scenario.Peers[1]));
     }
 
+
     [TestMethod]
     public async Task Quarantine_DoesNotAdvertisePreviouslyAppliedReceipts()
     {
@@ -279,6 +290,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(0, (await scenario.Receipts.GetInventoryAsync(row.OperationId)).Count);
         Assert.AreEqual(1, (await scenario.Db.RevocationReceipts.ListAsync(row.OperationId)).Count);
     }
+
 
     [TestMethod]
     public async Task RemovedTarget_CanSignOnlyForItsExactHistoricalInstallation()
@@ -322,6 +334,7 @@ public sealed class RevocationReceiptServiceTests
         await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => scenario.Membership.VerifyControlAuthorAsync(later));
     }
 
+
     [TestMethod]
     public async Task ReceiptExchange_RequestsOnlyUnknownEvidence_AndConvergesWithoutResendingKnownPayloads()
     {
@@ -346,6 +359,7 @@ public sealed class RevocationReceiptServiceTests
         Assert.ThrowsExactly<InvalidDataException>(() => RevocationReceiptRules.FindMissingReceipts([localUser], [remoteUser]));
         await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => scenario.Receipts.BuildRequestedAsync(missing, new HashSet<Guid>()));
     }
+
 
     [TestMethod]
     public async Task ReceiptExchange_BoundsBatches_AndRejectsUnsolicitedOrMissingResponses()
@@ -377,6 +391,7 @@ public sealed class RevocationReceiptServiceTests
             [UserInventory(scenario, [])], [remote]).Count);
     }
 
+
     [TestMethod]
     public async Task EvidenceStagingRequiresTransaction_AndRollbackNeverLeaksReceipt()
     {
@@ -400,20 +415,12 @@ public sealed class RevocationReceiptServiceTests
         Assert.AreEqual(0, (await scenario.Db.RevocationReceipts.ListAsync(scenario.Operation.OperationId)).Count);
     }
 
+
     private static UserControlOperationUserInventory UserInventory(RevocationReceiptScenario scenario, IEnumerable<RevocationReceiptInventoryEntry> receipts)
     {
         var user = new UserControlOperationUserInventory { UserId = scenario.User.UId.ToString("N") };
         user.Operations.Add(new UserControlOperationInventoryEntry { OperationId = scenario.Operation.OperationId.ToString("N") });
         user.Receipts.AddRange(receipts);
         return user;
-    }
-
-    private sealed class FailingCleanup : IUserAccountDeletionCleanupService
-    {
-        public Task DeleteCanonicalAndPendingStateAsync(Guid userId, CancellationToken ct = default) =>
-            throw new InvalidOperationException("injected-cleanup-failure");
-
-        public Task DeleteDisconnectedProfileAsync(User user, CancellationToken ct = default) =>
-            throw new InvalidOperationException("injected-cleanup-failure");
     }
 }

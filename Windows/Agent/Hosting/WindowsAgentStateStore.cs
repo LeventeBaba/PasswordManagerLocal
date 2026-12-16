@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Hosting;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 

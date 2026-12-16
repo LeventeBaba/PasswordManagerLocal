@@ -52,6 +52,7 @@ public sealed class ManifestOwnedDllPrunerTests
         }
     }
 
+
     private static string CreateTemporaryDirectory()
     {
         var path = Path.Combine(Path.GetTempPath(), "PasswordManagerLocal.Tests", Guid.NewGuid().ToString("N"));

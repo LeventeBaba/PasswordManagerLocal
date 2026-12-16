@@ -22,12 +22,14 @@ public sealed class FakeSyncQueueService :
         return Task.CompletedTask;
     }
 
+
     public Task EnqueueDeferredAsync(SyncItem item, CancellationToken ct = default)
     {
         EnqueuedItems.Add(item);
         DeferredEnqueuedItems.Add(item);
         return Task.CompletedTask;
     }
+
 
     public Task EnqueuePropagationAsync(SyncItem item, Guid sourceDeviceId, long changedAtTs, CancellationToken ct = default)
     {
@@ -36,12 +38,14 @@ public sealed class FakeSyncQueueService :
         return Task.CompletedTask;
     }
 
+
     public Task EnqueueForDeviceAsync(SyncItem item, Guid targetDeviceId, CancellationToken ct = default)
     {
         EnqueuedItems.Add(item);
         EnqueuedForDevices.Add((item, targetDeviceId));
         return Task.CompletedTask;
     }
+
 
     public Task EnqueueAsync(Guid userId, Guid targetDeviceId, CancellationToken ct = default)
     {
@@ -54,6 +58,7 @@ public sealed class FakeSyncQueueService :
     {
         ActivatedDevices.AddRange(devices);
     }
+
 
     public Task ActivatePendingAsync(CancellationToken ct = default)
     {

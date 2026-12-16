@@ -34,6 +34,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
         CollectionAssert.DoesNotContain(server, "PasswordManagerLocal.Windows.EndpointRpc.Client.csproj");
     }
 
+
     [TestMethod]
     public void WindowsFrontendTransitiveGraphContainsNoBackendOrServerProject()
     {
@@ -51,6 +52,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
         CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Windows.Agent.csproj");
         CollectionAssert.DoesNotContain(closure, "PasswordManagerLocal.Windows.EndpointRpc.Server.csproj");
     }
+
 
     [TestMethod]
     public void WindowsAgentOwnsEndpointServerAndBackendDependencies()
@@ -75,6 +77,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
         CollectionAssert.Contains(packages, "System.Security.Cryptography.ProtectedData");
     }
 
+
     [TestMethod]
     public void FrontendAndEndpointClientSourcesDoNotImportBackendNamespaces()
     {
@@ -97,6 +100,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
 
         Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
     }
+
 
     [TestMethod]
     public void EndpointRpcContractsSourcesDoNotReferenceClientOrServerAssemblies()
@@ -122,6 +126,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
         Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
     }
 
+
     [TestMethod]
     public void FrontendTrimmerRootsExcludeBackendAndSqliteAssemblies()
     {
@@ -140,6 +145,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
             root.Contains("Backend", StringComparison.Ordinal) ||
             root.Contains("Sqlite", StringComparison.Ordinal)));
     }
+
 
     [TestMethod]
     public void FirewallUsesNativeApiSharedPortsAndTheSiblingAgentWithoutScripts()
@@ -167,11 +173,31 @@ public sealed class EndpointRpcSeparationArchitectureTests
         Assert.IsFalse(File.Exists(Project(root, "Tools", "ConfigureWindowsFirewall.bat")));
     }
 
+
+    [TestMethod]
+    [DataRow("Requests", "Request")]
+    [DataRow("Responses", "Response")]
+    public void EndpointRpcPayloadFilesUseTheirExpectedFolderAndSuffix(string folder, string suffix)
+    {
+        var projectRoot = Path.Combine(TestRepository.Root, "Windows", "EndpointRpc", "Contracts");
+        var folderPrefix = folder + Path.DirectorySeparatorChar;
+        var violations = TestRepository.EnumerateProductionFiles(projectRoot, "*")
+            .Select(path => Path.GetRelativePath(projectRoot, path))
+            .Where(path => path.StartsWith(folderPrefix, StringComparison.Ordinal) !=
+                Path.GetFileNameWithoutExtension(path).EndsWith(suffix, StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
+    }
+
+
     private static string[] ProjectReferenceNames(string projectPath) =>
         TestRepository.ReadProjectReferences(projectPath)
             .Select(path => Path.GetFileName(TestRepository.ResolveProjectReference(projectPath, path))
                 ?? throw new InvalidDataException($"Project reference has no file name: {path}"))
             .ToArray();
+
 
     private static HashSet<string> GetTransitiveProjectClosure(string rootProject)
     {
@@ -195,6 +221,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
         return closure;
     }
 
+
     private static IEnumerable<string> RuntimeProjectReferences(string projectPath) =>
         XDocument.Load(projectPath)
             .Descendants("ProjectReference")
@@ -204,6 +231,7 @@ public sealed class EndpointRpcSeparationArchitectureTests
                 StringComparison.OrdinalIgnoreCase))
             .Select(element => element.Attribute("Include")?.Value)
             .OfType<string>();
+
 
     private static string Project(string root, params string[] parts) =>
         Path.Combine(new[] { root }.Concat(parts).ToArray());

@@ -1,4 +1,5 @@
 using PasswordManagerLocal.Windows.Agent.Ui;
+using PasswordManagerLocal.Windows.Agent.Abstractions.Ui;
 
 namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 

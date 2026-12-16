@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Windows.Agent.Abstractions.Background;
+
 namespace PasswordManagerLocal.Windows.Agent.Background;
 
 /// <summary>Maps a manifest-declared task to the existing background-sync transaction.</summary>

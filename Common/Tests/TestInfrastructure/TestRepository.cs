@@ -21,6 +21,15 @@ internal static class TestRepository
             reference.Replace('\\', Path.DirectorySeparatorChar)));
 
 
+    internal static IEnumerable<string> EnumerateProjectRoots() =>
+        EnumerateRepositoryFiles(Root, "*.*proj")
+            .Where(path => Path.GetExtension(path).EndsWith("proj", StringComparison.OrdinalIgnoreCase))
+            .Select(path => Path.GetDirectoryName(path)!)
+            .Append(Path.Combine(Root, "Windows", "MicrosoftStore"))
+            .Where(Directory.Exists)
+            .Distinct(StringComparer.Ordinal);
+
+
     internal static IEnumerable<string> EnumerateRepositoryFiles(string directory, string searchPattern) =>
         Directory.EnumerateFiles(directory, searchPattern, SearchOption.AllDirectories)
             .Where(path => !RelativePathParts(directory, path).Any(IsGeneratedPathPart));

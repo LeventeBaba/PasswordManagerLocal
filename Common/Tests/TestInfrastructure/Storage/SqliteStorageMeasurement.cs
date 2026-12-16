@@ -26,6 +26,7 @@ internal sealed record SqliteStorageMeasurement(
         CaptureAsync(host.Services.GetRequiredService<SqliteConnectionFactory>(),
             host.Services.GetRequiredService<BackendStoragePaths>().DatabasePath, ct);
 
+
     public static async Task<SqliteStorageMeasurement> CaptureAsync(SqliteConnectionFactory factory,
         string databasePath, CancellationToken ct = default)
     {
@@ -102,9 +103,11 @@ internal sealed record SqliteStorageMeasurement(
         };
     }
 
+
     public static Task<(long Busy, long LogFrames, long CheckpointedFrames)> CheckpointAsync(
         ProductionSyncTestHost host, CancellationToken ct = default) =>
         CheckpointAsync(host.Services.GetRequiredService<SqliteConnectionFactory>(), ct: ct);
+
 
     public static async Task<(long Busy, long LogFrames, long CheckpointedFrames)> CheckpointAsync(
         SqliteConnectionFactory factory, bool truncate = false, CancellationToken ct = default)
@@ -118,8 +121,10 @@ internal sealed record SqliteStorageMeasurement(
         return (reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2));
     }
 
+
     public void WriteTo(TestContext context, string label) =>
         context.WriteLine(JsonSerializer.Serialize(new { Label = label, Measurement = this }));
+
 
     public void AssertSameRows(SqliteStorageMeasurement actual, params string[] tables)
     {
@@ -130,6 +135,7 @@ internal sealed record SqliteStorageMeasurement(
         }
     }
 
+
     public void AssertSamePersistentFootprint(SqliteStorageMeasurement actual)
     {
         CollectionAssert.AreEquivalent(Rows.ToArray(), actual.Rows.ToArray(), "Persistent row counts changed.");
@@ -137,7 +143,10 @@ internal sealed record SqliteStorageMeasurement(
         CollectionAssert.AreEquivalent(ChargedBytes.ToArray(), actual.ChargedBytes.ToArray(), "Storage charges changed.");
     }
 
+
     private static long Size(string path) => File.Exists(path) ? new FileInfo(path).Length : 0;
+
+
     private static async Task<long> ReadPragmaAsync(SqliteConnection connection, SqliteTransaction transaction,
         string name, CancellationToken ct)
     {

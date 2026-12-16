@@ -61,6 +61,7 @@ public sealed class RevocationDeliverySyncTests
         Assert.IsFalse(pair.Target.Identity.IsSyncOn);
     }
 
+
     [TestMethod]
     [Timeout(ThreeDeviceTestTimeoutMilliseconds)]
     [TestCategory("Backend")]

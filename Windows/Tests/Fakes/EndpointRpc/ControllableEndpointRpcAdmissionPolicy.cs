@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
 

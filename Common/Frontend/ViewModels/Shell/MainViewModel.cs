@@ -887,45 +887,53 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
         var existingTokens = _authSessionRegistry.ListTokens().ToHashSet();
         try
         {
-            await InitializeCoreAsync();
-            completion.TrySetResult();
-        }
-        catch (OperationCanceledException)
-        {
-            DiscardIncompleteStartupSessions(existingTokens);
+            try
+            {
+                await InitializeCoreAsync();
+            }
+            catch (OperationCanceledException)
+            {
+                DiscardIncompleteStartupSessions(existingTokens);
+            }
+            catch
+            {
+                DiscardIncompleteStartupSessions(existingTokens);
+                throw;
+            }
+            finally
+            {
+                lock (_initializationGate)
+                {
+                    if (ReferenceEquals(_initializationTask, completion.Task))
+                        _initializationTask = null;
+                }
+                _isInitializing = false;
+                if (!IsDisposed && !LifetimeToken.IsCancellationRequested)
+                {
+                    ApplyBackendAvailability(_backendClient.Snapshot.IsReady);
+                    var handlers = BackendInitializationCompleted;
+                    if (handlers is not null)
+                    {
+                        foreach (EventHandler handler in handlers.GetInvocationList())
+                        {
+                            try { handler(this, EventArgs.Empty); }
+                            catch { /* An observer cannot fault the owned startup task. */ }
+                        }
+                    }
+                    // A replacement connection may become Ready while the old attempt is
+                    // unwinding. Join that generation once, without retrying restore failures forever.
+                    if (!_startupCompleted && _backendReady &&
+                        initialEpoch != Interlocked.Read(ref _backendEpoch))
+                        _ = ObserveInitializationAsync();
+                }
+            }
+
+            // Callers can inspect startup state as soon as the task completes.
             completion.TrySetResult();
         }
         catch (Exception exception)
         {
-            DiscardIncompleteStartupSessions(existingTokens);
             completion.TrySetException(exception);
-        }
-        finally
-        {
-            lock (_initializationGate)
-            {
-                if (ReferenceEquals(_initializationTask, completion.Task))
-                    _initializationTask = null;
-            }
-            _isInitializing = false;
-            if (!IsDisposed && !LifetimeToken.IsCancellationRequested)
-            {
-                ApplyBackendAvailability(_backendClient.Snapshot.IsReady);
-                var handlers = BackendInitializationCompleted;
-                if (handlers is not null)
-                {
-                    foreach (EventHandler handler in handlers.GetInvocationList())
-                    {
-                        try { handler(this, EventArgs.Empty); }
-                        catch { /* An observer cannot fault the owned startup task. */ }
-                    }
-                }
-                // A replacement connection may become Ready while the old attempt is
-                // unwinding. Join that generation once, without retrying restore failures forever.
-                if (!_startupCompleted && _backendReady &&
-                    initialEpoch != Interlocked.Read(ref _backendEpoch))
-                    _ = ObserveInitializationAsync();
-            }
         }
     }
 

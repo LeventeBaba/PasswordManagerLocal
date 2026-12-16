@@ -25,6 +25,7 @@ public sealed class WindowsStorePublicationArchitectureTests
         Assert.AreEqual("PasswordManagerLocal.exe", (string?)task.Parent.Attribute("Executable"));
     }
 
+
     [TestMethod]
     public void ManifestDeclaresMediumIntegrityDesktopAndOnlyTheRequiredRestrictedCapability()
     {

@@ -36,6 +36,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(BackendLifetimeReason.None, coordinator.ActiveReasons);
     }
 
+
     [TestMethod]
     public async Task DuplicateReasonLeasesAreIndependentAndDuplicateDisposalIsSafe()
     {
@@ -88,6 +89,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
             observed);
     }
 
+
     [TestMethod]
     public async Task StartupFailureRollsBackReason()
     {
@@ -104,6 +106,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(BackendLifetimeReason.None, coordinator.ActiveReasons);
         Assert.AreEqual(0, runtime.StopCalls);
     }
+
 
     [TestMethod]
     public async Task CancellationAfterStartupDoesNotRecordAReasonAndStopsRuntime()
@@ -124,6 +127,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(BackendLifetimeReason.None, coordinator.ActiveReasons);
         Assert.AreEqual(1, runtime.StopCalls);
     }
+
 
     [TestMethod]
     public async Task RecoveryRestartsRuntimeWithoutChangingActiveReasons()
@@ -165,6 +169,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         runtime.StopFailure = null;
     }
 
+
     [TestMethod]
     public async Task CancellationAfterResetCommitDoesNotDiscardItsRuntimeLease()
     {
@@ -182,6 +187,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(0, runtime.StopCalls);
     }
 
+
     [TestMethod]
     public async Task DatabaseResetIsRejectedWhileAnyRuntimeLeaseIsActive()
     {
@@ -197,6 +203,7 @@ public sealed class BackendRuntimeLifetimeCoordinatorTests
         Assert.AreEqual(0, runtime.ResetCalls);
         Assert.AreEqual(BackendLifetimeReason.BackgroundSync, coordinator.ActiveReasons);
     }
+
 
     [TestMethod]
     public async Task ConcurrentAcquisitionAndReleaseAreSerialized()

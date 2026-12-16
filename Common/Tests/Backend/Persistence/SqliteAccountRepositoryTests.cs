@@ -68,6 +68,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.AreEqual(UserLoginIdentityMatchState.Matched, (await projection.FindByUsernameAsync(username)).State);
     }
 
+
     [TestMethod]
     public async Task UserUpdate_UsesOriginalBlobAfterBufferIsClearedAndRejectsStaleEpoch()
     {
@@ -118,6 +119,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.IsTrue(stored.IsIntegrityValid());
     }
 
+
     [TestMethod]
     public async Task SavedKeyWrite_IsImmediateAndSurvivesAnUnrelatedStagedUpdate()
     {
@@ -152,6 +154,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.HasCount(1, await users.GetAllRememberMeEnabledUsersAsync());
     }
 
+
     [TestMethod]
     public async Task LoginProjectionUpdate_RejectsStaleVersionEvenWhenOnlyProjectionChanged()
     {
@@ -179,6 +182,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.AreEqual(UserLoginIdentityStatus.InvalidSource,
             (await baseline.Users.ListLoginIdentityStatesAsync()).Single().Status);
     }
+
 
     [TestMethod]
     public async Task UserGraph_ReadsCommittedIdentityLinksAndRejectsTampering()
@@ -225,6 +229,7 @@ public sealed class SqliteAccountRepositoryTests
         await Assert.ThrowsExactlyAsync<InvalidDataIntegrityException>(() => users.GetByIdWithRelationsAsync(user.UId));
     }
 
+
     [TestMethod]
     public async Task FileBackedFixture_PreservesSchemaAndCommittedDataAcrossIndependentSessions()
     {
@@ -249,6 +254,7 @@ public sealed class SqliteAccountRepositoryTests
         Assert.IsNotNull(saved);
         CollectionAssert.AreEqual(user.EncryptedPayload, saved.EncryptedPayload);
     }
+
 
     private static User CreateUser(byte[] username)
     {

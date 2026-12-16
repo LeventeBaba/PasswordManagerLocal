@@ -18,12 +18,14 @@ public sealed class FakeLocalDiscoveryService : ILocalDiscoveryService
         ActiveSessionId = sessionId;
     }
 
+
     public void DeactivateEnrollmentSession(string sessionId)
     {
         DeactivateCalls++;
         if (string.Equals(ActiveSessionId, sessionId, StringComparison.Ordinal))
             ActiveSessionId = null;
     }
+
 
     public Task<IReadOnlyList<EnrollmentEndpoint>> FindEnrollmentEndpointsAsync(DeviceEnrollmentParsedCode parsed, CancellationToken ct = default) =>
         Task.FromResult(EnrollmentEndpoints);

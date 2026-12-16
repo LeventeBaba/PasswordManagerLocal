@@ -56,6 +56,7 @@ public sealed class DeviceSyncTaskServiceTests
         }, validDevice));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -75,6 +76,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(1, setup.Transport.LastDeltas.Count);
         MSTestAssert.AreEqual(1, setup.UnitOfWork.FlushCalls);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -101,6 +103,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(2, setup.Transport.SendCalls);
         MSTestAssert.AreEqual(0, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -134,6 +137,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(1, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -155,6 +159,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(2, setup.Transport.SendCalls);
         MSTestAssert.AreEqual(0, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -178,6 +183,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(0, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -199,6 +205,7 @@ public sealed class DeviceSyncTaskServiceTests
             "The refreshed queue generation must be sent after the older in-flight payload completes.");
         MSTestAssert.AreEqual(0, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -249,6 +256,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(3, activations.DeviceIds.Count,
             "An unchanged endpoint must still retry pending delivery to that peer.");
     }
+
 
     [TestMethod]
     [DataRow(true)]
@@ -310,6 +318,7 @@ public sealed class DeviceSyncTaskServiceTests
             "The second pass must still require an enabled, authenticated shared-user route.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -332,6 +341,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(2, setup.Transport.InventoryCalls,
             "Explicit synchronization must bypass the discovery-only quiet period.");
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -361,6 +371,7 @@ public sealed class DeviceSyncTaskServiceTests
             "A discovered endpoint change must bypass the quiet period.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -381,6 +392,7 @@ public sealed class DeviceSyncTaskServiceTests
             "Foreground use should force full anti-entropy more frequently than background-only sync.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -400,6 +412,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(0, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -415,6 +428,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(2, setup.Transport.InventoryCalls,
             "After a network/runtime restart a peer must be reconciled without relying on stale state.");
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -432,6 +446,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(1, setup.Transport.InventoryCalls,
             "Failed anti-entropy attempts must be eligible for an immediate retry.");
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -454,6 +469,7 @@ public sealed class DeviceSyncTaskServiceTests
             "A failed explicit run must invalidate its previous discovery cooldown.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -470,6 +486,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(1, setup.Transport.InventoryCalls,
             "Duplicate discovery messages should not chain redundant full sessions.");
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -496,6 +513,7 @@ public sealed class DeviceSyncTaskServiceTests
             "A discovery notification during cleanup must not open a second authenticated inventory session.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     [TestCategory("Integration")]
@@ -519,6 +537,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(2, setup.Transport.InventoryCalls,
             "Coalescing discovery must not swallow an explicit anti-entropy request.");
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -554,6 +573,7 @@ public sealed class DeviceSyncTaskServiceTests
             "The successful follow-up must record the updated endpoint as reconciled.");
     }
 
+
     [TestMethod]
     public async Task VersionMismatch_PreservesQueueAndDiscoveryResumesAfterPeerUpgrade()
     {
@@ -583,31 +603,6 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(0, setup.Queue.Items.Count(item => item.ProcessedAt is null));
     }
 
-    private sealed class AdjustableTimeProvider : TimeProvider
-    {
-        private DateTimeOffset _now = new(2026, 11, 12, 0, 0, 0, TimeSpan.Zero);
-        public override DateTimeOffset GetUtcNow() => _now;
-        public void Advance(TimeSpan by) => _now += by;
-    }
-
-    private sealed class FailOnceSnapshotAntiEntropyService(int failOnBuild = 1) : IUserSnapshotAntiEntropyService
-    {
-        private int _builds;
-        public Task<UserSnapshotInventoryExchangeRequest> BuildInventoryAsync(Guid peerDeviceId, CancellationToken ct = default)
-        {
-            if (Interlocked.Increment(ref _builds) == failOnBuild)
-                throw new InvalidDataException("Injected inventory failure");
-            return Task.FromResult(new UserSnapshotInventoryExchangeRequest());
-        }
-        public Task<UserSnapshotInventoryExchangeReply> BuildInventoryReplyAsync(Guid peerDeviceId,
-            UserSnapshotInventoryExchangeRequest remoteInventory, CancellationToken ct = default) =>
-            Task.FromResult(new UserSnapshotInventoryExchangeReply());
-        public IReadOnlyList<UserSnapshotRequest> FindMissingSnapshots(UserSnapshotInventoryExchangeRequest localInventory,
-            IEnumerable<UserSnapshotUserInventory> remoteInventory, Guid? authenticatedPeerId = null) => [];
-        public Task<IReadOnlyList<NetworkDelta>> BuildRequestedSnapshotDeltasAsync(Guid peerDeviceId,
-            IEnumerable<UserSnapshotRequest> requests, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<NetworkDelta>>([]);
-    }
 
     private static async Task AddHintRouteAsync(DeviceSyncTaskSetup setup, Guid userId, Device? candidate, bool candidateEnabled)
     {
@@ -623,6 +618,7 @@ public sealed class DeviceSyncTaskServiceTests
         candidateLink.GenerateIntegrityHash();
         await links.AddAsync(candidateLink);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -653,6 +649,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.IsTrue(delivery.Pending, "Successful ordinary synchronization does not complete revocation delivery.");
     }
 
+
     [TestMethod]
     [TestCategory("Backend")]
     public async Task PendingRevocationWithoutAnOrdinaryRoute_DoesNotSendOrdinaryDataOrInventCompletion()
@@ -670,6 +667,7 @@ public sealed class DeviceSyncTaskServiceTests
         MSTestAssert.AreEqual(1, setup.Queue.Items.Count(item => item.ProcessedAt is null));
         MSTestAssert.IsTrue(delivery.Pending);
     }
+
 
     [TestMethod]
     [TestCategory("Backend")]
@@ -694,6 +692,7 @@ public sealed class DeviceSyncTaskServiceTests
         await setup.Service.WaitForIdleAsync(setup.Device.Id).WaitAsync(TimeSpan.FromSeconds(5));
         await setup.Service.StopAllAsync();
     }
+
 
     private static DeviceSyncTaskSetup CreateSetup(
         bool sendResult = true,
@@ -794,6 +793,7 @@ public sealed class DeviceSyncTaskServiceTests
             endpoint);
     }
 
+
     private static SyncQueueItem CreateQueueItem(Guid deviceId)
     {
         var syncItem = new SyncItem
@@ -810,6 +810,7 @@ public sealed class DeviceSyncTaskServiceTests
         };
     }
 
+
     private static Device Clone(Device source, Guid? id = null, bool? isTrusted = null, bool? isBlocked = null) =>
         new()
         {
@@ -821,6 +822,7 @@ public sealed class DeviceSyncTaskServiceTests
             IsTrusted = isTrusted ?? source.IsTrusted,
             IsBlocked = isBlocked ?? source.IsBlocked
         };
+
 
     private static Task StartAndWaitForFinalPendingCheckAsync(DeviceSyncTaskSetup setup, Task release)
     {
@@ -838,6 +840,7 @@ public sealed class DeviceSyncTaskServiceTests
         return entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
+
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
         var timeoutAt = DateTime.UtcNow.AddSeconds(10);
@@ -849,79 +852,4 @@ public sealed class DeviceSyncTaskServiceTests
             await Task.Delay(10);
         }
     }
-
-    private sealed class AlwaysEligibleSyncRouteRepository : ISyncRouteRepository
-    {
-        public Task<bool> IsEligibleAsync(Guid userId, Guid remoteDeviceId, CancellationToken ct = default) =>
-            Task.FromResult(true);
-
-        public Task<bool> HasAnyEligibleAsync(
-            IReadOnlyCollection<Guid> userIds,
-            Guid remoteDeviceId,
-            CancellationToken ct = default) => Task.FromResult(true);
-
-        public Task<IReadOnlyList<Guid>> ListEligibleUserIdsAsync(
-            IReadOnlyCollection<Guid> userIds,
-            Guid remoteDeviceId,
-            CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<Guid>>(userIds.ToArray());
-
-        public Task<IReadOnlyList<Guid>> ListAllEligibleUserIdsAsync(
-            Guid remoteDeviceId,
-            CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<Guid>>(Array.Empty<Guid>());
-
-        public Task<bool> HasEligibleUserForDeviceAsync(Guid deviceId, CancellationToken ct = default) =>
-            Task.FromResult(true);
-    }
-
-    private sealed class RecordingPendingSyncActivationService : IPendingSyncActivationService
-    {
-        public List<Guid> DeviceIds { get; } = [];
-        public void ActivateDevices(IReadOnlyList<Device> devices) => DeviceIds.AddRange(devices.Select(device => device.Id));
-        public Task ActivatePendingAsync(CancellationToken ct = default) => Task.CompletedTask;
-    }
-
-    private sealed class CallbackIncomingDeltaApplier(
-        Func<NetworkDelta, CancellationToken, Task<NetworkDeltaApplyResult>> apply) : IIncomingDeltaApplierService
-    {
-        public Task<NetworkDeltaApplyResult> ApplyAsync(NetworkDelta delta, CancellationToken ct = default) => apply(delta, ct);
-    }
-
-    private sealed class SingleRequestedSnapshotAntiEntropyService(UserSnapshotRequest request) : IUserSnapshotAntiEntropyService
-    {
-        public Task<UserSnapshotInventoryExchangeRequest> BuildInventoryAsync(Guid peerDeviceId, CancellationToken ct = default) =>
-            Task.FromResult(new UserSnapshotInventoryExchangeRequest());
-        public Task<UserSnapshotInventoryExchangeReply> BuildInventoryReplyAsync(Guid peerDeviceId,
-            UserSnapshotInventoryExchangeRequest remoteInventory, CancellationToken ct = default) =>
-            Task.FromResult(new UserSnapshotInventoryExchangeReply());
-        public IReadOnlyList<UserSnapshotRequest> FindMissingSnapshots(UserSnapshotInventoryExchangeRequest localInventory,
-            IEnumerable<UserSnapshotUserInventory> remoteInventory, Guid? authenticatedPeerId = null) => [request];
-        public Task<IReadOnlyList<NetworkDelta>> BuildRequestedSnapshotDeltasAsync(Guid peerDeviceId,
-            IEnumerable<UserSnapshotRequest> requests, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<NetworkDelta>>([]);
-    }
-
-    private sealed class EmptyUserSnapshotAntiEntropyService : IUserSnapshotAntiEntropyService
-    {
-        public Task<UserSnapshotInventoryExchangeRequest> BuildInventoryAsync(
-            Guid peerDeviceId,
-            CancellationToken ct = default) => Task.FromResult(new UserSnapshotInventoryExchangeRequest());
-
-        public Task<UserSnapshotInventoryExchangeReply> BuildInventoryReplyAsync(
-            Guid peerDeviceId,
-            UserSnapshotInventoryExchangeRequest remoteInventory,
-            CancellationToken ct = default) => Task.FromResult(new UserSnapshotInventoryExchangeReply());
-
-        public IReadOnlyList<UserSnapshotRequest> FindMissingSnapshots(
-            UserSnapshotInventoryExchangeRequest localInventory,
-            IEnumerable<UserSnapshotUserInventory> remoteInventory, Guid? authenticatedPeerId = null) => Array.Empty<UserSnapshotRequest>();
-
-        public Task<IReadOnlyList<NetworkDelta>> BuildRequestedSnapshotDeltasAsync(
-            Guid peerDeviceId,
-            IEnumerable<UserSnapshotRequest> requests,
-            CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<NetworkDelta>>(Array.Empty<NetworkDelta>());
-    }
-
 }

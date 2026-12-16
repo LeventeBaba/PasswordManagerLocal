@@ -20,6 +20,7 @@ public sealed class SessionExpiryWarningPolicyTests
         Assert.IsTrue(SessionExpiryWarningPolicy.IsWarningDue(expiresAt, expiresAt, leadTime));
     }
 
+
     [TestMethod]
     public void OneShotDeadlineRunsOnceAndCanBeCancelled()
     {
