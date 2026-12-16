@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 public sealed class ExceptionEndpointAdapter : IEndpointRpcEndpointAdapter
 {

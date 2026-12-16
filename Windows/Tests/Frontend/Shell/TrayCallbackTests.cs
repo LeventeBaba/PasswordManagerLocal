@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Agent.Native;
 using PasswordManagerLocal.Windows.Agent.Tray;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Ui;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Shell;
 
 [TestClass]
 public sealed class TrayCallbackTests

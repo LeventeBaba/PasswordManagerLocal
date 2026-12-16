@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Transport.Connections;
+namespace PasswordManagerLocal.Windows.IPC.Transport.Connections;
 
 public sealed class WindowsIpcConnection : IWindowsIpcConnection
 {

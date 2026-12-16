@@ -19,7 +19,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Security.Cryptography;
 
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal sealed class RevocationReceiptScenario : IAsyncDisposable
 {

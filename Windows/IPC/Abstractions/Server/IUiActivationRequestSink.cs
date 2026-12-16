@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Server;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Server;
 
 public interface IUiActivationRequestSink
 {

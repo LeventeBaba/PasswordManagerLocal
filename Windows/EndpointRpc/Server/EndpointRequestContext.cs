@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 

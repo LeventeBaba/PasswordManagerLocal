@@ -3,7 +3,7 @@ using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Windows.Agent.Tray;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Ui;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Shell;
 
 [TestClass]
 public sealed class WindowsAgentTrayTextTests

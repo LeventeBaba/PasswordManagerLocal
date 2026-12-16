@@ -10,7 +10,7 @@ using System.Text;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Validation;
+namespace PasswordManagerLocal.Common.Tests.Backend;
 
 [TestClass]
 public sealed class DataValidationTests

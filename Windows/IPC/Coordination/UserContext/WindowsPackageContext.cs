@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.UserContext;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.UserContext;
 
 /// <summary>Distinguishes the Store build and its stable package family from an unpackaged installation.</summary>
 public static class WindowsPackageContext

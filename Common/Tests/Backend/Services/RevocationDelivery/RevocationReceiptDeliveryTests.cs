@@ -13,9 +13,10 @@ using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
 using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.RevocationReceiptTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.RevocationReceiptTestSupport;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.RevocationDelivery;
 
 [TestClass]
 [TestCategory("Backend")]

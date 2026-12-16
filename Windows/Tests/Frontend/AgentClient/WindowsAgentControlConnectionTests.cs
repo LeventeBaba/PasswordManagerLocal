@@ -1,8 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Ui;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.AgentClient;
 
 [TestClass]
 public sealed class WindowsAgentControlConnectionTests

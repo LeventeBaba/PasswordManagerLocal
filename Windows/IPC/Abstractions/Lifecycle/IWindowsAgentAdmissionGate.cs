@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Lifecycle;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Lifecycle;
 
 public interface IWindowsAgentAdmissionGate
 {

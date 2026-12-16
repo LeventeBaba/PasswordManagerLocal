@@ -1,7 +1,8 @@
 using PasswordManagerLocal.Windows.Agent.Endpoint;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;
+namespace PasswordManagerLocal.Windows.Tests.Agent;
 
 internal sealed record EndpointHostTestContext(
     WindowsAgentEndpointHost Host,

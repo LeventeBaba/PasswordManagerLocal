@@ -13,7 +13,7 @@ using PasswordManagerLocal.Common.Core.Requests.Authentication;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.AccountLifecycle;
 
 [TestClass]
 [DoNotParallelize]

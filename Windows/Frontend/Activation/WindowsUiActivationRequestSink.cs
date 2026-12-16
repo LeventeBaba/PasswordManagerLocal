@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
 
 namespace PasswordManagerLocal.Windows.Frontend.Activation;
 

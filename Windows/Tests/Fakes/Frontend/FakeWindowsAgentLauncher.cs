@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class FakeWindowsAgentLauncher : IWindowsAgentLauncher
 {

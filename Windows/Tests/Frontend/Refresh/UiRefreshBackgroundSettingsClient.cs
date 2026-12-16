@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Frontend;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Refresh;
 
 internal sealed class UiRefreshBackgroundSettingsClient : IBackgroundSyncSettingsClient
 {

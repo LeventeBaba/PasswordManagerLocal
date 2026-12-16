@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Constants.Coordination;
+namespace PasswordManagerLocal.Windows.IPC.Constants.Coordination;
 
 public static class ProcessLockConstants
 {

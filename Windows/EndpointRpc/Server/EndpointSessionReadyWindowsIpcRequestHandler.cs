@@ -1,8 +1,8 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
+using PasswordManagerLocal.Windows.IPC.Server;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 

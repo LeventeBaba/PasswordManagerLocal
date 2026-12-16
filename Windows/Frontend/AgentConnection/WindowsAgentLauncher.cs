@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 using System.Diagnostics;
 
 namespace PasswordManagerLocal.Windows.Frontend.AgentConnection;

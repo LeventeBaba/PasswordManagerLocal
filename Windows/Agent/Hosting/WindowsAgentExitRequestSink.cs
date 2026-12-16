@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Server;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 

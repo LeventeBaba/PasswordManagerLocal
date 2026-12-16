@@ -1,2 +1,2 @@
-global using PasswordManagerLocal.Windows.Ipc.Abstractions.Coordination;
-global using PasswordManagerLocal.Windows.Ipc.Coordination.ProcessLocks;
+global using PasswordManagerLocal.Windows.IPC.Abstractions.Coordination;
+global using PasswordManagerLocal.Windows.IPC.Coordination.ProcessLocks;

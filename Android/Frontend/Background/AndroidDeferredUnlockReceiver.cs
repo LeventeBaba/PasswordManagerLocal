@@ -1,6 +1,6 @@
 using Android.Content;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Background;
 
 public sealed class AndroidDeferredUnlockReceiver : BroadcastReceiver
 {

@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Activation;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Activation;
 
 internal sealed class RecordingWindowActivationBridge : IWindowsWindowActivationBridge
 {

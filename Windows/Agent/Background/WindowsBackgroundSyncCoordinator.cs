@@ -8,8 +8,8 @@ using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Windows.Agent.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 namespace PasswordManagerLocal.Windows.Agent.Background;
 

@@ -21,7 +21,7 @@ Windows.IPC contains the Windows named-pipe transport and control protocol share
 ## Adding code
 
 - Put an interface under its owning group in `Abstractions`. Keep IPC-specific contract types under `Contracts` and platform-neutral application contracts in [Common.Core](../../Common/Core/README.md).
-- Give each handwritten class, interface, record, struct, enum, or named delegate its own matching filename. `IpcOrganization.GlobalUsings.cs` holds shared imports. Group related files and keep at least two project files in each source folder.
+- Give each handwritten class, interface, record, struct, enum, or named delegate its own matching filename. `IpcOrganization.GlobalUsings.cs` holds shared imports. Use `PasswordManagerLocal.Windows.IPC` as the root namespace and append the source folder path. Keep at least two project files in each source folder.
 - Use two empty lines between adjacent methods and four between an adjacent ordinary constructor and method. The [shared source architecture tests](../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout and spacing.
 - Review existing operation identifiers, frame limits, and serialized fields when changing a control request. Keep its handler and [Windows IPC tests](../Tests/IPC/) aligned with the contract.
 

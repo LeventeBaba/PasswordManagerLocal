@@ -1,8 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 using System.Diagnostics;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;
+namespace PasswordManagerLocal.Windows.Tests.Integration;
 
 [TestClass]
 [DoNotParallelize]

@@ -1,10 +1,10 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Windows.Agent.Hosting.Reporting;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;
+namespace PasswordManagerLocal.Windows.Tests.Agent;
 
 [TestClass]
 public sealed class WindowsAgentChangeNotificationAdapterTests

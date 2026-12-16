@@ -1,8 +1,10 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
 
 internal static class EndpointRpcTransportErrorMapper
 {
@@ -82,7 +84,7 @@ internal static class EndpointRpcTransportErrorMapper
     }
 
 
-    private static EndpointRpcError Create(
+    private static EndpointRpcErrorResponse Create(
         EndpointRpcErrorCode errorCode,
         EndpointFailureKind failureKind,
         string safeMessage,

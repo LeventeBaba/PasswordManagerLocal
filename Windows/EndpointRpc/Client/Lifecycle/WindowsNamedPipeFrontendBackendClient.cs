@@ -6,12 +6,16 @@ using PasswordManagerLocal.Common.Core.Exceptions.Database;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Lifecycle;
 
 public sealed class WindowsNamedPipeFrontendBackendClient :
     IFrontendBackendClient<IEndpoints>,

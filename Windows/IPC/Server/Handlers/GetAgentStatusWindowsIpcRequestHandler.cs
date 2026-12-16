@@ -1,8 +1,8 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Handlers;
+namespace PasswordManagerLocal.Windows.IPC.Server.Handlers;
 
 public sealed class GetAgentStatusWindowsIpcRequestHandler : IWindowsIpcRequestHandler
 {

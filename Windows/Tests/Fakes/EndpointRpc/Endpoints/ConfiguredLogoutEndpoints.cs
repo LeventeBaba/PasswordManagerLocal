@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Exceptions;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 public sealed class ConfiguredLogoutEndpoints : ThrowingRecordingEndpoints
 {

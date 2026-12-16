@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 

@@ -1,12 +1,13 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
 using PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.LargeTransfer;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Server;
 
 [TestClass]
 [DoNotParallelize]
@@ -282,7 +283,7 @@ public sealed class EndpointLargeResultTransferStoreTests
 
 
     private static GetEndpointLargeResultChunkRequest CreateChunkRequest(
-        EndpointLargeResultDescriptor descriptor,
+        EndpointLargeResultDescriptorResponse descriptor,
         int chunkIndex) =>
         new()
         {
@@ -293,7 +294,7 @@ public sealed class EndpointLargeResultTransferStoreTests
 
 
     private static ReleaseEndpointLargeResultRequest CreateReleaseRequest(
-        EndpointLargeResultDescriptor descriptor) =>
+        EndpointLargeResultDescriptorResponse descriptor) =>
         new()
         {
             TransferId = descriptor.TransferId,

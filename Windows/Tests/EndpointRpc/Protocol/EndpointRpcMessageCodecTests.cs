@@ -1,10 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using System.Buffers.Binary;
 using System.Text;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Serialization;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Protocol;
 
 [TestClass]
 [DoNotParallelize]

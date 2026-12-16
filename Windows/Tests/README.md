@@ -24,11 +24,11 @@ Run from the repository root on Windows.
 dotnet test .\Windows\Tests\PasswordManagerLocal.Windows.Tests.csproj
 ```
 
-The project builds the [process test host](../Tests.Host/README.md) and copies it into `TestHosts/ProcessLockHost` under the test output. The host is launched by process-ownership tests. Existing fully qualified test names still work in test filters. IPC tests retain method-level parallelism where enabled, and tests from the former Endpoint RPC suite continue to run serially.
+The project builds the [process test host](../Tests.Host/README.md) and copies it into `TestHosts/ProcessLockHost` under the test output. The host is launched by process-ownership tests. IPC tests retain method-level parallelism where enabled, and tests from the former Endpoint RPC suite continue to run serially.
 
 ## Adding tests
 
 - Put new tests and single-suite fixtures with the behavior they exercise. Use `Fakes` for reusable doubles and `TestInfrastructure` for shared fixtures, assertions, and test runners.
 - Keep at least two direct project entries in each folder. Files and subfolders both count.
-- Give each C# type its own file with a matching name, including fixtures extracted from test classes. Keep the existing test class namespaces so fully qualified filters still work.
+- Give each C# type its own file with a matching name, including fixtures extracted from test classes. Use namespaces that match the project and source folders.
 - Use two empty lines between adjacent methods and four between an adjacent constructor and method. The [source architecture tests](../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout, filenames, and spacing.

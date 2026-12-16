@@ -3,11 +3,11 @@ using PasswordManagerLocal.Windows.Packaging.Manifests;
 using PasswordManagerLocal.Windows.Packaging.Product;
 using PasswordManagerLocal.Windows.Packaging.Reporting;
 
-return ProgramEntry.Run(args);
+namespace PasswordManagerLocal.Windows.Packaging;
 
 internal static class ProgramEntry
 {
-    public static int Run(string[] args)
+    public static int Main(string[] args)
     {
         try
         {

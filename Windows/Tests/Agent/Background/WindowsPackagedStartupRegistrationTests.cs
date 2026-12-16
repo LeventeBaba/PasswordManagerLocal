@@ -2,9 +2,10 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Agent.Background;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Windows.Agent.Lifecycle;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Background;
+namespace PasswordManagerLocal.Windows.Tests.Agent.Background;
 
 [TestClass]
 public sealed class WindowsPackagedStartupRegistrationTests

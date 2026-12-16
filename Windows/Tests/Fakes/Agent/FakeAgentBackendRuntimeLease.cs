@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Abstractions.Hosting;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class FakeAgentBackendRuntimeLease : IBackendRuntimeLease
 {

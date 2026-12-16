@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 
 internal sealed class FakeProcessInstanceLockState
 {

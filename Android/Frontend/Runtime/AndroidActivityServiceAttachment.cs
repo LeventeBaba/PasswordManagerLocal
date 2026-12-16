@@ -6,7 +6,7 @@ using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidActivityServiceAttachment : IAsyncDisposable
 {

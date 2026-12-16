@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Protocol;
+namespace PasswordManagerLocal.Windows.IPC.Protocol;
 
 public enum IpcMessageKind
 {

@@ -1,10 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Agent.Ui;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Ui;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Lifecycle;
 
 [TestClass]
 public sealed class WindowsUiLauncherTests

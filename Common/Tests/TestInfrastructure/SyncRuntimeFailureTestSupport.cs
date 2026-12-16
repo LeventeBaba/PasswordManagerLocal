@@ -9,7 +9,7 @@ using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
 using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal static class SyncRuntimeFailureTestSupport
 {

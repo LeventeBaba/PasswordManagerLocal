@@ -3,12 +3,15 @@ using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Requests.Authentication;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Core.Models;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 
@@ -24,7 +27,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
             var mutationOutcome = EndpointOperationManifest.Get(operationId).MutatesState
                 ? EndpointMutationOutcome.NotCommitted
                 : EndpointMutationOutcome.NotApplicable;
-            var remoteError = new EndpointRpcError(
+            var remoteError = new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.BackendFailure,
                 EndpointFailureKind.Generic,
                 "The endpoint operation failed.",
@@ -147,7 +150,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
         var transport = new RecordingEndpointRpcTransport((_, _, _) =>
         {
             sends++;
-            return Task.FromException<byte[]>(new EndpointRpcRemoteException(new EndpointRpcError(
+            return Task.FromException<byte[]>(new EndpointRpcRemoteException(new EndpointRpcErrorResponse(
                 code, EndpointFailureKind.Generic, "The endpoint operation failed.",
                 RequiresProcessRestart: false, EndpointMutationOutcome.NotCommitted)));
         });
@@ -169,7 +172,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
         var expected = password.ToArray();
         var transport = new RecordingEndpointRpcTransport((_, _, _) =>
             Task.FromException<byte[]>(new EndpointRpcRemoteException(
-                new EndpointRpcError(
+                new EndpointRpcErrorResponse(
                     EndpointRpcErrorCode.ValidationFailed,
                     EndpointFailureKind.InvalidInput,
                     "The endpoint input is invalid.",
@@ -206,7 +209,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
 
         foreach (var (code, kind, enrollment) in cases)
         {
-            var remoteError = new EndpointRpcError(
+            var remoteError = new EndpointRpcErrorResponse(
                 code,
                 kind,
                 "A fixed safe endpoint message.",
@@ -270,7 +273,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
     public async Task PartialCommitMapsToDedicatedClientExceptionWithoutReplay()
     {
         var sends = 0;
-        var remoteError = new EndpointRpcError(
+        var remoteError = new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.OperationPartiallyCommitted,
             EndpointFailureKind.DeviceEnrollment,
             "The device addition was committed, but enrollment recovery is required.",
@@ -305,7 +308,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
     [TestMethod]
     public async Task GenericPartialCommitMapsWithoutEnrollmentDetails()
     {
-        var remoteError = new EndpointRpcError(
+        var remoteError = new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.OperationPartiallyCommitted,
             EndpointFailureKind.Generic,
             "The endpoint operation committed authoritative state, but required follow-up work did not complete.",
@@ -314,7 +317,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
         var transport = new RecordingEndpointRpcTransport((_, _, _) =>
             Task.FromException<byte[]>(new EndpointRpcRemoteException(remoteError)));
         var proxy = new NamedPipeEndpointsProxy(transport, new EndpointRpcSerializer(), new EndpointRpcContractValidator());
-        var request = (PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.ChangeMasterPasswordEndpointRequest)
+        var request = (PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication.ChangeMasterPasswordEndpointRequest)
             EndpointRpcTestData.CreateRequest(EndpointOperationId.ChangeMasterPassword);
 
         var exception = await Assert.ThrowsExactlyAsync<EndpointOperationPartiallyCommittedException>(() =>
@@ -328,7 +331,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
     [TestMethod]
     public async Task MissingEnrollmentErrorCodeMapsToOutcomeUnknown()
     {
-        var remoteError = new EndpointRpcError(
+        var remoteError = new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.OperationPartiallyCommitted,
             EndpointFailureKind.DeviceEnrollment,
             "The device addition was committed, but enrollment recovery is required.",
@@ -349,7 +352,7 @@ public sealed class NamedPipeEndpointsProxyMappingTests
     [TestMethod]
     public async Task OrdinaryConflictDoesNotMapToPartialCommitOrOutcomeUnknown()
     {
-        var error = new EndpointRpcError(
+        var error = new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.Conflict,
             EndpointFailureKind.Generic,
             "The endpoint operation conflicts with current state.",
@@ -375,19 +378,19 @@ public sealed class NamedPipeEndpointsProxyMappingTests
     private static IReadOnlyList<EndpointProxyInvocation> CreateInvocations(NamedPipeEndpointsProxy proxy)
     {
         Func<EndpointOperationId, object> request = EndpointRpcTestData.CreateRequest;
-        var registration = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.RegisterEndpointRequest)request(EndpointOperationId.Register)).Request;
-        var login = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LoginEndpointRequest)request(EndpointOperationId.Login)).Request;
-        var master = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.ChangeMasterPasswordEndpointRequest)request(EndpointOperationId.ChangeMasterPassword)).Request;
-        var profile = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.UpdateUserProfileInfoEndpointRequest)request(EndpointOperationId.UpdateUserProfileInfo)).Request;
-        var newPassword = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.AddNewPasswordEndpointRequest)request(EndpointOperationId.AddNewPassword)).Request;
-        var updatePassword = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.UpdatePasswordEndpointRequest)request(EndpointOperationId.UpdatePassword)).Request;
-        var exportPasswords = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.ExportPasswordsToUserEndpointRequest)request(EndpointOperationId.ExportPasswordsToUser)).Request;
-        var colors = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.AddCustomUserColorsEndpointRequest)request(EndpointOperationId.AddCustomUserColors)).Requests;
-        var exportColors = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.ExportCustomUserColorsToUserEndpointRequest)request(EndpointOperationId.ExportCustomUserColorsToUser)).Request;
-        var updateColor = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.UpdateCustomUserColorEndpointRequest)request(EndpointOperationId.UpdateCustomUserColor)).Request;
-        var newTag = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.AddPasswordTagEndpointRequest)request(EndpointOperationId.AddPasswordTag)).Request;
-        var exportTags = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.ExportPasswordTagsToUserEndpointRequest)request(EndpointOperationId.ExportPasswordTagsToUser)).Request;
-        var updateTag = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.UpdatePasswordTagEndpointRequest)request(EndpointOperationId.UpdatePasswordTag)).Request;
+        var registration = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Accounts.RegisterEndpointRequest)request(EndpointOperationId.Register)).Request;
+        var login = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication.LoginEndpointRequest)request(EndpointOperationId.Login)).Request;
+        var master = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication.ChangeMasterPasswordEndpointRequest)request(EndpointOperationId.ChangeMasterPassword)).Request;
+        var profile = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Accounts.UpdateUserProfileInfoEndpointRequest)request(EndpointOperationId.UpdateUserProfileInfo)).Request;
+        var newPassword = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords.AddNewPasswordEndpointRequest)request(EndpointOperationId.AddNewPassword)).Request;
+        var updatePassword = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords.UpdatePasswordEndpointRequest)request(EndpointOperationId.UpdatePassword)).Request;
+        var exportPasswords = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords.ExportPasswordsToUserEndpointRequest)request(EndpointOperationId.ExportPasswordsToUser)).Request;
+        var colors = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Colors.AddCustomUserColorsEndpointRequest)request(EndpointOperationId.AddCustomUserColors)).Requests;
+        var exportColors = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Colors.ExportCustomUserColorsToUserEndpointRequest)request(EndpointOperationId.ExportCustomUserColorsToUser)).Request;
+        var updateColor = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Colors.UpdateCustomUserColorEndpointRequest)request(EndpointOperationId.UpdateCustomUserColor)).Request;
+        var newTag = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Tags.AddPasswordTagEndpointRequest)request(EndpointOperationId.AddPasswordTag)).Request;
+        var exportTags = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Tags.ExportPasswordTagsToUserEndpointRequest)request(EndpointOperationId.ExportPasswordTagsToUser)).Request;
+        var updateTag = ((PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Tags.UpdatePasswordTagEndpointRequest)request(EndpointOperationId.UpdatePasswordTag)).Request;
         var password = EndpointRpcTestData.Password();
 
         return

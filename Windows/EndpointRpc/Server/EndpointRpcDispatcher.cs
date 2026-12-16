@@ -1,13 +1,17 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
-using PasswordManagerLocal.Windows.EndpointRpc.Security;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Recovery;
 using PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using System.Text.Json.Serialization.Metadata;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 
@@ -804,7 +808,7 @@ public sealed class EndpointRpcDispatcher : IAsyncDisposable
         EndpointFailureKind failureKind,
         string safeMessage) =>
         EndpointRpcDispatchResult.Failure(
-            new EndpointRpcError(
+            new EndpointRpcErrorResponse(
                 code,
                 failureKind,
                 safeMessage,

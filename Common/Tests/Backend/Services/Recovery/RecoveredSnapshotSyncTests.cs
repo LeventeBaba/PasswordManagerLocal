@@ -11,7 +11,7 @@ using PasswordManagerLocal.Common.Core.Exceptions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Recovery;
 
 [TestClass]
 [DoNotParallelize]

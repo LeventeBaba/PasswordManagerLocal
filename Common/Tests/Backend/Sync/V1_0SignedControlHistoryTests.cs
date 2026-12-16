@@ -3,7 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Compatibility;
+namespace PasswordManagerLocal.Common.Tests.Backend.Sync;
 
 [TestClass]
 public sealed class V1_0SignedControlHistoryTests

@@ -5,7 +5,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Core.Exceptions;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Models;
+namespace PasswordManagerLocal.Common.Tests.Backend.Security;
 
 [TestClass]
 public sealed class IntegrityProtectionTests

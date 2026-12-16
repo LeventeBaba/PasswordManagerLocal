@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.ProcessLocks;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.ProcessLocks;
 
 public sealed class FileProcessInstanceLock : IProcessInstanceLock
 {

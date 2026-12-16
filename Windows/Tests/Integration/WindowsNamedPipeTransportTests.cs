@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;
+namespace PasswordManagerLocal.Windows.Tests.Integration;
 
 [TestClass]
 public sealed class WindowsNamedPipeTransportTests

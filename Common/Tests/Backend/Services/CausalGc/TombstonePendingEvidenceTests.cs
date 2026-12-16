@@ -6,9 +6,10 @@ using PasswordManagerLocal.Common.Backend.Sync;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.CausalCollectionTestSupport;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.CausalGc;
 
 [TestClass]
 public sealed class TombstonePendingEvidenceTests

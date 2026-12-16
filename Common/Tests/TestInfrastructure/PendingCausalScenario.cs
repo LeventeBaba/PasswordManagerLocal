@@ -19,9 +19,9 @@ using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Backend.Sync.Snapshots;
 using System.Security.Cryptography;
 
-using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.CausalCollectionTestSupport;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal sealed class PendingCausalScenario : IDisposable, IAsyncDisposable
 {

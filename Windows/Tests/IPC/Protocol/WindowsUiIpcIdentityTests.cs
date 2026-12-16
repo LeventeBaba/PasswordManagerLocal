@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Contracts;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Protocol;
 
 [TestClass]
 public sealed class WindowsUiIpcIdentityTests

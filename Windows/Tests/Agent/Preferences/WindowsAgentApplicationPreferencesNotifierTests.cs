@@ -1,8 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Settings;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Preferences;
+namespace PasswordManagerLocal.Windows.Tests.Agent.Preferences;
 
 [TestClass]
 public sealed class WindowsAgentApplicationPreferencesNotifierTests

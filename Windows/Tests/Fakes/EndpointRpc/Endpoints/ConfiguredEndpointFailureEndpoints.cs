@@ -2,7 +2,7 @@ using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Common.Core.Requests.Authentication;
 using PasswordManagerLocal.Common.Core.Responses.Devices;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 public sealed class ConfiguredEndpointFailureEndpoints : ThrowingRecordingEndpoints
 {

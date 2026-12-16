@@ -6,7 +6,7 @@ using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Frontend.Localization;
 using PasswordManagerLocal.Common.Frontend.Abstractions.Localization;
 
-namespace PasswordManagerLocal.Common.Tests.Frontend.Localization;
+namespace PasswordManagerLocal.Common.Tests.Frontend.Presentation;
 
 [TestClass]
 public sealed class FrontendLocalizationServiceTests

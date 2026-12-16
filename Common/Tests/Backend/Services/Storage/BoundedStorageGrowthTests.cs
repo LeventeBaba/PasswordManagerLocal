@@ -11,7 +11,7 @@ using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Requests.Passwords;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Storage;
 
 [TestClass]
 [TestCategory("Backend")]

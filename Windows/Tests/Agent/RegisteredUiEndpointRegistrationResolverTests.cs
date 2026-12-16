@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;
+namespace PasswordManagerLocal.Windows.Tests.Agent;
 
 [TestClass]
 public sealed class RegisteredUiEndpointRegistrationResolverTests

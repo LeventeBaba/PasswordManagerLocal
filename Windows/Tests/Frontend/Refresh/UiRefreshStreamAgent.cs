@@ -3,10 +3,10 @@ using System.Threading.Channels;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Core.Abstractions.Notifications;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Frontend;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Refresh;
 
 internal sealed class UiRefreshStreamAgent : IEndpointRpcAgentConnection, IFrontendChangeStreamClient
 {

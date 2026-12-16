@@ -8,11 +8,11 @@ using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Frontend;
 using PasswordManagerLocal.Common.Frontend.Views;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Ui;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
 using UiDispatcher = global::Avalonia.Threading.Dispatcher;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Lifecycle;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Frontend;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Refresh;
 
 internal sealed class UiRefreshFixture : IAsyncDisposable
 {

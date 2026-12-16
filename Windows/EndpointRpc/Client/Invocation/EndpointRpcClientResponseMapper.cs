@@ -1,7 +1,10 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
 
 internal static class EndpointRpcClientResponseMapper
 {

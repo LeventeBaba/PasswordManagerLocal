@@ -7,7 +7,7 @@ using PasswordManagerLocal.Common.Frontend.Theming;
 using PasswordManagerLocal.Common.Tests.Fakes.Presentation;
 using PasswordManagerLocal.Common.Frontend.Abstractions.Theming;
 
-namespace PasswordManagerLocal.Common.Tests.Frontend.Theming;
+namespace PasswordManagerLocal.Common.Tests.Frontend.Presentation;
 
 [TestClass]
 public sealed class AppThemeManagerTests

@@ -15,7 +15,7 @@ using PasswordManagerLocal.Common.Backend.Internal.Serialization;
 using PasswordManagerLocal.Common.Core.Requests.Colors;
 using PasswordManagerLocal.Common.Core.Requests.Passwords;
 using PasswordManagerLocal.Common.Core.Requests.Tags;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.EnrollmentIntegrationTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.EnrollmentIntegrationTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

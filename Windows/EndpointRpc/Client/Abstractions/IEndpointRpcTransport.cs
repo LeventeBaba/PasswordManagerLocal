@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
 
 public interface IEndpointRpcTransport : IAsyncDisposable
 {

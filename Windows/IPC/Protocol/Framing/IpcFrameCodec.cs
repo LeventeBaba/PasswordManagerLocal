@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace PasswordManagerLocal.Windows.Ipc.Protocol.Framing;
+namespace PasswordManagerLocal.Windows.IPC.Protocol.Framing;
 
 public sealed class IpcFrameCodec
 {

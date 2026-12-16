@@ -8,10 +8,10 @@ using PasswordManagerLocal.Common.Core.Models.BackgroundSync;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Tray;
 using PasswordManagerLocal.Windows.Agent.Ui;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Coordination;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Server;
 using System.Runtime.ExceptionServices;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;

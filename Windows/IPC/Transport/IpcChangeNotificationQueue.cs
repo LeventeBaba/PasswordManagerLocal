@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Transport;
+namespace PasswordManagerLocal.Windows.IPC.Transport;
 
 /// <summary>
 /// Bounded, non-blocking notification queue. Adjacent changes coalesce; overflow collapses

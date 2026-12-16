@@ -1,12 +1,19 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Colors;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Recovery;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Tags;
 using PasswordManagerLocal.Common.Core.Requests.Accounts;
 using PasswordManagerLocal.Common.Core.Requests.Authentication;
 using PasswordManagerLocal.Common.Core.Requests.Colors;
 using PasswordManagerLocal.Common.Core.Requests.Passwords;
 using PasswordManagerLocal.Common.Core.Requests.Tags;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
 public static class EndpointRpcTestData
 {

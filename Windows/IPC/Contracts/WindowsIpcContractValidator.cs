@@ -1,8 +1,8 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 
-namespace PasswordManagerLocal.Windows.Ipc.Contracts;
+namespace PasswordManagerLocal.Windows.IPC.Contracts;
 
 public sealed class WindowsIpcContractValidator
 {

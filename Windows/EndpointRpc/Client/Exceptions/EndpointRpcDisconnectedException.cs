@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
 
 public sealed class EndpointRpcDisconnectedException : InvalidOperationException
 {

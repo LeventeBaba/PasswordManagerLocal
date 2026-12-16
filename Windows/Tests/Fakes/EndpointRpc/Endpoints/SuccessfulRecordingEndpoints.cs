@@ -10,8 +10,9 @@ using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Core.Models.Security;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 public sealed class SuccessfulRecordingEndpoints : IEndpoints
 {

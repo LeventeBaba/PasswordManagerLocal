@@ -1,8 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Lifecycle;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Connections;
 
 [TestClass]
 public sealed class WindowsIpcConnectionLifecycleTests
@@ -73,7 +74,7 @@ public sealed class WindowsIpcConnectionLifecycleTests
             await secondControl.RegisterUiConnectionAsync());
 
         Assert.IsTrue(registration.IsRegistered);
-        Assert.AreEqual(PasswordManagerLocal.Windows.Ipc.Contracts.Errors.IpcErrorCode.UiAlreadyRegistered, exception.Error.ErrorCode);
+        Assert.AreEqual(PasswordManagerLocal.Windows.IPC.Contracts.Errors.IpcErrorCode.UiAlreadyRegistered, exception.Error.ErrorCode);
 
         await first.DisposeAsync();
         Assert.IsNull(coordinator.RegisteredConnectionId);

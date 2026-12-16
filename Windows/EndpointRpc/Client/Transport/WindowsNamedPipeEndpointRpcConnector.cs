@@ -1,11 +1,12 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
+using PasswordManagerLocal.Windows.IPC.Transport;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
 
 public sealed class WindowsNamedPipeEndpointRpcConnector : IEndpointRpcClientConnector
 {
@@ -64,7 +65,7 @@ public sealed class WindowsNamedPipeEndpointRpcConnector : IEndpointRpcClientCon
             }
             var readiness = new WindowsIpcSerializer().Deserialize(
                 readinessResponse.Result!,
-                PasswordManagerLocal.Windows.Ipc.Serialization.WindowsIpcJsonContext.Default.RequestAcceptedDto);
+                PasswordManagerLocal.Windows.IPC.Serialization.WindowsIpcJsonContext.Default.RequestAcceptedDto);
             if (!readiness.Accepted)
                 throw new InvalidOperationException("The agent backend session is not ready.");
             return new WindowsEndpointRpcTransport(

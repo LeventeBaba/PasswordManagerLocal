@@ -1,7 +1,8 @@
 using PasswordManagerLocal.Common.Core.Responses.Devices;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 internal sealed class OutOfOrderEndpointTestEndpoints : ThrowingRecordingEndpoints
 {

@@ -1,10 +1,12 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Activation;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using PasswordManagerLocal.Windows.Frontend.Lifecycle;
 using System.Diagnostics;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
+using PasswordManagerLocal.Windows.Tests.Fakes.Platform;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Ui;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Lifecycle;
 
 [TestClass]
 public sealed class WindowsUiProcessShutdownCoordinatorTests

@@ -1,11 +1,11 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 using PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.IPC.Transport;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 
@@ -22,7 +22,7 @@ public sealed class EndpointRpcServerSessionFactory : IEndpointRpcServerSessionF
         EndpointRpcConnectionAuthorizer connectionAuthorizer,
         IEndpointRpcAdmissionPolicy admissionPolicy,
         IEndpointRpcSessionReadiness? sessionReadiness = null,
-        IEnumerable<PasswordManagerLocal.Windows.Ipc.Abstractions.Lifecycle.IWindowsIpcConnectionLifecycleObserver>? observers = null)
+        IEnumerable<PasswordManagerLocal.Windows.IPC.Abstractions.Lifecycle.IWindowsIpcConnectionLifecycleObserver>? observers = null)
     {
         ArgumentNullException.ThrowIfNull(endpointAdapter);
         ArgumentNullException.ThrowIfNull(connectionAuthorizer);
@@ -66,7 +66,7 @@ public sealed class EndpointRpcServerSessionFactory : IEndpointRpcServerSessionF
             new WindowsIpcSerializer(),
             ipcDispatcher,
             options,
-            observers: [connectionAuthorizer, .. (observers ?? Array.Empty<PasswordManagerLocal.Windows.Ipc.Abstractions.Lifecycle.IWindowsIpcConnectionLifecycleObserver>()), _largeResultTransferStore],
+            observers: [connectionAuthorizer, .. (observers ?? Array.Empty<PasswordManagerLocal.Windows.IPC.Abstractions.Lifecycle.IWindowsIpcConnectionLifecycleObserver>()), _largeResultTransferStore],
             uiCoordinator: null,
             contractValidator: new WindowsIpcContractValidator(),
             handshakeAuthorizer: connectionAuthorizer);

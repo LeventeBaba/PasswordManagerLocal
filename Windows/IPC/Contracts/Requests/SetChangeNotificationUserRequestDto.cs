@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Requests;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Requests;
 
 /// <summary>
 /// Enables or disables notifications and selects the filter for the already-registered UI.

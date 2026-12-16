@@ -4,8 +4,9 @@ using Android.OS;
 using PasswordManagerLocal.Android.Runtime.BackgroundSync;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
+using PasswordManagerLocal.Android.Frontend.Runtime;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Background;
 
 [BroadcastReceiver(
     Name = "com.leventebaba.passwordmanagerlocal.AndroidBackgroundRestorationReceiver",

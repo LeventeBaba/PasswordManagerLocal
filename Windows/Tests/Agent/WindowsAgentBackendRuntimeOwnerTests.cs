@@ -1,11 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Windows.Agent.Backend;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;
+namespace PasswordManagerLocal.Windows.Tests.Agent;
 
 [TestClass]
 public sealed class WindowsAgentBackendRuntimeOwnerTests

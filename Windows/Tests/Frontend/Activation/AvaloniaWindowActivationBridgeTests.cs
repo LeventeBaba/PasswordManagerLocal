@@ -1,8 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Activation;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Activation;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Activation;
 
 [TestClass]
 public sealed class AvaloniaWindowActivationBridgeTests

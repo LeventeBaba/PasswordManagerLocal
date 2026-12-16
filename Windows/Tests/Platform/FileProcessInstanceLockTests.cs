@@ -1,8 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.IPC.Coordination;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
+using PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Coordination;
+namespace PasswordManagerLocal.Windows.Tests.Platform;
 
 [TestClass]
 public sealed class FileProcessInstanceLockTests

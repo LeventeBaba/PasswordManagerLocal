@@ -1,17 +1,22 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 using System.Diagnostics;
 using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.ProcessIntegration;
+namespace PasswordManagerLocal.Windows.Tests.Integration;
 
 [TestClass]
 [DoNotParallelize]
@@ -130,7 +135,7 @@ public sealed class WindowsNamedPipeEndpointRpcIntegrationTests
     }
 
 
-    private static PasswordManagerLocal.Windows.Ipc.Contracts.Handshake.WindowsUiIpcIdentity CreateIdentity() =>
+    private static PasswordManagerLocal.Windows.IPC.Contracts.Handshake.WindowsUiIpcIdentity CreateIdentity() =>
         new(
             Environment.ProcessId,
             Process.GetCurrentProcess().SessionId,
@@ -138,7 +143,7 @@ public sealed class WindowsNamedPipeEndpointRpcIntegrationTests
 
 
     private static FakeEndpointUiRegistrationResolver CreateResolver(
-        PasswordManagerLocal.Windows.Ipc.Contracts.Handshake.WindowsUiIpcIdentity identity) =>
+        PasswordManagerLocal.Windows.IPC.Contracts.Handshake.WindowsUiIpcIdentity identity) =>
         new()
         {
             ExpectedProcessId = identity.ProcessId,

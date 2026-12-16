@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 

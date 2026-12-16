@@ -4,10 +4,14 @@ using PasswordManagerLocal.Windows.Agent.Lifecycle;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Windows.Agent.Preferences;
 using PasswordManagerLocal.Windows.Agent.Ui;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.IPC.Coordination;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
+using PasswordManagerLocal.Windows.Tests.Fakes.Platform;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;
+namespace PasswordManagerLocal.Windows.Tests.Agent;
 
 [TestClass]
 public sealed class WindowsAgentHostTests

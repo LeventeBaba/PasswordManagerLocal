@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
 internal sealed class TemporaryDirectory : IDisposable
 {

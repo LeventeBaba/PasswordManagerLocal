@@ -3,7 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.State;
+namespace PasswordManagerLocal.Common.Tests.Backend.Sync.Enrollment;
 
 [TestClass]
 public sealed class EnrollmentRuntimeStateTests

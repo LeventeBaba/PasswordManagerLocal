@@ -10,7 +10,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioAssertions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Sync.SyncScenarioDriver;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.RevocationDelivery;
 
 [TestClass]
 [DoNotParallelize]

@@ -9,7 +9,7 @@ using PasswordManagerLocal.Common.Tests.Fakes.Devices;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Core.Exceptions;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Runtime;
 
 [TestClass]
 [TestCategory("Backend")]

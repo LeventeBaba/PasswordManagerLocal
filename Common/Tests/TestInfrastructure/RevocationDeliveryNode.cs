@@ -11,7 +11,7 @@ using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Runtime;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal sealed class RevocationDeliveryNode : IAsyncDisposable
 {

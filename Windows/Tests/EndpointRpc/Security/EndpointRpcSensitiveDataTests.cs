@@ -1,16 +1,22 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Recovery;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.EndpointRpc.Security;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Security;
 
@@ -26,7 +32,7 @@ public sealed class EndpointRpcSensitiveDataTests
         {
             observedPayload = payload;
             return Task.FromException<byte[]>(new EndpointRpcRemoteException(
-                new EndpointRpcError(
+                new EndpointRpcErrorResponse(
                     EndpointRpcErrorCode.BackendFailure,
                     EndpointFailureKind.Generic,
                     "The endpoint operation failed.",

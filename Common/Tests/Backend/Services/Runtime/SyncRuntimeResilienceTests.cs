@@ -3,9 +3,9 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Services.Hosted;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.SyncRuntimeFailureTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.SyncRuntimeFailureTestSupport;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Runtime;
 
 [TestClass]
 [TestCategory("Backend")]

@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
 public class TestEndpointsDispatchProxy : DispatchProxy
 {

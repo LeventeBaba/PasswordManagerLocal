@@ -1,7 +1,7 @@
 using Android.Content;
 using Android.OS;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidRuntimeServiceConnection : Java.Lang.Object, IServiceConnection
 {

@@ -9,7 +9,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using System.Text;
 using PasswordManagerLocal.Common.Core.Requests.Passwords;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.CausalCollectionTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.CausalCollectionTestSupport;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 

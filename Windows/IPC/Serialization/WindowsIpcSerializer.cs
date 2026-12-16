@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
-namespace PasswordManagerLocal.Windows.Ipc.Serialization;
+namespace PasswordManagerLocal.Windows.IPC.Serialization;
 
 public sealed class WindowsIpcSerializer
 {

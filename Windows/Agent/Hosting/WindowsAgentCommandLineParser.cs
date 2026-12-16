@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Ipc.Coordination;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 

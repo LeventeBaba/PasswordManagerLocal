@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using PasswordManagerLocal.Windows.Ipc.Constants.Launch;
+using PasswordManagerLocal.Windows.IPC.Constants.Launch;
 
 namespace PasswordManagerLocal.Windows.Frontend.Firewall;
 

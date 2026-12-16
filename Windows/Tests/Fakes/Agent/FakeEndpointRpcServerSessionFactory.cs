@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class FakeEndpointRpcServerSessionFactory : IEndpointRpcServerSessionFactory
 {

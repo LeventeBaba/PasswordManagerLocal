@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.Agent.Ui;
 using System.Diagnostics;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class DelegateProcessLauncher : IProcessLauncher
 {

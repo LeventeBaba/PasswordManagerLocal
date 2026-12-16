@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.IPC;
 
 internal sealed class FakeWindowsIpcServerHost : IWindowsIpcServerHost
 {

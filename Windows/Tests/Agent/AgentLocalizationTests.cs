@@ -1,12 +1,12 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Localization;
+namespace PasswordManagerLocal.Windows.Tests.Agent;
 
 [TestClass]
 public sealed class AgentLocalizationTests

@@ -1,9 +1,9 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Dispatching;
+namespace PasswordManagerLocal.Windows.IPC.Server.Dispatching;
 
 public sealed class IpcRequestContext
 {

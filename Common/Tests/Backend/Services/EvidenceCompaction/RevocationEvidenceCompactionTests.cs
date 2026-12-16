@@ -13,9 +13,9 @@ using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using PasswordManagerLocal.Common.Core.Exceptions;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.RevocationReceiptTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.RevocationReceiptTestSupport;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.EvidenceCompaction;
 
 [TestClass]
 [TestCategory("Backend")]

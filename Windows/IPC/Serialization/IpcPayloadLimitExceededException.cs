@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Serialization;
+namespace PasswordManagerLocal.Windows.IPC.Serialization;
 
 public sealed class IpcPayloadLimitExceededException : IpcPayloadException
 {

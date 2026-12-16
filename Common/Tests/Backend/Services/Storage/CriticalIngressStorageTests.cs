@@ -10,8 +10,9 @@ using PasswordManagerLocal.Common.Backend.Sync.ControlOperations;
 using PasswordManagerLocal.Common.Tests.Fakes.Synchronization.Control;
 using PasswordManagerLocal.Common.Core.Exceptions;
 using static PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage.SqliteStorageTestCommands;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Storage;
 
 [TestClass]
 [TestCategory("Backend")]

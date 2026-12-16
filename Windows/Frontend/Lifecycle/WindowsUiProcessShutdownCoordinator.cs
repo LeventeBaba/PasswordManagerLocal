@@ -1,5 +1,5 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 
 namespace PasswordManagerLocal.Windows.Frontend.Lifecycle;
 

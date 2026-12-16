@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Server;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Server;
 
 public interface IWindowsIpcRequestHandler
 {

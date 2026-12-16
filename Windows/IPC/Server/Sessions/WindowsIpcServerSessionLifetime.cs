@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Server.Sessions;
+namespace PasswordManagerLocal.Windows.IPC.Server.Sessions;
 
 internal sealed class WindowsIpcServerSessionLifetime
 {

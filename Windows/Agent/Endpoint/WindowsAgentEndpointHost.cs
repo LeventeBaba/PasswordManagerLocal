@@ -1,11 +1,11 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.IPC.Transport;
 
 namespace PasswordManagerLocal.Windows.Agent.Endpoint;
 

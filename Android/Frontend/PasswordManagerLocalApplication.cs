@@ -5,6 +5,7 @@ using Avalonia.Android;
 using ReactiveUI.Avalonia;
 using PasswordManagerLocal.Common.Frontend;
 using PasswordManagerLocal.Common.Backend.Constants;
+using PasswordManagerLocal.Android.Frontend.Runtime;
 
 namespace PasswordManagerLocal.Android.Frontend;
 

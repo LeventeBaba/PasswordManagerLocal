@@ -1,8 +1,20 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Colors;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Recovery;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Tags;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Recovery;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Metadata;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
 
 public static class EndpointOperationManifest
 {

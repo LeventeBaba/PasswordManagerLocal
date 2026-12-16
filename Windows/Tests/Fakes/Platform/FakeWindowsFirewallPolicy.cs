@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions;
 using PasswordManagerLocal.Windows.Frontend.Firewall;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Firewall;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 
 internal sealed class FakeWindowsFirewallPolicy : IWindowsFirewallPolicy
 {

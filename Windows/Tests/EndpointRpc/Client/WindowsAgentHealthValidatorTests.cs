@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Lifecycle;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Lifecycle;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 
 [TestClass]
 [DoNotParallelize]

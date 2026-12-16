@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Lifecycle;
+namespace PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 public sealed record IpcConnectionContext(
     Guid ConnectionId,

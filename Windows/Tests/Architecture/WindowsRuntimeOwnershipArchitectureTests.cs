@@ -4,7 +4,7 @@ using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Hosting;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Dependency;
+namespace PasswordManagerLocal.Windows.Tests.Architecture;
 
 [TestClass]
 public sealed class WindowsRuntimeOwnershipArchitectureTests

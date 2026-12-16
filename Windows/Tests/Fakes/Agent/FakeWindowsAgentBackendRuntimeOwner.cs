@@ -4,7 +4,7 @@ using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 using PasswordManagerLocal.Windows.Agent.Backend;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class FakeWindowsAgentBackendRuntimeOwner : IWindowsAgentBackendRuntimeOwner
 {

@@ -22,32 +22,51 @@ public sealed class CommonSourceArchitectureTests
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     [TestMethod]
+    [DataRow("Android/Backend")]
+    [DataRow("Android/Frontend")]
+    [DataRow("Android/Runtime")]
     [DataRow("Common/Backend")]
     [DataRow("Common/Core")]
+    [DataRow("Common/Frontend")]
+    [DataRow("Common/Profiling")]
+    [DataRow("Common/Tests")]
+    [DataRow("Windows/Agent")]
+    [DataRow("Windows/EndpointRpc/Client")]
+    [DataRow("Windows/EndpointRpc/Contracts")]
+    [DataRow("Windows/EndpointRpc/Server")]
+    [DataRow("Windows/Frontend")]
+    [DataRow("Windows/IPC")]
+    [DataRow("Windows/Packaging")]
+    [DataRow("Windows/Tests")]
+    [DataRow("Windows/Tests.Host")]
     public void NamespacesFollowSourceFolders(string project)
     {
         var projectRoot = ProjectRoot(project);
         var rootNamespace = "PasswordManagerLocal." + project.Replace('/', '.');
-        var violations = new List<string>();
+        var violations = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var path in SourceFiles(projectRoot, project))
+        // Linked sources follow their owning project's folders.
+        foreach (var path in TestRepository.EnumerateRepositoryFiles(projectRoot, "*.cs"))
         {
             var relativePath = Path.GetRelativePath(projectRoot, path);
-            if (IsDeclarationFreeSourceFile(project, relativePath))
-                continue;
-
             var relativeDirectory = Path.GetDirectoryName(relativePath);
             var expected = string.IsNullOrEmpty(relativeDirectory)
                 ? rootNamespace
                 : rootNamespace + "." + relativeDirectory.Replace(Path.DirectorySeparatorChar, '.');
 
-            var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path), ReleaseSyntax).GetCompilationUnitRoot();
-            var namespaces = root.Members.OfType<BaseNamespaceDeclarationSyntax>().ToArray();
-            if (namespaces.Length != 1 || namespaces[0].Name.ToString() != expected)
-                violations.Add($"{relativePath}: expected namespace {expected}.");
+            foreach (var tree in ParseSourceFile(path))
+            {
+                var members = tree.GetCompilationUnitRoot().Members;
+                if (members.Count == 0)
+                    continue;
+
+                if (members.Count != 1 || members[0] is not BaseNamespaceDeclarationSyntax declaration ||
+                    declaration.Name.ToString() != expected)
+                    violations.Add($"{relativePath}: expected namespace {expected}.");
+            }
         }
 
-        Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
+        Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
     }
 
     [TestMethod]
@@ -62,6 +81,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Windows/Agent")]
     [DataRow("Windows/Frontend")]
     [DataRow("Windows/EndpointRpc/Client")]
+    [DataRow("Windows/EndpointRpc/Contracts")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -108,6 +128,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Windows/Agent")]
     [DataRow("Windows/Frontend")]
     [DataRow("Windows/EndpointRpc/Client")]
+    [DataRow("Windows/EndpointRpc/Contracts")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -118,7 +139,8 @@ public sealed class CommonSourceArchitectureTests
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         var isWindowsTestProject = IsWindowsTestProject(project);
-        var countDirectEntries = isWindowsTestProject || project is "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client";
+        var countDirectEntries = isWindowsTestProject ||
+            project is "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client" or "Windows/EndpointRpc/Contracts";
         var isTestProject = isWindowsTestProject || project == "Common/Tests";
         var countedEntries = new HashSet<string>(StringComparer.Ordinal);
         var includeAllProjectAssets = isTestProject || countDirectEntries ||
@@ -164,6 +186,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Windows/Agent")]
     [DataRow("Windows/Frontend")]
     [DataRow("Windows/EndpointRpc/Client")]
+    [DataRow("Windows/EndpointRpc/Contracts")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -191,6 +214,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Frontend")]
     [DataRow("Windows/Frontend")]
     [DataRow("Windows/EndpointRpc/Client")]
+    [DataRow("Windows/EndpointRpc/Contracts")]
     public void InterfacesLiveInAbstractions(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -206,7 +230,7 @@ public sealed class CommonSourceArchitectureTests
                 var interfaces = tree.GetRoot().DescendantNodes().OfType<InterfaceDeclarationSyntax>().ToArray();
                 if (inAbstractions)
                 {
-                    if ((project is "Common/Frontend" or "Windows/Frontend" or "Windows/EndpointRpc/Client") &&
+                    if ((project is "Common/Frontend" or "Windows/Frontend" or "Windows/EndpointRpc/Client" or "Windows/EndpointRpc/Contracts") &&
                         (interfaces.Length != 1 || DeclaredTypeNames(tree).Length != 1))
                         violations.Add($"{relativePath}: Abstractions files must declare one interface.");
                     continue;
@@ -225,6 +249,7 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
     [DataRow("Common/Frontend")]
+    [DataRow("Windows/EndpointRpc/Contracts")]
     public void CommentsAvoidRecognizableNonEnglishProse(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -260,6 +285,23 @@ public sealed class CommonSourceArchitectureTests
         }
 
         Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+    }
+
+    [TestMethod]
+    [DataRow("Requests", "Request")]
+    [DataRow("Responses", "Response")]
+    public void EndpointRpcPayloadFilesUseTheirExpectedFolderAndSuffix(string folder, string suffix)
+    {
+        var projectRoot = ProjectRoot("Windows/EndpointRpc/Contracts");
+        var folderPrefix = folder + Path.DirectorySeparatorChar;
+        var violations = TestRepository.EnumerateProductionFiles(projectRoot, "*")
+            .Select(path => Path.GetRelativePath(projectRoot, path))
+            .Where(path => path.StartsWith(folderPrefix, StringComparison.Ordinal) !=
+                Path.GetFileNameWithoutExtension(path).EndsWith(suffix, StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
     }
 
     [TestMethod]
@@ -378,7 +420,7 @@ public sealed class CommonSourceArchitectureTests
 
     private static bool IsDeclarationFreeSourceFile(string project, string relativePath) => relativePath switch
     {
-        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" or "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client" or "Windows/Tests" ||
+        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" or "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client" or "Windows/EndpointRpc/Contracts" or "Windows/Tests" ||
             project.StartsWith("Android/", StringComparison.Ordinal),
         "AssemblyInfo.cs" => project == "Android/Runtime",
         "IpcOrganization.GlobalUsings.cs" => project is "Windows/IPC" or "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client" or "Windows/Tests.Host",

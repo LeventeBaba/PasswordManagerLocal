@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 using System.Text.Json.Serialization;
 
-namespace PasswordManagerLocal.Windows.Ipc.Serialization;
+namespace PasswordManagerLocal.Windows.IPC.Serialization;
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 
 namespace PasswordManagerLocal.Windows.Frontend.SingleInstance;
 

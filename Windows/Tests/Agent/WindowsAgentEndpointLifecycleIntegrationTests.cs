@@ -4,17 +4,17 @@ using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 using PasswordManagerLocal.Windows.Agent.Hosting;
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using System.Reflection;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Agent;
+namespace PasswordManagerLocal.Windows.Tests.Agent;
 
 [TestClass]
 public sealed class WindowsAgentEndpointLifecycleIntegrationTests

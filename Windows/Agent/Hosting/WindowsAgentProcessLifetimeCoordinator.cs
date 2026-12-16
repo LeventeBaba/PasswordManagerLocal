@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.Agent.Background;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Coordination;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Coordination;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 namespace PasswordManagerLocal.Windows.Agent.Hosting;
 

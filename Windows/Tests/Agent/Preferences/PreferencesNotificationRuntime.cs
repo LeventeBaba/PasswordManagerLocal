@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Preferences;
+namespace PasswordManagerLocal.Windows.Tests.Agent.Preferences;
 
 internal sealed class PreferencesNotificationRuntime : IBackendRuntimeClient
 {

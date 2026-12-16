@@ -8,14 +8,15 @@ using PasswordManagerLocal.Common.Core.Exceptions.Passwords;
 using PasswordManagerLocal.Common.Core.Exceptions.Tags;
 using PasswordManagerLocal.Common.Core.Models;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
 using System.Security.Cryptography;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 
 public sealed class EndpointRpcBackendErrorMapper
 {
-    public EndpointRpcError Map(Exception exception, EndpointRequestContext context)
+    public EndpointRpcErrorResponse Map(Exception exception, EndpointRequestContext context)
     {
         ArgumentNullException.ThrowIfNull(exception);
         ArgumentNullException.ThrowIfNull(context);
@@ -162,7 +163,7 @@ public sealed class EndpointRpcBackendErrorMapper
     public bool TryMapKnownMutationFailure(
         Exception exception,
         EndpointRequestContext context,
-        out EndpointRpcError error)
+        out EndpointRpcErrorResponse error)
     {
         ArgumentNullException.ThrowIfNull(exception);
         ArgumentNullException.ThrowIfNull(context);
@@ -205,12 +206,12 @@ public sealed class EndpointRpcBackendErrorMapper
         return false;
     }
 
-    public EndpointRpcError CreateOutcomeUnknown(
+    public EndpointRpcErrorResponse CreateOutcomeUnknown(
         EndpointRequestContext context,
         bool requiresProcessRestart = false)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return new EndpointRpcError(
+        return new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.OperationOutcomeUnknown,
             EndpointFailureKind.Generic,
             "The endpoint operation may have executed, but its outcome could not be confirmed.",
@@ -224,7 +225,7 @@ public sealed class EndpointRpcBackendErrorMapper
         return ExceptionRestartRequirementClassifier.RequiresProcessRestart(exception);
     }
 
-    private EndpointRpcError MapPartialCommit(
+    private EndpointRpcErrorResponse MapPartialCommit(
         MutationPartiallyCommittedException exception,
         EndpointRequestContext context)
     {
@@ -250,7 +251,7 @@ public sealed class EndpointRpcBackendErrorMapper
             return CreateOutcomeUnknown(context, requiresProcessRestart);
         }
 
-        return new EndpointRpcError(
+        return new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.OperationPartiallyCommitted,
             failureKind,
             safeMessage,
@@ -259,7 +260,7 @@ public sealed class EndpointRpcBackendErrorMapper
             enrollmentErrorCode);
     }
 
-    private static EndpointRpcError CreateError(
+    private static EndpointRpcErrorResponse CreateError(
         ErrorMetadata metadata,
         EndpointOperationId operationId) =>
         new(

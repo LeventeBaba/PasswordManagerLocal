@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Frontend;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Refresh;
 
 internal sealed class UiRefreshPreferencesStore : IApplicationPreferencesStore
 {

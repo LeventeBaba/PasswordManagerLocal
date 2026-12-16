@@ -3,7 +3,7 @@ using PasswordManagerLocal.Windows.Agent.Localization;
 using System.Text;
 using System.Text.Json;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class InMemoryAgentLocalizationResourceLoader : IAgentLocalizationResourceLoader
 {

@@ -2,7 +2,7 @@ using PasswordManagerLocal.Common.Core.Requests.Accounts;
 
 
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 public sealed class InvalidRegisterResponseEndpoints : ThrowingRecordingEndpoints
 {

@@ -1,15 +1,16 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
-using PasswordManagerLocal.Windows.EndpointRpc.Security;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 using PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 
@@ -319,13 +320,13 @@ public sealed class EndpointRpcWindowsIpcRequestHandler : IWindowsIpcRequestHand
 
     private IpcResponseEnvelope SuccessFailure(
         IpcRequestContext context,
-        EndpointRpcError error)
+        EndpointRpcErrorResponse error)
     {
         _validator.Validate(error);
         return IpcResponseEnvelope.EndpointFailure(_messageCodec.EncodeFailure(error));
     }
 
-    private static EndpointRpcError CreateInvalidPayloadError() =>
+    private static EndpointRpcErrorResponse CreateInvalidPayloadError() =>
         new(
             EndpointRpcErrorCode.ValidationFailed,
             EndpointFailureKind.InvalidInput,

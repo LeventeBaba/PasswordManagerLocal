@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
 
 public interface IEndpointRpcAgentConnection : IAsyncDisposable
 {

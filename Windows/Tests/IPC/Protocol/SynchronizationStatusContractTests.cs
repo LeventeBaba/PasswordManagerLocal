@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Common.Backend.Models.Runtime;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Contracts;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Protocol;
 
 [TestClass]
 public sealed class SynchronizationStatusContractTests

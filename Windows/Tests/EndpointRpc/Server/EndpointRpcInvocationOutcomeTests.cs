@@ -4,19 +4,23 @@ using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Devices;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Exceptions.Database;
 using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Dispatcher;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Server;
 
 [TestClass]
 [DoNotParallelize]
@@ -30,7 +34,7 @@ public sealed class EndpointRpcInvocationOutcomeTests
         var invalidContext = CreateContext(EndpointOperationId.Logout, 102);
         await using var dispatcher = CreateDispatcher(endpoints, new EndpointRpcSerializer());
         var invalidPayload = JsonSerializer.SerializeToUtf8Bytes(
-            new PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LogoutEndpointRequest(),
+            new PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication.LogoutEndpointRequest(),
             EndpointRpcJsonContext.Default.LogoutEndpointRequest);
 
         var malformed = await dispatcher.DispatchAsync(
@@ -315,7 +319,7 @@ public sealed class EndpointRpcInvocationOutcomeTests
         await using var dispatcher = CreateDispatcher(endpoints, dispatcherSerializer);
         var failingSerializer = new EndpointRpcSerializer(
             serializationObserver: null,
-            serializedPayloadOverride: type => type == typeof(EndpointRpcError)
+            serializedPayloadOverride: type => type == typeof(EndpointRpcErrorResponse)
                 ? new byte[EndpointRpcLimits.MaximumErrorPayloadSize + 1]
                 : null);
         var codec = new EndpointRpcMessageCodec(failingSerializer);

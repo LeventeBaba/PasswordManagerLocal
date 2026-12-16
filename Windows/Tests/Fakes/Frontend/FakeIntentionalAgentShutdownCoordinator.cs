@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class FakeIntentionalAgentShutdownCoordinator : IIntentionalAgentShutdownCoordinator
 {

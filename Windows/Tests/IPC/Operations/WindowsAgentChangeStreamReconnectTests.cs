@@ -1,9 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Operations;
 
 [TestClass]
 public sealed class WindowsAgentChangeStreamReconnectTests

@@ -11,8 +11,9 @@ using PasswordManagerLocal.Android.Backend;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Common.Backend.Hosting;
 using PasswordManagerLocal.Common.Backend.Configuration.BackgroundSync;
+using PasswordManagerLocal.Android.Frontend.Background;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 [Service(
     Name = "com.leventebaba.passwordmanagerlocal.PasswordManagerBackgroundService",

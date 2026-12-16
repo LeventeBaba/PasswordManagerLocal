@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
 internal sealed class ProcessTestHostClient : IAsyncDisposable
 {

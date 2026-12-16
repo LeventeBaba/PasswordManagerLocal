@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Transport;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Hosting;
+namespace PasswordManagerLocal.Windows.IPC.Server.Hosting;
 
 public sealed class WindowsIpcServerOptions
 {

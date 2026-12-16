@@ -3,7 +3,7 @@ using Avalonia.Headless;
 using ReactiveUI.Avalonia;
 using PasswordManagerLocal.Common.Frontend;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Frontend;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Refresh;
 
 public static class RefreshTestAppBuilder
 {

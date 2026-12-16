@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Firewall;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Firewall;
+namespace PasswordManagerLocal.Windows.Tests.Architecture;
 
 [TestClass]
 public sealed class WindowsFirewallArchitectureTests

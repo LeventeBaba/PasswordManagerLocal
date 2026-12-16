@@ -1,8 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using PasswordManagerLocal.Windows.Frontend.SingleInstance;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
+using PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.SingleInstance;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Activation;
 
 [TestClass]
 public sealed class WindowsUiSingleInstanceControllerTests

@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Metadata;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
 
 public sealed record EndpointOperationDescriptor(
     EndpointOperationId OperationId,

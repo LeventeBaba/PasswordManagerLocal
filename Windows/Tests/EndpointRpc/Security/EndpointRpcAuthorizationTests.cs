@@ -1,9 +1,10 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Authorization;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Security;
 
 [TestClass]
 [DoNotParallelize]

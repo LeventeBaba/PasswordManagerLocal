@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Handshake;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Handshake;
 
 public sealed record WindowsUiIpcIdentity
 {

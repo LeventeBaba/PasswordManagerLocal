@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
-namespace PasswordManagerLocal.Android.Frontend;
+namespace PasswordManagerLocal.Android.Frontend.Runtime;
 
 public sealed class AndroidDeferredBackgroundSyncSettingsClient : IBackgroundSyncSettingsClient
 {

@@ -1,20 +1,29 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Models;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Recovery;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Recovery;
 using PasswordManagerLocal.Common.Core.Requests.Accounts;
 using PasswordManagerLocal.Common.Core.Responses;
 using PasswordManagerLocal.Common.Core.Responses.Devices;
 using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Core.Models.Security;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Validation;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Protocol;
 
 [TestClass]
 [DoNotParallelize]
@@ -230,21 +239,21 @@ public sealed class EndpointRpcValidationTests
     public void ErrorCodeFailureKindMismatchAndInvalidRestartFlagAreRejected()
     {
         Assert.ThrowsExactly<EndpointRpcPayloadException>(() =>
-            _validator.Validate(new EndpointRpcError(
+            _validator.Validate(new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.AuthenticationFailed,
                 EndpointFailureKind.Generic,
                 "Authentication failed.",
                 false,
                 EndpointMutationOutcome.NotApplicable)));
         Assert.ThrowsExactly<EndpointRpcPayloadException>(() =>
-            _validator.Validate(new EndpointRpcError(
+            _validator.Validate(new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.BackendFailure,
                 EndpointFailureKind.Generic,
                 "The endpoint operation failed.",
                 true,
                 EndpointMutationOutcome.NotApplicable)));
         Assert.ThrowsExactly<EndpointRpcPayloadException>(() =>
-            _validator.Validate(new EndpointRpcError(
+            _validator.Validate(new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.ValidationFailed,
                 EndpointFailureKind.InvalidInput,
                 "The endpoint input is invalid.",
@@ -257,7 +266,7 @@ public sealed class EndpointRpcValidationTests
     public void ErrorPayloadCannotClaimFullCommitSuccess()
     {
         Assert.ThrowsExactly<EndpointRpcPayloadException>(() =>
-            _validator.Validate(EndpointOperationId.UpdatePassword, new EndpointRpcError(
+            _validator.Validate(EndpointOperationId.UpdatePassword, new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.BackendFailure,
                 EndpointFailureKind.Generic,
                 "The endpoint operation failed.",
@@ -271,7 +280,7 @@ public sealed class EndpointRpcValidationTests
     {
         foreach (var requiresProcessRestart in new[] { false, true })
         {
-            _validator.Validate(new EndpointRpcError(
+            _validator.Validate(new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.OperationOutcomeUnknown,
                 EndpointFailureKind.Generic,
                 "The endpoint operation may have executed, but its outcome could not be confirmed.",
@@ -284,7 +293,7 @@ public sealed class EndpointRpcValidationTests
     [TestMethod]
     public void CorrelationMismatchErrorCannotRequireRestart()
     {
-        _validator.Validate(new EndpointRpcError(
+        _validator.Validate(new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.EndpointCorrelationMismatch,
             EndpointFailureKind.Generic,
             "The endpoint response correlation does not match the request.",
@@ -292,7 +301,7 @@ public sealed class EndpointRpcValidationTests
             EndpointMutationOutcome.NotApplicable));
 
         Assert.ThrowsExactly<EndpointRpcPayloadException>(() =>
-            _validator.Validate(new EndpointRpcError(
+            _validator.Validate(new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.EndpointCorrelationMismatch,
                 EndpointFailureKind.Generic,
                 "The endpoint response correlation does not match the request.",
@@ -305,7 +314,7 @@ public sealed class EndpointRpcValidationTests
     public void UndefinedEndpointErrorCodeIsRejected()
     {
         Assert.ThrowsExactly<EndpointRpcPayloadException>(() =>
-            _validator.Validate(new EndpointRpcError(
+            _validator.Validate(new EndpointRpcErrorResponse(
                 (EndpointRpcErrorCode)int.MaxValue,
                 EndpointFailureKind.Generic,
                 "The endpoint operation failed.",
@@ -317,7 +326,7 @@ public sealed class EndpointRpcValidationTests
     [TestMethod]
     public void FailureKindAndEnrollmentCodeMustFormAnAllowedPair()
     {
-        var enrollmentError = new EndpointRpcError(
+        var enrollmentError = new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.OperationRejected,
             EndpointFailureKind.DeviceEnrollment,
             "The device enrollment operation failed.",
@@ -347,7 +356,7 @@ public sealed class EndpointRpcValidationTests
     [TestMethod]
     public void PartialCommitUsesCommitModelAndRetainsEnrollmentCodeWithoutRecoveryIdentifiers()
     {
-        var enrollmentError = new EndpointRpcError(
+        var enrollmentError = new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.OperationPartiallyCommitted,
             EndpointFailureKind.DeviceEnrollment,
             "The device addition was committed, but enrollment recovery is required.",
@@ -393,7 +402,7 @@ public sealed class EndpointRpcValidationTests
     public void LargeTransferDescriptorAndChunkBoundsAreValidated()
     {
         var validator = new EndpointLargeResultContractValidator();
-        var descriptor = new EndpointLargeResultDescriptor
+        var descriptor = new EndpointLargeResultDescriptorResponse
         {
             TransferId = Guid.NewGuid(),
             OriginalCorrelationId = 10,

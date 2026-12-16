@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Operations;
 
 internal sealed class RegistryNotificationSelector(
     WindowsIpcNotificationSessionRegistry registry) : IWindowsIpcChangeNotificationUserSelector

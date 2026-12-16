@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class FakeBackgroundSyncSettingsStore : IBackgroundSyncSettingsStore
 {

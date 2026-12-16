@@ -1,12 +1,17 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 
@@ -74,7 +79,7 @@ public sealed class EndpointRpcTransmissionMappingTests
     [TestMethod]
     public async Task ConclusiveServerRejectionRemainsAuthoritativeForMutation()
     {
-        var error = new EndpointRpcError(
+        var error = new EndpointRpcErrorResponse(
             EndpointRpcErrorCode.Conflict,
             EndpointFailureKind.Generic,
             "The endpoint operation conflicts with current state.",
@@ -98,7 +103,7 @@ public sealed class EndpointRpcTransmissionMappingTests
     {
         foreach (var requiresProcessRestart in new[] { false, true })
         {
-            var error = new EndpointRpcError(
+            var error = new EndpointRpcErrorResponse(
                 EndpointRpcErrorCode.OperationOutcomeUnknown,
                 EndpointFailureKind.Generic,
                 "The endpoint operation may have executed, but its outcome could not be confirmed.",

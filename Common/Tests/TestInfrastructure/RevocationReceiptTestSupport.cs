@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Models;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
 internal static class RevocationReceiptTestSupport
 {

@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Connections;
 
 [TestClass]
 public sealed class WindowsIpcTransmissionCertaintyTests

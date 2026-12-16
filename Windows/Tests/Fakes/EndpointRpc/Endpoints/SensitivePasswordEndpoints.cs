@@ -1,4 +1,6 @@
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
+
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 public sealed class SensitivePasswordEndpoints : ThrowingRecordingEndpoints
 {

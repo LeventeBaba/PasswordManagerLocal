@@ -1,12 +1,15 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.LargeTransfer;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 
 [TestClass]
 [DoNotParallelize]
@@ -152,7 +155,7 @@ public sealed class EndpointLargeResultClientValidationTests
 
 
     private static async Task AssertRejectedAsync(
-        Func<EndpointLargeResultDescriptor, GetEndpointLargeResultChunkRequest, GetEndpointLargeResultChunkResponse> factory)
+        Func<EndpointLargeResultDescriptorResponse, GetEndpointLargeResultChunkRequest, GetEndpointLargeResultChunkResponse> factory)
     {
         var descriptor = CreateDescriptor(8, 4);
         var transport = new ScriptedLargeResultTransport(
@@ -175,7 +178,7 @@ public sealed class EndpointLargeResultClientValidationTests
             new EndpointRpcContractValidator());
 
 
-    private static EndpointLargeResultDescriptor CreateDescriptor(int totalLength, int chunkSize) =>
+    private static EndpointLargeResultDescriptorResponse CreateDescriptor(int totalLength, int chunkSize) =>
         new()
         {
             TransferId = Guid.NewGuid(),
@@ -188,7 +191,7 @@ public sealed class EndpointLargeResultClientValidationTests
 
 
     private static GetEndpointLargeResultChunkResponse CreateChunk(
-        EndpointLargeResultDescriptor descriptor,
+        EndpointLargeResultDescriptorResponse descriptor,
         int chunkIndex,
         int? payloadLength = null) =>
         new()

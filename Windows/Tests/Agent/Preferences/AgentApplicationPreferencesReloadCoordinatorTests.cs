@@ -2,9 +2,10 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Windows.Agent.Preferences;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Preferences;
+namespace PasswordManagerLocal.Windows.Tests.Agent.Preferences;
 
 [TestClass]
 public sealed class AgentApplicationPreferencesReloadCoordinatorTests

@@ -21,7 +21,7 @@ using System.Security.Cryptography;
 
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.AccountLifecycle;
 
 [TestClass]
 public sealed class AuthoritativeAccountDeletionTests

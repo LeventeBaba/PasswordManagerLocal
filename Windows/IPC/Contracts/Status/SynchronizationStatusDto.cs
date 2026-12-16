@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts.Status;
+namespace PasswordManagerLocal.Windows.IPC.Contracts.Status;
 
 public sealed record SynchronizationStatusDto(
     SynchronizationStatusState State,

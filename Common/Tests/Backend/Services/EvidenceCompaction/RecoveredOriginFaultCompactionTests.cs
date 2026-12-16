@@ -18,7 +18,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using NSecKey = NSec.Cryptography.Key;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.EvidenceCompaction;
 
 [TestClass]
 [TestCategory("Backend")]

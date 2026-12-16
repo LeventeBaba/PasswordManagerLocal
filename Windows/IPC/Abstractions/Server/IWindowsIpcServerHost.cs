@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Server;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Server;
 
 public interface IWindowsIpcServerHost : IAsyncDisposable
 {

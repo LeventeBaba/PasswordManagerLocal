@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.Agent.Endpoint;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class FakeWindowsAgentEndpointHost : IWindowsAgentEndpointHost
 {

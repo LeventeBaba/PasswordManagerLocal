@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Lifecycle;
+namespace PasswordManagerLocal.Windows.IPC.Lifecycle;
 
 public enum IpcConnectionLifecycleState
 {

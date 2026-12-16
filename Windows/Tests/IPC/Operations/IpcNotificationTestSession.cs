@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Operations;
 
 internal sealed class IpcNotificationTestSession : IAsyncDisposable
 {

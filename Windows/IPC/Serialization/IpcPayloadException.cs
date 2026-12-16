@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Serialization;
+namespace PasswordManagerLocal.Windows.IPC.Serialization;
 
 public class IpcPayloadException : Exception
 {

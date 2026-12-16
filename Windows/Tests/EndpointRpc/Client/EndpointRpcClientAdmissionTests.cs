@@ -1,12 +1,17 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Constants;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Admission;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 
 [TestClass]
 [DoNotParallelize]

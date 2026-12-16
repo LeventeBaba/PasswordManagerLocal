@@ -19,7 +19,7 @@ Common.Tests is the platform-independent MSTest project. It covers shared backen
 
 - Put tests with the behavior they exercise. Keep a fixture beside its tests when it has a single owner and use `TestInfrastructure` for fixtures shared across suites.
 - Put shared fakes in their owning subsystem under `Fakes`. Keep at least two project files in each folder, counting the files in its subfolders.
-- Give each top-level test and helper type a matching filename. Keep test class namespaces stable when moving files so existing fully qualified test filters still work.
+- Give each top-level test and helper type a matching filename. Use test class namespaces that match the project and source folders.
 - Keep an embedded fixture's project path aligned with its file location. For migration fixtures, retain the logical resource name used by the reader.
 
 Run the common suite from the repository root.

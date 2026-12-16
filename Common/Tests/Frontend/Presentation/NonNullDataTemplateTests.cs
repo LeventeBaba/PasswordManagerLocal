@@ -3,7 +3,7 @@ using Avalonia.Controls.Templates;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Frontend.Views.Styling;
 
-namespace PasswordManagerLocal.Common.Tests.Frontend.Views;
+namespace PasswordManagerLocal.Common.Tests.Frontend.Presentation;
 
 [TestClass]
 public sealed class NonNullDataTemplateTests

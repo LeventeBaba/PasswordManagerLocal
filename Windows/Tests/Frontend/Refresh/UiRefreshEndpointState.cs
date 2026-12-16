@@ -5,11 +5,14 @@ using PasswordManagerLocal.Common.Core.Responses.Devices;
 using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Ui;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Frontend;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Refresh;
 
 internal sealed class UiRefreshEndpointState
 {

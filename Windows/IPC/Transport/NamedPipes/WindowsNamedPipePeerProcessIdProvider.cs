@@ -1,7 +1,7 @@
 using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 
-namespace PasswordManagerLocal.Windows.Ipc.Transport.NamedPipes;
+namespace PasswordManagerLocal.Windows.IPC.Transport.NamedPipes;
 
 internal sealed class WindowsNamedPipePeerProcessIdProvider
 {

@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Transport;
 using System.Collections.Concurrent;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Hosting;
+namespace PasswordManagerLocal.Windows.IPC.Server.Hosting;
 
 public sealed class WindowsIpcServerHost : IWindowsIpcServerHost
 {

@@ -1,8 +1,8 @@
-using PasswordManagerLocal.Windows.Ipc.Authorization;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Authorization;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
 using PasswordManagerLocal.Windows.Agent.Backend;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Models.BackgroundSync;

@@ -12,15 +12,25 @@ using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Accounts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Authentication;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Colors;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Devices;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Recovery;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Tags;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
-using PasswordManagerLocal.Windows.EndpointRpc.Security;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
 using System.Text.Json.Serialization.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
 
 public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
 {
@@ -679,7 +689,7 @@ public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
 
 
     private async Task<byte[]> ReceiveLargeResultAsync(
-        EndpointLargeResultDescriptor descriptor,
+        EndpointLargeResultDescriptorResponse descriptor,
         CancellationToken cancellationToken)
     {
         try
@@ -751,7 +761,7 @@ public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
 
 
     private async Task ReleaseLargeResultBestEffortAsync(
-        EndpointLargeResultDescriptor descriptor)
+        EndpointLargeResultDescriptorResponse descriptor)
     {
         byte[]? payload = null;
         try
@@ -782,7 +792,7 @@ public sealed class NamedPipeEndpointsProxy : IEndpoints, IAsyncDisposable
 
 
     private static void ValidateChunk(
-        EndpointLargeResultDescriptor descriptor,
+        EndpointLargeResultDescriptorResponse descriptor,
         GetEndpointLargeResultChunkResponse response,
         int expectedChunkIndex,
         int currentOffset)

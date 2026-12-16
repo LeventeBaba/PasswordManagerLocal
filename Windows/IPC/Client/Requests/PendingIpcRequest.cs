@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Client.Requests;
+namespace PasswordManagerLocal.Windows.IPC.Client.Requests;
 
 internal sealed class PendingIpcRequest
 {

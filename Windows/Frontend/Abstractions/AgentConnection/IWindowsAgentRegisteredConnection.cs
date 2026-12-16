@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 
 namespace PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;

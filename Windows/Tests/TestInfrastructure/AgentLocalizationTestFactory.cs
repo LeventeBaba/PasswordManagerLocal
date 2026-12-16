@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
 internal static class AgentLocalizationTestFactory
 {

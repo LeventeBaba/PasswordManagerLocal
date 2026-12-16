@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Coordination;
+using PasswordManagerLocal.Windows.IPC.Coordination;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 
 internal sealed class FakeProcessInstanceLock : IProcessInstanceLock
 {

@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class FakeWindowsUiShutdownBridge : IWindowsUiShutdownBridge
 {

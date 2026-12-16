@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Activation;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Activation;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Activation;
 
 [TestClass]
 public sealed class WindowsStartupActivationBridgeTests

@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Dispatching;
+namespace PasswordManagerLocal.Windows.IPC.Server.Dispatching;
 
 public sealed record IpcHandshakeAuthorizationDecision(
     bool IsAuthorized,

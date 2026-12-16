@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.Agent.Preferences;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class FakeAgentApplicationPreferencesReloadCoordinator : IAgentApplicationPreferencesReloadCoordinator
 {

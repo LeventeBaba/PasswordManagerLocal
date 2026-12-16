@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Diagnostics;
 using System.Text;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Diagnostics;
+namespace PasswordManagerLocal.Common.Tests.Backend;
 
 [TestClass]
 [TestCategory("StorageAuxiliary")]

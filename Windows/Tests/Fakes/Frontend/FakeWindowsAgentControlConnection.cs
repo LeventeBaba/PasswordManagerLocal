@@ -1,8 +1,9 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using System.Runtime.CompilerServices;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class FakeWindowsAgentControlConnection : IWindowsAgentControlConnection
 {

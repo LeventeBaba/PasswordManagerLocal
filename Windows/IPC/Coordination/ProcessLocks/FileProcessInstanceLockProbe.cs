@@ -1,7 +1,7 @@
 using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.ProcessLocks;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.ProcessLocks;
 
 public sealed class FileProcessInstanceLockProbe : IProcessInstanceLockProbe
 {

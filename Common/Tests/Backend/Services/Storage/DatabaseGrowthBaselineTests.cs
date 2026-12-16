@@ -10,7 +10,7 @@ using PasswordManagerLocal.Common.Tests.TestInfrastructure.Storage;
 using System.Text;
 using PasswordManagerLocal.Common.Core.Requests.Passwords;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Storage;
 
 [TestClass]
 [DoNotParallelize]

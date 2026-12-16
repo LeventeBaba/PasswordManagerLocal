@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Coordination;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Coordination;
 
 public interface IWindowsUserIdentityProvider
 {

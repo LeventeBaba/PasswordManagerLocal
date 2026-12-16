@@ -5,7 +5,7 @@ using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Ui;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Frontend;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.Refresh;
 
 /// <summary>
 /// Runs the production Windows runtime client, UI-session wiring, forwarder, coordinator,

@@ -1,11 +1,14 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Security;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
 
 public sealed class WindowsEndpointRpcTransport : IEndpointRpcTransport
 {
@@ -228,7 +231,7 @@ public sealed class WindowsEndpointRpcTransport : IEndpointRpcTransport
 
     private static Exception MapTransportFailure(Exception exception) => exception switch
     {
-        PasswordManagerLocal.Windows.Ipc.Transport.Connections.IpcConnectionClosedException =>
+        PasswordManagerLocal.Windows.IPC.Transport.Connections.IpcConnectionClosedException =>
             new EndpointRpcDisconnectedException(exception),
         _ => exception
     };

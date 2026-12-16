@@ -1,7 +1,7 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Transport;
 
-namespace PasswordManagerLocal.Windows.Ipc.Server.Sessions;
+namespace PasswordManagerLocal.Windows.IPC.Server.Sessions;
 
 /// <summary>Routes metadata-only notifications to sessions explicitly registered as the UI.</summary>
 public sealed class WindowsIpcNotificationSessionRegistry : IWindowsIpcNotificationSessionRegistry

@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class FakeWindowsAgentControlConnector : IWindowsAgentControlConnector
 {

@@ -1,7 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.Frontend.Firewall;
+using PasswordManagerLocal.Windows.Tests.Fakes.Platform;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Firewall;
+namespace PasswordManagerLocal.Windows.Tests.Platform;
 
 [TestClass]
 public sealed class WindowsFirewallConfigurationTests

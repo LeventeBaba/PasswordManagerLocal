@@ -1,7 +1,8 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server.LargeTransfer;
 
@@ -39,7 +40,7 @@ internal sealed class EndpointLargeResultTransferStore :
         }
     }
 
-    public EndpointLargeResultDescriptor Create(
+    public EndpointLargeResultDescriptorResponse Create(
         EndpointRequestContext context,
         byte[] payload)
     {

@@ -1,7 +1,8 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 using System.Threading.Channels;
+using PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class FakeWindowsAgentRegisteredConnection : IWindowsAgentRegisteredConnection
 {

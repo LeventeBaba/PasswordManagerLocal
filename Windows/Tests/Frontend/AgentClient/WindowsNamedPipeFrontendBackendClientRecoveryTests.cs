@@ -1,10 +1,10 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Core.Exceptions.Database;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Lifecycle;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Lifecycle;
+namespace PasswordManagerLocal.Windows.Tests.Frontend.AgentClient;
 
 [TestClass]
 [DoNotParallelize]

@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using PasswordManagerLocal.Common.Frontend.Abstractions.Platform;
 using PasswordManagerLocal.Common.Frontend.Services.Firewall;
-using PasswordManagerLocal.Windows.Ipc.Constants.Launch;
+using PasswordManagerLocal.Windows.IPC.Constants.Launch;
 
 namespace PasswordManagerLocal.Windows.Frontend.Firewall;
 

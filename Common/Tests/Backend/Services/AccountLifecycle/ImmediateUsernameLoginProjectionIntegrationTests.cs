@@ -26,7 +26,7 @@ using System.Text.Json;
 using MSTestAssert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.Fixtures;
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.AccountLifecycle;
 
 [TestClass]
 public sealed class ImmediateUsernameLoginProjectionIntegrationTests

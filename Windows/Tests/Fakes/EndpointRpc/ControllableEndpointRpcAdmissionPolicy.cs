@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+using PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
 
 internal sealed class ControllableEndpointRpcAdmissionPolicy : IEndpointRpcAdmissionPolicy
 {

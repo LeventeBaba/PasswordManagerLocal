@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Core.Requests.Authentication;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Dispatcher;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.EndToEnd;
 
 internal sealed class RejectedLoginEndpoints(Exception failure) : ThrowingRecordingEndpoints
 {

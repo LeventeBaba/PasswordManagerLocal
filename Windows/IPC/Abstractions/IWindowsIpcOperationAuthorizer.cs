@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions;
 
 public interface IWindowsIpcOperationAuthorizer
 {

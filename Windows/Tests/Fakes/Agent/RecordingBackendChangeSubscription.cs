@@ -2,7 +2,7 @@ using System.Threading.Channels;
 using PasswordManagerLocal.Common.Backend.Abstractions.Notifications;
 using PasswordManagerLocal.Common.Backend.Notifications;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class RecordingBackendChangeSubscription : IBackendChangeSubscription
 {

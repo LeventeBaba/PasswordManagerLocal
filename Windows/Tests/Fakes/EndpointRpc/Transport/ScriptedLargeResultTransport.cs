@@ -1,19 +1,21 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
 
 public sealed class ScriptedLargeResultTransport : IEndpointRpcTransport
 {
-    private readonly EndpointLargeResultDescriptor _descriptor;
+    private readonly EndpointLargeResultDescriptorResponse _descriptor;
     private readonly Func<GetEndpointLargeResultChunkRequest, GetEndpointLargeResultChunkResponse> _chunkFactory;
     private readonly EndpointRpcSerializer _serializer = new();
     private bool _disposed;
 
     public ScriptedLargeResultTransport(
-        EndpointLargeResultDescriptor descriptor,
+        EndpointLargeResultDescriptorResponse descriptor,
         Func<GetEndpointLargeResultChunkRequest, GetEndpointLargeResultChunkResponse> chunkFactory)
     {
         _descriptor = descriptor ?? throw new ArgumentNullException(nameof(descriptor));

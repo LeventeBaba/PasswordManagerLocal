@@ -1,10 +1,10 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Transport;
 
 namespace PasswordManagerLocal.Windows.Frontend.AgentConnection;
 

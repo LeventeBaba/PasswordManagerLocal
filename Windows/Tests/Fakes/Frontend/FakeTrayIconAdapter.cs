@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.Agent.Tray;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
 
 internal sealed class FakeTrayIconAdapter : ITrayIconAdapter
 {

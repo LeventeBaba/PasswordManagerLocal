@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Server;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Server;
 
 public interface IWindowsIpcHandshakeAuthorizer
 {

@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Contracts;
+namespace PasswordManagerLocal.Windows.IPC.Contracts;
 
 public sealed record IpcResponseEnvelope(
     IpcResponsePayloadKind PayloadKind,

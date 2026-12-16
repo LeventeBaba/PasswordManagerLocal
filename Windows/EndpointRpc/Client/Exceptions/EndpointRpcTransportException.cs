@@ -1,4 +1,6 @@
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
+
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
 
 public sealed class EndpointRpcTransportException : Exception
 {

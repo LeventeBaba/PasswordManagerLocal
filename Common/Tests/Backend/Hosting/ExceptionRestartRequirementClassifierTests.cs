@@ -5,7 +5,7 @@ using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Exceptions.Database;
 using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Exceptions;
+namespace PasswordManagerLocal.Common.Tests.Backend.Hosting;
 
 [TestClass]
 public sealed class ExceptionRestartRequirementClassifierTests

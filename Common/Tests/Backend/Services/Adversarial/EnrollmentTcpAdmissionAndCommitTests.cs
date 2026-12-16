@@ -19,9 +19,9 @@ using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using PasswordManagerLocal.Common.Core.Exceptions.Devices;
-using static PasswordManagerLocal.Common.Tests.Backend.Services.EnrollmentIntegrationTestSupport;
+using static PasswordManagerLocal.Common.Tests.TestInfrastructure.EnrollmentIntegrationTestSupport;
 
-namespace PasswordManagerLocal.Common.Tests.Backend.Services;
+namespace PasswordManagerLocal.Common.Tests.Backend.Services.Adversarial;
 
 [TestClass]
 [DoNotParallelize]

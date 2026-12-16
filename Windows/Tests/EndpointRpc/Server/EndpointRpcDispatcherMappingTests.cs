@@ -2,19 +2,20 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Sync.Enrollment;
-using PasswordManagerLocal.Windows.EndpointRpc.Metadata;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Core.Exceptions;
 using PasswordManagerLocal.Common.Core.Exceptions.Devices;
 using PasswordManagerLocal.Common.Core.Exceptions.Passwords;
 using PasswordManagerLocal.Common.Core.Validation;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Dispatcher;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Server;
 
 [TestClass]
 [DoNotParallelize]
@@ -80,7 +81,7 @@ public sealed class EndpointRpcDispatcherMappingTests
         var endpoints = new ThrowingRecordingEndpoints();
         await using var dispatcher = CreateDispatcher(new FixedEndpointRpcEndpointAdapter(endpoints));
         var payload = JsonSerializer.SerializeToUtf8Bytes(
-            new PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.GetSavedPasswordsEndpointRequest(),
+            new PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords.GetSavedPasswordsEndpointRequest(),
             EndpointRpcJsonContext.Default.GetSavedPasswordsEndpointRequest);
 
         var result = await dispatcher.DispatchAsync(
@@ -237,7 +238,7 @@ public sealed class EndpointRpcDispatcherMappingTests
         Assert.IsTrue(dispatcher.LargeResultTransferStore.Release(
             context.ConnectionId,
             context.PeerSessionId,
-            new PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer.ReleaseEndpointLargeResultRequest
+            new PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer.ReleaseEndpointLargeResultRequest
             {
                 TransferId = result.LargeResult.TransferId,
                 OriginalCorrelationId = result.LargeResult.OriginalCorrelationId
@@ -251,7 +252,7 @@ public sealed class EndpointRpcDispatcherMappingTests
         var serializer = new EndpointRpcSerializer(
             serializationObserver: null,
             serializedPayloadOverride: type =>
-                type == typeof(PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.GetSavedPasswordsEndpointResponse)
+                type == typeof(PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords.GetSavedPasswordsEndpointResponse)
                     ? new byte[EndpointRpcLimits.MaximumLargeResultTotalBytes + 1]
                     : null);
         await using var dispatcher = new EndpointRpcDispatcher(

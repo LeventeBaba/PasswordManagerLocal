@@ -1,10 +1,10 @@
 using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Serialization;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Serialization;
+using PasswordManagerLocal.Windows.IPC.Transport;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Lifecycle;
 
 namespace PasswordManagerLocal.Windows.Frontend.AgentConnection;
 

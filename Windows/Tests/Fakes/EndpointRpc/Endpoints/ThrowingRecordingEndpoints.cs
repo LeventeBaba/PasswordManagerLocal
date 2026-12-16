@@ -9,7 +9,7 @@ using PasswordManagerLocal.Common.Core.Responses.Enrollment;
 using PasswordManagerLocal.Common.Core.Responses.Vault;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 public class ThrowingRecordingEndpoints : IEndpoints
 {

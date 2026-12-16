@@ -1,6 +1,7 @@
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Client;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
 
 public sealed class EndpointOperationOutcomeUnknownException : Exception, PasswordManagerLocal.Common.Core.Abstractions.Endpoints.IOperationOutcomeUnknown
 {
@@ -18,7 +19,7 @@ public sealed class EndpointOperationOutcomeUnknownException : Exception, Passwo
     public bool RequiresProcessRestart { get; }
     public EndpointMutationOutcome MutationOutcome => EndpointMutationOutcome.OutcomeUnknown;
     public bool BlindRetryIsSafe => false;
-    public EndpointRpcError? Error => InnerException switch
+    public EndpointRpcErrorResponse? Error => InnerException switch
     {
         EndpointRpcRemoteException remoteException => remoteException.Error,
         EndpointRpcTransportException { InnerException: EndpointRpcRemoteException remoteException } =>

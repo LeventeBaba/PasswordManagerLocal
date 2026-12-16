@@ -1,11 +1,13 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
 using System.Text.Json;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Serialization;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Protocol;
 
 [TestClass]
 [DoNotParallelize]
@@ -34,12 +36,12 @@ public sealed class EndpointRpcSerializationTests
     public void PopulatedLargeTransferContractsPreserveAllValues()
     {
         var id = Guid.Parse("33333333-3333-3333-3333-333333333333");
-        AssertPopulatedRoundTrip(new EndpointLargeResultDescriptor
+        AssertPopulatedRoundTrip(new EndpointLargeResultDescriptorResponse
         {
             TransferId = id, OriginalCorrelationId = 41, DeclaredTotalLength = 4,
             DeclaredChunkCount = 2, ChunkSize = 2,
             ExpiresAtUtc = new DateTimeOffset(2030, 1, 2, 3, 4, 5, TimeSpan.Zero)
-        }, EndpointRpcJsonContext.Default.EndpointLargeResultDescriptor);
+        }, EndpointRpcJsonContext.Default.EndpointLargeResultDescriptorResponse);
         AssertPopulatedRoundTrip(new GetEndpointLargeResultChunkRequest
         {
             TransferId = id, OriginalCorrelationId = 41, ChunkIndex = 1
@@ -64,15 +66,15 @@ public sealed class EndpointRpcSerializationTests
     public void PartialCommitErrorRoundTripsWithOnlyAllowlistedWireFields(bool restartRequired)
     {
         var serializer = new EndpointRpcSerializer();
-        var error = new EndpointRpcError(EndpointRpcErrorCode.OperationPartiallyCommitted,
+        var error = new EndpointRpcErrorResponse(EndpointRpcErrorCode.OperationPartiallyCommitted,
             EndpointFailureKind.DeviceEnrollment,
             "The device addition was committed, but enrollment recovery is required.", restartRequired,
             EndpointMutationOutcome.PartiallyCommittedRecoveryRequired,
             DeviceEnrollmentErrorCode.NewDeviceConnectionFailed);
-        var payload = serializer.Serialize(error, EndpointRpcJsonContext.Default.EndpointRpcError);
+        var payload = serializer.Serialize(error, EndpointRpcJsonContext.Default.EndpointRpcErrorResponse);
         try
         {
-            var restored = serializer.Deserialize(payload, EndpointRpcJsonContext.Default.EndpointRpcError);
+            var restored = serializer.Deserialize(payload, EndpointRpcJsonContext.Default.EndpointRpcErrorResponse);
             using var json = JsonDocument.Parse(payload);
 
             Assert.AreEqual(error, restored);

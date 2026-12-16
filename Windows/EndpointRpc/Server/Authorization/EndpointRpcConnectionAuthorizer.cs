@@ -1,9 +1,9 @@
-using PasswordManagerLocal.Windows.Ipc.Contracts;
-using PasswordManagerLocal.Windows.Ipc.Lifecycle;
-using PasswordManagerLocal.Windows.Ipc.Protocol;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Contracts;
+using PasswordManagerLocal.Windows.IPC.Lifecycle;
+using PasswordManagerLocal.Windows.IPC.Protocol;
+using PasswordManagerLocal.Windows.IPC.Server;
 
-namespace PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 
 public sealed class EndpointRpcConnectionAuthorizer :
     IWindowsIpcHandshakeAuthorizer,

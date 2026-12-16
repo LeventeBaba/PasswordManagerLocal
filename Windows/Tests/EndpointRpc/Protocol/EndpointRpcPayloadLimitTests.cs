@@ -1,9 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Payload;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Protocol;
 
 [TestClass]
 [DoNotParallelize]

@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Abstractions.Transport;
+namespace PasswordManagerLocal.Windows.IPC.Abstractions.Transport;
 
 public interface IWindowsIpcConnection : IAsyncDisposable
 {

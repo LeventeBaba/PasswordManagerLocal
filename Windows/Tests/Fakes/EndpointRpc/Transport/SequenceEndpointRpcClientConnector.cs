@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
 
 public sealed class SequenceEndpointRpcClientConnector : IEndpointRpcClientConnector
 {

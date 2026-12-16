@@ -1,6 +1,6 @@
-using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.IPC.Protocol;
 
-namespace PasswordManagerLocal.Windows.Ipc.Client;
+namespace PasswordManagerLocal.Windows.IPC.Client;
 
 public sealed class WindowsIpcClientOptions
 {

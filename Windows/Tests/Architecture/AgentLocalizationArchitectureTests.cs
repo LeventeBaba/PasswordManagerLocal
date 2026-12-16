@@ -3,7 +3,7 @@ using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Windows.Agent.Localization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Dependency;
+namespace PasswordManagerLocal.Windows.Tests.Architecture;
 
 [TestClass]
 public sealed class AgentLocalizationArchitectureTests

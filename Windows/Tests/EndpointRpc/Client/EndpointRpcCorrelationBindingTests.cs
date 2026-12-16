@@ -1,11 +1,17 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
 using PasswordManagerLocal.Common.Core.Models;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Abstractions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Transport;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
 
 namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Client;
 
@@ -119,9 +125,9 @@ public sealed class EndpointRpcCorrelationBindingTests
 
     private static async Task<WindowsEndpointRpcTransport> CreateProductionTransportAsync(ScriptedLargeResultIpcConnection peer)
     {
-        var client = new PasswordManagerLocal.Windows.Ipc.Client.WindowsIpcClient(
+        var client = new PasswordManagerLocal.Windows.IPC.Client.WindowsIpcClient(
             peer, new WindowsIpcSerializer(),
-            new PasswordManagerLocal.Windows.Ipc.Client.WindowsIpcClientOptions(
+            new PasswordManagerLocal.Windows.IPC.Client.WindowsIpcClientOptions(
                 IpcPeerRole.Ui, IpcPeerRole.Agent, IpcCapabilities.EndpointRpc,
                 Environment.ProcessId, 0, Guid.NewGuid(), requiredServerCapabilities: IpcCapabilities.EndpointRpc));
         try
@@ -145,7 +151,7 @@ public sealed class EndpointRpcCorrelationBindingTests
         new(new EndpointRpcSerializer());
 
 
-    private static EndpointRpcError CreateError() =>
+    private static EndpointRpcErrorResponse CreateError() =>
         new(
             EndpointRpcErrorCode.Conflict,
             EndpointFailureKind.Generic,
@@ -154,7 +160,7 @@ public sealed class EndpointRpcCorrelationBindingTests
             EndpointMutationOutcome.NotApplicable);
 
 
-    private static EndpointLargeResultDescriptor CreateDescriptor(long correlationId) =>
+    private static EndpointLargeResultDescriptorResponse CreateDescriptor(long correlationId) =>
         new()
         {
             TransferId = Guid.NewGuid(),

@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
 
 public sealed class AdjustableTimeProvider : TimeProvider
 {

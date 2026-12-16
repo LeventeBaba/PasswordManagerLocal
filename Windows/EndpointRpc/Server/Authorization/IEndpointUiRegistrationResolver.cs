@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.EndpointRpc.Authorization;
+namespace PasswordManagerLocal.Windows.EndpointRpc.Server.Authorization;
 
 public interface IEndpointUiRegistrationResolver
 {

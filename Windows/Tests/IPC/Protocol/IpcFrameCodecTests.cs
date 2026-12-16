@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
 using System.Buffers.Binary;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Protocol;
 

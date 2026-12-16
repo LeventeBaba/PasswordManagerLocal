@@ -1,6 +1,6 @@
 using PasswordManagerLocal.Windows.Agent.Localization;
-using PasswordManagerLocal.Windows.Ipc.Client;
-using PasswordManagerLocal.Windows.Ipc.Contracts;
+using PasswordManagerLocal.Windows.IPC.Client;
+using PasswordManagerLocal.Windows.IPC.Contracts;
 
 namespace PasswordManagerLocal.Windows.Agent.Ui;
 

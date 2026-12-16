@@ -1,6 +1,6 @@
 using System.Security.Principal;
 
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.UserContext;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.UserContext;
 
 public sealed class WindowsUserIdentityProvider : IWindowsUserIdentityProvider
 {

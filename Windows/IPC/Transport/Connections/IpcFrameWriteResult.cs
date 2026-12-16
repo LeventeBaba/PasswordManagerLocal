@@ -1,4 +1,4 @@
-namespace PasswordManagerLocal.Windows.Ipc.Transport.Connections;
+namespace PasswordManagerLocal.Windows.IPC.Transport.Connections;
 
 public enum IpcFrameWriteResult
 {

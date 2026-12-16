@@ -1,8 +1,10 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.Tests.Fakes.Frontend;
+using PasswordManagerLocal.Windows.Tests.Fakes.IPC;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.ClientServer;
+namespace PasswordManagerLocal.Windows.Tests.IPC.Protocol;
 
 [TestClass]
 public sealed class WindowsIpcMalformedInputTests
@@ -197,7 +199,7 @@ public sealed class WindowsIpcMalformedInputTests
                 ordinaryRequest.Header.CorrelationId,
                 responsePayload));
 
-        await Assert.ThrowsAsync<PasswordManagerLocal.Windows.Ipc.Transport.Connections.IpcConnectionClosedException>(
+        await Assert.ThrowsAsync<PasswordManagerLocal.Windows.IPC.Transport.Connections.IpcConnectionClosedException>(
             async () => await pendingTask);
         await client.DisposeAsync();
         await pair.Server.DisposeAsync();

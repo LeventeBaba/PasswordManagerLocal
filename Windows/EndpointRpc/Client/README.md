@@ -14,7 +14,7 @@ Windows.EndpointRpc.Client takes shared endpoint calls from the Windows frontend
 
 ## Adding code
 
-- Put interfaces in `Abstractions` and implementation files with the responsibility they serve. The client types use the `PasswordManagerLocal.Windows.EndpointRpc.Client` namespace.
+- Put interfaces in `Abstractions` and implementation files with the responsibility they serve. Use `PasswordManagerLocal.Windows.EndpointRpc.Client` as the root namespace and append the source folder name.
 - Give each C# type a file with the same name. Keep at least two project files in each source folder.
 - Use two empty lines between adjacent methods and four between an adjacent constructor and method. The [source architecture tests](../../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout, filenames, and spacing.
 - Put shared operation metadata and payloads in [Endpoint RPC Contracts](../Contracts/). Put Windows pipe framing and connection primitives in [Windows.IPC](../../IPC/README.md).

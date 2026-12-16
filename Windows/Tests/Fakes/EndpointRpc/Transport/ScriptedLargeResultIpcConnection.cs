@@ -1,10 +1,11 @@
 using System.Threading.Channels;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Metadata;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
 
 /// <summary>
 /// Scripts peer frames only. The real IPC client and endpoint transport must
@@ -19,7 +20,7 @@ public sealed class ScriptedLargeResultIpcConnection : IWindowsIpcConnection
     private readonly IpcFramePayloadCodec _payloadCodec;
     private readonly bool _mismatchCorrelation;
     private readonly byte[] _resultPayload;
-    private EndpointLargeResultDescriptor? _descriptor;
+    private EndpointLargeResultDescriptorResponse? _descriptor;
     private bool _disposed;
 
     public ScriptedLargeResultIpcConnection(bool mismatchCorrelation)
@@ -69,7 +70,7 @@ public sealed class ScriptedLargeResultIpcConnection : IWindowsIpcConnection
         {
             case EndpointRpcRequestKind.PublicOperation:
                 PublicRequestCount++;
-                _descriptor = new EndpointLargeResultDescriptor
+                _descriptor = new EndpointLargeResultDescriptorResponse
                 {
                     TransferId = Guid.NewGuid(),
                     OriginalCorrelationId = frame.Header.CorrelationId + (_mismatchCorrelation ? 1 : 0),

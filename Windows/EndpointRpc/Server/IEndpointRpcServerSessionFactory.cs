@@ -1,5 +1,5 @@
-using PasswordManagerLocal.Windows.Ipc.Server;
-using PasswordManagerLocal.Windows.Ipc.Transport;
+using PasswordManagerLocal.Windows.IPC.Server;
+using PasswordManagerLocal.Windows.IPC.Transport;
 
 namespace PasswordManagerLocal.Windows.EndpointRpc.Server;
 

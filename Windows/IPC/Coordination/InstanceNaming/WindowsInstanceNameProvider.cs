@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace PasswordManagerLocal.Windows.Ipc.Coordination.InstanceNaming;
+namespace PasswordManagerLocal.Windows.IPC.Coordination.InstanceNaming;
 
 public sealed class WindowsInstanceNameProvider
 {

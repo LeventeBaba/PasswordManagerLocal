@@ -1,17 +1,23 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.LargeTransfer;
-using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Requests.Passwords;
 using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses;
-using PasswordManagerLocal.Windows.EndpointRpc.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.LargeTransfer;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Responses.Passwords;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
-using PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
-using PasswordManagerLocal.Windows.EndpointRpc.Validation;
-using PasswordManagerLocal.Windows.Ipc.Server;
+using PasswordManagerLocal.Windows.IPC.Server;
 using PasswordManagerLocal.Common.Core.Responses.Vault;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Serialization;
+using PasswordManagerLocal.Windows.EndpointRpc.Contracts.Validation;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Exceptions;
+using PasswordManagerLocal.Windows.EndpointRpc.Client.Invocation;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
+using PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Transport;
+using PasswordManagerLocal.Windows.Tests.TestInfrastructure;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Dispatcher;
+namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.EndToEnd;
 
 [TestClass]
 [DoNotParallelize]
@@ -187,7 +193,7 @@ public sealed class EndpointRpcLargeResultEndToEndTests
     }
 
 
-    private static EndpointLargeResultDescriptor CreateDescriptor(int totalLength, int chunkSize) =>
+    private static EndpointLargeResultDescriptorResponse CreateDescriptor(int totalLength, int chunkSize) =>
         new()
         {
             TransferId = Guid.NewGuid(),
@@ -200,7 +206,7 @@ public sealed class EndpointRpcLargeResultEndToEndTests
 
 
     private static GetEndpointLargeResultChunkResponse CreateChunkResponse(
-        EndpointLargeResultDescriptor descriptor,
+        EndpointLargeResultDescriptorResponse descriptor,
         byte[] payload,
         int chunkIndex)
     {

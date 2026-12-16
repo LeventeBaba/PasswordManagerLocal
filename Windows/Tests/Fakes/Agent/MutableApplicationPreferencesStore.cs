@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Core.Models.Preferences;
 using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
 
-namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.Agent;
 
 internal sealed class MutableApplicationPreferencesStore : IApplicationPreferencesStore
 {

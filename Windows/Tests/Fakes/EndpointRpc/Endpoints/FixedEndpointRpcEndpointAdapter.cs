@@ -1,7 +1,7 @@
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Windows.EndpointRpc.Server;
 
-namespace PasswordManagerLocal.Windows.Tests.EndpointRpc.Infrastructure;
+namespace PasswordManagerLocal.Windows.Tests.Fakes.EndpointRpc.Endpoints;
 
 internal sealed class FixedEndpointRpcEndpointAdapter : IEndpointRpcEndpointAdapter, IEndpointRpcSessionReadiness
 {
@@ -20,7 +20,7 @@ internal sealed class FixedEndpointRpcEndpointAdapter : IEndpointRpcEndpointAdap
     }
 
 
-    public bool IsReady(PasswordManagerLocal.Windows.Ipc.Lifecycle.IpcConnectionContext connection)
+    public bool IsReady(PasswordManagerLocal.Windows.IPC.Lifecycle.IpcConnectionContext connection)
     {
         ArgumentNullException.ThrowIfNull(connection);
         return true;
