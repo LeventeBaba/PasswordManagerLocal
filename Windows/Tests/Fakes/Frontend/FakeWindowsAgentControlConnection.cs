@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Frontend.AgentConnection;
+using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 using PasswordManagerLocal.Common.Core.Models.Notifications;
 using System.Runtime.CompilerServices;
 

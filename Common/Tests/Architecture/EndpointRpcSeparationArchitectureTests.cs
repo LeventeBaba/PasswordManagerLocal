@@ -145,16 +145,17 @@ public sealed class EndpointRpcSeparationArchitectureTests
     public void FirewallUsesNativeApiSharedPortsAndTheSiblingAgentWithoutScripts()
     {
         var root = TestRepository.Root;
-        var manager = File.ReadAllText(Project(root, "Windows", "Frontend", "WindowsFirewallPermissionManager.cs"));
+        var manager = File.ReadAllText(Project(root, "Windows", "Frontend", "Firewall", "WindowsFirewallPermissionManager.cs"));
         var setup = File.ReadAllText(Project(root, "Windows", "Frontend", "Firewall", "WindowsFirewallSetup.cs"));
         var service = File.ReadAllText(Project(root, "Windows", "Frontend", "Firewall", "WindowsFirewallConfigurationService.cs"));
         var native = File.ReadAllText(Project(root, "Windows", "Frontend", "Firewall", "WindowsFirewallPolicy.cs"));
+        var com = File.ReadAllText(Project(root, "Windows", "Frontend", "Firewall", "WindowsFirewallComObject.cs"));
         StringAssert.Contains(service, "SyncProtocolDefaults.TcpPort");
         StringAssert.Contains(service, "SyncProtocolDefaults.DiscoveryUdpPort");
         StringAssert.Contains(setup, "WindowsExecutableNames.AgentExecutableFileName");
         StringAssert.Contains(manager, "Verb = \"runas\"");
-        StringAssert.Contains(native, "CoCreateInstance");
-        foreach (var source in new[] { manager, setup, service, native })
+        StringAssert.Contains(com, "CoCreateInstance");
+        foreach (var source in new[] { manager, setup, service, native, com })
         {
             Assert.IsFalse(source.Contains("powershell.exe", StringComparison.OrdinalIgnoreCase));
             Assert.IsFalse(source.Contains("GetTempPath", StringComparison.Ordinal));

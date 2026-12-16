@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.Ipc.Authorization;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
@@ -60,10 +61,15 @@ public sealed class WindowsUiActivationServer : IWindowsUiActivationServerLifeti
             new WindowsIpcServerHostOptions(maximumActiveConnections: 4));
     }
 
+
+
+
     public Task StartAsync(CancellationToken cancellationToken = default) =>
         _serverHost.StartAsync(cancellationToken);
 
+
     public void RequestStop() => _ = GetStopTask();
+
 
     public async ValueTask DisposeAsync()
     {
@@ -71,6 +77,7 @@ public sealed class WindowsUiActivationServer : IWindowsUiActivationServerLifeti
         await _serverHost.DisposeAsync();
         GC.SuppressFinalize(this);
     }
+
 
     private Task GetStopTask()
     {

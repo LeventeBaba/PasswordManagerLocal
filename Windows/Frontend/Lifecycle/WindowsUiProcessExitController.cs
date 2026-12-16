@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Frontend.Activation;
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 using PasswordManagerLocal.Windows.Ipc.Coordination;
 
 namespace PasswordManagerLocal.Windows.Frontend.Lifecycle;
@@ -68,6 +68,7 @@ public sealed class WindowsUiProcessExitController
             _terminateProcess(exitCode);
         }
     }
+
 
     private void CompleteExit(
         int exitCode,

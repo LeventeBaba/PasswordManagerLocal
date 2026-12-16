@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Frontend.Activation;
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 using PasswordManagerLocal.Windows.Ipc.Coordination;
 
 namespace PasswordManagerLocal.Windows.Frontend.Lifecycle;
@@ -20,6 +20,9 @@ public sealed class WindowsUiProcessShutdownCoordinator
             throw new ArgumentOutOfRangeException(nameof(backendShutdownTimeout));
     }
 
+
+
+
     public async Task ShutdownAsync(
         IWindowsUiActivationServerLifetime activationServer,
         IProcessInstanceLock processLock,
@@ -28,6 +31,7 @@ public sealed class WindowsUiProcessShutdownCoordinator
         StopAcceptanceAndReleaseLock(activationServer, processLock);
         await CompleteCleanupAsync(activationServer, backendClient);
     }
+
 
     public void StopAcceptanceAndReleaseLock(
         IWindowsUiActivationServerLifetime activationServer,
@@ -53,6 +57,7 @@ public sealed class WindowsUiProcessShutdownCoordinator
         }
     }
 
+
     public async Task CompleteCleanupAsync(
         IWindowsUiActivationServerLifetime activationServer,
         IAsyncDisposable backendClient)
@@ -67,6 +72,7 @@ public sealed class WindowsUiProcessShutdownCoordinator
             () => backendClient.DisposeAsync().AsTask(),
             _backendShutdownTimeout);
     }
+
 
     private static async Task CompleteBestEffortAsync(
         Func<Task> operationFactory,
@@ -109,6 +115,7 @@ public sealed class WindowsUiProcessShutdownCoordinator
         {
         }
     }
+
 
     private static async Task ObserveCompletionAsync(Task operation)
     {

@@ -27,6 +27,9 @@ public sealed class WindowsUiSingleInstanceController
             throw new ArgumentOutOfRangeException(nameof(retryDelay));
     }
 
+
+
+
     public async Task<WindowsUiInstanceRole> EnterAsync(
         CancellationToken cancellationToken = default)
     {
@@ -58,6 +61,7 @@ public sealed class WindowsUiSingleInstanceController
 
         return WindowsUiInstanceRole.SecondaryActivationUnavailable;
     }
+
 
     private WindowsUiInstanceRole ConfirmPrimaryOwnership()
     {

@@ -109,7 +109,7 @@ public sealed class WindowsRuntimeSourceArchitectureTests
     {
         var root = TestRepository.Root;
         var program = File.ReadAllText(Path.Combine(root, "Windows", "Frontend", "Program.cs"));
-        var client = File.ReadAllText(Path.Combine(root, "Windows", "EndpointRpc", "Client", "WindowsNamedPipeFrontendBackendClient.cs"));
+        var client = File.ReadAllText(Path.Combine(root, "Windows", "EndpointRpc", "Client", "Lifecycle", "WindowsNamedPipeFrontendBackendClient.cs"));
 
         StringAssert.Contains(program, "new WindowsUiProcessShutdownCoordinator()");
         StringAssert.Contains(program, ".ShutdownAsync(");

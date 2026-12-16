@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 using PasswordManagerLocal.Windows.EndpointRpc.Client;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Server;
@@ -22,6 +23,9 @@ public sealed class WindowsUiActivationRequestSink : IUiActivationRequestSink
         _shutdownCoordinator = shutdownCoordinator ?? throw new ArgumentNullException(nameof(shutdownCoordinator));
     }
 
+
+
+
     public Task<bool> RequestActivationAsync(
         UiActivationRequestDto request,
         CancellationToken cancellationToken)
@@ -35,6 +39,7 @@ public sealed class WindowsUiActivationRequestSink : IUiActivationRequestSink
             shutdownTask = _shutdownTask ??= BeginIntentionalShutdownAsync(cancellationToken);
         return ObserveShutdownResultAsync(shutdownTask);
     }
+
 
     private async Task<bool> BeginIntentionalShutdownAsync(CancellationToken cancellationToken)
     {
@@ -69,6 +74,7 @@ public sealed class WindowsUiActivationRequestSink : IUiActivationRequestSink
             throw;
         }
     }
+
 
     private async Task<bool> ObserveShutdownResultAsync(Task<bool> shutdownTask)
     {

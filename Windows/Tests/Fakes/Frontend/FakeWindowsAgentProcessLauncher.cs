@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Frontend.AgentConnection;
+using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 using System.Diagnostics;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Infrastructure;

@@ -77,6 +77,7 @@ internal static class WindowsInteractiveUninstall
         }
     }
 
+
     private static Guid GetInstalledProductCode()
     {
         using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
@@ -95,6 +96,7 @@ internal static class WindowsInteractiveUninstall
         return code;
     }
 
+
     private static void RemoveMatchingStartupEntry()
     {
         using var key = Registry.CurrentUser.OpenSubKey(StartupKey, writable: true);
@@ -109,8 +111,10 @@ internal static class WindowsInteractiveUninstall
         }
     }
 
+
     private static void ShowError(string text) =>
         _ = MessageBox(IntPtr.Zero, text, ApplicationBranding.DisplayName, ErrorIcon);
+
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int MessageBox(IntPtr window, string text, string caption, uint type);

@@ -11,9 +11,10 @@ using PasswordManagerLocal.Windows.Ipc.Client;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Windows.Ipc.Coordination;
 using PasswordManagerLocal.Windows.Ipc.Protocol;
+using PasswordManagerLocal.Windows.Frontend.Firewall;
 using PasswordManagerLocal.Windows.Frontend.Installation;
 using PasswordManagerLocal.Windows.Frontend.Lifecycle;
-using PasswordManagerLocal.Windows.Frontend.Notifications;
+using PasswordManagerLocal.Windows.Frontend.Platform;
 using PasswordManagerLocal.Windows.Frontend.Settings;
 using PasswordManagerLocal.Windows.Frontend.SingleInstance;
 using System.Diagnostics;
@@ -165,6 +166,7 @@ internal sealed class Program
         }
     }
 
+
     private static async Task ObserveBackendStartupAsync(Task startup, CancellationToken token)
     {
         try { await startup.ConfigureAwait(false); }
@@ -174,6 +176,7 @@ internal sealed class Program
             Trace.TraceError($"Windows backend startup failed: {exception.GetType().Name}");
         }
     }
+
 
     public static AppBuilder BuildAvaloniaApp(FrontendApplicationContext frontendContext)
     {

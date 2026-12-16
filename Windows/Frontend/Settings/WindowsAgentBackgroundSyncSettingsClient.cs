@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 using PasswordManagerLocal.Windows.Ipc.Contracts;
 using PasswordManagerLocal.Common.Core.Abstractions.BackgroundSync;
@@ -21,6 +22,9 @@ public sealed class WindowsAgentBackgroundSyncSettingsClient : IBackgroundSyncSe
             throw new ArgumentOutOfRangeException(nameof(readBackTimeout));
     }
 
+
+
+
     public async Task<BackgroundSyncClientState> GetStateAsync(
         CancellationToken cancellationToken = default)
     {
@@ -40,6 +44,7 @@ public sealed class WindowsAgentBackgroundSyncSettingsClient : IBackgroundSyncSe
             return CreateUnavailableState();
         }
     }
+
 
     public async Task<BackgroundSyncChangeResult> SetEnabledAsync(
         bool isEnabled,
@@ -86,6 +91,7 @@ public sealed class WindowsAgentBackgroundSyncSettingsClient : IBackgroundSyncSe
         }
     }
 
+
     private async Task<BackgroundSyncChangeResult> ReadBackAfterUncertainWriteAsync()
     {
         using var timeoutSource = new CancellationTokenSource(_readBackTimeout);
@@ -117,6 +123,7 @@ public sealed class WindowsAgentBackgroundSyncSettingsClient : IBackgroundSyncSe
             WasOutcomeUncertain: true);
     }
 
+
     private BackgroundSyncClientState CreateUnavailableState() => new(
         IsEnabled: false,
         IsAvailable: false,
@@ -124,6 +131,7 @@ public sealed class WindowsAgentBackgroundSyncSettingsClient : IBackgroundSyncSe
         IsTransitionInProgress: false,
         BackgroundSyncClientFailureKind.Unavailable,
         SafeMessage: null);
+
 
     private static BackgroundSyncClientState Map(WindowsBackgroundSyncStateDto state) => new(
         state.IsEnabled,
@@ -145,6 +153,7 @@ public sealed class WindowsAgentBackgroundSyncSettingsClient : IBackgroundSyncSe
             WindowsBackgroundSyncConsistency.RestartRequired => BackgroundSyncOperationalState.RestartRequired,
             _ => BackgroundSyncOperationalState.Unavailable
         });
+
 
     private static BackgroundSyncClientFailureKind MapFailureKind(
         WindowsBackgroundSyncFailureKind failureKind) => failureKind switch

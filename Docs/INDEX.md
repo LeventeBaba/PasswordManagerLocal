@@ -11,7 +11,9 @@
 | Windows test guides for [Windows.Tests](../Windows/Tests/README.md) and [Windows.Tests.Host](../Windows/Tests.Host/README.md) | Windows IPC, Endpoint RPC, and cross-process integration tests |
 | [Common.Profiling project guide](../Common/Profiling/README.md) | Backend inventory workloads, synthetic fixtures, and result reporting |
 | [Common.Frontend project guide](../Common/Frontend/README.md) | Shared Avalonia UI, view models, and frontend services |
+| [Windows.Frontend project guide](../Windows/Frontend/README.md) | Desktop startup, activation, Agent connections, and Windows platform services |
 | [Windows.Agent project guide](../Windows/Agent/README.md) | Windows runtime ownership, IPC hosting, background sync, and tray integration |
+| [Windows Endpoint RPC client guide](../Windows/EndpointRpc/Client/README.md) | Endpoint invocation, transport, connection lifecycle, and error mapping |
 | [Windows IPC project guide](../Windows/IPC/README.md) | Named-pipe transport, control messages, and Windows process coordination |
 | Windows project guides for [Packaging](../Windows/Packaging/README.md), [Installer](../Windows/Installer/README.md), and [Microsoft Store](../Windows/MicrosoftStore/README.md) | Windows product layout, WiX installer, and Store package inputs |
 | [Application architecture](Architecture/APPLICATION.md) | Project boundaries, backend ownership, Windows IPC, Android service hosting, persistence, and frontend state |

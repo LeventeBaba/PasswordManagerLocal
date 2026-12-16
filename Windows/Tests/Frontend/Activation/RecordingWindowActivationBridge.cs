@@ -1,4 +1,4 @@
-using PasswordManagerLocal.Windows.Frontend.Activation;
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Activation;
 

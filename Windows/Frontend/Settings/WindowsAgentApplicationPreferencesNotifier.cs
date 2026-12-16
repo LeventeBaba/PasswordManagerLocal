@@ -1,7 +1,7 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.AgentConnection;
 using PasswordManagerLocal.Common.Core.Models.Runtime;
 using PasswordManagerLocal.Common.Core.Abstractions.Runtime;
 using PasswordManagerLocal.Common.Frontend.Abstractions.Preferences;
-using PasswordManagerLocal.Windows.Frontend.AgentConnection;
 
 namespace PasswordManagerLocal.Windows.Frontend.Settings;
 
@@ -26,6 +26,9 @@ public sealed class WindowsAgentApplicationPreferencesNotifier : IApplicationPre
             _runtime.StateChanged += HandleRuntimeStateChanged;
     }
 
+
+
+
     public Task NotifyLanguagePersistedAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -44,11 +47,13 @@ public sealed class WindowsAgentApplicationPreferencesNotifier : IApplicationPre
         return Task.CompletedTask;
     }
 
+
     private async Task ReloadAsync(CancellationToken cancellationToken)
     {
         if (!await _agentConnection.ReloadApplicationPreferencesAsync(cancellationToken).ConfigureAwait(false))
             throw new InvalidOperationException("The Windows Agent rejected the application-preference reload request.");
     }
+
 
     private void HandleRuntimeStateChanged(object? sender, BackendRuntimeStateChangedEventArgs args)
     {
@@ -56,12 +61,14 @@ public sealed class WindowsAgentApplicationPreferencesNotifier : IApplicationPre
             StartFlushLocked();
     }
 
+
     private void StartFlushLocked()
     {
         if (_disposed || !_pending || _flush is not null || _runtime?.Snapshot.IsReady != true)
             return;
         _flush = Task.Run(FlushAsync);
     }
+
 
     private async Task FlushAsync()
     {
@@ -99,6 +106,7 @@ public sealed class WindowsAgentApplicationPreferencesNotifier : IApplicationPre
         }
     }
 
+
     public void Dispose()
     {
         lock (_gate)
@@ -115,6 +123,7 @@ public sealed class WindowsAgentApplicationPreferencesNotifier : IApplicationPre
         // after the worker has retired rather than blocking desktop shutdown.
         _ = DisposeLifetimeAsync();
     }
+
 
     private async Task DisposeLifetimeAsync()
     {

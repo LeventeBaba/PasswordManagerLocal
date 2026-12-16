@@ -1,3 +1,5 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions.Activation;
+
 namespace PasswordManagerLocal.Windows.Frontend.Activation;
 
 /// <summary>Accepts early activation without exposing a window before its theme is ready.</summary>
@@ -12,6 +14,9 @@ public sealed class WindowsStartupActivationBridge : IWindowsWindowActivationBri
 
     public WindowsStartupActivationBridge(IWindowsWindowActivationBridge inner) =>
         _inner = inner ?? throw new ArgumentNullException(nameof(inner));
+
+
+
 
     public Task<bool> ActivateAsync(CancellationToken cancellationToken = default)
     {
@@ -29,6 +34,7 @@ public sealed class WindowsStartupActivationBridge : IWindowsWindowActivationBri
         }
     }
 
+
     // Called by the desktop host only after the themed MainWindow has been shown.
     public void MarkPresentationReady()
     {
@@ -44,6 +50,7 @@ public sealed class WindowsStartupActivationBridge : IWindowsWindowActivationBri
         }
     }
 
+
     public void Stop()
     {
         lock (_gate)
@@ -56,11 +63,13 @@ public sealed class WindowsStartupActivationBridge : IWindowsWindowActivationBri
         _lifetime.Cancel();
     }
 
+
     public void Dispose()
     {
         Stop();
         _lifetime.Dispose();
     }
+
 
     private async Task<bool> ActivateCoreAsync(CancellationToken cancellationToken)
     {

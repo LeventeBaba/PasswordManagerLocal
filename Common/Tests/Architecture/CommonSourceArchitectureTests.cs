@@ -15,6 +15,7 @@ public sealed class CommonSourceArchitectureTests
     private static readonly CSharpParseOptions ReleaseSyntax = new(LanguageVersion.Latest, DocumentationMode.Parse);
     private static readonly CSharpParseOptions DebugSyntax = ReleaseSyntax.WithPreprocessorSymbols("DEBUG");
     private static readonly CSharpParseOptions WindowsStoreSyntax = ReleaseSyntax.WithPreprocessorSymbols("PML_WINDOWS_STORE");
+    private static readonly CSharpParseOptions WindowsNativeAotSyntax = ReleaseSyntax.WithPreprocessorSymbols("PML_WINDOWS_UNIFIED_NATIVE_AOT");
     // These markers catch common cases. Code review covers the rest of the English requirement.
     private static readonly Regex NonEnglishCommentMarkers = new(
         @"\b(?:hogy|illetve|nincs|ennél|ebben|ezért|mivel|függvény|metódus|jelszó|indítás|beállítás)\b|[\u0400-\u052f\u3040-\u30ff\u3400-\u9fff]{2,}",
@@ -59,6 +60,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
     [DataRow("Windows/Agent")]
+    [DataRow("Windows/Frontend")]
+    [DataRow("Windows/EndpointRpc/Client")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -103,6 +106,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
     [DataRow("Windows/Agent")]
+    [DataRow("Windows/Frontend")]
+    [DataRow("Windows/EndpointRpc/Client")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -113,7 +118,7 @@ public sealed class CommonSourceArchitectureTests
         var projectRoot = ProjectRoot(project);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         var isWindowsTestProject = IsWindowsTestProject(project);
-        var countDirectEntries = isWindowsTestProject || project == "Windows/Agent";
+        var countDirectEntries = isWindowsTestProject || project is "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client";
         var isTestProject = isWindowsTestProject || project == "Common/Tests";
         var countedEntries = new HashSet<string>(StringComparer.Ordinal);
         var includeAllProjectAssets = isTestProject || countDirectEntries ||
@@ -157,6 +162,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Common/Frontend")]
     [DataRow("Windows/IPC")]
     [DataRow("Windows/Agent")]
+    [DataRow("Windows/Frontend")]
+    [DataRow("Windows/EndpointRpc/Client")]
     [DataRow("Windows/Packaging")]
     [DataRow("Windows/Installer")]
     [DataRow("Windows/MicrosoftStore")]
@@ -182,6 +189,8 @@ public sealed class CommonSourceArchitectureTests
     [DataRow("Android/Frontend")]
     [DataRow("Android/Runtime")]
     [DataRow("Common/Frontend")]
+    [DataRow("Windows/Frontend")]
+    [DataRow("Windows/EndpointRpc/Client")]
     public void InterfacesLiveInAbstractions(string project)
     {
         var projectRoot = ProjectRoot(project);
@@ -197,7 +206,8 @@ public sealed class CommonSourceArchitectureTests
                 var interfaces = tree.GetRoot().DescendantNodes().OfType<InterfaceDeclarationSyntax>().ToArray();
                 if (inAbstractions)
                 {
-                    if (project == "Common/Frontend" && (interfaces.Length != 1 || DeclaredTypeNames(tree).Length != 1))
+                    if ((project is "Common/Frontend" or "Windows/Frontend" or "Windows/EndpointRpc/Client") &&
+                        (interfaces.Length != 1 || DeclaredTypeNames(tree).Length != 1))
                         violations.Add($"{relativePath}: Abstractions files must declare one interface.");
                     continue;
                 }
@@ -350,6 +360,8 @@ public sealed class CommonSourceArchitectureTests
             yield return CSharpSyntaxTree.ParseText(source, DebugSyntax);
             if (source.Contains("PML_WINDOWS_STORE", StringComparison.Ordinal))
                 yield return CSharpSyntaxTree.ParseText(source, WindowsStoreSyntax);
+            if (source.Contains("PML_WINDOWS_UNIFIED_NATIVE_AOT", StringComparison.Ordinal))
+                yield return CSharpSyntaxTree.ParseText(source, WindowsNativeAotSyntax);
         }
     }
 
@@ -366,10 +378,10 @@ public sealed class CommonSourceArchitectureTests
 
     private static bool IsDeclarationFreeSourceFile(string project, string relativePath) => relativePath switch
     {
-        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" or "Windows/Agent" or "Windows/Tests" ||
+        "GlobalUsings.Contracts.cs" => project is "Common/Backend" or "Common/Frontend" or "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client" or "Windows/Tests" ||
             project.StartsWith("Android/", StringComparison.Ordinal),
         "AssemblyInfo.cs" => project == "Android/Runtime",
-        "IpcOrganization.GlobalUsings.cs" => project is "Windows/IPC" or "Windows/Agent" or "Windows/Tests.Host",
+        "IpcOrganization.GlobalUsings.cs" => project is "Windows/IPC" or "Windows/Agent" or "Windows/Frontend" or "Windows/EndpointRpc/Client" or "Windows/Tests.Host",
         "GlobalUsings.Ipc.cs" => project == "Windows/Tests",
         _ => false
     };

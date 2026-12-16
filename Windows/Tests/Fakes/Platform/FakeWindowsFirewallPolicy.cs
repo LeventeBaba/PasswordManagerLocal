@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Windows.Frontend.Abstractions;
 using PasswordManagerLocal.Windows.Frontend.Firewall;
 
 namespace PasswordManagerLocal.Windows.Tests.IPC.Firewall;

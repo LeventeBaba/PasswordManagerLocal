@@ -46,6 +46,7 @@ internal static class WindowsLocalDataRemoval
         Directory.Delete(directory);
     }
 
+
     private static void CollectEntries(DirectoryInfo directory, List<FileSystemInfo> entries)
     {
         EnsureOrdinaryDirectory(directory.FullName);
@@ -58,6 +59,7 @@ internal static class WindowsLocalDataRemoval
             entries.Add(entry);
         }
     }
+
 
     private static bool CheckDirectoryIfPresent(string path)
     {
@@ -72,6 +74,7 @@ internal static class WindowsLocalDataRemoval
         }
     }
 
+
     private static void EnsureOrdinaryDirectory(string path)
     {
         for (DirectoryInfo? directory = new(path); directory is not null; directory = directory.Parent)
@@ -82,6 +85,7 @@ internal static class WindowsLocalDataRemoval
                 throw new IOException("An app data directory was replaced with a file.");
         }
     }
+
 
     private static void EnsureOrdinaryLockFileIfPresent(string path)
     {
@@ -94,6 +98,7 @@ internal static class WindowsLocalDataRemoval
             // The ordinary app startup creates missing lock files.
         }
     }
+
 
     private static void RejectReparsePoint(FileAttributes attributes)
     {
