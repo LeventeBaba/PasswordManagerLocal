@@ -103,14 +103,14 @@
           "kind": "Step",
           "platform": "All",
           "title": "Review Remember me, then create the account",
-          "body": "Enable Remember me only on a device you trust. Choose Create account and wait for the result. If the app says the account was created but could not be opened, return to Sign in with these credentials instead of registering again."
+          "body": "Enable Remember me only on a device you trust. Choose Create account and wait for the result. If the app says the account was created but could not be opened, return to Sign in with these credentials. If Single user mode is on, turn it off in Settings to use the username."
         },
         {
           "id": "existing",
           "kind": "Warning",
           "platform": "All",
           "title": "A matching username does not connect devices",
-          "body": "Creating another account cannot retrieve an existing vault. Use device enrollment to bring an existing profile to another device. Manual sign-in requires your username and master password. There is no forgotten-password reset."
+          "body": "Creating another account cannot retrieve an existing vault. Use device enrollment to bring an existing profile to another device. By default, manual sign-in uses your username and master password. On a device with one local account, you can enable Single user mode to sign in with only your master password. There is no forgotten-password reset."
         }
       ],
       "relatedTopicIds": [
@@ -124,7 +124,7 @@
       "id": "login/sign-in",
       "categoryId": "user-guide",
       "title": "Sign in to a profile",
-      "summary": "Use the username and master password of a profile available on this device.",
+      "summary": "Sign in to a local profile with its master password and, in standard mode, its username.",
       "keywords": [
         "login",
         "sign in",
@@ -138,7 +138,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Enter your credentials",
-          "body": "Enter the profile username and master password, then choose Sign in. This is the profile password, not a password entry stored inside the vault."
+          "body": "Enter the profile username and master password, then choose Sign in. In Single user mode, enter only the master password. This is the profile password, not a password entry stored inside the vault."
         },
         {
           "id": "remember",
@@ -152,7 +152,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Read the result before retrying",
-          "body": "Check the selected username, keyboard layout, and password. If you changed the master password on another device, use the new credentials. If the profile has never been on this device, enroll it first."
+          "body": "Check the keyboard layout and master password. If Single user mode is on and sign-in fails, you can turn it off in Settings and try with your username and master password. If you changed the master password on another device, use the new credentials. If the profile has never been on this device, enroll it first."
         },
         {
           "id": "recovery",
@@ -187,7 +187,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Open the profile selector",
-          "body": "Use Change profile in the account controls. The selector shows available signed-in profiles. At startup, you may also be asked to choose among remembered profiles."
+          "body": "With Single user mode off, use Change profile in the account controls. The selector shows available signed-in profiles. At startup, you may also be asked to choose among remembered profiles."
         },
         {
           "id": "select",
@@ -642,7 +642,7 @@
           "kind": "Warning",
           "platform": "All",
           "title": "There is no forgotten-password reset flow",
-          "body": "You need both your username and master password for manual sign-in. Keep your username private and store both credentials securely outside this vault. There is no forgotten-password reset. The developer cannot retrieve your credentials or restore your vault. Remember me can preserve access on a device, but it cannot show you the master password."
+          "body": "By default, manual sign-in uses your username and master password. On a device with one local account, you can enable Single user mode to sign in with only your master password. Keep your username private and store both credentials securely outside this vault. There is no forgotten-password reset. The developer cannot retrieve your credentials or restore your vault. Remember me can preserve access on a device, but it cannot show you the master password."
         },
         {
           "id": "change",
@@ -1311,7 +1311,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Try a deliberate manual sign-in",
-          "body": "Check the username and keyboard layout. Use the current master password, not a vault entry’s password. For an expired session or failed remembered restore, sign in manually. For local-data verification failure, signing in may attempt authenticated recovery; success is not guaranteed."
+          "body": "Check the keyboard layout and use the current master password. If Single user mode is on, you can turn it off in Settings and try signing in with your username. For an expired session or failed remembered restore, sign in manually. For local-data verification failure, signing in may attempt authenticated recovery; success is not guaranteed."
         },
         {
           "id": "missing",

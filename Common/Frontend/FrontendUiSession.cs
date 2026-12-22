@@ -110,7 +110,8 @@ public sealed class FrontendUiSession : IAsyncDisposable, IFrontendChangeHintSou
                 _context.ApplicationPreferencesChangeNotifier,
                 PlatformServices,
                 preferences,
-                cancellationToken: token);
+                cancellationToken: token,
+                singleUserModePreference: _context.SingleUserModePreference);
             token.ThrowIfCancellationRequested();
             ViewModel = new MainViewModel(
                 new DeferredEndpoints(_context.BackendClient, token),

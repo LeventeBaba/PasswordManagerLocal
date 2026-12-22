@@ -4,5 +4,6 @@ public enum UiPreferenceKind
 {
     Language,
     Theme,
-    InterfaceAnimations
+    InterfaceAnimations,
+    SingleUserMode
 }

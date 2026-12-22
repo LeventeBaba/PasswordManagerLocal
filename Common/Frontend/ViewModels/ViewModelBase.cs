@@ -41,6 +41,8 @@ public abstract class ViewModelBase : DisposableReactiveObject
 
     public bool InterfaceAnimationsEnabled => UiPreferences.InterfaceAnimationsEnabled;
 
+    public bool IsSingleUserModeEnabled => UiPreferences.IsSingleUserModeEnabled;
+
     public bool IsAndroidUi => UiPreferences.MotionPolicy.IsAndroidUi;
 
     public bool EffectiveInterfaceAnimationsEnabled => UiPreferences.MotionPolicy.EffectiveInterfaceAnimationsEnabled;
@@ -285,6 +287,11 @@ public abstract class ViewModelBase : DisposableReactiveObject
     }
 
 
+    protected virtual void OnSingleUserModeChanged()
+    {
+    }
+
+
     protected virtual void OnStatusMessageChanged()
     {
     }
@@ -363,6 +370,12 @@ public abstract class ViewModelBase : DisposableReactiveObject
             this.RaisePropertyChanged(nameof(CurrentThemeId));
             this.RaisePropertyChanged(nameof(CurrentThemeBrightness));
             OnThemeChanged();
+        }
+
+        if (e.SingleUserModeChanged)
+        {
+            this.RaisePropertyChanged(nameof(IsSingleUserModeEnabled));
+            OnSingleUserModeChanged();
         }
 
         if (e.InterfaceAnimationsChanged)

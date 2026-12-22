@@ -84,6 +84,14 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
         session.ExistsAsync("""SELECT 1 FROM "Users" WHERE "UId" = $id""", ct, ("$id", id));
 
 
+    public async Task<Guid?> GetOnlyLocalUserIdAsync(CancellationToken ct = default)
+    {
+        var ids = await session.ReadAsync("""SELECT "UId" FROM "Users" LIMIT 2;""",
+            row => row.GetGuid(0), ct);
+        return ids.Count == 1 ? ids[0] : null;
+    }
+
+
     public async Task<IReadOnlyList<Guid>> ListUserIdsAsync(CancellationToken ct = default) =>
         await session.ReadAsync("""SELECT "UId" FROM "Users";""", row => row.GetGuid(0), ct);
 

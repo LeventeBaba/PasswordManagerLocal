@@ -79,14 +79,17 @@ public sealed class SyncQueueWriterService : ISyncQueueWriterService
 
         if (activateTargets)
         {
-            try
+            _uow.RunAfterCommit(() =>
             {
-                _activation.ActivateDevices(targetDevices);
-            }
-            catch
-            {
-                // Persisted queue rows remain authoritative; activation is only a wake-up optimization.
-            }
+                try
+                {
+                    _activation.ActivateDevices(targetDevices);
+                }
+                catch
+                {
+                    // Persisted queue rows remain authoritative; activation is only a wake-up optimization.
+                }
+            });
         }
     }
 

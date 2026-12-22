@@ -66,14 +66,25 @@
                 </Flyout>
               </Button.Flyout>
             </Button>
-            <StackPanel Spacing="6">
-              <TextBlock Text="{Binding UsernameLabel}" />
-              <TextBox Text="{Binding Username}"
-                       PlaceholderText="{Binding UsernamePlaceholder}"
-                       TextInputOptions.ContentType="Email"
-                       TextInputOptions.AutoCapitalization="False"
-                       TextInputOptions.ShowSuggestions="False" />
-            </StackPanel>
+            <ContentControl Content="{Binding UsernameEntryContent}"
+                            IsVisible="{Binding IsUsernameEntryVisible}"
+                            HorizontalContentAlignment="Stretch">
+              <ContentControl.ContentTemplate>
+                <styling:NonNullDataTemplate>
+                  <DataTemplate x:DataType="vm:LoginViewModel">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="{Binding UsernameLabel}" />
+                      <TextBox Text="{Binding Username}"
+                               PlaceholderText="{Binding UsernamePlaceholder}"
+                               AutomationProperties.Name="{Binding UsernameLabel}"
+                               TextInputOptions.ContentType="Email"
+                               TextInputOptions.AutoCapitalization="False"
+                               TextInputOptions.ShowSuggestions="False" />
+                    </StackPanel>
+                  </DataTemplate>
+                </styling:NonNullDataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
 
             <StackPanel Spacing="6">
               <TextBlock Text="{Binding PasswordLabel}" />
@@ -81,6 +92,7 @@
                 <TextBox Grid.Column="0"
                          Text="{Binding Password}"
                          PasswordChar="{Binding PasswordMaskCharacter}"
+                         AutomationProperties.Name="{Binding PasswordLabel}"
                          PlaceholderText="{Binding PasswordPlaceholder}"
                          TextInputOptions.ContentType="Password"
                          TextInputOptions.IsSensitive="True"

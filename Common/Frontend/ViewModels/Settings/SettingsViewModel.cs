@@ -124,6 +124,12 @@ public sealed class SettingsViewModel : ViewModelBase
         set => UiPreferences.RequestInterfaceAnimationsEnabledChange(value);
     }
 
+    public bool SingleUserModeEnabled
+    {
+        get => IsSingleUserModeEnabled;
+        set => UiPreferences.RequestSingleUserModeEnabledChange(value);
+    }
+
     public bool IsBackgroundSyncEnabled
     {
         get => _isBackgroundSyncEnabled;
@@ -204,6 +210,9 @@ public sealed class SettingsViewModel : ViewModelBase
     public string ThemeDescription => GetTranslation("Settings_Theme_Description");
     public string InterfaceAnimationsLabel => GetTranslation("Settings_InterfaceAnimations_Label");
     public string InterfaceAnimationsDescription => GetTranslation("Settings_InterfaceAnimations_Description");
+    public string SignInTitle => GetTranslation("Settings_SignIn_Title");
+    public string SingleUserModeLabel => GetTranslation("Settings_SingleUserMode_Label");
+    public string SingleUserModeDescription => GetTranslation("Settings_SingleUserMode_Description");
     public string BackgroundOperationTitle => GetTranslation("Settings_Background_Title");
     public string BackgroundOperationDescription => GetTranslation("Settings_Background_Description");
     public string BackgroundSyncLabel => GetTranslation("Settings_BackgroundSync_Label");
@@ -290,6 +299,9 @@ public sealed class SettingsViewModel : ViewModelBase
             nameof(InterfaceAnimationsDescription),
             nameof(SelectedLanguageOption),
             nameof(SelectedThemeOption),
+            nameof(SignInTitle),
+            nameof(SingleUserModeLabel),
+            nameof(SingleUserModeDescription),
             nameof(BackgroundOperationTitle),
             nameof(BackgroundOperationDescription),
             nameof(BackgroundSyncLabel),
@@ -433,6 +445,9 @@ public sealed class SettingsViewModel : ViewModelBase
                 break;
             case UiPreferenceKind.Theme:
                 this.RaisePropertyChanged(nameof(SelectedThemeOption));
+                break;
+            case UiPreferenceKind.SingleUserMode:
+                this.RaisePropertyChanged(nameof(SingleUserModeEnabled));
                 break;
             case UiPreferenceKind.InterfaceAnimations:
                 this.RaisePropertyChanged(nameof(IsInterfaceAnimationsEnabled));

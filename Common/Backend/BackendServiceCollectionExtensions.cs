@@ -1,5 +1,7 @@
 using PasswordManagerLocal.Common.Backend.Internal.Enrollment;
 using PasswordManagerLocal.Common.Backend.Notifications;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
+using PasswordManagerLocal.Common.Core.Preferences;
 using Microsoft.Extensions.DependencyInjection;
 using PasswordManagerLocal.Common.Core.Abstractions.Endpoints;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
@@ -75,6 +77,8 @@ public static class BackendServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(discoveryNetworkLease);
         ArgumentNullException.ThrowIfNull(executionProfileProvider);
 
+        services.AddSingleton<ISingleUserModePreferenceStore>(
+            _ => new FileSingleUserModePreferenceStore(storagePaths.RootDirectory));
         services.AddSingleton(storagePaths);
         services.AddSingleton<IBackendExecutionProfileProvider>(executionProfileProvider);
         services.AddSingleton<BackendChangeEventHub>();

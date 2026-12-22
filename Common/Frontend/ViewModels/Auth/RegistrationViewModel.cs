@@ -350,6 +350,8 @@ public sealed class RegistrationViewModel : ViewModelBase
 
     public string CredentialNotice => GetTranslation("Auth_CredentialNotice");
 
+    public string SingleUserModeRegistrationNote => GetTranslation("Register_SingleUserMode_Note");
+
     public string RegistrationHelpLabel => GetTranslation("ContextHelp_CreateAccount");
     public string MasterPasswordHelpLabel => GetTranslation("ContextHelp_MasterPassword");
 
@@ -357,6 +359,7 @@ public sealed class RegistrationViewModel : ViewModelBase
     {
         this.RaisePropertyChanged(nameof(CredentialNoticeTitle));
         this.RaisePropertyChanged(nameof(CredentialNotice));
+        this.RaisePropertyChanged(nameof(SingleUserModeRegistrationNote));
         this.RaisePropertyChanged(nameof(RegistrationHelpLabel));
         this.RaisePropertyChanged(nameof(MasterPasswordHelpLabel));
         this.RaisePropertyChanged(nameof(Title));
@@ -477,9 +480,12 @@ public sealed class RegistrationViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            if (registrationCommitted)
+            if (registrationCommitted || (IsSingleUserModeEnabled && ex is IPartiallyCommittedOperation))
             {
-                ShowLocalizedErrorMessage("Register_AccountCreated_PostSetupFailed");
+                registrationCommitted = true;
+                ShowLocalizedErrorMessage(IsSingleUserModeEnabled
+                    ? "Register_SingleUserMode_PostSetupFailed"
+                    : "Register_AccountCreated_PostSetupFailed");
             }
             else
             {

@@ -38,6 +38,10 @@ internal sealed class ThrowingProjectionService : IUserLoginIdentityProjectionSe
         throw new InvalidOperationException("Injected projection persistence failure.");
 
 
+    public Task<UserLoginIdentityMatchResult> FindByUserIdAsync(Guid userId, CancellationToken ct = default) =>
+        _inner.FindByUserIdAsync(userId, ct);
+
+
     public Task<UserLoginIdentityMatchResult> FindByUsernameAsync(byte[] normalizedUsername, CancellationToken ct = default) =>
         _inner.FindByUsernameAsync(normalizedUsername, ct);
 }

@@ -32,6 +32,14 @@ public sealed class InMemoryUserRepository : IUserRepository
         => Task.FromResult(_store.ContainsKey(id));
 
 
+    public Task<Guid?> GetOnlyLocalUserIdAsync(CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        var ids = _store.Keys.Take(2).ToArray();
+        return Task.FromResult<Guid?>(ids.Length == 1 ? ids[0] : null);
+    }
+
+
     public Task<IReadOnlyList<Guid>> ListUserIdsAsync(CancellationToken ct = default) =>
         Task.FromResult((IReadOnlyList<Guid>)_store.Keys.ToList());
 

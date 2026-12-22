@@ -8,5 +8,8 @@ public interface IUnitOfWork
     Task<int> FlushWritesAsync(CancellationToken ct = default);
 
 
+    void RunAfterCommit(Action action) => action();
+
+
     void DiscardPendingWrites();
 }

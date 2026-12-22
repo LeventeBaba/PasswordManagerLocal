@@ -102,14 +102,14 @@
           "kind": "Step",
           "platform": "All",
           "title": "Ellenőrizd az Emlékezz rám beállítást, majd hozd létre a fiókot",
-          "body": "Az Emlékezz rám lehetőséget csak megbízható eszközön engedélyezd. Válaszd a Fiók létrehozása gombot, és várd meg az eredményt. Ha az alkalmazás szerint a fiók létrejött, de nem sikerült megnyitni, ezekkel az adatokkal jelentkezz be; ne regisztrálj újra."
+          "body": "Az Emlékezz rám lehetőséget csak megbízható eszközön engedélyezd. Válaszd a Fiók létrehozása gombot, és várd meg az eredményt. Ha az alkalmazás szerint a fiók létrejött, de nem sikerült megnyitni, ezekkel az adatokkal jelentkezz be. Ha az Egyfelhasználós mód be van kapcsolva, a felhasználónév használatához kapcsold ki a Beállításokban."
         },
         {
           "id": "existing",
           "kind": "Warning",
           "platform": "All",
           "title": "Azonos felhasználónévvel nem kapcsolódnak össze az eszközök",
-          "body": "Új fiók létrehozásával nem állítható helyre a meglévő jelszótár. A meglévő profil másik eszközre történő átviteléhez használd az eszközcsatlakoztatást. A kézi bejelentkezéshez szükség van a felhasználónévre és a mesterjelszóra. Az elfelejtett mesterjelszó nem állítható vissza."
+          "body": "Új fiók létrehozásával nem állítható helyre a meglévő jelszótár. A meglévő profil másik eszközre történő átviteléhez használd az eszközcsatlakoztatást. Alapértelmezés szerint a kézi bejelentkezéshez a felhasználónév és a mesterjelszó is szükséges. Ha az eszközön egyetlen helyi fiók van, az Egyfelhasználós módban elég a mesterjelszó. Az elfelejtett mesterjelszó nem állítható vissza."
         }
       ],
       "relatedTopicIds": [
@@ -123,7 +123,7 @@
       "id": "login/sign-in",
       "categoryId": "user-guide",
       "title": "Bejelentkezés egy profilba",
-      "summary": "Az ezen az eszközön elérhető profil felhasználónevét és mesterjelszavát használd.",
+      "summary": "Jelentkezz be egy helyi profil mesterjelszavával, alapértelmezett módban a felhasználónevével együtt.",
       "keywords": [
         "bejelentkezés",
         "belépés",
@@ -137,7 +137,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Add meg a bejelentkezési adatokat",
-          "body": "Írd be a profil felhasználónevét és mesterjelszavát, majd válaszd a Bejelentkezés gombot. A profil jelszavát add meg, ne a jelszótárban tárolt valamelyik bejegyzését."
+          "body": "Írd be a profil felhasználónevét és mesterjelszavát, majd válaszd a Bejelentkezés gombot. Egyfelhasználós módban csak a mesterjelszót add meg. A profil jelszavát add meg, ne a jelszótárban tárolt valamelyik bejegyzését."
         },
         {
           "id": "remember",
@@ -151,7 +151,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Újrapróbálás előtt olvasd el az eredményt",
-          "body": "Ellenőrizd a felhasználónevet, a billentyűzetkiosztást és a jelszót. Ha másik eszközön módosítottad a mesterjelszót, az új adatokat használd. Ha a profil még sosem volt ezen az eszközön, előbb kapcsold össze az eszközöket."
+          "body": "Ellenőrizd a billentyűzetkiosztást és a mesterjelszót. Ha az Egyfelhasználós módban nem sikerül belépni, kapcsold ki a Beállításokban, majd próbálkozz a felhasználónévvel és a mesterjelszóval. Ha másik eszközön módosítottad a mesterjelszót, az új adatokat használd. Ha a profil még sosem volt ezen az eszközön, előbb kapcsold össze az eszközöket."
         },
         {
           "id": "recovery",
@@ -186,7 +186,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Nyisd meg a profilválasztót",
-          "body": "A fiókvezérlőknél válaszd a profilváltást. A választóban az elérhető, bejelentkezett profilok jelennek meg. Induláskor a megjegyzett profilok közül is választanod kellhet."
+          "body": "Kikapcsolt Egyfelhasználós módnál a fiókvezérlőknél válaszd a profilváltást. A választóban az elérhető, bejelentkezett profilok jelennek meg. Induláskor a megjegyzett profilok közül is választanod kellhet."
         },
         {
           "id": "select",
@@ -640,7 +640,7 @@
           "kind": "Warning",
           "platform": "All",
           "title": "Nincs elfelejtett jelszó visszaállítására szolgáló folyamat",
-          "body": "A kézi bejelentkezéshez a felhasználónevedre és a mesterjelszavadra is szükség van. Kezeld bizalmasan a felhasználónevedet, és tárold biztonságosan mindkét adatot a jelszótáron kívül. Az elfelejtett mesterjelszó nem állítható vissza. A fejlesztő nem tudja helyreállítani a belépési adataidat vagy a jelszótáradat. Az Emlékezz rám lehetőség megőrizheti a hozzáférést az adott eszközön, de a mesterjelszót nem jeleníti meg."
+          "body": "Alapértelmezés szerint a kézi bejelentkezéshez a felhasználónév és a mesterjelszó is szükséges. Ha az eszközön egyetlen helyi fiók van, az Egyfelhasználós módban elég a mesterjelszó. Kezeld bizalmasan a felhasználónevedet, és tárold biztonságosan mindkét adatot a jelszótáron kívül. Az elfelejtett mesterjelszó nem állítható vissza. A fejlesztő nem tudja helyreállítani a belépési adataidat vagy a jelszótáradat. Az Emlékezz rám lehetőség megőrizheti a hozzáférést az adott eszközön, de a mesterjelszót nem jeleníti meg."
         },
         {
           "id": "change",
@@ -1312,7 +1312,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Próbálj tudatosan, kézzel bejelentkezni",
-          "body": "Ellenőrizd a felhasználónevet és a kiosztást. Az aktuális mesterjelszót használd, ne egy tárolt bejegyzés jelszavát. Lejárt munkamenetnél vagy sikertelen megjegyzett belépésnél lépj be kézzel. Adatellenőrzési hibánál ez hitelesített helyreállítást is megkísérelhet, garantált siker nélkül."
+          "body": "Ellenőrizd a billentyűzetkiosztást, és az aktuális mesterjelszót használd. Ha az Egyfelhasználós mód be van kapcsolva, kikapcsolhatod a Beállításokban, és megpróbálhatsz a felhasználóneveddel belépni. Lejárt munkamenetnél vagy sikertelen megjegyzett belépésnél lépj be kézzel. Adatellenőrzési hibánál ez hitelesített helyreállítást is megkísérelhet, garantált siker nélkül."
         },
         {
           "id": "missing",

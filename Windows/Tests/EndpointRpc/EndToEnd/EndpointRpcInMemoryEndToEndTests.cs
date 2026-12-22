@@ -69,9 +69,11 @@ public sealed class EndpointRpcInMemoryEndToEndTests
 
 
     [TestMethod]
-    [DataRow(false, DisplayName = "Unknown username")]
-    [DataRow(true, DisplayName = "Incorrect password")]
-    public async Task RejectedCredentialsRoundTripAsAConclusiveAuthenticationFailure(bool usernameExists)
+    [DataRow(false, false, DisplayName = "Unknown username")]
+    [DataRow(true, false, DisplayName = "Incorrect password")]
+    [DataRow(true, true, DisplayName = "Password-only rejection")]
+    public async Task RejectedCredentialsRoundTripAsAConclusiveAuthenticationFailure(
+        bool usernameExists, bool useSingleUserMode)
     {
         Exception backendFailure = usernameExists
             ? new UnauthorizedAccessException("The password did not match.")
@@ -94,8 +96,9 @@ public sealed class EndpointRpcInMemoryEndToEndTests
 
         var failure = await Assert.ThrowsExactlyAsync<EndpointFailureException>(() => proxy.LoginAsync(new LoginRequest
         {
-            Username = "ValidUser1",
-            Password = EndpointRpcTestData.Password()
+            Username = useSingleUserMode ? string.Empty : "ValidUser1",
+            Password = EndpointRpcTestData.Password(),
+            UseSingleUserMode = useSingleUserMode
         }));
 
         Assert.AreEqual(EndpointFailureKind.InvalidCredentials, failure.FailureKind);

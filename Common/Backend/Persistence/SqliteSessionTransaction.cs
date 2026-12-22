@@ -10,12 +10,16 @@ internal sealed class SqliteSessionTransaction(
     bool discardPendingOnRollback) : IUnitOfWorkTransaction, IDisposable
 {
     private readonly List<Action<bool>> _rollbackActions = [];
+    private readonly List<Action> _afterCommitActions = [];
     private bool _completed;
 
     public SqliteTransaction Native => transaction;
     public BackendChangeSet Changes { get; } = new();
 
     public void RegisterRollback(Action<bool> settle) => _rollbackActions.Add(settle);
+
+
+    public void RegisterAfterCommit(Action action) => _afterCommitActions.Add(action);
 
 
     public async Task CommitAsync(CancellationToken ct = default)
@@ -94,7 +98,12 @@ internal sealed class SqliteSessionTransaction(
             }
             _rollbackActions.Clear();
             if (committed)
+            {
                 owner.PublishTransactionChanges(Changes);
+                foreach (var action in _afterCommitActions)
+                    action();
+            }
+            _afterCommitActions.Clear();
         }
     }
 }

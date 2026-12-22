@@ -136,6 +136,28 @@ public sealed class ContractsArchitectureTests
 
 
     [TestMethod]
+    public void PasswordOnlyLoginShapeRequiresAnExplicitFlagAndAnEmptyUsername()
+    {
+        var named = new LoginRequest { Username = "named-user", Password = [1] };
+        var options = EndpointContractsJsonContext.Default.LoginRequest;
+        var namedJson = JsonSerializer.Serialize(named, options);
+        using var namedDocument = JsonDocument.Parse(namedJson);
+        Assert.IsFalse(namedDocument.RootElement.TryGetProperty("useSingleUserMode", out _));
+        Assert.IsTrue(named.Validate());
+        named.Username = string.Empty;
+        Assert.IsFalse(named.Validate());
+
+        named.UseSingleUserMode = true;
+        var roundTrip = JsonSerializer.Deserialize(JsonSerializer.Serialize(named, options), options);
+        Assert.IsNotNull(roundTrip);
+        Assert.IsTrue(roundTrip.UseSingleUserMode);
+        Assert.IsTrue(roundTrip.Validate());
+        roundTrip.Username = "named-user";
+        Assert.IsFalse(roundTrip.Validate());
+    }
+
+
+    [TestMethod]
     public void ProfileUpdateKeepsExistingJsonKeysAndOmissionRules()
     {
         var request = new UpdateUserProfileRequest

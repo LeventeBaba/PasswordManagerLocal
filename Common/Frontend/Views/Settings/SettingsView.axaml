@@ -164,6 +164,28 @@
           </StackPanel>
         </Border>
 
+        <Border Classes="card" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{Binding SignInTitle}" Classes="sectionTitle" TextWrapping="Wrap" />
+            <Border Classes="toolbarGroup">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SingleUserModeLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SingleUserModeDescription}" Classes="subtleText" TextWrapping="Wrap" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              IsChecked="{Binding SingleUserModeEnabled, Mode=TwoWay}"
+                              OnContent="{Binding OnLabel}"
+                              OffContent="{Binding OffLabel}"
+                              AutomationProperties.Name="{Binding SingleUserModeLabel}"
+                              AutomationProperties.HelpText="{Binding SingleUserModeDescription}" />
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
+
         <Border Classes="card"
                 HorizontalAlignment="Stretch">
           <StackPanel Spacing="0">

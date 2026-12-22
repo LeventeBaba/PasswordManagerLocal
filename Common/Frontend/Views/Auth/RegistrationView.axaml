@@ -260,6 +260,11 @@
                      IsVisible="{Binding HasStatusMessage}"
                      TextWrapping="Wrap" />
 
+          <TextBlock Text="{Binding SingleUserModeRegistrationNote}"
+                     Classes="subtleText"
+                     IsVisible="{Binding IsSingleUserModeEnabled}"
+                     TextWrapping="Wrap" />
+
           <Button Classes="primary"
                   HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Center"

@@ -23,7 +23,8 @@ public sealed record FrontendApplicationContext
         Task? backendConnectionStartup = null,
         Action? desktopPresentationReady = null,
         Action? desktopStopping = null,
-        Action? desktopStartupFailed = null)
+        Action? desktopStartupFailed = null,
+        ISingleUserModePreferenceStore? singleUserModePreference = null)
     {
         BackendClient = backendClient ?? throw new ArgumentNullException(nameof(backendClient));
         BackgroundSyncSettingsClient = backgroundSyncSettingsClient
@@ -33,6 +34,8 @@ public sealed record FrontendApplicationContext
         DesktopExitRequested = desktopExitRequested;
         ApplicationPreferencesStore = applicationPreferencesStore ??
             new FileApplicationPreferencesStore(ApplicationDataDirectory);
+        SingleUserModePreference = singleUserModePreference ??
+            new FileSingleUserModePreferenceStore(ApplicationDataDirectory);
         ApplicationPreferencesChangeNotifier = applicationPreferencesChangeNotifier;
         PlatformServices = platformServices ?? new FrontendPlatformServices();
         BackendConnectionStartup = backendConnectionStartup;
@@ -50,6 +53,7 @@ public sealed record FrontendApplicationContext
     public string ApplicationDataDirectory { get; }
     public Action? DesktopExitRequested { get; }
     public IApplicationPreferencesStore ApplicationPreferencesStore { get; }
+    public ISingleUserModePreferenceStore SingleUserModePreference { get; }
     public IApplicationPreferencesChangeNotifier? ApplicationPreferencesChangeNotifier { get; }
     public FrontendPlatformServices PlatformServices { get; }
 }

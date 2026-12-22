@@ -206,7 +206,25 @@ public sealed class UserLoginIdentityProjectionService : IUserLoginIdentityProje
         if (matches.Count > 1)
             return new(UserLoginIdentityMatchState.Ambiguous, Diagnostic: "Multiple effective identities match the supplied normalized username.");
 
-        var match = matches[0];
+        return await VerifyMatchAsync(matches[0], ct);
+    }
+
+
+    public async Task<UserLoginIdentityMatchResult> FindByUserIdAsync(Guid userId, CancellationToken ct = default)
+    {
+        var match = await _users.GetLoginIdentityStateAsync(userId, ct);
+        if (match is null ||
+            match.UsernameHash.Length != CryptographyConstants.Sha256HashSizeInBytes ||
+            match.UsernameSalt.Length != CryptographyConstants.Sha256HashSizeInBytes)
+            return new(UserLoginIdentityMatchState.InvalidProjection);
+
+        return await VerifyMatchAsync(match, ct);
+    }
+
+
+    private async Task<UserLoginIdentityMatchResult> VerifyMatchAsync(
+        UserLoginIdentityState match, CancellationToken ct)
+    {
         if (match.Status == UserLoginIdentityStatus.IntegrityConflict)
             return new(UserLoginIdentityMatchState.ProjectionQuarantined, match.UserId, Diagnostic: match.StatusReason);
         if (match.Status != UserLoginIdentityStatus.Active)

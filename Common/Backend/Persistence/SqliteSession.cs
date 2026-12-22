@@ -173,6 +173,15 @@ internal sealed class SqliteSession : IUnitOfWork, IDisposable
     }
 
 
+    public void RunAfterCommit(Action action)
+    {
+        if (_active is { } transaction)
+            transaction.RegisterAfterCommit(action);
+        else
+            action();
+    }
+
+
     public void DiscardPendingWrites()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);

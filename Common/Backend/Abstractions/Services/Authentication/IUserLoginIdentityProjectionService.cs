@@ -23,6 +23,9 @@ public interface IUserLoginIdentityProjectionService
         Task.FromResult(new UserLoginIdentityMatchResult(UserLoginIdentityMatchState.NotFound));
 
 
+    Task<UserLoginIdentityMatchResult> FindByUserIdAsync(Guid userId, CancellationToken ct = default);
+
+
     Task<UserLoginIdentityMatchResult> FindByUsernameAsync(
         byte[] normalizedUsername,
         CancellationToken ct = default);

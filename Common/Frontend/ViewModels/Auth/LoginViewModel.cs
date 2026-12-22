@@ -27,6 +27,7 @@ public sealed class LoginViewModel : ViewModelBase
 
     private string _username = string.Empty;
     private string _password = string.Empty;
+    private int _loginFormRevision;
     private bool _rememberMe;
     private bool _isPasswordVisible;
     private bool _isBusy;
@@ -234,11 +235,15 @@ public sealed class LoginViewModel : ViewModelBase
 
     public bool IsDeviceTransferCodeNotCopied => !IsDeviceTransferCodeCopied;
 
+    public bool IsUsernameEntryVisible => !IsSingleUserModeEnabled;
+
+    public LoginViewModel? UsernameEntryContent => IsUsernameEntryVisible ? this : null;
+
     public bool CanLogin =>
         IsBackendInitialized &&
         !IsBusy &&
         IsLoginFormVisible &&
-        !string.IsNullOrWhiteSpace(Username) &&
+        (!IsUsernameEntryVisible || !string.IsNullOrWhiteSpace(Username)) &&
         !string.IsNullOrWhiteSpace(Password);
 
     public bool CanStartDeviceTransfer =>
@@ -344,6 +349,19 @@ public sealed class LoginViewModel : ViewModelBase
     public string EnrollmentHelpLabel => GetTranslation("ContextHelp_Enrollment");
     public string EnrollmentCodeHelpLabel => GetTranslation("ContextHelp_EnrollmentCode");
     public string EnrollmentTroubleshootingLabel => GetTranslation("ContextHelp_EnrollmentProblems");
+
+    protected override void OnSingleUserModeChanged()
+    {
+        _loginFormRevision++;
+        Username = string.Empty;
+        Password = string.Empty;
+        IsPasswordVisible = false;
+        ClearStatusMessage();
+        this.RaisePropertyChanged(nameof(IsUsernameEntryVisible));
+        this.RaisePropertyChanged(nameof(UsernameEntryContent));
+        this.RaisePropertyChanged(nameof(CanLogin));
+    }
+
 
     protected override void OnLanguageChanged()
     {
@@ -492,18 +510,9 @@ public sealed class LoginViewModel : ViewModelBase
 
         ClearStatusMessage();
 
-        if (string.IsNullOrWhiteSpace(Username))
-        {
-            ShowLocalizedErrorMessage("Validation_Username_Required");
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(Password))
-        {
-            ShowLocalizedErrorMessage("Validation_Password_Required");
-            return;
-        }
-
+        var useSingleUserMode = IsSingleUserModeEnabled;
+        var username = useSingleUserMode ? string.Empty : Username.Trim();
+        var formRevision = _loginFormRevision;
         var passwordHash = SecretTransform.HashPassword(Password);
         Password = string.Empty;
 
@@ -512,9 +521,10 @@ public sealed class LoginViewModel : ViewModelBase
             IsBusy = true;
             var token = await _endpoints.LoginAsync(new LoginRequest
             {
-                Username = Username.Trim(),
+                Username = username,
                 Password = passwordHash,
-                RememberMe = RememberMe
+                RememberMe = RememberMe,
+                UseSingleUserMode = useSingleUserMode
             });
 
             await _onAuthenticationSucceededAsync(token);
@@ -522,7 +532,8 @@ public sealed class LoginViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ShowSafeErrorMessage(ex);
+            if (formRevision == _loginFormRevision)
+                ShowSafeErrorMessage(ex);
         }
         finally
         {

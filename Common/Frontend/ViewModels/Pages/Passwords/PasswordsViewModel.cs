@@ -406,8 +406,10 @@ public sealed class PasswordsViewModel : ViewModelBase
 
     public bool IsDeselectAllMultiSelectionAction => AreAllVisibleMultiSelectionItemsSelected;
 
+    public bool IsMultiSelectionExportVisible => !IsSingleUserModeEnabled;
+
     public bool CanExportMultiSelectionItems =>
-        HasSelectedMultiSelectionItems && HasOtherActiveExportTargetAccount();
+        IsMultiSelectionExportVisible && HasSelectedMultiSelectionItems && HasOtherActiveExportTargetAccount();
 
     public bool IsExportConfirmationOpen
     {
@@ -1380,6 +1382,20 @@ public sealed class PasswordsViewModel : ViewModelBase
     public string TransferHelpLabel => GetTranslation("ContextHelp_Transfer");
     public string MoveCopyHelpLabel => GetTranslation("ContextHelp_MoveCopy");
 
+    protected override void OnSingleUserModeChanged()
+    {
+        this.RaisePropertyChanged(nameof(IsMultiSelectionExportVisible));
+        if (IsSingleUserModeEnabled && IsExportTargetPaneVisible)
+        {
+            if (_isExporting)
+                IsExportConfirmationOpen = false;
+            else
+                BackFromExportTarget();
+        }
+        RaiseMultiSelectionStateChanged();
+    }
+
+
     protected override void OnLanguageChanged()
     {
         RaisePropertiesChanged(LocalizedPropertyNames);
@@ -1777,7 +1793,8 @@ public sealed class PasswordsViewModel : ViewModelBase
 
     private void SelectExportTarget(Guid targetToken)
     {
-        if (targetToken == Guid.Empty || targetToken == _token || _pendingExportItemIds.Count == 0)
+        if (!IsMultiSelectionExportVisible || targetToken == Guid.Empty ||
+            targetToken == _token || _pendingExportItemIds.Count == 0)
         {
             return;
         }
@@ -1809,6 +1826,7 @@ public sealed class PasswordsViewModel : ViewModelBase
     private async Task ConfirmExportAsync()
     {
         if (_isExporting
+            || !IsMultiSelectionExportVisible
             || !IsExportConfirmationOpen
             || _selectedExportTargetToken == Guid.Empty
             || _pendingExportItemIds.Count == 0)
@@ -1895,6 +1913,8 @@ public sealed class PasswordsViewModel : ViewModelBase
         finally
         {
             _isExporting = false;
+            if (IsSingleUserModeEnabled && IsExportTargetPaneVisible)
+                BackFromExportTarget();
         }
     }
 

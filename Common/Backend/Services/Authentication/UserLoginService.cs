@@ -12,6 +12,10 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Devices;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Recovery;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Synchronization;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Vault;
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
+using PasswordManagerLocal.Common.Backend.Internal.Vault;
+using PasswordManagerLocal.Common.Core.Abstractions.Preferences;
+using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
 using PasswordManagerLocal.Common.Core.Exceptions;
@@ -41,6 +45,9 @@ public sealed class UserLoginService : IUserLoginService
     private readonly IUserDataRecoveryCoordinator? _recoveryCoordinator;
     private readonly IUserMembershipAuthorizationRepository _membershipAuthorizations;
 
+    private readonly ISingleUserModePreferenceStore? _singleUserModePreference;
+    private readonly IUserRepository? _users;
+    private readonly IUnitOfWork? _unitOfWork;
     private readonly IUserLoginPreparationService? _preparation;
     private readonly IUserPostLoginWorkScheduler? _postLogin;
 
@@ -62,8 +69,14 @@ public sealed class UserLoginService : IUserLoginService
         IUserMembershipAuthorizationRepository? membershipAuthorizations = null,
         IUserLoginPreparationService? preparation = null,
         IUserPostLoginWorkScheduler? postLogin = null,
-        IUserForkRecoveryService? forkRecovery = null)
+        IUserForkRecoveryService? forkRecovery = null,
+        ISingleUserModePreferenceStore? singleUserModePreference = null,
+        IUserRepository? users = null,
+        IUnitOfWork? unitOfWork = null)
     {
+        _singleUserModePreference = singleUserModePreference;
+        _users = users;
+        _unitOfWork = unitOfWork;
         _preparation = preparation;
         _postLogin = postLogin;
         _userLookup = userLookup;
@@ -97,7 +110,9 @@ public sealed class UserLoginService : IUserLoginService
         var passwordDerivationStarted = false;
         try
         {
-            return await ResolveAndLoginAsync(request, DerivePasswordKey, ct);
+            return request.UseSingleUserMode
+                ? await LoginOnlyLocalUserAsync(request.RememberMe, DerivePasswordKey, ct)
+                : await ResolveAndLoginAsync(request, DerivePasswordKey, ct);
         }
         catch (Exception ex) when (ex is UserNotFoundException or UnauthorizedAccessException or
             PasswordManagerLocal.Common.Core.Exceptions.PendingSecurityOperationException)
@@ -124,6 +139,115 @@ public sealed class UserLoginService : IUserLoginService
         {
             passwordDerivationStarted = true;
             return EncryptionKey.FromPassword(request.Password, salt);
+        }
+    }
+
+
+    private async Task<Guid> LoginOnlyLocalUserAsync(
+        bool rememberMe, Func<byte[], EncryptionKey> derivePasswordKey, CancellationToken ct)
+    {
+        if (_singleUserModePreference is null || _users is null || _unitOfWork is null ||
+            _preparation is null || _postLogin is null || !await _singleUserModePreference.ReadAsync(ct) ||
+            await _users.GetOnlyLocalUserIdAsync(ct) is not Guid userId)
+            throw new UnauthorizedAccessException();
+
+        try
+        {
+            return await _lifecycle.ExecuteAsync(userId,
+                token => LoginOnlyLocalUserUnderLifecycleAsync(userId, rememberMe, derivePasswordKey, token), ct);
+        }
+        catch (Exception exception) when (exception is InvalidDataIntegrityException or InvalidDataException or
+                                          CryptographicException or JsonException or FormatException)
+        {
+            // A rejected account's local evidence is not part of the credential response.
+            throw new UnauthorizedAccessException();
+        }
+    }
+
+
+    private async Task<Guid> LoginOnlyLocalUserUnderLifecycleAsync(
+        Guid userId, bool rememberMe, Func<byte[], EncryptionKey> derivePasswordKey, CancellationToken ct)
+    {
+        var users = _users!;
+        var preparation = _preparation!;
+        if (await users.GetOnlyLocalUserIdAsync(ct) != userId)
+            throw new UnauthorizedAccessException();
+
+        await preparation.EnsureAuthorizedAsync(userId, ct);
+        var user = await _userLookup.GetAndVerifyUserByUidAsync(userId, ct);
+        var projection = await _loginIdentities.FindByUserIdAsync(userId, ct);
+        if (projection.State != UserLoginIdentityMatchState.Matched ||
+            user.PasswordSalt.Length != CryptographyConstants.Sha256HashSizeInBytes ||
+            await users.GetOnlyLocalUserIdAsync(ct) != userId)
+            throw new UnauthorizedAccessException();
+
+        using var key = derivePasswordKey(user.PasswordSalt);
+        using var bundle = await preparation.TryPrepareLocalAsync(
+            user, key, UserSyncKeyConfidence.UnconfirmedPassword, useSingleUserMode: true, ct: ct)
+            ?? throw new UnauthorizedAccessException();
+        var independentCanonical = _forkRecovery is not null &&
+            await _forkRecovery.CanAccessIndependentCanonicalAsync(user, ct);
+
+        if (!await _singleUserModePreference!.ReadAsync(ct))
+            throw new UnauthorizedAccessException();
+
+        if (!independentCanonical)
+        {
+            UserDeviceLoginUtil.UpdateCurrentDeviceLastLoginDate(
+                bundle.UserDevicesData, _identity.LocalDeviceId, DateTimeOffset.UtcNow, _versionClock.Next());
+        }
+
+        // Account creation for a different ID is not covered by the per-user lifecycle lock.
+        // Reserve the writer before checking the sole row and committing login state.
+        await using (var transaction = await _unitOfWork!.BeginTransactionAsync(ct))
+        {
+            if (await users.GetOnlyLocalUserIdAsync(ct) != userId)
+                throw new UnauthorizedAccessException();
+
+            await preparation.EnsureAuthorizedAsync(userId, ct);
+            user = await _userLookup.GetAndVerifyUserByUidAsync(userId, ct);
+            var generation = UserDataGeneration.Capture(user);
+            try
+            {
+                if (bundle.CanonicalGeneration is null || !Hashing.Verify(bundle.CanonicalGeneration, generation))
+                    throw new UnauthorizedAccessException();
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(generation);
+            }
+            projection = await _loginIdentities.FindByUserIdAsync(userId, ct);
+            if (projection.State != UserLoginIdentityMatchState.Matched || projection.Projection is not { } identity)
+                throw new UnauthorizedAccessException();
+
+            UserLoginIdentityMetadataUtil.Verify(user, bundle.GeneralUserData);
+            UserLoginIdentityMetadataUtil.Verify(
+                identity.UsernameHash, identity.UsernameSalt, identity.Version, bundle.GeneralUserData);
+            if (independentCanonical && !await _forkRecovery!.CanAccessIndependentCanonicalAsync(user, ct))
+                throw new UnauthorizedAccessException();
+
+            _rememberMe.SetRememberMe(user, rememberMe, key);
+            if (independentCanonical)
+                await _userDataWriter.UpdateSavedKeyOnlyAsync(user, ct);
+            else
+                await _userDataWriter.UpdateUserDataBundleAsync(bundle, user, key, UserDataBlobKind.Devices, true, ct);
+
+            await preparation.EnsureAuthorizedAsync(userId, ct);
+            await transaction.CommitAsync(ct);
+        }
+
+        try
+        {
+            var session = _sessionIssuer.IssueAuthenticatedSession(userId, key, bundle);
+            if (!independentCanonical)
+                _postLogin!.DeferUntilInitialRead(userId, user.KeyEpoch, user.MembershipEpoch, session);
+            return session;
+        }
+        catch (Exception exception)
+        {
+            throw new MutationPartiallyCommittedException(
+                "The login state was committed, but the authenticated session could not be completed.",
+                innerException: exception);
         }
     }
 
@@ -216,7 +340,7 @@ public sealed class UserLoginService : IUserLoginService
             using var key = derivePasswordKey(passwordSalt);
 
             using var localBundle = _preparation is not null && _postLogin is not null
-                ? await _preparation.TryPrepareLocalAsync(user, key, UserSyncKeyConfidence.UnconfirmedPassword, ct)
+                ? await _preparation.TryPrepareLocalAsync(user, key, UserSyncKeyConfidence.UnconfirmedPassword, ct: ct)
                 : null;
             if (localBundle is null)
             {

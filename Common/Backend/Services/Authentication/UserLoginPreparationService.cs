@@ -122,7 +122,8 @@ public sealed class UserLoginPreparationService(
 
 
     public async Task<UserDataBundle?> TryPrepareLocalAsync(
-        User user, EncryptionKey key, UserSyncKeyConfidence confidence, CancellationToken ct = default)
+        User user, EncryptionKey key, UserSyncKeyConfidence confidence, bool useSingleUserMode = false,
+        CancellationToken ct = default)
     {
         // Check integrity before comparing epochs: a damaged row may still be recoverable
         // from the independently authenticated control state and signed evidence.
@@ -155,6 +156,10 @@ public sealed class UserLoginPreparationService(
         {
             bundle = await reader.GetAndVerifyUserDataBundleAsync(user, key, ct);
             UserLoginIdentityMetadataUtil.Verify(user, bundle.GeneralUserData);
+            // The caller verifies the sole account's active projection without a global lookup.
+            if (useSingleUserMode)
+                return bundle;
+
             var username = Encoding.UTF8.GetBytes(bundle.GeneralUserData.Username);
             try
             {

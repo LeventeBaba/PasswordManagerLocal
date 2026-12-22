@@ -4,6 +4,9 @@ namespace PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 
 public interface IUserRepository : IGenericRepository<User>
 {
+    Task<Guid?> GetOnlyLocalUserIdAsync(CancellationToken ct = default);
+
+
     Task<IReadOnlyList<Guid>> ListUserIdsAsync(CancellationToken ct = default);
 
 

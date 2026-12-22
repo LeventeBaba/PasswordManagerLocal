@@ -214,7 +214,7 @@ public class RememberMeService : IRememberMeService
             try
             {
                 using var localBundle = _preparation is not null && _postLogin is not null
-                    ? await _preparation.TryPrepareLocalAsync(user, key, UserSyncKeyConfidence.RememberMe, ct)
+                    ? await _preparation.TryPrepareLocalAsync(user, key, UserSyncKeyConfidence.RememberMe, ct: ct)
                     : null;
                 if (localBundle is null)
                 {

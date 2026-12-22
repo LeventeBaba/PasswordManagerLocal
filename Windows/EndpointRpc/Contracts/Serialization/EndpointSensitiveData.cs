@@ -36,7 +36,8 @@ public static class EndpointSensitiveData
         {
             Username = value.Username,
             Password = value.Password?.ToArray() ?? [],
-            RememberMe = value.RememberMe
+            RememberMe = value.RememberMe,
+            UseSingleUserMode = value.UseSingleUserMode
         };
     }
 

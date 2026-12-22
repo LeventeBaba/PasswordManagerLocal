@@ -772,6 +772,8 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
 
     public string LogoutLabel => GetTranslation("Shell_Logout");
 
+    public bool IsChangeProfileVisible => !IsSingleUserModeEnabled;
+
     public string ChangeProfileLabel => GetTranslation("Shell_ChangeProfile");
 
     public string RememberMeDropdownLabel => GetTranslation("Shell_RememberMeSwitch");
@@ -1415,6 +1417,24 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
     }
 
 
+    protected override void OnSingleUserModeChanged()
+    {
+        this.RaisePropertyChanged(nameof(IsChangeProfileVisible));
+        if (!IsSingleUserModeEnabled || !IsAuthenticated || _isStartupProfileSelection)
+            return;
+
+        if (IsSettingsSectionVisible &&
+            (_isAddingProfile || (_changeProfileViewModel is not null &&
+                                  ReferenceEquals(_settingsReturnPageViewModel, _changeProfileViewModel))))
+        {
+            _isAddingProfile = false;
+            ConfigureAuthBackNavigation();
+            _registrationViewModel?.Reset();
+            _settingsReturnPageViewModel = _profileChangeReturnPageIndex == 0 ? PasswordsViewModel : ProfileViewModel;
+        }
+    }
+
+
     protected override void OnLanguageChanged()
     {
         this.RaisePropertyChanged(nameof(AppTitle));
@@ -1979,9 +1999,10 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
 
     private async Task ShowChangeProfileAsync()
     {
-        if (!_backendReady || _isInitializing || !IsAuthenticated)
+        if (!_backendReady || _isInitializing || !IsAuthenticated || !IsChangeProfileVisible)
             return;
 
+        var sourcePage = CurrentPageViewModel;
         _isAddingProfile = false;
         _isStartupProfileSelection = false;
         if (IsMainContentPageVisible)
@@ -1990,6 +2011,9 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
         ChangeProfileViewModel.SetStartupSelectionMode(false);
         ConfigureAuthBackNavigation();
         await ChangeProfileViewModel.LoadAsync();
+        if (!IsChangeProfileVisible || !IsAuthenticated || !ReferenceEquals(sourcePage, CurrentPageViewModel))
+            return;
+
         CurrentPageViewModel = ChangeProfileViewModel;
         ClearStatusMessage();
     }
@@ -1997,7 +2021,7 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
 
     private void NavigateToLoginAnotherProfile()
     {
-        if (!IsAuthenticated && !_isStartupProfileSelection)
+        if (!_isStartupProfileSelection && (!IsAuthenticated || !IsChangeProfileVisible))
             return;
 
         _isAddingProfile = true;
@@ -2051,10 +2075,15 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
 
     private async Task SwitchToProfileAsync(Guid token)
     {
-        if (!_authSessionRegistry.ListTokens().Contains(token))
+        var wasStartupSelection = _isStartupProfileSelection;
+        var sourcePage = CurrentPageViewModel;
+        if ((!wasStartupSelection && !IsChangeProfileVisible) || !_authSessionRegistry.ListTokens().Contains(token))
             return;
 
         var status = await _endpoints.GetAuthSessionStatusAsync(token);
+        if (!ReferenceEquals(sourcePage, CurrentPageViewModel) || (!wasStartupSelection && !IsChangeProfileVisible))
+            return;
+
         if (!status.IsAuthenticated)
         {
             await HandleInvalidatedSessionAsync(token, status.InvalidationReason);
@@ -2062,12 +2091,16 @@ public sealed class MainViewModel : ViewModelBase, IFrontendRefreshTarget
         }
         SetSessionExpiry(token, status.ExpiresAtUtc);
 
-        var wasStartupSelection = _isStartupProfileSelection;
-        _isStartupProfileSelection = false;
-        if (!await LoadAuthenticatedStateAsync(token))
+        var profile = await _endpoints.GetUserProfileInfoAsync(token);
+        if (IsDisposed || LifetimeToken.IsCancellationRequested ||
+            !ReferenceEquals(sourcePage, CurrentPageViewModel) || (!wasStartupSelection && !IsChangeProfileVisible))
             return;
 
-        if (!wasStartupSelection)
+        _isStartupProfileSelection = false;
+        if (!await LoadAuthenticatedStateAsync(token, profile))
+            return;
+
+        if (!wasStartupSelection && !IsSettingsSectionVisible)
             RestoreProfileChangeReturnPage();
 
         ShowLocalizedSuccessMessage(wasStartupSelection

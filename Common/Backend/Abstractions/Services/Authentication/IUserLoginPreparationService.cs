@@ -19,5 +19,6 @@ public interface IUserLoginPreparationService
     // Null means that identity reconciliation or canonical recovery must precede login.
     // The caller owns the verified bundle when the local fast path is available.
     Task<UserDataBundle?> TryPrepareLocalAsync(
-        User user, EncryptionKey key, UserSyncKeyConfidence confidence, CancellationToken ct = default);
+        User user, EncryptionKey key, UserSyncKeyConfidence confidence, bool useSingleUserMode = false,
+        CancellationToken ct = default);
 }

@@ -18,8 +18,10 @@ public sealed class UiPreferencesChangedEventArgs : EventArgs
         bool themeChanged,
         bool interfaceAnimationsChanged,
         AppLanguage language,
-        AppThemeId theme)
+        AppThemeId theme,
+        bool singleUserModeChanged = false)
     {
+        SingleUserModeChanged = singleUserModeChanged;
         LanguageChanged = languageChanged;
         ThemeChanged = themeChanged;
         InterfaceAnimationsChanged = interfaceAnimationsChanged;
@@ -32,6 +34,8 @@ public sealed class UiPreferencesChangedEventArgs : EventArgs
     public bool ThemeChanged { get; }
 
     public bool InterfaceAnimationsChanged { get; }
+
+    public bool SingleUserModeChanged { get; }
 
     public AppLanguage Language { get; }
 

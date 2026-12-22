@@ -16,6 +16,7 @@ public sealed class LoginPresentationArchitectureTests
         foreach (var property in new[] { "DesktopHeaderContent", "MobileHeaderContent",
                      "SessionRenewalDialogContent", "DatabaseRecoveryDialogContent" })
             AssertDeferredSection(shell, property, 1);
+        AssertDeferredSection(login, "UsernameEntryContent", 1);
         AssertDeferredSection(shell, "AuthenticatedMenuContent", 2);
         foreach (var property in new[] { "DeviceTransferIntroContent", "DeviceTransferCodeContent",
                      "DeviceTransferFinishedContent" })

@@ -16,6 +16,7 @@ namespace PasswordManagerLocal.Common.Frontend.Services.Preferences;
 public sealed class UiPreferencesService : IAsyncDisposable
 {
     private readonly IApplicationPreferencesStore _store;
+    private readonly ISingleUserModePreferenceStore? _singleUserModePreference;
     private readonly IApplicationPreferencesChangeNotifier? _changeNotifier;
     private readonly IUiPreferencesDiagnostics _diagnostics;
     private readonly FrontendLocalizationService _localization;
@@ -26,6 +27,7 @@ public sealed class UiPreferencesService : IAsyncDisposable
     private readonly object _operationGate = new();
     private readonly HashSet<Task> _operations = [];
     private ApplicationPreferences _current;
+    private bool _singleUserModeEnabled;
     private int _deactivated;
     private int _disposed;
 
@@ -37,8 +39,12 @@ public sealed class UiPreferencesService : IAsyncDisposable
         ApplicationPreferences initialPreferences,
         FrontendLocalizationService localization,
         AppThemeManager themeManager,
-        IUiPreferencesDiagnostics diagnostics)
+        IUiPreferencesDiagnostics diagnostics,
+        ISingleUserModePreferenceStore? singleUserModePreference,
+        bool singleUserModeEnabled)
     {
+        _singleUserModePreference = singleUserModePreference;
+        _singleUserModeEnabled = singleUserModeEnabled;
         _store = store;
         _changeNotifier = changeNotifier;
         PlatformServices = platformServices;
@@ -62,9 +68,12 @@ public sealed class UiPreferencesService : IAsyncDisposable
         IFrontendLocalizationDiagnostics? localizationDiagnostics = null,
         AppThemeManager? themeManager = null,
         IUiPreferencesDiagnostics? diagnostics = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        ISingleUserModePreferenceStore? singleUserModePreference = null)
     {
         ArgumentNullException.ThrowIfNull(store);
+        var singleUserModeEnabled = singleUserModePreference is not null &&
+            await singleUserModePreference.ReadAsync(cancellationToken);
         var preferences = initialPreferences ?? await store.ReadAsync(cancellationToken);
         var localization = new FrontendLocalizationService(
             localizationResourceLoader,
@@ -102,7 +111,9 @@ public sealed class UiPreferencesService : IAsyncDisposable
             preferences,
             localization,
             resolvedThemeManager,
-            diagnostics ?? new TraceUiPreferencesDiagnostics());
+            diagnostics ?? new TraceUiPreferencesDiagnostics(),
+            singleUserModePreference,
+            singleUserModeEnabled);
     }
 
     public FrontendPlatformServices PlatformServices { get; }
@@ -127,6 +138,9 @@ public sealed class UiPreferencesService : IAsyncDisposable
         Volatile.Read(ref _current).InterfaceAnimationsEnabled;
 
     internal FrontendLocalizationService Localization => _localization;
+
+    public bool IsSingleUserModeEnabled => Volatile.Read(ref _singleUserModeEnabled);
+
 
     public string GetString(string key) => _localization.GetString(key);
 
@@ -153,6 +167,18 @@ public sealed class UiPreferencesService : IAsyncDisposable
         StartTracked(
             UiPreferenceKind.InterfaceAnimations,
             () => SetInterfaceAnimationsEnabledCoreAsync(enabled, cancellationToken));
+
+
+    public Task<UiPreferenceUpdateResult> SetSingleUserModeEnabledAsync(
+        bool enabled,
+        CancellationToken cancellationToken = default) =>
+        StartTracked(
+            UiPreferenceKind.SingleUserMode,
+            () => SetSingleUserModeEnabledCoreAsync(enabled, cancellationToken));
+
+
+    public void RequestSingleUserModeEnabledChange(bool enabled) =>
+        _ = SetSingleUserModeEnabledAsync(enabled);
 
 
     public void RequestLanguageChange(AppLanguage language) =>
@@ -494,6 +520,64 @@ public sealed class UiPreferencesService : IAsyncDisposable
             callerToken);
 
 
+    private async Task<UiPreferenceUpdateResult> SetSingleUserModeEnabledCoreAsync(
+        bool enabled, CancellationToken callerToken)
+    {
+        const UiPreferenceKind kind = UiPreferenceKind.SingleUserMode;
+        if (_singleUserModePreference is null)
+            return Complete(new(kind, UiPreferenceUpdateStatus.Failed));
+
+        using var operationCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+            callerToken, _lifetime.Token);
+        var enteredGate = false;
+        try
+        {
+            await _writeGate.WaitAsync(operationCancellation.Token);
+            enteredGate = true;
+            if (IsSingleUserModeEnabled == enabled)
+                return Complete(new(kind, UiPreferenceUpdateStatus.Unchanged));
+
+            try
+            {
+                await _singleUserModePreference.WriteAsync(enabled, operationCancellation.Token);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                ReportFailure(kind, UiPreferenceFailureStage.Persist, exception.GetType());
+                if (!IsDeactivated)
+                    ApplySingleUserMode(await _singleUserModePreference.ReadAsync(_lifetime.Token));
+                return Complete(new(kind, UiPreferenceUpdateStatus.Failed));
+            }
+
+            ApplySingleUserMode(enabled);
+            return Complete(new(kind, UiPreferenceUpdateStatus.Applied));
+        }
+        catch (OperationCanceledException)
+        {
+            return Complete(new(kind, GetCancellationStatus(callerToken)));
+        }
+        finally
+        {
+            if (enteredGate)
+                _writeGate.Release();
+        }
+    }
+
+
+    private void ApplySingleUserMode(bool enabled)
+    {
+        lock (_operationGate)
+        {
+            if (IsDeactivated || IsSingleUserModeEnabled == enabled)
+                return;
+
+            Volatile.Write(ref _singleUserModeEnabled, enabled);
+            RaisePreferencesChanged(new UiPreferencesChangedEventArgs(
+                false, false, false, CurrentLanguage, CurrentThemeId, singleUserModeChanged: true));
+        }
+    }
+
+
     private async Task<UiPreferenceUpdateResult> SetSimplePreferenceAsync(
         UiPreferenceKind kind,
         Func<ApplicationPreferences, bool> isUnchanged,
@@ -730,7 +814,9 @@ public sealed class UiPreferencesService : IAsyncDisposable
                         ? UiPreferenceKind.Language
                         : args.ThemeChanged
                             ? UiPreferenceKind.Theme
-                            : UiPreferenceKind.InterfaceAnimations,
+                            : args.SingleUserModeChanged
+                                ? UiPreferenceKind.SingleUserMode
+                                : UiPreferenceKind.InterfaceAnimations,
                     UiPreferenceFailureStage.Observer,
                     exception.GetType());
             }

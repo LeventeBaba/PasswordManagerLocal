@@ -17,7 +17,8 @@ public static class TestUiPreferencesFactory
         IApplicationPreferencesStore? store = null,
         IApplicationPreferencesChangeNotifier? notifier = null,
         IFrontendLocalizationResourceLoader? resourceLoader = null,
-        AppThemeManager? themeManager = null)
+        AppThemeManager? themeManager = null,
+        ISingleUserModePreferenceStore? singleUserModePreference = null)
     {
         var initial = preferences ?? (store is null
             ? CreateDefaultPreferences()
@@ -28,7 +29,8 @@ public static class TestUiPreferencesFactory
             notifier,
             initialPreferences: initial,
             localizationResourceLoader: resourceLoader ?? new MinimalLocalizationResourceLoader(),
-            themeManager: themeManager ?? TestAppThemeFactory.CreateManager());
+            themeManager: themeManager ?? TestAppThemeFactory.CreateManager(),
+            singleUserModePreference: singleUserModePreference);
     }
 
 
