@@ -60,7 +60,7 @@ A Microsoft Store-ból származó MSIX-változatnál a Windows a csomag jegyzék
 
 Androidon a QR-beolvasás helyben olvassa a kamera előnézeti képkockáit a csatlakoztatási kód felismeréséhez. A beolvasó nem valósít meg felvételrögzítési vagy a fejlesztőhöz feltöltő szolgáltatást. A QR-kép kiválasztása művelet az eszközödön olvassa be a kiválasztott fájlt és ismeri fel a kódot. A kód kézzel is megadható. A csatlakoztatási kód biztonsági szempontból érzékeny kapcsolatot engedélyez; a kódot és az azt tartalmazó képet tartsd titokban.
 
-Ha a QR-képet az alkalmazáson kívül mented el, az a jelszótártól külön tárolódik. Ugyanez vonatkozik a kijelzőről készített fényképre és az olyan képernyőképre, amelyen a rögzítőeszköz meg tudta jeleníteni az alkalmazást. A képre a mentési hely tárolási és biztonsági mentési szabályai vonatkoznak. A rendszer fájlválasztója vagy fájlszolgáltatója felhőalapú helyet is elérhet, ha ilyet választasz. Egy profil törlése nem távolítja el automatikusan a máshová mentett képeket.
+A QR-kép mentése művelet a megjelenített kódot PNG-képként a kiválasztott helyre írja. Ha a QR-képet az alkalmazáson kívül mented el, az a jelszótártól külön tárolódik. Ugyanez vonatkozik a kijelzőről készített fényképre és az olyan képernyőképre, amelyen a rögzítőeszköz meg tudta jeleníteni az alkalmazást. A képre a mentési hely tárolási és biztonsági mentési szabályai vonatkoznak. A rendszer fájlválasztója vagy fájlszolgáltatója felhőalapú helyet is elérhet, ha ilyet választasz. Egy profil törlése nem távolítja el automatikusan a máshová mentett képeket.
 
 ## 9. Vágólap és látható adatok
 

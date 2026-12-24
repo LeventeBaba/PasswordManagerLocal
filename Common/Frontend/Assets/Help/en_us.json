@@ -678,14 +678,14 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "The new device displays the code",
-          "body": "Read the code only from the device you intend to add. On the trusted signed-in device, confirm that the active profile is the one you want to transfer before scanning or entering the code."
+          "body": "Read the code only from the device you intend to add. On the trusted signed-in device, confirm that the active profile is the one you want to transfer before scanning or entering the code. To save a QR image, use the Save QR image icon and choose a destination. To use a saved enrollment image, choose QR image on the trusted device while the code is still active."
         },
         {
           "id": "private",
           "kind": "Warning",
           "platform": "All",
           "title": "Do not publish codes or QR images",
-          "body": "The enrollment QR image contains the same connection information as the code. You can scan the live QR from the other device while capture protection is on. Keep the code, QR image, and master password out of support messages, screenshots, and screen shares."
+          "body": "The enrollment QR image contains the same connection information as the code. You can scan the live QR while capture protection is on. Keep the code, any PNG you save, and your master password out of support messages, screenshots, and screen shares. Delete saved copies you no longer need."
         },
         {
           "id": "expiry",

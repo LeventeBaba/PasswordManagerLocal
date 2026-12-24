@@ -1,5 +1,6 @@
-using Avalonia;
+using System.Security.Cryptography;
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
@@ -21,31 +22,24 @@ public sealed class QrImagePickerService
     }
 
 
-    public async Task<byte[]?> PickImageBytesAsync(string title, CancellationToken cancellationToken = default)
+    public Task<byte[]?> PickImageBytesAsync(string title, CancellationToken cancellationToken = default) =>
+        RunOnUiThreadAsync(ct => PickImageBytesOnUiThreadAsync(title, ct), cancellationToken);
+
+
+    public Task<bool> SavePngAsync(
+        string title, string suggestedName, Func<Bitmap?> getCurrentImage, CancellationToken cancellationToken = default) =>
+        RunOnUiThreadAsync(ct => SavePngOnUiThreadAsync(title, suggestedName, getCurrentImage, ct), cancellationToken);
+
+
+    private async Task<T> RunOnUiThreadAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime);
-        cancellationToken = linked.Token;
-        cancellationToken.ThrowIfCancellationRequested();
+        var ct = linked.Token;
+        ct.ThrowIfCancellationRequested();
         if (Dispatcher.UIThread.CheckAccess())
-        {
-            return await PickImageBytesOnUiThreadAsync(title, cancellationToken);
-        }
+            return await operation(ct);
 
-        var completion = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        Dispatcher.UIThread.Post(async () =>
-        {
-            try
-            {
-                completion.TrySetResult(await PickImageBytesOnUiThreadAsync(title, cancellationToken));
-            }
-            catch (Exception ex)
-            {
-                completion.TrySetException(ex);
-            }
-        });
-
-        return await completion.Task;
+        return await Dispatcher.UIThread.InvokeAsync(async () => await operation(ct));
     }
 
 
@@ -85,6 +79,55 @@ public sealed class QrImagePickerService
         {
             foreach (var file in files)
                 file.Dispose();
+        }
+    }
+
+
+    private async Task<bool> SavePngOnUiThreadAsync(
+        string title, string suggestedName, Func<Bitmap?> getCurrentImage, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (getCurrentImage() is not { } image)
+            return false;
+
+        var topLevel = GetTopLevel();
+        var storage = topLevel?.StorageProvider;
+        if (storage?.CanSave != true)
+            throw new InvalidOperationException("The QR image save picker is unavailable.");
+
+        using var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "png",
+            FileTypeChoices = [FilePickerFileTypes.ImagePng],
+            ShowOverwritePrompt = true
+        });
+
+        ct.ThrowIfCancellationRequested();
+        // The enrollment can expire or the UI can detach while the system picker is open.
+        if (file is null || !ReferenceEquals(topLevel, GetTopLevel()) || !ReferenceEquals(image, getCurrentImage()))
+            return false;
+
+        using var png = new MemoryStream();
+        try
+        {
+            image.Save(png, PngBitmapEncoderOptions.Default);
+            png.Position = 0;
+            await using var output = await file.OpenWriteAsync();
+            ct.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(topLevel, GetTopLevel()) || !ReferenceEquals(image, getCurrentImage()))
+                return false;
+
+            // Finish this small write once it has been approved so cancellation
+            // during the write does not leave a partially encoded image.
+            await png.CopyToAsync(output);
+            return true;
+        }
+        finally
+        {
+            if (png.TryGetBuffer(out var buffer))
+                CryptographicOperations.ZeroMemory(buffer.AsSpan());
         }
     }
 

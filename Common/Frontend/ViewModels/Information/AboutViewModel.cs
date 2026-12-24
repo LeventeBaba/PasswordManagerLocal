@@ -62,11 +62,13 @@ public sealed class AboutViewModel : ViewModelBase
         NavigateBackCommand = Own(ReactiveCommand.Create(navigateBack));
         NavigateToLicensesCommand = Own(ReactiveCommand.Create(navigateToLicenses));
         ToggleStoreQrCodeCommand = Own(ReactiveCommand.Create(ToggleStoreQrCode));
+        SaveStoreQrImageCommand = Own(ReactiveCommand.CreateFromTask(SaveStoreQrImageAsync));
     }
 
     public ReactiveCommand<RxVoid, RxVoid> NavigateBackCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> NavigateToLicensesCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ToggleStoreQrCodeCommand { get; }
+    public ReactiveCommand<RxVoid, RxVoid> SaveStoreQrImageCommand { get; }
     public bool AreLicensesAvailable { get; }
 
     public Uri SourceCodeUri { get; } = new("https://github.com/LeventeBaba/PasswordManagerLocal");
@@ -127,6 +129,7 @@ public sealed class AboutViewModel : ViewModelBase
     public string ToggleStoreQrCodeLabel => GetTranslation(IsStoreQrCodeVisible
         ? "About_OtherPlatform_HideQrCode"
         : "About_OtherPlatform_ShowQrCode");
+    public string SaveQrImageLabel => GetTranslation("QrImage_Save");
     public string StoreQrCodeLabel => string.Format(
         CultureInfo.CurrentCulture, GetTranslation("About_OtherPlatform_QrCode_Format"), OtherPlatformStoreLabel);
     public string SecurityTitle => GetTranslation("About_Security_Title");
@@ -165,6 +168,7 @@ public sealed class AboutViewModel : ViewModelBase
             nameof(OtherPlatformStoreLabel),
             nameof(ToggleStoreQrCodeLabel),
             nameof(StoreQrCodeLabel),
+            nameof(SaveQrImageLabel),
             nameof(SecurityTitle),
             nameof(SecurityDescription),
             nameof(DatabaseProtectionDescription),
@@ -187,6 +191,7 @@ public sealed class AboutViewModel : ViewModelBase
 
     private void ToggleStoreQrCode()
     {
+        ClearStatusMessage();
         if (_storeQrCode is null)
         {
             _storeQrCode = QrCodeBitmapEncoder.Encode(OtherPlatformStoreUri.AbsoluteUri, size: 240, margin: 4);
@@ -196,6 +201,33 @@ public sealed class AboutViewModel : ViewModelBase
         this.RaiseAndSetIfChanged(ref _isStoreQrCodeVisible, !_isStoreQrCodeVisible, nameof(IsStoreQrCodeVisible));
         this.RaisePropertyChanged(nameof(ToggleStoreQrCodeLabel));
     }
+
+
+    private async Task SaveStoreQrImageAsync()
+    {
+        if (GetCurrentStoreQrCode() is null)
+            return;
+
+        try
+        {
+            var saved = await PlatformServices.ImagePicker.SavePngAsync(
+                SaveQrImageLabel, "password-manager-local-store", GetCurrentStoreQrCode, LifetimeToken);
+            if (saved && GetCurrentStoreQrCode() is not null)
+                ShowLocalizedSuccessMessage("QrImage_Saved");
+        }
+        catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
+        {
+        }
+        catch
+        {
+            if (GetCurrentStoreQrCode() is not null)
+                ShowLocalizedErrorMessage("QrImage_SaveFailed");
+        }
+    }
+
+
+    private Bitmap? GetCurrentStoreQrCode() =>
+        !IsDisposed && IsStoreQrCodeVisible ? StoreQrCode : null;
 
 
     protected override void DisposeManaged()

@@ -60,7 +60,7 @@ In the Microsoft Store MSIX edition, Windows registers application-specific inbo
 
 On Android, QR scanning reads camera preview frames locally to decode an enrollment code. The scanner does not implement a recording or developer upload service. Choose QR image reads the selected file and decodes it on your device. Manual code entry is another option. An enrollment code authorizes a security-sensitive connection; keep it and any image containing it private.
 
-If you explicitly save a QR image outside the app, it is separate from the vault and follows the storage and backup rules of the location you choose. This also applies to a copy photographed from the display or obtained by a tool that can capture the app. A system file picker or file provider may itself access a cloud-backed location if you select one. Deleting a profile does not automatically remove images you saved elsewhere.
+The Save QR image action writes the displayed code as a PNG to the location you select. If you explicitly save a QR image outside the app, it is separate from the vault and follows the storage and backup rules of the location you choose. This also applies to a copy photographed from the display or obtained by a tool that can capture the app. A system file picker or file provider may itself access a cloud-backed location if you select one. Deleting a profile does not automatically remove images you saved elsewhere.
 
 ## 9. Clipboard and visible information
 

@@ -676,14 +676,14 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "Az új eszköz jeleníti meg a kódot",
-          "body": "Csak a hozzáadni kívánt eszközről olvasd le a kódot. A megbízható, bejelentkezett eszközön beolvasás vagy kódbevitel előtt ellenőrizd, hogy az átadni kívánt profil aktív-e."
+          "body": "Csak a hozzáadni kívánt eszközről olvasd le a kódot. A megbízható, bejelentkezett eszközön beolvasás vagy kódbevitel előtt ellenőrizd, hogy az átadni kívánt profil aktív-e. A QR-kép mentéséhez válaszd a QR-kép mentése ikont, majd a célmappát. A mentett csatlakoztatási képet a megbízható eszközön a QR-kép kiválasztása művelettel nyithatod meg, amíg a kód érvényes."
         },
         {
           "id": "private",
           "kind": "Warning",
           "platform": "All",
           "title": "Ne tedd közzé a kódot vagy a QR-képet",
-          "body": "A csatlakoztatási QR-kép ugyanazt az információt tartalmazza, mint a kód. A másik eszközzel akkor is beolvashatod az élő QR-kódot, ha a képernyőrögzítés elleni védelem aktív. Hibajelentésben, képernyőképen vagy képernyőmegosztáskor ne adj át csatlakoztatási kódot, QR-képet vagy mesterjelszót."
+          "body": "A csatlakoztatási QR-kép ugyanazt az információt tartalmazza, mint a kód. Az élő QR-kód képernyőrögzítés elleni védelem mellett is beolvasható. A kódot, a mentett PNG-képet és a mesterjelszót ne küldd el hibajelentésben, és ne mutasd meg képernyőképen vagy képernyőmegosztáskor. Töröld a mentett másolatokat, ha már nincs rájuk szükséged."
         },
         {
           "id": "expiry",

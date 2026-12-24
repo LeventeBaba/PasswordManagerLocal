@@ -41,6 +41,7 @@ public sealed class LoginViewModel : ViewModelBase
     private Bitmap? _deviceTransferQrCode;
     private bool _isDeviceTransferCodeCopied;
     private DateTimeOffset? _enrollmentExpirationQueriedAt;
+    private DateTimeOffset? _deviceTransferExpiresAt;
     private IDisposable? _deviceTransferExpirationTimer;
     private IDisposable? _deviceTransferCopyFeedbackTimer;
 
@@ -69,6 +70,7 @@ public sealed class LoginViewModel : ViewModelBase
         CancelDeviceTransferCommand = Own(ReactiveCommand.CreateFromTask(CancelDeviceTransferAsync));
         FinishDeviceTransferCommand = Own(ReactiveCommand.Create(FinishDeviceTransfer));
         CopyDeviceTransferCodeCommand = Own(ReactiveCommand.CreateFromTask(CopyDeviceTransferCodeAsync));
+        SaveDeviceTransferQrImageCommand = Own(ReactiveCommand.CreateFromTask(SaveDeviceTransferQrImageAsync));
         ShowRememberMeSecurityAdviceCommand = Own(ReactiveCommand.Create(_showRememberMeSecurityAdvice));
     }
 
@@ -275,6 +277,8 @@ public sealed class LoginViewModel : ViewModelBase
 
     public ReactiveCommand<RxVoid, RxVoid> CopyDeviceTransferCodeCommand { get; }
 
+    public ReactiveCommand<RxVoid, RxVoid> SaveDeviceTransferQrImageCommand { get; }
+
     public string Title => IsDeviceTransferFlowVisible
         ? GetTranslation("Login_DeviceTransfer_Title")
         : GetTranslation("Login_Title");
@@ -330,6 +334,8 @@ public sealed class LoginViewModel : ViewModelBase
     public string DeviceTransferCopyCodeLabel => GetTranslation(IsDeviceTransferCodeCopied
         ? "Login_DeviceTransfer_CopyCode_Copied"
         : "Login_DeviceTransfer_CopyCode");
+
+    public string SaveQrImageLabel => GetTranslation("QrImage_Save");
 
     public string DeviceTransferFinishTitle => IsDeviceTransferSuccess
         ? GetTranslation("Login_DeviceTransfer_SuccessTitle")
@@ -397,6 +403,7 @@ public sealed class LoginViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(DeviceTransferCodeDescription));
         this.RaisePropertyChanged(nameof(DeviceTransferCodeReadabilityHint));
         this.RaisePropertyChanged(nameof(DeviceTransferCopyCodeLabel));
+        this.RaisePropertyChanged(nameof(SaveQrImageLabel));
         this.RaisePropertyChanged(nameof(DeviceTransferFinishTitle));
         this.RaisePropertyChanged(nameof(DeviceTransferFinishLabel));
         this.RaisePropertyChanged(nameof(BusyText));
@@ -628,6 +635,36 @@ public sealed class LoginViewModel : ViewModelBase
     }
 
 
+    private async Task SaveDeviceTransferQrImageAsync()
+    {
+        if (GetCurrentDeviceTransferQrCode() is not { } image)
+            return;
+
+        try
+        {
+            var saved = await PlatformServices.ImagePicker.SavePngAsync(
+                SaveQrImageLabel, "password-manager-local-enrollment", GetCurrentDeviceTransferQrCode, LifetimeToken);
+            if (saved && ReferenceEquals(image, GetCurrentDeviceTransferQrCode()))
+                DeviceTransferStatus.ShowSuccess(() => GetTranslation("QrImage_EnrollmentSaved"));
+        }
+        catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
+        {
+        }
+        catch
+        {
+            if (ReferenceEquals(image, GetCurrentDeviceTransferQrCode()))
+                DeviceTransferStatus.ShowError(() => GetTranslation("QrImage_SaveFailed"));
+        }
+    }
+
+
+    private Bitmap? GetCurrentDeviceTransferQrCode() =>
+        !IsDisposed && IsDeviceTransferCodeVisible &&
+        (_deviceTransferExpiresAt is not { } expiresAt || expiresAt > DateTimeOffset.UtcNow)
+            ? DeviceTransferQrCode
+            : null;
+
+
     private void ShowDeviceTransferCodeCopiedFeedback()
     {
         if (IsDisposed)
@@ -684,6 +721,7 @@ public sealed class LoginViewModel : ViewModelBase
 
     private void ScheduleEnrollmentExpiration(DateTimeOffset expiresAt)
     {
+        _deviceTransferExpiresAt = expiresAt;
         _deviceTransferExpirationTimer?.Dispose();
         _deviceTransferExpirationTimer = null;
         if (!CanAutomaticallyRefreshEnrollment)
@@ -804,6 +842,7 @@ public sealed class LoginViewModel : ViewModelBase
 
     private void StopEnrollmentExpirationTimer()
     {
+        _deviceTransferExpiresAt = null;
         _deviceTransferExpirationTimer?.Dispose();
         _deviceTransferExpirationTimer = null;
     }

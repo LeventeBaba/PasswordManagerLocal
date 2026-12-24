@@ -125,17 +125,39 @@
                                          AutomationProperties.Name="{Binding OtherPlatformStoreLabel}">
               <TextBlock Text="{Binding OtherPlatformStoreLabel}" Classes="descriptionLink" TextWrapping="Wrap" />
             </controls:ExternalLinkButton>
-            <Button Classes="secondary" MinHeight="44"
-                    Command="{Binding ToggleStoreQrCodeCommand}"
-                    AutomationProperties.Name="{Binding ToggleStoreQrCodeLabel}">
-              <TextBlock Text="{Binding ToggleStoreQrCodeLabel}" TextWrapping="Wrap" />
-            </Button>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <Button Classes="secondary" MinHeight="44"
+                      Command="{Binding ToggleStoreQrCodeCommand}"
+                      AutomationProperties.Name="{Binding ToggleStoreQrCodeLabel}">
+                <TextBlock Text="{Binding ToggleStoreQrCodeLabel}" TextWrapping="Wrap" />
+              </Button>
+              <Button Grid.Column="1"
+                      Classes="ghost iconButton"
+                      Width="44"
+                      Height="44"
+                      Command="{Binding SaveStoreQrImageCommand}"
+                      IsVisible="{Binding IsStoreQrCodeVisible}"
+                      ToolTip.Tip="{Binding SaveQrImageLabel}"
+                      AutomationProperties.Name="{Binding SaveQrImageLabel}">
+                <PathIcon Classes="smallUiIcon" Data="{StaticResource SaveImageIconGeometry}" />
+              </Button>
+            </Grid>
             <Image Source="{Binding StoreQrCode}"
                    IsVisible="{Binding IsStoreQrCodeVisible}"
                    MaxWidth="240"
                    MaxHeight="240"
                    Stretch="Uniform"
                    AutomationProperties.Name="{Binding StoreQrCodeLabel}" />
+            <TextBlock Text="{Binding StatusMessage}"
+                       Classes="subtleText"
+                       IsVisible="{Binding HasNonErrorStatusMessage}"
+                       AutomationProperties.LiveSetting="Polite"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StatusMessage}"
+                       Classes="errorText"
+                       IsVisible="{Binding IsStatusMessageError}"
+                       AutomationProperties.LiveSetting="Polite"
+                       TextWrapping="Wrap" />
           </StackPanel>
         </Border>
 
