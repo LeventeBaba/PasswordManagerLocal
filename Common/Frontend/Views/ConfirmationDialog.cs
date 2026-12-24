@@ -12,7 +12,7 @@ public partial class ConfirmationDialog : Window
         AddHandler(KeyDownEvent, HandleKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
-    public ConfirmationDialog(string title, string message, string yesLabel, string noLabel)
+    public ConfirmationDialog(string title, string message, string yesLabel, string? noLabel)
         : this()
     {
         UpdateContent(title, message, yesLabel, noLabel);
@@ -21,13 +21,16 @@ public partial class ConfirmationDialog : Window
 
 
 
-    public void UpdateContent(string title, string message, string yesLabel, string noLabel)
+    public void UpdateContent(string title, string message, string yesLabel, string? noLabel)
     {
         Title = title;
         TitleText.Text = title;
         MessageText.Text = message;
         YesButton.Content = yesLabel;
         NoButton.Content = noLabel;
+        NoButton.IsVisible = noLabel is not null;
+        Grid.SetColumn(YesButton, noLabel is null ? 0 : 1);
+        Grid.SetColumnSpan(YesButton, noLabel is null ? 2 : 1);
     }
 
 

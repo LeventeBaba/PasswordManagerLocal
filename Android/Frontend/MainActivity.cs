@@ -3,6 +3,7 @@ using Android.Animation;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Views;
 using Android.Views.InputMethods;
 using Android.Util;
 using Avalonia.Android;
@@ -40,6 +41,8 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnCreate(global::Android.OS.Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        Window?.AddFlags(WindowManagerFlags.Secure);
+
         var application = Application as PasswordManagerLocalApplication
             ?? throw new InvalidOperationException("The Android process application is unavailable.");
         // Avalonia calls MainViewFactory inside base.OnCreate. Adopt only this Activity's
@@ -138,6 +141,7 @@ public class MainActivity : AvaloniaMainActivity
             }
 
             dialog.DismissEvent += (_, _) => dialog.Dispose();
+            dialog.Window?.AddFlags(WindowManagerFlags.Secure);
             dialog.Show();
         });
     }
@@ -171,6 +175,7 @@ public class MainActivity : AvaloniaMainActivity
             _rememberMeDisabledDialog = null;
             dialog.Dispose();
         };
+        dialog.Window?.AddFlags(WindowManagerFlags.Secure);
         dialog.Show();
     }
 
@@ -317,6 +322,7 @@ public class MainActivity : AvaloniaMainActivity
             confirmation.Dispose();
         };
         _backConfirmationDialog = confirmation;
+        confirmation.Window?.AddFlags(WindowManagerFlags.Secure);
         confirmation.Show();
     }
 

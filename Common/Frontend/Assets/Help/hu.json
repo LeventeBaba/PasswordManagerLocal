@@ -683,7 +683,7 @@
           "kind": "Warning",
           "platform": "All",
           "title": "Ne tedd közzé a kódot vagy a QR-képet",
-          "body": "Ügyféltámogatási üzenetbe, nyilvános képernyőképbe vagy képernyőmegosztásba ne kerüljön csatlakozási kód, QR-kép vagy mesterjelszó. A QR-kép ugyanazt a csatlakozási információt tartalmazza, mint a kód."
+          "body": "A csatlakoztatási QR-kép ugyanazt az információt tartalmazza, mint a kód. A másik eszközzel akkor is beolvashatod az élő QR-kódot, ha a képernyőrögzítés elleni védelem aktív. Hibajelentésben, képernyőképen vagy képernyőmegosztáskor ne adj át csatlakoztatási kódot, QR-képet vagy mesterjelszót."
         },
         {
           "id": "expiry",
@@ -1112,8 +1112,15 @@
           "id": "before",
           "kind": "Tip",
           "platform": "All",
-          "title": "Érzékeny képernyő előtt állítsd le a megosztást",
-          "body": "Jelszó vagy csatlakozási kód megjelenítése előtt ellenőrizd a felvételt, távoli segítségnyújtást, tükrözést és a környezetedet. Az elfedett jelszavú képernyő is felfedhet fiókneveket, leírásokat vagy más azonosító adatokat."
+          "title": "Így korlátozza az alkalmazás a képernyőrögzítést",
+          "body": "Androidon az alkalmazás arra kéri a rendszert, hogy tiltsa le a képernyőképet, és rejtse el a védett ablakokat a szokásos képernyőfelvételeken és képernyőmegosztáskor. Támogatott Windows-verziókon az alkalmazás ablakait a kompatibilis rögzítőeszközök kihagyják a felvételből. A védelem az egész ablakra vonatkozik, így a Súgóra és a Beállításokra is. Jelszó vagy csatlakoztatási kód megjelenítése előtt ellenőrizd, hogy ki láthatja a képernyődet, és hogy az alkalmazás látszik-e a megosztásban vagy a felvételen."
+        },
+        {
+          "id": "magnifier",
+          "kind": "Step",
+          "platform": "Windows",
+          "title": "Ha a windowsos nagyító nem jeleníti meg az ablakot",
+          "body": "Zárd be a windowsos alkalmazásablakot, majd az asztali alkalmazást a PasswordManagerLocal.exe --allow-screen-capture paranccsal indítsd újra. Ekkor az alkalmazás látható lehet képernyőképeken, felvételeken és képernyőmegosztáskor. A védelem a következő normál indításkor újra bekapcsol."
         },
         {
           "id": "hide",
@@ -1127,7 +1134,7 @@
           "kind": "Warning",
           "platform": "All",
           "title": "Az elrejtés nem törli a korábbi felvételt",
-          "body": "Más alkalmazások menthetik vagy szinkronizálhatják a képernyőképeket és felvételeket. Példaként se küldj valódi jelszót vagy élő QR-kódot. Kiszivárgott jelszót az érintett szolgáltatásnál cserélj: a képernyőkép törlése nem vonja vissza a másolatokat."
+          "body": "A képernyőrögzítés elleni védelem a rendszertől és a rögzítőeszköztől függ. A kijelző lefényképezhető, a már elkészült másolatok pedig az alkalmazáson kívül is menthetők vagy szinkronizálhatók. Valódi jelszót vagy érvényes csatlakoztatási kódot ne küldj hibajelentésben. Ha egy jelszó illetéktelenekhez juthatott, cseréld le az érintett szolgáltatásnál."
         }
       ],
       "relatedTopicIds": [
@@ -1271,7 +1278,7 @@
           "kind": "Tip",
           "platform": "All",
           "title": "Ha lehet, használj ártalmatlan példát",
-          "body": "Ha biztonságosan megismételhető, kitalált bejegyzéssel vagy külön tesztprofillal írd le a lépéseket. Egy hibaüzenet értelmezéséhez nincs szükség mesterjelszóra vagy élő csatlakozási kódra. Ha ilyet kérnek, állj meg."
+          "body": "A hibát kitalált bejegyzésekkel vagy külön tesztprofillal próbáld megismételni. Ha az alkalmazás ablaka üres a felvételen, írd le a hibaüzenetet és a lépéseket. Jelszót és érvényes csatlakoztatási kódot ne küldj hibajelentésben."
         }
       ],
       "relatedTopicIds": [

@@ -46,6 +46,8 @@ public sealed class EnrollmentQrScannerActivity : Activity, TextureView.ISurface
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        Window?.AddFlags(WindowManagerFlags.Secure);
+
         // The system Back gesture closes this Activity with its default canceled
         // result. Only a successfully decoded QR code sets Result.Ok.
         SetResult(Result.Canceled);

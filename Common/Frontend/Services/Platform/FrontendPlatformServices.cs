@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using PasswordManagerLocal.Common.Frontend.Services.QrCodes;
 using PasswordManagerLocal.Common.Frontend.Services.Sessions;
 
@@ -24,6 +25,7 @@ public sealed class FrontendPlatformServices : IDisposable
     public SoftwareKeyboardService Keyboard { get; } = new();
     public EnrollmentQrCodeCameraScannerService CameraScanner { get; } = new();
     public SensitiveDataVisibilityService SensitiveData { get; } = new();
+    public Func<Window, bool>? TryProtectWindowFromCapture { get; set; }
 
     public bool AreAnimationsEnabled
     {
@@ -55,6 +57,7 @@ public sealed class FrontendPlatformServices : IDisposable
         Keyboard.SetPlatformHideAction(null);
         CameraScanner.SetPlatformScanner(null);
         SensitiveData.ClearSubscribers();
+        TryProtectWindowFromCapture = null;
         _animationsEnabledProvider = null;
     }
 

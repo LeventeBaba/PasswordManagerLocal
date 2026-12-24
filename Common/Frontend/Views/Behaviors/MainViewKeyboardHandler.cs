@@ -168,6 +168,7 @@ internal sealed class MainViewKeyboardHandler
             return false;
 
         var dialog = new ConfirmationDialog(title(), message(), yesLabel(), noLabel());
+        viewModel.PlatformServices.TryProtectWindowFromCapture?.Invoke(dialog);
         PropertyChangedEventHandler languageChanged = (_, args) =>
         {
             if (args.PropertyName == nameof(MainViewModel.CurrentLanguage))

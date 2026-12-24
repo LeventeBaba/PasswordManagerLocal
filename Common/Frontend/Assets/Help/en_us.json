@@ -685,7 +685,7 @@
           "kind": "Warning",
           "platform": "All",
           "title": "Do not publish codes or QR images",
-          "body": "Do not include the code, QR image, or master password in a support message, public screenshot, or screen share. A QR image contains the same connection information as the code."
+          "body": "The enrollment QR image contains the same connection information as the code. You can scan the live QR from the other device while capture protection is on. Keep the code, QR image, and master password out of support messages, screenshots, and screen shares."
         },
         {
           "id": "expiry",
@@ -1112,8 +1112,15 @@
           "id": "before",
           "kind": "Tip",
           "platform": "All",
-          "title": "Pause sharing before opening sensitive screens",
-          "body": "Check screen recording, remote support, mirroring, and nearby viewers before revealing a password or showing an enrollment code. Even masked-password screens can expose account names, descriptions, or other identifying details."
+          "title": "How the app limits screen capture",
+          "body": "Android asks the system to block screenshots and hide protected windows from ordinary screen recordings and screen sharing. On supported Windows versions, the app asks compatible capture tools to omit its windows. This applies to the whole app window, including Help and Settings. Before revealing a password or opening an enrollment code, check who can see your screen and whether your sharing or recording tool still shows the app."
+        },
+        {
+          "id": "magnifier",
+          "kind": "Step",
+          "platform": "Windows",
+          "title": "If a Windows magnifier cannot show the window",
+          "body": "Close the Windows frontend before relaunching the desktop executable with PasswordManagerLocal.exe --allow-screen-capture. Screenshots, recordings, and sharing may include the app for that launch. Open the app normally to enable protection again."
         },
         {
           "id": "hide",
@@ -1127,7 +1134,7 @@
           "kind": "Warning",
           "platform": "All",
           "title": "Hiding does not erase an earlier capture",
-          "body": "Screenshots and recordings may be saved or synchronized by other apps. Never send a real password or live QR/code as an example. If a password was exposed, change it at the affected service; deleting the screenshot cannot recall copies."
+          "body": "Capture protection depends on the system and capture tool. Someone can still photograph the display, and existing copies can be saved or synchronized outside the app. Keep real passwords and live enrollment codes out of support material. If a password was exposed, change it at the affected service."
         }
       ],
       "relatedTopicIds": [
@@ -1270,7 +1277,7 @@
           "kind": "Tip",
           "platform": "All",
           "title": "Use a harmless example when possible",
-          "body": "Describe steps using made-up entries or a separate test profile if it is safe to reproduce. A request for your master password or a live connection code is not needed to read an error message. Stop if someone asks you to reveal them."
+          "body": "Use made-up entries or a separate test profile to reproduce the issue. If a capture leaves the app window blank, write down the error and the steps instead. Keep passwords and live enrollment codes out of support material."
         }
       ],
       "relatedTopicIds": [

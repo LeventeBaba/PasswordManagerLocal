@@ -511,6 +511,8 @@
   "Shell_BackendStarting": "Initializing services...",
   "Shell_BackendStartupFailed": "The background service could not start. Retry the connection.",
   "Shell_DeviceUnlockRequired": "Unlock the device, then try again.",
+  "Shell_ScreenCaptureProtectionTitle": "Screen capture protection unavailable",
+  "Shell_ScreenCaptureProtectionUnavailable": "Windows could not enable screen capture protection for this window. Screenshots, recordings, or screen sharing may show the app.",
   "Shell_RememberedSessionRestoreFailed": "Remembered sessions could not be restored. Sign in manually.",
   "Shell_BackendStopped": "The background service has stopped.",
   "Common_Loading": "Loading, please wait...",

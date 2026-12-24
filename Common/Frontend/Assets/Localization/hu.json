@@ -511,6 +511,8 @@
   "Shell_BackendStarting": "Szolgáltatások indítása...",
   "Shell_BackendStartupFailed": "A háttérszolgáltatás indítása nem sikerült. Próbáld újra a kapcsolódást.",
   "Shell_DeviceUnlockRequired": "Oldd fel az eszközt, majd próbáld újra.",
+  "Shell_ScreenCaptureProtectionTitle": "A képernyőrögzítés elleni védelem nem érhető el",
+  "Shell_ScreenCaptureProtectionUnavailable": "A Windows nem tudta bekapcsolni a képernyőrögzítés elleni védelmet ennél az ablaknál. Az alkalmazás látható lehet képernyőképeken, felvételeken vagy képernyőmegosztáskor.",
   "Shell_RememberedSessionRestoreFailed": "A megjegyzett munkamenetek visszaállítása nem sikerült. Jelentkezz be kézzel.",
   "Shell_BackendStopped": "A háttérszolgáltatás leállt.",
   "Common_Loading": "Betöltés, kérlek várj...",

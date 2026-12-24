@@ -101,9 +101,35 @@ public partial class App : Application
                     if (session.ViewModel is null)
                         throw new InvalidOperationException("The desktop UI did not initialize.");
 
+                    var protectWindow = context.PlatformServices.TryProtectWindowFromCapture;
+                    var captureProtected = protectWindow?.Invoke(mainWindow) ?? true;
+                    if (!captureProtected)
+                    {
+                        // If the platform requires a visible handle, retry with an empty
+                        // window before it has a chance to draw the frontend view.
+                        mainWindow.Content = null;
+                    }
+
                     mainWindow.DataContext = session.ViewModel;
                     desktop.MainWindow = mainWindow;
                     mainWindow.Show();
+                    if (!captureProtected)
+                    {
+                        if (protectWindow?.Invoke(mainWindow) != true && session.UiPreferences is { } preferences)
+                        {
+                            var warning = new ConfirmationDialog(
+                                preferences.GetString("Shell_ScreenCaptureProtectionTitle"),
+                                preferences.GetString("Shell_ScreenCaptureProtectionUnavailable"),
+                                preferences.GetString("Common_Ok"),
+                                noLabel: null);
+                            await warning.ShowDialog<bool?>(mainWindow);
+                        }
+
+                        if (session.IsDisposed)
+                            return;
+                        mainWindow.Content = view;
+                    }
+
                     context.DesktopPresentationReady?.Invoke();
                     // Backend and automatic sign-in continue after presentation. Failure
                     // is rendered in the shell; it does not close a usable themed UI.

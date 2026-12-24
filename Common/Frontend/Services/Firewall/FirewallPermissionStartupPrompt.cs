@@ -301,6 +301,7 @@ public static class FirewallPermissionStartupPrompt
         preferences.PreferencesChanged += OnPreferencesChanged;
         try
         {
+            preferences.PlatformServices.TryProtectWindowFromCapture?.Invoke(dialog);
             var closed = dialog.ShowDialog(owner);
             var monitoring = monitorPolicy
                 ? MonitorFirewallAsync(CheckFirewallAsync, ApplyCheck, RefreshInterval, dialogLifetime.Token)

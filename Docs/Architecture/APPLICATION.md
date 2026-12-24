@@ -61,6 +61,12 @@ The [manifest](../../Android/Frontend/Properties/AndroidManifest.xml) declares a
 
 The Android projects use two empty lines between adjacent methods and four between an adjacent constructor and method. Give each handwritten type its own matching filename. Put interfaces under `Abstractions` and keep at least two files in each source folder. The frontend keeps the manifest in `Properties` and resource files in Android's required `Resources` hierarchy, including folders with a single file. The [source architecture tests](../../Common/Tests/Architecture/CommonSourceArchitectureTests.cs) check the layout and spacing. Prefer English for new source comments.
 
+## Window capture protection
+
+Android applies the secure window flag to the main activity, enrollment QR scanner, and app dialogs. Windows applies display affinity to the frontend window and keeps Avalonia popups in the protected window. The desktop startup retries with an empty window if the initial call fails, then shows an accessible warning if Windows still refuses the policy. The frontend keeps the platform's accessibility APIs and screen-reader access available.
+
+Some magnifier modes or tools can depend on the same display pipeline as recorders. If that prevents reading the vault, close the Windows frontend and launch its executable with `--allow-screen-capture`. This permits screenshots and recording for that frontend process. A normal launch enables protection again. The option never changes application preferences.
+
 ## Background ownership and health
 
 | Platform | Required synchronization / retry | Intentional idle |

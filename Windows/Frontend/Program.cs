@@ -24,6 +24,8 @@ namespace PasswordManagerLocal.Windows.Frontend;
 
 internal sealed class Program
 {
+    private const string AllowScreenCaptureArgument = "--allow-screen-capture";
+
 #if PML_WINDOWS_UNIFIED_NATIVE_AOT
     internal const bool UseUnifiedExecutable = true;
 #else
@@ -122,6 +124,8 @@ internal sealed class Program
             using var preferencesNotifier = new WindowsAgentApplicationPreferencesNotifier(
                 agentConnection, backendClient);
             var platformServices = new FrontendPlatformServices();
+            if (!args.Contains(AllowScreenCaptureArgument, StringComparer.OrdinalIgnoreCase))
+                platformServices.TryProtectWindowFromCapture = WindowsScreenCaptureProtection.TryApply;
             platformServices.Clipboard.SetPlatformClipboardWriter(new WindowsClipboardWriter());
             FirewallPermissionService.SetPlatformFirewallPermissionManager(
                 new WindowsFirewallPermissionManager());
@@ -185,6 +189,10 @@ internal sealed class Program
 
         var builder = AppBuilder.Configure(() => new App(frontendContext))
             .UseWin32()
+            .With(new Win32PlatformOptions
+            {
+                OverlayPopups = frontendContext.PlatformServices.TryProtectWindowFromCapture is not null
+            })
             .UseSkia()
             .UseHarfBuzz()
             .WithInterFont()

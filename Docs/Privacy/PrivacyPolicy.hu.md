@@ -60,13 +60,13 @@ A Microsoft Store-ból származó MSIX-változatnál a Windows a csomag jegyzék
 
 Androidon a QR-beolvasás helyben olvassa a kamera előnézeti képkockáit a csatlakoztatási kód felismeréséhez. A beolvasó nem valósít meg felvételrögzítési vagy a fejlesztőhöz feltöltő szolgáltatást. A QR-kép kiválasztása művelet az eszközödön olvassa be a kiválasztott fájlt és ismeri fel a kódot. A kód kézzel is megadható. A csatlakoztatási kód biztonsági szempontból érzékeny kapcsolatot engedélyez; a kódot és az azt tartalmazó képet tartsd titokban.
 
-Ha képernyőképet készítesz a QR-kódról vagy az alkalmazáson kívül mented el a képet, az a jelszótártól külön tárolódik. A képre a mentési hely tárolási és biztonsági mentési szabályai vonatkoznak. A rendszer fájlválasztója vagy fájlszolgáltatója felhőalapú helyet is elérhet, ha ilyet választasz. Egy profil törlése nem távolítja el automatikusan a máshová mentett képeket.
+Ha a QR-képet az alkalmazáson kívül mented el, az a jelszótártól külön tárolódik. Ugyanez vonatkozik a kijelzőről készített fényképre és az olyan képernyőképre, amelyen a rögzítőeszköz meg tudta jeleníteni az alkalmazást. A képre a mentési hely tárolási és biztonsági mentési szabályai vonatkoznak. A rendszer fájlválasztója vagy fájlszolgáltatója felhőalapú helyet is elérhet, ha ilyet választasz. Egy profil törlése nem távolítja el automatikusan a máshová mentett képeket.
 
 ## 9. Vágólap és látható adatok
 
 Jelszó vagy más szöveg másolásakor olvasható tartalom kerül az operációs rendszer vágólapjára. Más alkalmazások, a vágólapelőzmények vagy a vágólap-szinkronizálás a rendszerbeállítások szerint megőrizhetik vagy hozzáférhetővé tehetik. A jelenlegi alkalmazás nem garantál időzített vágólaptörlést. Az érzékeny vágólaptartalmat töröld, és ellenőrizd a rendszer vágólapbeállításait.
 
-A képernyőn megjelenített információt a közeledben lévők láthatják, és rendszerszintű eszközök rögzíthetik. A jelszó elrejtése vagy a felhasználónév mellőzése a fő fejlécben nem rejti el a fiók összes adatát az alkalmazás minden részén.
+Az alkalmazás az operációs rendszer ablakvédelmét kéri a képernyőképek, felvételek és képernyőmegosztás korlátozásához. A védelem a rendszertől és a rögzítőeszköztől függ. A közelben lévők továbbra is láthatják vagy lefényképezhetik a kijelzőt. A jelszó elrejtése vagy a felhasználónév mellőzése a fő fejlécben más adatokat továbbra is láthatóan hagyhat. Windowson az asztali alkalmazás egyszeri indítási lehetőséggel is megnyitható, amely akadálymentességi okból engedélyezi a képernyőrögzítést.
 
 ## 10. Megőrzés, törlés és másolatok
 
