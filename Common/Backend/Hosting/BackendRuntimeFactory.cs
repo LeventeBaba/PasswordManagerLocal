@@ -9,12 +9,16 @@ public static class BackendRuntimeFactory
     public static BackendRuntimeComposition Create(
         BackendStoragePaths storagePaths,
         Func<IKeyProtector> keyProtectorFactory,
-        Func<ILocalDiscoveryNetworkLease> discoveryNetworkLeaseFactory)
+        Func<ILocalDiscoveryNetworkLease> discoveryNetworkLeaseFactory,
+        IRememberedKeyProtection? rememberedKeyProtection = null)
     {
         var runtime = new BackendRuntime(new BackendRuntimeOptions(
             storagePaths,
             keyProtectorFactory,
-            discoveryNetworkLeaseFactory));
+            discoveryNetworkLeaseFactory)
+        {
+            RememberedKeyProtection = rememberedKeyProtection
+        });
         return new BackendRuntimeComposition(
             runtime,
             new BackendRuntimeLifetimeCoordinator(runtime),

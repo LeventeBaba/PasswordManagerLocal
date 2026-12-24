@@ -754,7 +754,7 @@ public sealed class SelfDiagnosticsService : ISelfDiagnosticsService
                 UserPasswordsDataLastModifiedAt = user.UserPasswordsDataLastModifiedAt,
                 UserDevicesDataLastModifiedAt = user.UserDevicesDataLastModifiedAt, IntegrityHash = user.IntegrityHash.ToArray()
             },
-            SavedKey = user.SavedKey?.ToArray(), HasLocalLink = local is not null,
+            HasLocalLink = local is not null,
             LocalDeviceIdentityId = local?.LocalDeviceIdentityId ?? Guid.Empty,
             LocalSyncOn = local?.IsSyncOn ?? false, LocalLinkIntegrityHash = local?.IntegrityHash.ToArray() ?? [],
             Authorizations = rows.OrderBy(row => row.AuthorizationId).ToList(),

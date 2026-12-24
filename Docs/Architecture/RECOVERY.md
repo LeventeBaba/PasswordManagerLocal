@@ -50,6 +50,8 @@ Prepared publication binds the exact verified encrypted output to an independent
 
 Decrypted verification bundles and salvage components are disposed before preparation returns. Discarded or cancelled output is cleared; read-only ciphertext can be shared within one attempt without duplicating damaged multi-megabyte payloads. Preparation records only the maximum observed item version, without touching the shared clock. That floor is observed after successful commit; normal committed reads observe it again if clock persistence or the process fails. Session/cache invalidation, conservative tombstone collection and outgoing activation also follow commit. Post-commit failures do not undo recovered durable data.
 
+The Remember Me wrapper and the recovered vault data are verified separately. A definitively unusable wrapper can be cleared by a compare-and-replace of the profile's saved record. A vault recovery or integrity failure leaves the wrapper available for a later attempt. New recovery journal entries omit the saved Remember Me key copy.
+
 Login, Remember Me startup, newly received evidence, publication faults, and [UserDataRecoveryHostedService](../../Common/Backend/Services/Hosted/UserDataRecoveryHostedService.cs) can request recovery. Scheduled requests coalesce per user and retry with backoff. Maintenance excludes profiles with terminal faults or retained fork rows, including a terminal canonical fault. Evidence-triggered attempts still recheck those blockers before inspecting candidates, and do not revive terminal retry state. Each attempt rechecks canonical health after acquiring ownership so an older attempt cannot overwrite a completed recovery.
 
 ## Confirmed device-history repair

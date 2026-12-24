@@ -33,4 +33,5 @@ public sealed class BackendRuntimeOptions
     public Func<IKeyProtector> KeyProtectorFactory { get; }
     public Func<ILocalDiscoveryNetworkLease> DiscoveryNetworkLeaseFactory { get; }
     internal Func<IKeyProtector, ILocalDiscoveryNetworkLease, BackendServiceHost>? ServiceHostFactory { get; }
+    internal IRememberedKeyProtection? RememberedKeyProtection { get; init; }
 }

@@ -102,7 +102,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Ellenőrizd az Emlékezz rám beállítást, majd hozd létre a fiókot",
-          "body": "Az Emlékezz rám lehetőséget csak megbízható eszközön engedélyezd. Válaszd a Fiók létrehozása gombot, és várd meg az eredményt. Ha az alkalmazás szerint a fiók létrejött, de nem sikerült megnyitni, ezekkel az adatokkal jelentkezz be. Ha az Egyfelhasználós mód be van kapcsolva, a felhasználónév használatához kapcsold ki a Beállításokban."
+          "body": "Az Emlékezz rám lehetőséget csak megbízható eszközön kapcsold be. Válaszd a fiók létrehozását, és ha az Android kéri, végezd el a hitelesítést. A fiók akkor is létrejöhet, ha kihagyod a hitelesítést. Az Emlékezz rám lehetőséget később is bekapcsolhatod a fiókmenüben. Ha a fiók létrejött, de nem nyílt meg, térj vissza a belépéshez. Ha be van kapcsolva az Egyfelhasználós mód, a felhasználónév megadásához kapcsold ki a Beállításokban."
         },
         {
           "id": "existing",
@@ -144,7 +144,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Döntsd el, megjegyezze-e az alkalmazás a profilt",
-          "body": "Az Emlékezz rám beállítással az alkalmazás ezen az eszközön visszaállíthatja a profilt. Bejelentkezés után az aktív profil fiókvezérlőinél is módosíthatod. Csak megbízható, képernyőzárral védett eszközön használd."
+          "body": "Az Emlékezz rám lehetőséggel ezen az eszközön újra megnyithatod a profilt. Ha az eszköz támogatja, az Android ehhez hitelesítést kér. Belépés után az aktív profil beállítását a fiókmenüben is módosíthatod."
         },
         {
           "id": "failure",
@@ -186,7 +186,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Nyisd meg a profilválasztót",
-          "body": "Kikapcsolt Egyfelhasználós módnál a fiókvezérlőknél válaszd a profilváltást. A választóban az elérhető, bejelentkezett profilok jelennek meg. Induláskor a megjegyzett profilok közül is választanod kellhet."
+          "body": "Kikapcsolt Egyfelhasználós módnál a fiókmenüben válaszd a profilváltást. A választóban az elérhető, bejelentkezett profilok jelennek meg. Induláskor az Android a választás előtt hitelesítést kérhet a megjegyzett profilok megnyitásához."
         },
         {
           "id": "select",
@@ -450,7 +450,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Válaszd ki, futhat-e a szinkronizálás a háttérben",
-          "body": "A Beállítások → Háttérben történő működés alatt szabályozható a háttérszinkronizálás és az automatikus indítás. Ez különbözik a profil eszközönkénti szinkronkapcsolóitól. A kapcsolat első ellenőrzéséhez hagyd nyitva mindkét alkalmazásfelületet."
+          "body": "A Beállítások → Háttérben történő működés alatt szabályozható a háttérszinkronizálás és az automatikus indítás. Ez különbözik a profil eszközönkénti szinkronbeállításaitól. Az Android helyben eltárolhatja a titkosított frissítéseket, amíg a profil megnyitása hitelesítést igényel. A módosítások a profil megnyitása után lépnek érvénybe. Ha a megjegyzett belépéshez nem szükséges új hitelesítés, a módosítások a háttérben is alkalmazhatók, amikor ezt a rendszer lehetővé teszi."
         },
         {
           "id": "offline",
@@ -826,8 +826,8 @@
           "id": "access",
           "kind": "Warning",
           "platform": "All",
-          "title": "A feloldott eszközről elérhető lehet a jelszótár",
-          "body": "A megjegyzett profil a mesterjelszó újbóli megadása nélkül megnyitható. Aki használhatja a feloldott eszközödet, a jelszótárhoz is hozzáférhet. Az ablak bezárása vagy az alkalmazás újraindítása nem kapcsolja ki ezt a lehetőséget."
+          "title": "Így nyílik meg egy megjegyzett profil",
+          "body": "Androidon az alkalmazás automatikusan támogatott biometrikus hitelesítést, például ujjlenyomatot használ, vagy a rendszer képernyőzárát kéri, ha az erre alkalmas. A korábban megjegyzett belépés védelme az Android-hitelesítés után frissül. Ha az eszköz nem támogatja ezt a hitelesítést, illetve Windowson az is hozzáférhet a jelszótárhoz, aki használni tudja a feloldott eszközt vagy a Windows-fiókot. Az ablak bezárása vagy az alkalmazás újraindítása után a beállítás bekapcsolva marad."
         },
         {
           "id": "choose",
@@ -848,7 +848,7 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "Nem jelszó-helyreállítás és nem azonnali zárolás",
-          "body": "A kikapcsolás nem zárja be a már megnyitott munkamenetet. A mesterjelszót a jelszótáron kívül is őrizd biztonságosan: eszközváltozás vagy adathiba után megszűnhet a megjegyzett hozzáférés. A profilváltás sem jelentkezteti ki a többi bejelentkezett profilt."
+          "body": "A kikapcsolás után a már megnyitott munkamenet aktív marad. A mesterjelszót a jelszótáron kívül is őrizd biztonságosan. Ha az Android már nem tudja megnyitni a mentett belépést, az alkalmazás kikapcsolhatja az Emlékezz rám lehetőséget. A mesterjelszavas belépés után újra bekapcsolhatod."
         }
       ],
       "relatedTopicIds": [
@@ -1177,7 +1177,7 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "A felület bezárása nem biztonsági zárolás",
-          "body": "Engedélyezett háttér-szinkronizálás mellett az adatcsere folytatódhat, a megjegyzett profil pedig újra megnyitható. Használd a képernyőzárat, és ellenőrizd a megjegyzett profilokat. Az ablak bezárását, profilváltást vagy szinkronizálás-kikapcsolást ne tekintsd kijelentkezésnek."
+          "body": "Engedélyezett háttérszinkronizálás mellett az adatcsere folytatódhat. Az Android eltárolhatja a titkosított frissítéseket a profil megnyitásáig. Használd a képernyőzárat és ellenőrizd a megjegyzett profilokat. Az ablak bezárása, a profilváltás vagy a szinkronizálás kikapcsolása után a meglévő munkamenetek aktívak maradnak."
         }
       ],
       "relatedTopicIds": [
@@ -1312,7 +1312,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Próbálj tudatosan, kézzel bejelentkezni",
-          "body": "Ellenőrizd a billentyűzetkiosztást, és az aktuális mesterjelszót használd. Ha az Egyfelhasználós mód be van kapcsolva, kikapcsolhatod a Beállításokban, és megpróbálhatsz a felhasználóneveddel belépni. Lejárt munkamenetnél vagy sikertelen megjegyzett belépésnél lépj be kézzel. Adatellenőrzési hibánál ez hitelesített helyreállítást is megkísérelhet, garantált siker nélkül."
+          "body": "Ellenőrizd a billentyűzetkiosztást, és az aktuális mesterjelszót használd. Ha az Egyfelhasználós mód be van kapcsolva, kikapcsolhatod a Beállításokban, és megpróbálhatsz a felhasználóneveddel belépni. Ha az Android jelzi, hogy kikapcsolta az Emlékezz rám lehetőséget, lépj be a mesterjelszóval. A lehetőséget később újra bekapcsolhatod a fiókmenüben. Ha megszakítod az Android-hitelesítést, kézzel is bejelentkezhetsz. Helyi adatellenőrzési hibánál hitelesített helyreállításra lehet szükség."
         },
         {
           "id": "missing",

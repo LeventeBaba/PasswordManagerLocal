@@ -5,6 +5,7 @@
     { "name": "Avalonia.BuildServices", "reason": "build-time tooling" },
     { "name": "Avalonia.Remote.Protocol", "reason": "designer/remote tooling removed by release publish optimization" },
     { "name": "Grpc.Tools", "reason": "PrivateAssets=All protocol-buffer code generation tooling" },
+    { "name": "Microsoft.NET.ILLink.Tasks", "reason": ".NET SDK MSBuild tasks that run the IL linker at build and publish time" },
     { "name": "ReactiveUI.SourceGenerators", "reason": "compile-time source generator" },
     { "name": "SkiaSharp.NativeAssets.macOS", "reason": "not selected by the Windows or Android release targets" }
   ]

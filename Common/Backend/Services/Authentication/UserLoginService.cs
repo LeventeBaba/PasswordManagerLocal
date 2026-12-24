@@ -197,6 +197,10 @@ public sealed class UserLoginService : IUserLoginService
                 bundle.UserDevicesData, _identity.LocalDeviceId, DateTimeOffset.UtcNow, _versionClock.Next());
         }
 
+        var originalSavedKey = user.SavedKey;
+        await _rememberMe.PrepareSavedKeyAsync(user, rememberMe, key, ct);
+        var preparedSavedKey = user.SavedKey;
+
         // Account creation for a different ID is not covered by the per-user lifecycle lock.
         // Reserve the writer before checking the sole row and committing login state.
         await using (var transaction = await _unitOfWork!.BeginTransactionAsync(ct))
@@ -226,7 +230,11 @@ public sealed class UserLoginService : IUserLoginService
             if (independentCanonical && !await _forkRecovery!.CanAccessIndependentCanonicalAsync(user, ct))
                 throw new UnauthorizedAccessException();
 
-            _rememberMe.SetRememberMe(user, rememberMe, key);
+            if (user.SavedKey.AsSpan().SequenceEqual(originalSavedKey) &&
+                (user.SavedKey is null) == (originalSavedKey is null))
+            {
+                user.SavedKey = preparedSavedKey;
+            }
             if (independentCanonical)
                 await _userDataWriter.UpdateSavedKeyOnlyAsync(user, ct);
             else
@@ -235,6 +243,7 @@ public sealed class UserLoginService : IUserLoginService
             await preparation.EnsureAuthorizedAsync(userId, ct);
             await transaction.CommitAsync(ct);
         }
+        _rememberMe.RetireSavedKeyWhenReplaced(user, user.KeyEpoch, RememberedKeyBlob.GetMode(originalSavedKey));
 
         try
         {
@@ -389,8 +398,10 @@ public sealed class UserLoginService : IUserLoginService
                 {
                     // Read access enables deliberate device management. Do not rewrite the
                     // independently proven generation or publish through an active fork.
-                    _rememberMe.SetRememberMe(user, request.RememberMe, key);
+                    var oldMode = RememberedKeyBlob.GetMode(user.SavedKey);
+                    await _rememberMe.PrepareSavedKeyAsync(user, request.RememberMe, key, ct);
                     await _userDataWriter.UpdateSavedKeyOnlyAsync(user, ct);
+                    _rememberMe.RetireSavedKeyWhenReplaced(user, user.KeyEpoch, oldMode);
                     if (_preparation is not null) await _preparation.EnsureAuthorizedAsync(user.UId, ct);
                     return _sessionIssuer.IssueAuthenticatedSession(user.UId, key, bundle);
                 }
@@ -402,8 +413,10 @@ public sealed class UserLoginService : IUserLoginService
                     DateTimeOffset.UtcNow,
                     _versionClock.Next());
                 modifiedBlobs |= UserDataBlobKind.Devices;
-                _rememberMe.SetRememberMe(user, request.RememberMe, key);
+                var previousMode = RememberedKeyBlob.GetMode(user.SavedKey);
+                await _rememberMe.PrepareSavedKeyAsync(user, request.RememberMe, key, ct);
                 await _userDataWriter.UpdateUserDataBundleAsync(bundle, user, key, modifiedBlobs, true, ct);
+                _rememberMe.RetireSavedKeyWhenReplaced(user, user.KeyEpoch, previousMode);
 
                 try
                 {

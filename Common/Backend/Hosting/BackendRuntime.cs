@@ -866,6 +866,8 @@ internal sealed class BackendRuntime : IBackendRuntime, IBackendExecutionProfile
                 keyProtector,
                 discoveryLease,
                 executionProfileProvider);
+            if (_options.RememberedKeyProtection is { } rememberedKeyProtection)
+                services.AddSingleton(rememberedKeyProtection);
             host = new BackendServiceHost(services.BuildServiceProvider());
         }
         try

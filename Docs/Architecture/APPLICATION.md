@@ -53,6 +53,8 @@ Both layouts retain separate instance locks and the same IPC boundary. Windows f
 
 [MainActivity](../../Android/Frontend/MainActivity.cs) binds to the private [PasswordManagerBackgroundService](../../Android/Frontend/Runtime/PasswordManagerBackgroundService.cs) in the app process. [AndroidRuntimeServiceHost](../../Android/Runtime/Hosting/AndroidRuntimeServiceHost.cs) owns the backend composition and foreground/background leases.
 
+The activity owns the Android Remember Me system prompt. The backend uses a separate per-profile Keystore key to wrap the saved vault key when fresh verification is available. SQLCipher opens through its existing installation key and `IKeyProtector`, independently of the prompt. Windows continues to use current-user DPAPI for Remember Me.
+
 Each activity attachment has a generation. Replacement/detachment revokes the old generation's endpoint and notification authority. Enrollment, database reset, and attachment-owned settings changes require the current authorized attachment. Activity closure cancels or drains work according to its commit boundary.
 
 The [manifest](../../Android/Frontend/Properties/AndroidManifest.xml) declares a non-exported `connectedDevice` foreground service and boot/package-replacement receivers. Restoration respects the saved preference, protected-storage availability, first unlock, and Android service-start restrictions.

@@ -6,6 +6,7 @@ using ReactiveUI.Avalonia;
 using PasswordManagerLocal.Common.Frontend;
 using PasswordManagerLocal.Common.Backend.Constants;
 using PasswordManagerLocal.Android.Frontend.Runtime;
+using PasswordManagerLocal.Android.Backend;
 
 namespace PasswordManagerLocal.Android.Frontend;
 
@@ -19,6 +20,7 @@ public sealed class PasswordManagerLocalApplication : AvaloniaAndroidApplication
 
     public AndroidRuntimeServiceConnector RuntimeServiceConnector { get; private set; } = null!;
     public string ApplicationDataDirectory { get; private set; } = string.Empty;
+    public AndroidRememberMePrompt RememberMePrompt { get; } = new();
 
     public override void OnCreate()
     {

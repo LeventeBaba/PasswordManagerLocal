@@ -8,6 +8,7 @@ using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Services.Authentication;
 using PasswordManagerLocal.Common.Backend.Services.Synchronization;
 using PasswordManagerLocal.Common.Tests.TestInfrastructure;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 
 namespace PasswordManagerLocal.Common.Tests.Backend.Services;
 
@@ -53,6 +54,34 @@ public sealed class UserSyncKeyResolverServiceTests
             CollectionAssert.AreEqual(savedRaw, backgroundKey!.AsSpan().ToArray());
         Assert.IsNotNull(protector.LastUnprotectedBuffer);
         Assert.IsTrue(protector.LastUnprotectedBuffer!.All(value => value == 0));
+    }
+
+
+    [TestMethod]
+    public async Task UnattendedSync_RequiresCompatibilityAndNeverInvokesThePrompt()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<ITokenService, TokenService>();
+        services.AddSingleton<IKeyVaultService, KeyVaultService>();
+        await using var provider = services.BuildServiceProvider();
+        var state = new InteractiveSessionStateService(provider.GetRequiredService<IServiceScopeFactory>());
+        var protector = new TestKeyProtector();
+        var protection = new FakeRememberedKeyProtection { Mode = RememberedKeyMode.Biometric };
+        var resolver = new UserSyncKeyResolverService(state, protector, protection);
+        var raw = new byte[32];
+        var user = new User { SavedKey = protector.Protect(raw) };
+
+        Assert.IsFalse(resolver.TryResolve(user, out _));
+
+        protection.Mode = RememberedKeyMode.Compatibility;
+        Assert.IsTrue(resolver.TryResolve(user, out var key));
+        key!.Dispose();
+
+        user.SavedKey = RememberedKeyBlob.Pack(
+            RememberedKeyMode.Biometric, new byte[RememberedKeyBlob.NonceLength], raw);
+        Assert.IsFalse(resolver.TryResolve(user, out _));
+        Assert.AreEqual(0, protection.ProtectCalls);
+        Assert.AreEqual(0, protection.UnprotectCalls);
     }
 
 

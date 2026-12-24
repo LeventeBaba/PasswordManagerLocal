@@ -103,7 +103,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Review Remember me, then create the account",
-          "body": "Enable Remember me only on a device you trust. Choose Create account and wait for the result. If the app says the account was created but could not be opened, return to Sign in with these credentials. If Single user mode is on, turn it off in Settings to use the username."
+          "body": "Enable Remember me only on a device you trust. Choose Create account and complete Android verification if prompted. If you skip verification, the account can still be created. You can enable Remember me later in the account menu. If the account was created but could not be opened, return to Sign in with these credentials. If Single user mode is on, turn it off in Settings to use the username."
         },
         {
           "id": "existing",
@@ -145,7 +145,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Decide whether to remember this profile",
-          "body": "Remember me lets the app restore this profile on this device. You can also change it for the active profile using the account controls after signing in. Use it only if you trust the device and its screen lock."
+          "body": "Remember me can reopen this profile on this device. Android asks for verification where the device supports it. You can also change the option for the active profile in the account menu after signing in."
         },
         {
           "id": "failure",
@@ -187,7 +187,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Open the profile selector",
-          "body": "With Single user mode off, use Change profile in the account controls. The selector shows available signed-in profiles. At startup, you may also be asked to choose among remembered profiles."
+          "body": "With Single user mode off, use Change profile in the account controls. The selector shows available signed-in profiles. At startup, you may be asked to verify remembered profiles on Android before choosing one."
         },
         {
           "id": "select",
@@ -451,7 +451,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Choose whether to allow background operation",
-          "body": "Settings → Background operation controls background synchronization and automatic startup. It is separate from the profile’s device synchronization switches. For an initial connection check, keep both app interfaces open."
+          "body": "Settings → Background operation controls background synchronization and automatic startup. It is separate from the profile’s device synchronization switches. Android can store encrypted updates while a profile requires verification. The updates are applied after you open the profile. A profile using compatible remembered sign-in can apply updates in the background when the system allows it."
         },
         {
           "id": "offline",
@@ -827,8 +827,8 @@
           "id": "access",
           "kind": "Warning",
           "platform": "All",
-          "title": "An unlocked device can open your vault",
-          "body": "Remember me lets the app restore this profile without asking for your master password. Someone who can use your unlocked device may be able to open the vault. Closing the window or restarting the app does not cancel this choice."
+          "title": "How the app reopens a remembered profile",
+          "body": "On Android, the app automatically uses an eligible biometric such as a fingerprint, or the system screen lock when supported. Existing saved sign-ins are upgraded when you complete the Android prompt. If the device cannot require this verification, and on Windows, someone who can use your unlocked device or Windows account may be able to open the vault. Closing the window or restarting the app leaves the setting enabled."
         },
         {
           "id": "choose",
@@ -849,7 +849,7 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "It is not password recovery or immediate locking",
-          "body": "Turning the option off does not close an already open session. Keep your master password available securely outside this vault; remembered access may stop working after device changes or data problems. Switching profiles also leaves other signed-in profiles available."
+          "body": "Turning the option off leaves an already open session active. Keep your master password available outside this vault. If Android can no longer open the saved sign-in, the app may turn Remember me off. You can enable it again after signing in with your master password."
         }
       ],
       "relatedTopicIds": [
@@ -1177,7 +1177,7 @@
           "kind": "Explanation",
           "platform": "All",
           "title": "Closing the interface is not a security lock",
-          "body": "Background synchronization can continue when enabled, and Remember me can restore access. Use the device lock and review remembered profiles rather than assuming that closing a window, switching profiles, or disabling synchronization signs you out."
+          "body": "Background synchronization can continue when enabled. Android can store encrypted updates until the profile is opened. Use the device lock and review remembered profiles. Closing a window, switching profiles, or disabling synchronization leaves existing sessions active."
         }
       ],
       "relatedTopicIds": [
@@ -1311,7 +1311,7 @@
           "kind": "Step",
           "platform": "All",
           "title": "Try a deliberate manual sign-in",
-          "body": "Check the keyboard layout and use the current master password. If Single user mode is on, you can turn it off in Settings and try signing in with your username. For an expired session or failed remembered restore, sign in manually. For local-data verification failure, signing in may attempt authenticated recovery; success is not guaranteed."
+          "body": "Check the keyboard layout and use the current master password. If Single user mode is on, you can turn it off in Settings to sign in with your username. If Android reports that it turned Remember me off, sign in with your master password. You can enable Remember me again from the account menu. If you cancel the Android prompt, you can sign in manually. A local-data verification failure can require authenticated recovery."
         },
         {
           "id": "missing",

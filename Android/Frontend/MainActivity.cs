@@ -34,6 +34,8 @@ public class MainActivity : AvaloniaMainActivity
     private FrontendUiSession? _uiSession;
     private bool _destroyed;
     private bool _initializationFailureShown;
+    private bool _sessionInitializationStarted;
+    private AlertDialog? _rememberMeDisabledDialog;
 
     protected override void OnCreate(global::Android.OS.Bundle? savedInstanceState)
     {
@@ -59,7 +61,6 @@ public class MainActivity : AvaloniaMainActivity
                 platformServices: platforms);
             _uiSession = new FrontendUiSession(view, context, ownsBackendClient: true);
             BackRequested += HandleBackRequested;
-            _ = InitializeSessionAsync(_uiSession);
         }
         catch
         {
@@ -73,8 +74,21 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnResume()
     {
         base.OnResume();
-        if (_uiSession is { } session)
-            _ = ResumeSessionAsync(session);
+        if (_uiSession is not { } session)
+            return;
+
+        if (Application is PasswordManagerLocalApplication application)
+        {
+            application.RememberMePrompt.Resume(
+                this, TranslateRememberMe, ShowRememberMeDisabled, session.PlatformServices.LifetimeToken);
+        }
+
+        if (!_sessionInitializationStarted)
+        {
+            _sessionInitializationStarted = true;
+            _ = InitializeSessionAsync(session);
+        }
+        _ = ResumeSessionAsync(session);
     }
 
 
@@ -134,8 +148,37 @@ public class MainActivity : AvaloniaMainActivity
         Log.Error("PasswordManagerLocal", message);
 
 
+    private string TranslateRememberMe(string key) =>
+        _uiSession?.UiPreferences?.GetString(key) ?? key;
+
+
+    private void ShowRememberMeDisabled()
+    {
+        if (_destroyed || _rememberMeDisabledDialog is not null)
+            return;
+
+        using var builder = new AlertDialog.Builder(this);
+        builder.SetTitle(TranslateRememberMe("Shell_RememberMeSwitch"));
+        builder.SetMessage(TranslateRememberMe("Shell_RememberMeUnusable"));
+        builder.SetPositiveButton(TranslateRememberMe("Common_Ok"), (_, _) => { });
+        var dialog = builder.Create();
+        if (dialog is null)
+            return;
+
+        _rememberMeDisabledDialog = dialog;
+        dialog.DismissEvent += (_, _) =>
+        {
+            _rememberMeDisabledDialog = null;
+            dialog.Dispose();
+        };
+        dialog.Show();
+    }
+
+
     protected override void OnPause()
     {
+        if (Application is PasswordManagerLocalApplication application)
+            application.RememberMePrompt.Pause(this);
         _uiSession?.PlatformServices.SensitiveData.RequestHideVisibleSecrets();
         base.OnPause();
     }
@@ -151,6 +194,9 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnDestroy()
     {
         _destroyed = true;
+        if (Application is PasswordManagerLocalApplication application)
+            application.RememberMePrompt.Detach(this);
+        _rememberMeDisabledDialog?.Dismiss();
         BackRequested -= HandleBackRequested;
         _backConfirmationDialog?.Dismiss();
         _backConfirmationDialog?.Dispose();

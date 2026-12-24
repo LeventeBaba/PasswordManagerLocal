@@ -1,3 +1,4 @@
+using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
@@ -22,6 +23,8 @@ public class RememberMeService : IRememberMeService
     private readonly ITokenService _tokens;
     private readonly IKeyVaultService _keys;
     private readonly IKeyProtector _protector;
+    private readonly IRememberedKeyProtection? _rememberedKeyProtection;
+    private readonly IUnitOfWork? _unitOfWork;
     private readonly IUserLookupService _lookup;
     private readonly IUserSessionService _sessions;
     private readonly IUserDataWriterService _writer;
@@ -61,7 +64,9 @@ public class RememberMeService : IRememberMeService
         IUserPostLoginWorkScheduler? postLogin = null,
         IAuthenticatedSessionIssuer? sessionIssuer = null,
         PasswordManagerLocal.Common.Backend.Abstractions.Persistence.ICriticalControlIngressStore? ingress = null,
-        IUserForkRecoveryService? forkRecovery = null)
+        IUserForkRecoveryService? forkRecovery = null,
+        IRememberedKeyProtection? rememberedKeyProtection = null,
+        IUnitOfWork? unitOfWork = null)
     {
         _lifecycle = lifecycle;
         _preparation = preparation;
@@ -71,6 +76,8 @@ public class RememberMeService : IRememberMeService
         _tokens = tokens;
         _keys = keys;
         _protector = protector;
+        _rememberedKeyProtection = rememberedKeyProtection;
+        _unitOfWork = unitOfWork;
         _lookup = lookup;
         _sessions = sessions;
         _writer = writer;
@@ -132,36 +139,78 @@ public class RememberMeService : IRememberMeService
     public async Task SetRememberMeAsync(Guid token, bool rememberMe, CancellationToken ct = default)
     {
         var user = await _lookup.GetAndVerifyUserAsync(token, ct);
-        using var key = _sessions.GetEncryptionKeyFromToken(token);
-
-        SetRememberMe(user, rememberMe, key);
-        await _writer.UpdateSavedKeyOnlyAsync(user, ct);
+        if (_lifecycle is null)
+            await SetRememberMeUnderLifecycleAsync(token, rememberMe, ct);
+        else
+            await _lifecycle.ExecuteAsync(user.UId, workCt => SetRememberMeUnderLifecycleAsync(token, rememberMe, workCt), ct);
     }
 
 
-    public void SetRememberMe(User user, bool rememberMe, EncryptionKey key)
+    public async Task<bool> PrepareSavedKeyAsync(User user, bool rememberMe, EncryptionKey key, CancellationToken ct)
     {
-        var isRememberMeCurrently = user.SavedKey is not null;
-
         if (!rememberMe)
         {
-            if (!isRememberMeCurrently)
-                return;
-
-            CryptographicOperations.ZeroMemory(user.SavedKey);
             user.SavedKey = null;
-            return;
+            return true;
         }
+
+        var mode = _rememberedKeyProtection?.GetPreferredMode() ?? RememberedKeyMode.Compatibility;
+        var currentMode = RememberedKeyBlob.GetMode(user.SavedKey);
+        if (currentMode == RememberedKeyMode.Unavailable)
+            return false;
+
+        if (user.SavedKey is not null &&
+            (currentMode == mode && mode != RememberedKeyMode.Compatibility ||
+             currentMode != RememberedKeyMode.Compatibility && mode == RememberedKeyMode.Compatibility))
+        {
+            return true;
+        }
+
+        if (mode == RememberedKeyMode.Unavailable)
+            return false;
 
         var raw = key.ExportCopy();
         try
         {
-            user.SavedKey = _protector.Protect(raw);
+            var protectedKey = mode == RememberedKeyMode.Compatibility
+                ? _protector.Protect(raw)
+                : await _rememberedKeyProtection!.ProtectAsync(user, mode, raw, ct);
+            if (protectedKey is null)
+                return false;
+
+            user.SavedKey = protectedKey;
+            return true;
         }
         finally
         {
             CryptographicOperations.ZeroMemory(raw);
         }
+    }
+
+
+    private async Task SetRememberMeUnderLifecycleAsync(Guid token, bool rememberMe, CancellationToken ct)
+    {
+        var user = await _lookup.GetAndVerifyUserAsync(token, ct);
+        var original = user.SavedKey;
+        using var key = _sessions.GetEncryptionKeyFromToken(token);
+        if (!await PrepareSavedKeyAsync(user, rememberMe, key, ct))
+            throw new InvalidOperationException("The saved sign-in could not be updated.");
+
+        if (ReferenceEquals(original, user.SavedKey))
+            return;
+
+        var current = await _lookup.GetAndVerifyUserAsync(token, ct);
+        if (current.UId != user.UId || current.KeyEpoch != user.KeyEpoch)
+            throw new InvalidTokenException();
+        if (_preparation is not null)
+            await _preparation.EnsureAuthorizedAsync(user.UId, ct);
+
+        if (_users is null)
+            await _writer.UpdateSavedKeyOnlyAsync(user, ct);
+        else if (!await _users.TryReplaceSavedKeyAsync(user.UId, user.KeyEpoch, original, user.SavedKey, ct))
+            throw new InvalidOperationException("The saved sign-in changed during verification.");
+
+        RetireSavedKeyWhenReplaced(user, user.KeyEpoch, RememberedKeyBlob.GetMode(original));
     }
 
 
@@ -187,16 +236,33 @@ public class RememberMeService : IRememberMeService
             if (current is null) return null;
             user = current;
         }
-        if (user.SavedKey is null)
+        var original = user.SavedKey;
+        if (original is null)
             return null;
 
+        var mode = RememberedKeyBlob.GetMode(original);
+        if (mode == RememberedKeyMode.Unavailable)
+            return null;
+
+        var preferredMode = _rememberedKeyProtection?.GetPreferredMode() ?? RememberedKeyMode.Compatibility;
+        if (mode == RememberedKeyMode.Compatibility && preferredMode == RememberedKeyMode.Unavailable)
+            return null;
+
+        var originalEpoch = user.KeyEpoch;
         byte[]? rawKey = null;
         EncryptionKey? key = null;
         try
         {
             try
             {
-                rawKey = _protector.Unprotect(user.SavedKey);
+                rawKey = mode == RememberedKeyMode.Compatibility
+                    ? _protector.Unprotect(original)
+                    : _rememberedKeyProtection is null
+                        ? null
+                        : await _rememberedKeyProtection.UnprotectAsync(user, original, ct);
+                if (rawKey is null)
+                    return null;
+
                 key = EncryptionKey.FromRaw(rawKey);
             }
             catch (KeyProtectorUnavailableException)
@@ -205,10 +271,22 @@ public class RememberMeService : IRememberMeService
             }
             catch (Exception ex) when (ex is CryptographicException or ArgumentException)
             {
-                // Only failure to unprotect or import the local saved key proves that Remember Me
-                // material itself is unusable. Recovery/decryption failures later must not erase it.
-                await DisableBrokenRememberMeAsync(user, ct);
+                if (rawKey is not null || ex is RememberedKeyInvalidException ||
+                    _rememberedKeyProtection?.IsLegacyRecordInvalid(original, ex) == true)
+                {
+                    await DisableBrokenRememberMeAsync(user, original, ct);
+                }
                 return null;
+            }
+
+            // A legacy record on a capable device cannot open or merge the vault
+            // until Android has authorized the replacement key operation.
+            byte[]? migration = null;
+            if (mode == RememberedKeyMode.Compatibility && preferredMode != RememberedKeyMode.Compatibility)
+            {
+                migration = await _rememberedKeyProtection!.ProtectAsync(user, preferredMode, rawKey, ct);
+                if (migration is null)
+                    return null;
             }
 
             try
@@ -252,6 +330,22 @@ public class RememberMeService : IRememberMeService
                             user, key, UserSyncKeyConfidence.RememberMe, recordFault: true, ct: ct);
                         if (health.State is not (UserDataVerificationState.Healthy or UserDataVerificationState.CheckpointMissing))
                             throw new UnauthorizedAccessException("The local account copy could not be verified.");
+                    }
+
+                    if (migration is not null &&
+                        !await CommitUpgradeAsync(user, original, originalEpoch, migration, ct))
+                    {
+                        return null;
+                    }
+
+                    if (mode == RememberedKeyMode.DeviceCredential && preferredMode == RememberedKeyMode.Biometric)
+                    {
+                        var replacement = await _rememberedKeyProtection!.ProtectAsync(user, preferredMode, rawKey, ct);
+                        if (replacement is not null &&
+                            !await CommitUpgradeAsync(user, original, originalEpoch, replacement, ct))
+                        {
+                            return null;
+                        }
                     }
 
                     if (_forkRecovery is not null && await _forkRecovery.CanAccessIndependentCanonicalAsync(user, ct))
@@ -323,18 +417,71 @@ public class RememberMeService : IRememberMeService
     }
 
 
-    private async Task DisableBrokenRememberMeAsync(User user, CancellationToken ct)
+    private async Task<bool> CommitUpgradeAsync(
+        User user, byte[] original, long originalEpoch, byte[] replacement, CancellationToken ct)
     {
+        if (_users is null || user.KeyEpoch != originalEpoch || user.SavedKey is null ||
+            !user.SavedKey.AsSpan().SequenceEqual(original))
+        {
+            return false;
+        }
+
+        if (_preparation is not null)
+            await _preparation.EnsureAuthorizedAsync(user.UId, ct);
+        if (!await _users.TryReplaceSavedKeyAsync(user.UId, originalEpoch, original, replacement, ct))
+            return false;
+
+        user.SavedKey = replacement;
+        RetireSavedKeyWhenReplaced(user, originalEpoch, RememberedKeyBlob.GetMode(original));
+        return true;
+    }
+
+
+    private async Task DisableBrokenRememberMeAsync(User user, byte[] original, CancellationToken ct)
+    {
+        if (_users is null)
+            return;
+
+        bool cleared;
         try
         {
-            if (user.SavedKey is not null)
-                CryptographicOperations.ZeroMemory(user.SavedKey);
-
-            user.SavedKey = null;
-            await _writer.UpdateSavedKeyOnlyAsync(user, ct);
+            cleared = await _users.TryReplaceSavedKeyAsync(user.UId, user.KeyEpoch, original, null, ct);
         }
-        catch
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            // The profile can be retried if local storage could not commit the removal.
+            return;
         }
+
+        if (!cleared)
+            return;
+
+        user.SavedKey = null;
+        RetireSavedKeyWhenReplaced(user, user.KeyEpoch, RememberedKeyBlob.GetMode(original));
+        CryptographicOperations.ZeroMemory(original);
+        if (_rememberedKeyProtection is { } protection)
+        {
+            if (_unitOfWork is not null)
+                _unitOfWork.RunAfterCommit(protection.ReportDisabled);
+            else
+                protection.ReportDisabled();
+        }
+    }
+
+
+    public void RetireSavedKeyWhenReplaced(User user, long oldEpoch, RememberedKeyMode oldMode)
+    {
+        if (_rememberedKeyProtection is not { } protection ||
+            oldMode is not (RememberedKeyMode.Biometric or RememberedKeyMode.DeviceCredential) ||
+            (oldEpoch == user.KeyEpoch && oldMode == RememberedKeyBlob.GetMode(user.SavedKey)))
+        {
+            return;
+        }
+
+        var userId = user.UId;
+        if (_unitOfWork is not null)
+            _unitOfWork.RunAfterCommit(() => protection.Retire(userId, oldEpoch, oldMode));
+        else
+            protection.Retire(userId, oldEpoch, oldMode);
     }
 }

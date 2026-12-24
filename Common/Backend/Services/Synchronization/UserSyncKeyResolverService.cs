@@ -14,14 +14,17 @@ public sealed class UserSyncKeyResolverService : IUserSyncKeyResolverService
 {
     private readonly IInteractiveSessionStateService _interactiveSessionState;
     private readonly IKeyProtector _protector;
+    private readonly IRememberedKeyProtection? _rememberedKeyProtection;
 
     public UserSyncKeyResolverService(
         IInteractiveSessionStateService interactiveSessionState,
-        IKeyProtector protector)
+        IKeyProtector protector,
+        IRememberedKeyProtection? rememberedKeyProtection = null)
     {
         _interactiveSessionState = interactiveSessionState
             ?? throw new ArgumentNullException(nameof(interactiveSessionState));
         _protector = protector ?? throw new ArgumentNullException(nameof(protector));
+        _rememberedKeyProtection = rememberedKeyProtection;
     }
 
 
@@ -31,8 +34,14 @@ public sealed class UserSyncKeyResolverService : IUserSyncKeyResolverService
         TryResolve(user, out key, out _);
 
 
-    public bool TryResolve(User user, out EncryptionKey? key, out UserSyncKeyConfidence confidence)
+    public bool TryResolve(User user, out EncryptionKey? key, out UserSyncKeyConfidence confidence) =>
+        TryResolve(user, out key, out confidence, out _);
+
+
+    public bool TryResolve(
+        User user, out EncryptionKey? key, out UserSyncKeyConfidence confidence, out bool invalidSavedKey)
     {
+        invalidSavedKey = false;
         if (_interactiveSessionState.TryGetUserEncryptionKey(user.UId, out key) && key is not null)
         {
             confidence = UserSyncKeyConfidence.AuthenticatedSession;
@@ -41,16 +50,25 @@ public sealed class UserSyncKeyResolverService : IUserSyncKeyResolverService
 
         key = null;
         confidence = UserSyncKeyConfidence.UnconfirmedPassword;
-        if (user.SavedKey is null || user.SavedKey.Length == 0)
+        if (user.SavedKey is not { } savedKey ||
+            RememberedKeyBlob.GetMode(savedKey) != RememberedKeyMode.Compatibility ||
+            (_rememberedKeyProtection?.GetPreferredMode() ?? RememberedKeyMode.Compatibility) !=
+                RememberedKeyMode.Compatibility)
+        {
             return false;
+        }
 
         byte[]? raw = null;
         try
         {
-            raw = _protector.Unprotect(user.SavedKey);
+            raw = _protector.Unprotect(savedKey);
             key = EncryptionKey.FromRaw(raw);
             confidence = UserSyncKeyConfidence.RememberMe;
             return true;
+        }
+        catch (KeyProtectorUnavailableException) when (_rememberedKeyProtection is not null)
+        {
+            return false;
         }
         catch (KeyProtectorUnavailableException)
         {
@@ -58,8 +76,8 @@ public sealed class UserSyncKeyResolverService : IUserSyncKeyResolverService
         }
         catch (Exception ex) when (ex is CryptographicException or ArgumentException)
         {
-            key = null;
-            confidence = UserSyncKeyConfidence.UnconfirmedPassword;
+            invalidSavedKey = raw is not null ||
+                _rememberedKeyProtection?.IsLegacyRecordInvalid(savedKey, ex) == true;
             return false;
         }
         finally

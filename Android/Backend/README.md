@@ -7,7 +7,8 @@ Android.Backend adapts the shared backend to Android storage, key protection, an
 | File | Responsibility |
 | --- | --- |
 | [AndroidBackendRuntimeFactory.cs](AndroidBackendRuntimeFactory.cs) | Finds the app-private data directory and supplies the Android adapters to the shared backend factory. |
-| [AndroidKeyProtector.cs](AndroidKeyProtector.cs) | Protects installation-bound key material through Android Keystore. |
+| [AndroidKeyProtector.cs](AndroidKeyProtector.cs) | Protects installation-bound key material, including the SQLCipher key, through Android Keystore. |
+| [AndroidRememberedKeyProtection.cs](AndroidRememberedKeyProtection.cs) | Uses a dedicated Keystore key for Remember Me and authorizes each wrap or unwrap through the foreground [system prompt](AndroidRememberMePrompt.cs). |
 | [AndroidLocalDiscoveryNetworkLease.cs](AndroidLocalDiscoveryNetworkLease.cs) | Acquires and releases the Android Wi-Fi multicast lock used during LAN discovery. |
 | [GlobalUsings.Contracts.cs](GlobalUsings.Contracts.cs) | Imports shared contracts used by the adapters. |
 

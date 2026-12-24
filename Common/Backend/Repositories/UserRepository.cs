@@ -164,6 +164,25 @@ internal sealed class UserRepository(SqliteSession session) : IUserRepository
     }
 
 
+    public async Task<bool> TryReplaceSavedKeyAsync(
+        Guid id, long keyEpoch, byte[]? expected, byte[]? replacement, CancellationToken ct = default)
+    {
+        using var command = await session.CreateCommandAsync("""
+            UPDATE "Users" SET "SavedKey" = $replacement
+            WHERE "UId" = $id AND "KeyEpoch" = $epoch AND "SavedKey" IS $expected;
+            """, ct);
+        command.Parameters.Add("$replacement", SqliteType.Blob).Value = (object?)replacement ?? DBNull.Value;
+        command.Parameters.Add("$expected", SqliteType.Blob).Value = (object?)expected ?? DBNull.Value;
+        command.Parameters.AddWithValue("$id", id);
+        command.Parameters.AddWithValue("$epoch", keyEpoch);
+        try { return await command.ExecuteNonQueryAsync(ct) == 1; }
+        catch (SqliteException exception) when (SqliteCapacityError.IsCapacityFailure(exception))
+        {
+            throw SqliteCapacityError.Wrap(exception);
+        }
+    }
+
+
     public async Task<IReadOnlyList<User>> GetAllRememberMeEnabledUsersAsync(CancellationToken ct = default) =>
         await session.ReadAsync($"""{Select} WHERE u."SavedKey" IS NOT NULL;""", SqliteRowReaders.ReadUser, ct);
 

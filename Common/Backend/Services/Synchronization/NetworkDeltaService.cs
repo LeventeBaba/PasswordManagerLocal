@@ -247,8 +247,22 @@ public sealed class NetworkDeltaService : INetworkDeltaService
             return new NetworkDeltaApplyResult(transportTimestamp, receipt);
         }
         var user = await users.GetDetachedByIdAsync(envelope.UserId, ct);
-        if (user is null || !keyResolver.TryResolve(user, out var key) || key is null)
+        if (user is null)
             return new NetworkDeltaApplyResult(transportTimestamp, receipt);
+
+        if (!keyResolver.TryResolve(user, out var key, out _, out var invalidSavedKey) || key is null)
+        {
+            if (invalidSavedKey && user.SavedKey is { } savedKey)
+            {
+                try { await users.TryReplaceSavedKeyAsync(user.UId, user.KeyEpoch, savedKey, null, ct); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // The encrypted snapshot is already durable. Retry cleanup during a later merge.
+                }
+            }
+
+            return new NetworkDeltaApplyResult(transportTimestamp, receipt);
+        }
 
         using (key)
         {

@@ -140,9 +140,9 @@ public sealed class PasswordManagerBackgroundService : Service, IAndroidRuntimeC
 
     BackendRuntimeComposition IAndroidRuntimeCompositionFactory.Create()
     {
-        var applicationContext = ApplicationContext
+        var application = Application as PasswordManagerLocalApplication
             ?? throw new InvalidOperationException("The Android application context is unavailable.");
-        return AndroidBackendRuntimeFactory.Create(applicationContext);
+        return AndroidBackendRuntimeFactory.Create(application, application.RememberMePrompt);
     }
 
     public AndroidRuntimeServiceSnapshot RuntimeSnapshot => GetRuntimeHost().Snapshot;

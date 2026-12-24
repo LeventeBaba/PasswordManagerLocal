@@ -141,6 +141,22 @@ public sealed class InMemoryUserRepository : IUserRepository
     }
 
 
+    public Task<bool> TryReplaceSavedKeyAsync(
+        Guid id, long keyEpoch, byte[]? expected, byte[]? replacement, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (!_store.TryGetValue(id, out var current) || current.KeyEpoch != keyEpoch ||
+            (current.SavedKey is null) != (expected is null) || !current.SavedKey.AsSpan().SequenceEqual(expected))
+        {
+            return Task.FromResult(false);
+        }
+
+        var updated = Clone(current);
+        updated.SavedKey = replacement?.ToArray();
+        return Task.FromResult(_store.TryUpdate(id, updated, current));
+    }
+
+
     public Task<IReadOnlyList<User>> ListAllAsync(CancellationToken ct = default)
     {
         Interlocked.Increment(ref _listAllCallCount);

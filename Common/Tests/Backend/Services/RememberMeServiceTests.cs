@@ -4,6 +4,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
 using PasswordManagerLocal.Common.Backend.Models;
+using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Tests.TestInfrastructure.Services.TestDoubles;
 using PasswordManagerLocal.Common.Backend.Models.Encrypted;
 using PasswordManagerLocal.Common.Backend.Exceptions;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services.Authentication;
@@ -92,6 +94,68 @@ public sealed class RememberMeServiceTests
             .SavedKey;
         MSTestAssert.IsNotNull(savedKeyAfter);
         CollectionAssert.AreEqual(savedKeyBefore, savedKeyAfter);
+    }
+
+
+    [TestMethod]
+    [TestCategory("Backend")]
+    [TestCategory("Integration")]
+    public async Task LegacyRecord_MigratesAfterFreshVerificationAndRetainsItOnCancellation()
+    {
+        var protection = new FakeRememberedKeyProtection();
+        using var host = new BackendTestHost(rememberedKeyProtection: protection);
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var remember = host.Services.GetRequiredService<IRememberMeService>();
+        var users = host.Services.GetRequiredService<IUserRepository>();
+        var registration = host.CreateValidRegistrationRequest("remember_upgrade");
+        registration.RememberMe = true;
+        var token = await auth.RegisterAsync(registration);
+        var userId = host.Services.GetRequiredService<IUserSessionService>().GetUidFromToken(token);
+        var original = (await users.GetByIdAsync(userId))!.SavedKey!;
+        MSTestAssert.AreEqual(RememberedKeyMode.Compatibility, RememberedKeyBlob.GetMode(original));
+
+        protection.Mode = RememberedKeyMode.Biometric;
+        protection.CancelPrompt = true;
+        MSTestAssert.IsEmpty(await remember.RestoreRememberedSessionsAsync());
+        CollectionAssert.AreEqual(original, (await users.GetByIdAsync(userId))!.SavedKey);
+        MSTestAssert.AreEqual(0, protection.DisabledReports);
+
+        protection.CancelPrompt = false;
+        MSTestAssert.AreNotEqual(Guid.Empty, await remember.InitializeRememberMeSessionAsync(userId));
+        MSTestAssert.AreEqual(RememberedKeyMode.Biometric,
+            RememberedKeyBlob.GetMode((await users.GetByIdAsync(userId))!.SavedKey));
+        MSTestAssert.AreEqual(2, protection.ProtectCalls);
+        MSTestAssert.AreEqual(0, protection.UnprotectCalls);
+
+        MSTestAssert.AreNotEqual(Guid.Empty, await remember.InitializeRememberMeSessionAsync(userId));
+        MSTestAssert.AreEqual(1, protection.UnprotectCalls);
+        MSTestAssert.AreEqual(2, protection.ProtectCalls);
+    }
+
+
+    [TestMethod]
+    [TestCategory("Backend")]
+    [TestCategory("Integration")]
+    public async Task PermanentlyInvalidProtectedRecord_IsClearedAndReportedOnce()
+    {
+        var protection = new FakeRememberedKeyProtection { Mode = RememberedKeyMode.Biometric };
+        using var host = new BackendTestHost(rememberedKeyProtection: protection);
+        var auth = host.Services.GetRequiredService<IAuthService>();
+        var remember = host.Services.GetRequiredService<IRememberMeService>();
+        var users = host.Services.GetRequiredService<IUserRepository>();
+        var registration = host.CreateValidRegistrationRequest("remember_invalidated");
+        registration.RememberMe = true;
+        var token = await auth.RegisterAsync(registration);
+        var userId = host.Services.GetRequiredService<IUserSessionService>().GetUidFromToken(token);
+
+        protection.PermanentlyInvalid = true;
+        MSTestAssert.IsEmpty(await remember.RestoreRememberedSessionsAsync());
+        MSTestAssert.IsNull((await users.GetByIdAsync(userId))!.SavedKey);
+        MSTestAssert.AreEqual(1, protection.RetireCalls);
+        MSTestAssert.AreEqual(1, protection.DisabledReports);
+
+        MSTestAssert.IsEmpty(await remember.RestoreRememberedSessionsAsync());
+        MSTestAssert.AreEqual(1, protection.DisabledReports);
     }
 
 

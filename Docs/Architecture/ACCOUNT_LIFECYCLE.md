@@ -46,6 +46,8 @@ Projection selection uses current epochs, deterministic general-data versions, a
 
 [UserLoginService](../../Common/Backend/Services/Authentication/UserLoginService.cs) resolves effective identity, rechecks it under lifecycle ownership, verifies key/canonical/security state, then resolves identity again before issuing a session. Local rename commits encrypted general data, effective lookup, and publication work together. Deferred post-login reconciliation waits for the initial read gate or its timeout; releasing the gate does not join that work.
 
+Remember Me is stored in the existing nullable `Users.SavedKey` field. Android can upgrade a legacy blob in place after foreground verification and account validation. A replacement checks that the original blob and key epoch are still current. Clearing or replacing a recognized Android wrapper retires its previous dedicated alias after commit, where applicable. Profile removal and key-epoch changes use the same local-only boundary.
+
 ## Local profile access
 
 Canonical recovery requires the current installation's exact active authorization. History repair cannot reconstruct missing or ended local membership merely from a password, an old local session or confirmation of a reset. The local device and origin identity belongs to the installation as a whole, so renewing it for one profile would affect other profiles.

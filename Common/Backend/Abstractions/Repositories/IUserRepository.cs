@@ -44,4 +44,8 @@ public interface IUserRepository : IGenericRepository<User>
 
 
     Task UpdateSavedKeyAsync(Guid id, byte[]? savedKey, CancellationToken ct = default);
+
+
+    Task<bool> TryReplaceSavedKeyAsync(
+        Guid id, long keyEpoch, byte[]? expected, byte[]? replacement, CancellationToken ct = default);
 }

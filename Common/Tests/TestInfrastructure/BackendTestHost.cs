@@ -53,7 +53,8 @@ public sealed class BackendTestHost : IDisposable
         bool useRealSnapshotMergeCoordinator = false,
         IKeyProtector? keyProtector = null,
         bool enableDeferredLogin = false,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IRememberedKeyProtection? rememberedKeyProtection = null)
     {
         var sc = new ServiceCollection();
         _signingKey = Key.Create(SignatureAlgorithm.Ed25519, new KeyCreationParameters());
@@ -74,6 +75,8 @@ public sealed class BackendTestHost : IDisposable
         });
 
         sc.AddSingleton<IKeyProtector>(keyProtector ?? new TestKeyProtector());
+        if (rememberedKeyProtection is not null)
+            sc.AddSingleton(rememberedKeyProtection);
         sc.AddSingleton<IEndpoints, Endpoints>();
 
         sc.AddSingleton<IUserRepository, InMemoryUserRepository>();

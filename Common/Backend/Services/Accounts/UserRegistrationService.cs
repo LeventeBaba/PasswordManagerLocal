@@ -341,13 +341,14 @@ public sealed class UserRegistrationService : IUserRegistrationService
         EncryptionKey key,
         CancellationToken ct)
     {
+        user.KeyEpoch = 1;
+        user.MembershipEpoch = 1;
+        user.GenerateIntegrityHash();
+        await _rememberMe.PrepareSavedKeyAsync(user, rememberMe, key, ct);
+
         await using var transaction = await _uow.BeginTransactionAsync(ct);
         try
         {
-            user.KeyEpoch = 1;
-            user.MembershipEpoch = 1;
-            user.GenerateIntegrityHash();
-            _rememberMe.SetRememberMe(user, rememberMe, key);
             await _userDataWriter.AddNewUserAsync(user, ct);
             await _loginIdentities.SetCanonicalAsync(user, user.GetGeneralUserDataVersion(), ct);
             await AddLocalUserDeviceLinkAsync(user.UId, ct);

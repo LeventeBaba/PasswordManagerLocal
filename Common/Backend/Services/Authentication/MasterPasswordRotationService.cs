@@ -128,6 +128,7 @@ public sealed class MasterPasswordRotationService : IMasterPasswordRotationServi
         var canonicalBackup = CanonicalUserState.Capture(user);
         var previousKeyEpoch = user.KeyEpoch;
         var rememberMeWasEnabled = user.SavedKey is not null;
+        var previousMode = RememberedKeyBlob.GetMode(user.SavedKey);
         if (user.SavedKey is not null)
             CryptographicOperations.ZeroMemory(user.SavedKey);
         user.SavedKey = null;
@@ -178,6 +179,7 @@ public sealed class MasterPasswordRotationService : IMasterPasswordRotationServi
             throw;
         }
 
+        _rememberMe.RetireSavedKeyWhenReplaced(user, previousKeyEpoch, previousMode);
         Exception? postCommitFailure = null;
         var invalidatedAnySession = false;
         try
@@ -189,8 +191,8 @@ public sealed class MasterPasswordRotationService : IMasterPasswordRotationServi
 
             if (rememberMeWasEnabled)
             {
-                _rememberMe.SetRememberMe(user, true, newKey);
-                await _userDataWriter.UpdateSavedKeyOnlyAsync(user, ct);
+                if (await _rememberMe.PrepareSavedKeyAsync(user, true, newKey, ct))
+                    await _userDataWriter.UpdateSavedKeyOnlyAsync(user, ct);
             }
         }
         catch (Exception ex)

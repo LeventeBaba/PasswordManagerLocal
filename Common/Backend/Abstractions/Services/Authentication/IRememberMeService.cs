@@ -14,5 +14,8 @@ public interface IRememberMeService
     Task SetRememberMeAsync(Guid token, bool rememberMe, CancellationToken ct = default);
 
 
-    void SetRememberMe(User user, bool rememberMe, EncryptionKey key);
+    Task<bool> PrepareSavedKeyAsync(User user, bool rememberMe, EncryptionKey key, CancellationToken ct);
+
+
+    void RetireSavedKeyWhenReplaced(User user, long oldEpoch, RememberedKeyMode oldMode);
 }

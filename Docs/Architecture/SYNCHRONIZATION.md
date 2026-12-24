@@ -32,6 +32,8 @@ Qualifying relationship/device rows pass integrity checks. Eligibility does not 
 
 The platform background preference controls autonomous backend ownership. Foreground synchronization and explicit enrollment use interactive ownership independently of that preference.
 
+The inbox can store and acknowledge verified encrypted updates before a vault key is available. A merge can use a live authorized session key or a compatible Remember Me key. Android profiles that require system verification wait to merge until the profile opens. This includes legacy saved keys waiting for an automatic upgrade on a compatible device. If a merge finds a permanently invalid compatible saved key, it clears that profile's record silently.
+
 ## Activation and service ownership
 
 [SyncRuntimeService](../../Common/Backend/Services/Synchronization/SyncRuntimeService.cs) serializes startup, reconciliation, cleanup, and shutdown. Its activation reasons are independent:

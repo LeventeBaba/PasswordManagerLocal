@@ -1,4 +1,6 @@
 using PasswordManagerLocal.Common.Backend.Persistence;
+using PasswordManagerLocal.Common.Backend.Security;
+using PasswordManagerLocal.Common.Backend.Abstractions.Security;
 using PasswordManagerLocal.Common.Backend.Abstractions.Persistence;
 using PasswordManagerLocal.Common.Backend.Abstractions.Repositories;
 using PasswordManagerLocal.Common.Backend.Abstractions.Services;
@@ -43,6 +45,7 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
 
     private readonly IRevocationReceiptService? _revocationReceipts;
     private readonly ICriticalControlIngressStore? _criticalIngress;
+    private readonly IRememberedKeyProtection? _rememberedKeyProtection;
 
     public UserControlOperationInboxService(
         IUserControlOperationRepository operations,
@@ -68,9 +71,11 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
         IPendingSyncActivationService? pendingSyncActivation = null,
         IRevocationReceiptService? revocationReceipts = null,
         ICriticalControlIngressStore? criticalIngress = null,
-        IUserForkRecoveryService? forkRecovery = null)
+        IUserForkRecoveryService? forkRecovery = null,
+        IRememberedKeyProtection? rememberedKeyProtection = null)
     {
         _criticalIngress = criticalIngress;
+        _rememberedKeyProtection = rememberedKeyProtection;
         _revocationReceipts = revocationReceipts;
         _operations = operations;
         _states = states;
@@ -738,6 +743,15 @@ public sealed class UserControlOperationInboxService : IUserControlOperationInbo
             await _uow.FlushWritesAsync(ct);
             await transaction.CommitAsync(ct);
             return Receipt(envelope, UserControlOperationReceiptState.Rejected, row.StatusReason);
+        }
+
+        var oldRememberedMode = RememberedKeyBlob.GetMode(user.SavedKey);
+        if (_rememberedKeyProtection is { } protection &&
+            oldRememberedMode is RememberedKeyMode.Biometric or RememberedKeyMode.DeviceCredential)
+        {
+            var userId = user.UId;
+            var oldEpoch = user.KeyEpoch;
+            _uow.RunAfterCommit(() => protection.Retire(userId, oldEpoch, oldRememberedMode));
         }
 
         UserControlOperationEnvelopeUtil.ApplyKeyEpochReplacementPayload(payload, user);

@@ -16,4 +16,11 @@ public interface IUserSyncKeyResolverService
             : UserSyncKeyConfidence.UnconfirmedPassword;
         return resolved;
     }
+
+
+    bool TryResolve(User user, out EncryptionKey? key, out UserSyncKeyConfidence confidence, out bool invalidSavedKey)
+    {
+        invalidSavedKey = false;
+        return TryResolve(user, out key, out confidence);
+    }
 }

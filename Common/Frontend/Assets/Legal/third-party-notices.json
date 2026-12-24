@@ -258,9 +258,23 @@
       "licenseTextId": "ISC"
     },
     {
+      "id": "androidx-biometric-bindings",
+      "name": "AndroidX Biometric .NET bindings",
+      "version": "1.1.0.33",
+      "licenseExpression": "MIT",
+      "copyrightNotice": "Copyright (c) Microsoft Corporation. All rights reserved.",
+      "sourceUrl": "https://github.com/dotnet/android-libraries",
+      "platforms": ["Android"],
+      "packages": [
+        { "name": "Xamarin.AndroidX.Biometric", "version": "1.1.0.33" }
+      ],
+      "requiredNotice": "This package includes AndroidX Biometric 1.1.0. See the AndroidX libraries notice for the Apache 2.0 license of the upstream library.",
+      "licenseTextId": "MIT"
+    },
+    {
       "id": "androidx",
       "name": "AndroidX libraries",
-      "version": "Core 1.19.1; SplashScreen 1.2.0.3; Lifecycle 2.11.1",
+      "version": "Core 1.19.1; SplashScreen 1.2.0.3; Lifecycle 2.11.1; Biometric 1.1.0",
       "licenseExpression": "Apache-2.0",
       "copyrightNotice": "Copyright (c) The Android Open Source Project.",
       "sourceUrl": "https://android.googlesource.com/platform/frameworks/support/",

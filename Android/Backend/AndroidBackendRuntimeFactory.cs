@@ -7,7 +7,7 @@ namespace PasswordManagerLocal.Android.Backend;
 
 public static class AndroidBackendRuntimeFactory
 {
-    public static BackendRuntimeComposition Create(Context context)
+    public static BackendRuntimeComposition Create(Context context, AndroidRememberMePrompt rememberMePrompt)
     {
         ArgumentNullException.ThrowIfNull(context);
         var applicationContext = context.ApplicationContext
@@ -22,6 +22,7 @@ public static class AndroidBackendRuntimeFactory
         return BackendRuntimeFactory.Create(
             storagePaths,
             static () => new AndroidKeyProtector(),
-            () => new AndroidLocalDiscoveryNetworkLease(applicationContext));
+            () => new AndroidLocalDiscoveryNetworkLease(applicationContext),
+            new AndroidRememberedKeyProtection(applicationContext, rememberMePrompt));
     }
 }
